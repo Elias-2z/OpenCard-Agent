@@ -1,7 +1,7 @@
 """Durable submit/claim/status/cancel, with no automatic replay of paid work.
 
-The SQLite history here records task views, not Agent message envelopes or M03
-artifact acceptance. A process-wide OS lock permits one worker per task root.
+SQLite task views are a projection; M03 owns accepted payloads and their atomic
+decision receipts. A process-wide OS lock permits one worker per task root.
 """
 
 import asyncio
@@ -19,18 +19,22 @@ from uuid import uuid4
 
 from opencard.contracts import parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
-from opencard.contracts.base import Stage
+from opencard.contracts.base import ArtifactKind, ArtifactRef, Stage
 from opencard.contracts.internal import (
     BuildObservation,
+    EventPage,
     PortError,
+    RuntimeContext,
     ToolchainConfig,
     WorkspaceSnapshot,
 )
 from opencard.contracts.model import ModelClient, ModelRequest, ModelResponse
 from opencard.contracts.ports import CancellationToken
 from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
-from opencard.generation import verify_snapshot
+from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
+
+from .publication import RequestArtifacts
 
 _PHASES: dict[str, TaskState] = {
     "requirements": "SPECIFYING",
@@ -127,10 +131,12 @@ class LocalTaskService:
             "tasks.sqlite3-shm",
             ".worker.lock",
             "requests",
+            "registry",
         ):
             if (self.root / name).is_symlink():
                 raise PortError("UNSAFE_PATH", "Task control paths cannot be symlinked")
         (self.root / "requests").mkdir(exist_ok=True)
+        self.publications = RequestArtifacts(self.root / "registry")
         with self._db() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS tasks (
                 request_id TEXT PRIMARY KEY, idem TEXT NOT NULL UNIQUE,
@@ -170,8 +176,8 @@ class LocalTaskService:
             raise PortError("TASK_NOT_FOUND", "Request not found")
         return TaskView.model_validate_json(row[0])
 
-    @staticmethod
-    def _save(db: sqlite3.Connection, view: TaskView) -> None:
+    def _save(self, db: sqlite3.Connection, view: TaskView) -> None:
+        self._project_artifacts(view)
         view.updated_at = _now()
         data = view.model_dump_json(by_alias=True)
         db.execute("UPDATE tasks SET view=? WHERE request_id=?", (data, view.request_id))
@@ -188,7 +194,7 @@ class LocalTaskService:
             if previous:
                 if previous[1] != body:
                     raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
-                return self._get(db, previous[0])
+                return self._project_artifacts(self._get(db, previous[0]))
             capability = parse_contract("capability-profile", self.profile.read_bytes())
             assert isinstance(capability, CapabilityProfile)
             if command.max_active_seconds > capability.limits.max_task_seconds:
@@ -214,7 +220,44 @@ class LocalTaskService:
 
     def get(self, request_id: str) -> TaskView:
         with self._db() as db:
-            return self._get(db, request_id)
+            view = self._get(db, request_id)
+        return self._project_artifacts(view)
+
+    def _context(self, view: TaskView) -> RuntimeContext:
+        return self.publications.context(view.task_id, view.request_id, view.input_revision)
+
+    def _project_artifacts(self, view: TaskView) -> TaskView:
+        # M03 is authoritative even if a process died before saving its TaskView.
+        view.latest_artifacts = self.publications.list_refs(self._context(view))
+        return view
+
+    def events(self, request_id: str, after: int = 0, limit: int = 100) -> EventPage:
+        view = self.get(request_id)
+        return self.publications.event_page(self._context(view), after, limit)
+
+    def read_artifact(self, request_id: str, artifact_id: str, revision: int = 1) -> bytes:
+        view = self.get(request_id)
+        if artifact_id == "hap" and view.state != "COMPLETED":
+            raise PortError("ARTIFACT_NOT_DELIVERABLE", "HAP requires completed delivery")
+        return self.publications.read(self._context(view), artifact_id, revision)
+
+    def _publish(
+        self,
+        view: TaskView,
+        flow: Path,
+        kind: ArtifactKind,
+        content: bytes,
+    ) -> ArtifactRef:
+        if self.get(view.request_id).cancel_requested:
+            raise PortError("CANCELLED", "Task cancellation requested")
+        context = self._context(view)
+        ref = self.publications.publish(context, kind, content)
+        if kind == "source_manifest":
+            manifest = parse_contract("source-manifest", content)
+            assert isinstance(manifest, SourceManifest)
+            archive = archive_source(WorkspaceSnapshot(flow / "source", manifest))
+            self.publications.publish(context, "source_archive", archive)
+        return ref
 
     def history(self, request_id: str) -> list[TaskView]:
         with self._db() as db:
@@ -232,7 +275,7 @@ class LocalTaskService:
         with self._db() as db:
             view = self._get(db, request_id)
             if view.state in ("COMPLETED", "FAILED", "CANCELLED"):
-                return view
+                return self._project_artifacts(view)
             view.cancel_requested = True
             # A running request is terminal only after its cleanup has finished.
             if view.state in ("RECEIVED", "WAITING_INPUT", "BLOCKED_ENVIRONMENT"):
@@ -247,7 +290,7 @@ class LocalTaskService:
             if view.state in _PHASES.values():
                 view.state, view.error_code = "BLOCKED_ENVIRONMENT", "INTERRUPTED_REVIEW_REQUIRED"
                 self._save(db, view)
-            return view
+            return self._project_artifacts(view)
 
     def _phase(self, request_id: str, phase: str) -> None:
         with self._db() as db:
@@ -275,7 +318,7 @@ class LocalTaskService:
                     "SELECT body,profile,claimed FROM tasks WHERE request_id=?", (request_id,)
                 ).fetchone()
                 if row[2] or view.state != "RECEIVED":
-                    return view
+                    return self._project_artifacts(view)
                 db.execute("UPDATE tasks SET claimed=1 WHERE request_id=?", (request_id,))
                 view.state, view.stage = "SPECIFYING", "requirements"
                 self._save(db, view)
@@ -301,6 +344,9 @@ class LocalTaskService:
                         self.config,
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
+                        on_artifact=lambda kind, data: self._publish(
+                            view, run / "flow", kind, data
+                        ),
                     )
                 if asyncio.get_running_loop().time() >= deadline:
                     raise TimeoutError
@@ -351,6 +397,24 @@ class LocalTaskService:
                 or hashlib.sha256(report.hap_path.read_bytes()).hexdigest() != report.hap_sha256
             ):
                 raise PortError("BUILD_EVIDENCE_INVALID", "Real build evidence required")
+            self._publish(self.get(request_id), flow, "hap", report.hap_path.read_bytes())
+        evidence: dict[str, object] = {
+            "schemaVersion": "0.1.0",
+            "kind": "execution_evidence",
+            "flow": result.model_dump(mode="json", by_alias=True),
+        }
+        if (flow / "build/build-report.json").is_file():
+            evidence["buildObservation"] = json.loads(
+                (flow / "build/build-report.json").read_bytes()
+            )
+            evidence["buildLog"] = (flow / "build/build.log").read_text(errors="replace")
+        if not self.get(request_id).cancel_requested:
+            self._publish(
+                self.get(request_id),
+                flow,
+                "raw_log",
+                (json.dumps(evidence, ensure_ascii=False, indent=2) + "\n").encode(),
+            )
         with self._db() as db:
             view = self._get(db, request_id)
             if view.cancel_requested:

@@ -29,6 +29,8 @@ class ArtifactStore(Protocol):
 
     def read_verified(self, context: RuntimeContext, ref: ArtifactRef) -> bytes: ...
 
+    def list_accepted(self, context: RuntimeContext) -> list[StoredArtifact]: ...
+
     def set_decision(
         self, context: RuntimeContext, ref: ArtifactRef, decision: Decision
     ) -> StoredArtifact: ...
@@ -44,6 +46,8 @@ class EventStore(Protocol):
 
 class DecisionJournal(Protocol):
     def commit_decision(self, context: RuntimeContext, event: NewEvent) -> EventRecord: ...
+
+    def committed_message_ids(self, context: RuntimeContext) -> set[str]: ...
 
 
 class BuildRunner(Protocol):

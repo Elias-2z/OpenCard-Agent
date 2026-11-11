@@ -1,8 +1,11 @@
 import asyncio
+import hashlib
+import io
 import json
 import sqlite3
 import subprocess
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -115,7 +118,15 @@ def test_real_generation_without_sdk_is_blocked_not_completed(tmp_path):
     assert final.error_code == "TOOLCHAIN_NOT_CONFIGURED"
     assert final.model_calls_reserved == 2 and len(requests) == 2
     assert all(c.status == "NOT_RUN" for c in final.checks)
-    assert not final.latest_artifacts  # No pretend M03 registration.
+    assert {ref.kind for ref in final.latest_artifacts} == {
+        "user_input",
+        "capability_profile",
+        "card_spec",
+        "layout_spec",
+        "source_manifest",
+        "source_archive",
+        "raw_log",
+    }
     flow = service.root / "requests" / request.request_id / "flow"
     assert (flow / "source/entry/src/main/resources/base/profile/form_config.json").exists()
     assert (flow / "source-manifest.json").exists()
@@ -130,6 +141,72 @@ def test_real_generation_without_sdk_is_blocked_not_completed(tmp_path):
     assert all(json.loads(summary)["execution_kind"] == "test" for _, summary in rows)
     assert all("content" not in json.loads(summary) for _, summary in rows)
     assert b"test-credential-do-not-persist" not in (service.root / "tasks.sqlite3").read_bytes()
+
+
+def test_registered_refs_are_used_by_downstream_specs_and_source_download(tmp_path):
+    service, _ = make_service(tmp_path)
+    request = service.submit(command())
+    final = asyncio.run(service.advance(request.request_id))
+    refs = {ref.kind: ref for ref in final.latest_artifacts}
+    card_bytes = service.read_artifact(request.request_id, "card_spec")
+    card = json.loads(card_bytes)
+    layout = json.loads(service.read_artifact(request.request_id, "layout_spec"))
+    assert card["capabilityProfileRef"] == refs["capability_profile"].model_dump(by_alias=True)
+    assert layout["cardSpecRef"] == refs["card_spec"].model_dump(by_alias=True)
+    assert hashlib.sha256(card_bytes).hexdigest() == refs["card_spec"].sha256
+    manifest = json.loads(service.read_artifact(request.request_id, "source_manifest"))
+    archive = service.read_artifact(request.request_id, "source_archive")
+    with zipfile.ZipFile(io.BytesIO(archive)) as zip_source:
+        assert set(zip_source.namelist()) == {f["path"] for f in manifest["files"]}
+    evidence = json.loads(service.read_artifact(request.request_id, "raw_log"))
+    assert evidence["flow"]["buildStatus"] == "NOT_RUN"
+    assert all(c["executionKind"] == "test" for c in evidence["flow"]["modelCalls"])
+    page = service.events(request.request_id, limit=100)
+    assert len(page.items) == 2 * len(refs)
+    for index in range(0, len(page.items), 2):
+        result, decision = (r.message.root for r in page.items[index : index + 2])
+        assert result.kind == "result" and decision.kind == "decision"
+        assert decision.causation_id == result.message_id
+    # TaskView projection may lag a committed M03 receipt after process death.
+    with service._db() as db:
+        stale = final.model_copy(update={"latest_artifacts": []})
+        db.execute(
+            "UPDATE tasks SET view=? WHERE request_id=?",
+            (stale.model_dump_json(), request.request_id),
+        )
+    assert service.get(request.request_id).latest_artifacts == final.latest_artifacts
+    assert (
+        asyncio.run(service.advance(request.request_id)).latest_artifacts == final.latest_artifacts
+    )
+    assert service.submit(command()).latest_artifacts == final.latest_artifacts
+    assert service.events(request.request_id, after=page.next_cursor).items == []
+
+
+def test_invalid_layout_has_no_accepted_layout_or_source_archive(tmp_path):
+    layout = candidate("layout-spec")
+    layout["payload"]["variants"][0]["root"]["children"][1]["value"]["field"] = "missing"
+    service, _ = make_service(tmp_path, [candidate("card-spec"), layout])
+    request = service.submit(command())
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "FAILED"
+    assert {r.kind for r in final.latest_artifacts} == {
+        "user_input",
+        "capability_profile",
+        "card_spec",
+        "raw_log",
+    }
+    with pytest.raises(PortError):
+        service.read_artifact(request.request_id, "source_archive")
+
+
+def test_hap_read_requires_completed_task_even_if_bytes_are_registered(tmp_path):
+    service, _ = make_service(tmp_path)
+    request = service.submit(command())
+    context = service.publications.context(request.task_id, request.request_id)
+    service.publications.publish(context, "hap", b"test-not-a-real-hap")
+    with pytest.raises(PortError) as error:
+        service.read_artifact(request.request_id, "hap")
+    assert error.value.code == "ARTIFACT_NOT_DELIVERABLE"
 
 
 @pytest.mark.parametrize("at_layout", [False, True])
@@ -300,14 +377,15 @@ asyncio.run(service.advance(request_id))
     assert asyncio.run(service.advance(first.request_id)).state == "BLOCKED_ENVIRONMENT"
 
 
-def test_simulated_build_pass_cannot_be_delivered_as_real(tmp_path, monkeypatch):
+@pytest.mark.parametrize("status", ["PASS", "FAIL", "BLOCKED"])
+def test_simulated_build_status_keeps_evidence_without_real_delivery(tmp_path, monkeypatch, status):
     async def simulated_build(self, snapshot, config, run):
         run.output_dir.mkdir()
         log = run.output_dir / "build.log"
         log.write_text("SIMULATED BUILD - NOT REAL")
         report = BuildObservation(
             run_id=run.run_id,
-            status="PASS",
+            status=status,
             compiler_executed=False,
             toolchain_versions={},
             execution_kind="test",
@@ -333,8 +411,17 @@ def test_simulated_build_pass_cannot_be_delivered_as_real(tmp_path, monkeypatch)
     first = service.submit(command())
     final = asyncio.run(service.advance(first.request_id))
     assert len(calls) == 2
-    assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "BUILD_EVIDENCE_INVALID"
-    assert all(c.status == "NOT_RUN" for c in final.checks)
+    assert "hap" not in {ref.kind for ref in final.latest_artifacts}
+    if status == "PASS":
+        assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "BUILD_EVIDENCE_INVALID"
+        assert all(c.status == "NOT_RUN" for c in final.checks)
+    else:
+        assert final.state == ("FAILED" if status == "FAIL" else "BLOCKED_ENVIRONMENT")
+        assert final.checks[0].status == status
+        evidence = json.loads(service.read_artifact(first.request_id, "raw_log"))
+        assert evidence["buildObservation"]["execution_kind"] == "test"
+        assert evidence["buildObservation"]["status"] == status
+        assert evidence["buildLog"] == "SIMULATED BUILD - NOT REAL"
 
 
 def test_capability_profile_is_snapshotted_and_deadline_cannot_exceed_limit(tmp_path):

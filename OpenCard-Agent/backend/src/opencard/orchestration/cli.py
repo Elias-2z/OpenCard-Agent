@@ -26,11 +26,18 @@ def main() -> int:
     submit.add_argument("--idempotency-key", required=True)
     submit.add_argument("--max-calls", type=int, default=2)
     submit.add_argument("--max-active-seconds", type=int, default=360)
-    for name in ("get", "advance", "history", "recover", "cancel"):
+    for name in ("get", "advance", "history", "recover", "cancel", "events", "export"):
         command = commands.add_parser(name)
         command.add_argument("request_id")
         if name == "cancel":
             command.add_argument("--reason", required=True)
+        if name == "events":
+            command.add_argument("--after", type=int, default=0)
+            command.add_argument("--limit", type=int, default=100)
+        if name == "export":
+            command.add_argument("artifact_id")
+            command.add_argument("--revision", type=int, default=1)
+            command.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if (args.deveco_contents is None) != (args.sdk_root is None):
         parser.error("--deveco-contents and --sdk-root must be provided together")
@@ -64,6 +71,20 @@ def main() -> int:
             return 0
         elif args.command == "advance":
             view = asyncio.run(service.advance(args.request_id))
+        elif args.command == "events":
+            print(
+                service.events(args.request_id, args.after, args.limit).model_dump_json(
+                    by_alias=True
+                )
+            )
+            return 0
+        elif args.command == "export":
+            content = service.read_artifact(args.request_id, args.artifact_id, args.revision)
+            # Never overwrite an existing user file, including a symlink.
+            with args.output.open("xb") as stream:
+                stream.write(content)
+            print(json.dumps({"exported": str(args.output), "bytes": len(content)}))
+            return 0
         elif args.command == "cancel":
             view = service.cancel(args.request_id, args.reason)
         elif args.command == "recover":

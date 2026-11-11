@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-11。已开始后端实现；最新进展为首批持久任务管理，并保留真实DeepSeek两角色生成及OpenHarmony API20编译PASS证据。下文早期条目为历史进度。
+更新：2026-11-11。已开始后端实现；最新进展为正式产物登记与源码ZIP导出，并保留真实DeepSeek两角色生成及OpenHarmony API20编译PASS证据。下文早期条目为历史进度。
 
 ## 已完成
 
@@ -62,3 +62,7 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 ## M07首批持久任务管理
 
 新增contracts.tasks与LocalTaskService、CLI，实现submit/get/advance/cancel/history/recover。SQLite持久幂等、输入快照、认领和调用预留，OS锁限制单worker；取消等待清理，超时/中断不自动重发。204项测试、Ruff/Mypy通过。模拟模型响应→真实生成→OpenHarmony API20实际编译验收PASS，TaskView为COMPLETED、preview/device NOT_RUN；本轮没有付费调用。latestArtifacts为空，M03正式登记/Agent信封、澄清恢复、有限修复和HTTP尚未接入。见docs/development/task-lifecycle-report.md。
+
+## M07正式登记与导出
+
+正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。下一步为澄清恢复；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。

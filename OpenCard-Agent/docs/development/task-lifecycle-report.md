@@ -2,6 +2,9 @@
 
 日期：2026-11-11。状态：**首批实现完成，非完整M07**。204项测试、Ruff、Mypy通过。模拟模型响应→真实生成→真实OpenHarmony API20构建的集成验收通过；本轮没有付费API调用，新卡片预览/设备运行NOT_RUN。
 
+
+后续更新：正式产物登记与events/export命令已接线，见[登记与导出报告](registered-artifacts-report.md)。下文记录首批任务生命周期版本的边界。
+
 ## 实现范围与模块边界
 
 新增 `contracts.tasks`：SubmitCommand、TaskView、TaskCheck和TaskService端口，ports重导出TaskService。新增 `orchestration.LocalTaskService`，组合已有model_flow、M06模型接口、M04生成器、M05构建器。没有复制ArkTS模板、供应商解析或源码验证逻辑。

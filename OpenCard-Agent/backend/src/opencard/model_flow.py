@@ -15,7 +15,7 @@ from opencard.agents import AgentRunner, CallBudget, DeepSeekClient
 from opencard.agents.types import ModelClient, ModelResponse
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile
-from opencard.contracts.base import ArtifactRef, Contract
+from opencard.contracts.base import ArtifactKind, ArtifactRef, Contract
 from opencard.contracts.internal import PortError, RunContext, ToolchainConfig
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
@@ -79,6 +79,7 @@ async def run_model_flow(
     *,
     cancellation: CancellationToken | None = None,
     on_stage: Callable[[str], None] | None = None,
+    on_artifact: Callable[[ArtifactKind, bytes], ArtifactRef] | None = None,
 ) -> FlowResult:
     if not description.strip() or len(description) > 8000:
         raise PortError("INVALID_DESCRIPTION", "Description must contain 1..8000 characters")
@@ -115,6 +116,9 @@ async def run_model_flow(
 
     try:
         stage("requirements")
+        if on_artifact:
+            profile_ref = on_artifact("capability_profile", (root / "profile.json").read_bytes())
+            on_artifact("user_input", (root / "user-input.json").read_bytes())
         requirements = await runner.invoke(
             "requirements",
             client,
@@ -136,6 +140,11 @@ async def run_model_flow(
                 raise PortError("UNSUPPORTED_CAPABILITY", "Data mode not allowed by profile")
             card_path = root / "card-spec.json"
             card_path.write_bytes(serialize_contract(card))
+            card_ref = (
+                on_artifact("card_spec", card_path.read_bytes())
+                if on_artifact
+                else _ref("card_spec", card.card_id, card_path, card.revision)
+            )
             stage("layout")
             layout_outcome = await runner.invoke(
                 "layout",
@@ -146,7 +155,7 @@ async def run_model_flow(
                 profile_ref=profile_ref,
                 profile=profile,
                 card=card,
-                card_ref=_ref("card_spec", card.card_id, card_path, card.revision),
+                card_ref=card_ref,
                 cancellation=cancellation,
             )
             calls.append(_summary("layout", layout_outcome.response))
@@ -164,6 +173,10 @@ async def run_model_flow(
                     card_path, layout_path, template, template_manifest, root / "source"
                 )
                 (root / "source-manifest.json").write_bytes(serialize_contract(snapshot.manifest))
+                if on_artifact:
+                    # generate_project has now checked semantic bindings too.
+                    on_artifact("layout_spec", layout_path.read_bytes())
+                    on_artifact("source_manifest", serialize_contract(snapshot.manifest))
                 result = FlowResult(status="GENERATED", source=snapshot.path)
                 if config is not None:
                     stage("validation")

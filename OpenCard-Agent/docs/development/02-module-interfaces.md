@@ -173,3 +173,16 @@ M01 提供 Protocol 与 DTO；每个模块在自己的测试目录实现最小 F
 FakeBuildRunner 的测试 Observation 必须标注来源 test，不能被生产 bootstrap 注册；生产证据登记拒绝测试路径/来源。这个来源标记属于内部DTO登记元信息，不擅自修改外部 Schema。
 
 借助 Python Protocol 可以约束结构化接口，但类型标注本身不能代替运行时校验或行为测试。[Python 官方说明](https://docs.python.org/3.11/library/typing.html#typing.Protocol)
+
+## 已落地增量：任务产物与导出（2026-11-11）
+
+以上章节保留完整目标接口；当前实现以contracts.tasks/ports为准，尚未实现answer/modify。TaskService现有submit/get/advance/cancel与两个读取端口：
+
+```python
+events(request_id: str, after: int = 0, limit: int = 100) -> EventPage
+read_artifact(request_id: str, artifact_id: str, revision: int = 1) -> bytes
+```
+
+M03新增ArtifactStore.list_accepted(context) -> list[StoredArtifact]（只列当前输入代数的接受元数据），DecisionJournal.committed_message_ids(context) -> set[str]（实际原子提交凭据）。读取端组合接受状态、accept事件和原子凭据，再调用read_verified；HAP还需要任务COMPLETED。TaskView.latestArtifacts从此权威记录重建，不依赖跨库事务或重发模型。
+
+M04新增archive_source(snapshot) -> bytes，导出manifest限定的可移交源码ZIP。M07登记通过model_flow可选on_artifact(kind, bytes) -> ArtifactRef回调接线，回调仅由程序提供；CardSpec/LayoutSpec的上游引用使用正式登记值。完整边界与验收见[登记与导出报告](registered-artifacts-report.md)。这没有更改v0.1 JSON Schema或模型输出协议。

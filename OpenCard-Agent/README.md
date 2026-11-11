@@ -14,7 +14,7 @@
 
 ## 首批后端代码
 
-已实现契约、存储、确定性生成、构建、需求/布局角色与首批任务管理，204项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+已实现契约、存储、确定性生成、构建、需求/布局角色与首批任务管理，222项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
 
 ## 当前实现
 
@@ -98,4 +98,8 @@ DeepSeek适配器、需求/布局两个角色和自然语言组合入口已实�
 
 ## 持久任务管理
 
-已实现单机TaskService与CLI：提交/查询/执行/取消、跨进程幂等、持久调用预留和中断标记。重复执行不会自动重发模型请求。只生成源码但未构建时不标记完成；真实构建通过后才允许source_build完成。本轮使用模拟模型响应通过真实OpenHarmony API20构建验收，没有付费模型调用。澄清恢复、产物登记、自动修复和网页API尚未接入。见[任务生命周期报告与运行方法](docs/development/task-lifecycle-report.md)。
+已实现单机TaskService与CLI：提交/查询/执行/取消、跨进程幂等、持久调用预留和中断标记。重复执行不会自动重发模型请求。只生成源码但未构建时不标记完成；真实构建通过后才允许source_build完成。本轮使用模拟模型响应通过真实OpenHarmony API20构建验收，没有付费模型调用。澄清恢复、自动修复和网页API尚未接入；正式产物登记已在下一批接线。见[任务生命周期报告与运行方法](docs/development/task-lifecycle-report.md)。
+
+## 正式产物与导出
+
+持久任务现在返回正式CardSpec/LayoutSpec/源码清单/源码ZIP/执行证据/HAP等引用，带不可变hash、原子接受凭据和审计事件。支持按requestId与产物ID读取/导出；HAP仅对已完成任务开放。真实SDK构建与8类产物读回验证通过，模型来自模拟响应，本轮没有付费调用。见[登记与导出报告](docs/development/registered-artifacts-report.md)。

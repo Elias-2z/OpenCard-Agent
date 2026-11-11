@@ -5,6 +5,7 @@ from typing import Literal, Protocol
 from pydantic import Field, field_validator
 
 from .base import ArtifactRef, Contract, Stage, Status
+from .internal import EventPage
 from .messages import Question
 
 TaskState = Literal[
@@ -72,3 +73,7 @@ class TaskService(Protocol):
     async def advance(self, request_id: str) -> TaskView: ...
 
     def cancel(self, request_id: str, reason: str) -> TaskView: ...
+
+    def events(self, request_id: str, after: int = 0, limit: int = 100) -> EventPage: ...
+
+    def read_artifact(self, request_id: str, artifact_id: str, revision: int = 1) -> bytes: ...
