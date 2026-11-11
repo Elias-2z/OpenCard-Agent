@@ -30,3 +30,7 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## 契约与首批端口补齐
 
 全部10种独立契约均接入Pydantic，六类消息以kind判别，新增公共CheckResult/Issue诊断与M03首批存储DTO/Protocol。54项测试、Ruff、Mypy和仓库外wheel资源检查通过。M03存储、事件端口、执行/模型/编排端口仍未实现；本轮未运行模型或新卡片构建。
+
+## M03首批文件存储
+
+已实现FileArtifactStore前三个端口：不可变payload、SQLite本地事务索引、逐版本hash核验与接受状态。后端74项测试、Ruff、Mypy通过。事件追加/恢复和源码快照尚未实现，存储也未接入真实构建。详见docs/development/artifact-storage-report.md。
