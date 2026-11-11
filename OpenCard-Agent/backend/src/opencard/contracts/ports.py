@@ -30,3 +30,7 @@ class EventStore(Protocol):
     def read_events(
         self, context: RuntimeContext, after_sequence: int, limit: int
     ) -> EventPage: ...
+
+
+class DecisionJournal(Protocol):
+    def commit_decision(self, context: RuntimeContext, event: NewEvent) -> EventRecord: ...

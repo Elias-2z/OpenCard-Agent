@@ -75,7 +75,7 @@ class FileEventStore:
             self._table(db)
             self._sync_log(root, db)
 
-    def append_event(self, context: RuntimeContext, event: NewEvent) -> EventRecord:
+    def _validate_event(self, context: RuntimeContext, event: NewEvent) -> NewEvent:
         validated = parse_contract("message", serialize_contract(event.message))
         assert isinstance(validated, Message)
         message = validated.root
@@ -87,43 +87,55 @@ class FileEventStore:
             context.input_revision,
         ):
             raise PortError("INVALID_CONTEXT", "Message does not match request context")
-        canonical = serialize_contract(NewEvent(event_type=event.event_type, message=validated))
+        return NewEvent(event_type=event.event_type, message=validated)
+
+    def _append_in_transaction(
+        self, db: sqlite3.Connection, event: NewEvent
+    ) -> tuple[EventRecord, bool]:
+        message = event.message.root
+        validated = event.message
+        canonical = serialize_contract(event)
         digest = hashlib.sha256(canonical).hexdigest()
+        rows = db.execute(
+            "SELECT digest, record FROM events WHERE message_id=? OR idempotency_key=?",
+            (message.message_id, message.idempotency_key),
+        ).fetchall()
+        if rows:
+            if len(rows) != 1 or rows[0][0] != digest:
+                raise PortError("PROTOCOL_IDEMPOTENCY_CONFLICT", "Event identity conflict")
+            record = self._record(rows[0][1])
+        else:
+            sequence = db.execute("SELECT COALESCE(MAX(sequence),0)+1 FROM events").fetchone()[0]
+            record = EventRecord(
+                event_type=event.event_type,
+                message=validated,
+                sequence=sequence,
+                recorded_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+            )
+            encoded = json.dumps(
+                record.model_dump(by_alias=True, exclude_unset=True),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            used = db.execute(
+                "SELECT COALESCE(SUM(length(CAST(record AS BLOB))+1),0) FROM events"
+            ).fetchone()[0]
+            if used + len(encoded.encode()) + 1 > self.max_log_bytes:
+                raise PortError("EVENT_LOG_TOO_LARGE", "Event log exceeds configured limit")
+            db.execute(
+                "INSERT INTO events VALUES (?,?,?,?,?)",
+                (sequence, message.message_id, message.idempotency_key, digest, encoded),
+            )
+        return record, not bool(rows)
+
+    def append_event(self, context: RuntimeContext, event: NewEvent) -> EventRecord:
+        event = self._validate_event(context, event)
+        if event.event_type == "decision":
+            raise PortError("ATOMIC_DECISION_REQUIRED", "Use DecisionJournal for decisions")
         with self._files._transaction(context) as (root, db):
             self._table(db)
             self._sync_log(root, db)
-            rows = db.execute(
-                "SELECT digest, record FROM events WHERE message_id=? OR idempotency_key=?",
-                (message.message_id, message.idempotency_key),
-            ).fetchall()
-            if rows:
-                if len(rows) != 1 or rows[0][0] != digest:
-                    raise PortError("PROTOCOL_IDEMPOTENCY_CONFLICT", "Event identity conflict")
-                record = self._record(rows[0][1])
-            else:
-                sequence = db.execute("SELECT COALESCE(MAX(sequence),0)+1 FROM events").fetchone()[
-                    0
-                ]
-                record = EventRecord(
-                    event_type=event.event_type,
-                    message=validated,
-                    sequence=sequence,
-                    recorded_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-                )
-                encoded = json.dumps(
-                    record.model_dump(by_alias=True, exclude_unset=True),
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                )
-                used = db.execute(
-                    "SELECT COALESCE(SUM(length(CAST(record AS BLOB))+1),0) FROM events"
-                ).fetchone()[0]
-                if used + len(encoded.encode()) + 1 > self.max_log_bytes:
-                    raise PortError("EVENT_LOG_TOO_LARGE", "Event log exceeds configured limit")
-                db.execute(
-                    "INSERT INTO events VALUES (?,?,?,?,?)",
-                    (sequence, message.message_id, message.idempotency_key, digest, encoded),
-                )
+            record, _ = self._append_in_transaction(db, event)
         self._refresh(context)
         return record
 

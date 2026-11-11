@@ -38,3 +38,7 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## M03事件日志
 
 新增FileEventStore、NewEvent/EventRecord/EventPage和EventStore端口：顺序追加、幂等键、游标分页、JSONL单行镜像和半行备份恢复。94项测试、Ruff、Mypy通过。SQLite为权威事件源，JSONL可重建；尚无接受决策/事件统一事务或编排重放。见docs/development/event-storage-report.md。
+
+## 原子决策提交
+
+新增DecisionJournal/FileDecisionJournal，在同一SQLite事务提交目标状态、事件和原子凭据。通用append_event拒绝decision；低层set_decision仍保留，不具备自动审计保证。108项测试、Ruff、Mypy通过。后续回到G1：受控源码快照、最小生成器和真实构建。

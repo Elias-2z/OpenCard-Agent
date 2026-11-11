@@ -208,30 +208,39 @@ class FileArtifactStore:
             self._lookup(db, ref)
             return self._read(root, ref)
 
-    def set_decision(
-        self, context: RuntimeContext, ref: ArtifactRef, decision: Decision
+    def _decide_in_transaction(
+        self,
+        context: RuntimeContext,
+        root: Path,
+        db: sqlite3.Connection,
+        ref: ArtifactRef,
+        decision: Decision,
     ) -> StoredArtifact:
         if decision not in ("accept", "reject", "supersede"):
             raise PortError("INVALID_DECISION", "Unknown artifact decision")
         target_state = {"accept": "accepted", "reject": "rejected", "supersede": "superseded"}[
             decision
         ]
+        row = self._lookup(db, ref)
+        self._read(root, ref)
+        if row[8] != context.input_revision:
+            raise PortError("STALE_RESULT", "Cannot decide an obsolete input revision")
+        previous = str(row[7])
+        if previous != target_state and (previous, target_state) not in {
+            ("proposed", "accepted"),
+            ("proposed", "rejected"),
+            ("accepted", "superseded"),
+        }:
+            raise PortError("INVALID_STATE_TRANSITION", "Artifact decision conflicts with state")
+        db.execute(
+            "UPDATE artifacts SET state=? WHERE artifact_id=? AND revision=?",
+            (target_state, ref.artifact_id, ref.revision),
+        )
+        return StoredArtifact(ref, str(row[6]), cast(ArtifactState, target_state))
+
+    def set_decision(
+        self, context: RuntimeContext, ref: ArtifactRef, decision: Decision
+    ) -> StoredArtifact:
+        """Low-level state operation; workflow decisions must use DecisionJournal."""
         with self._transaction(context) as (root, db):
-            row = self._lookup(db, ref)
-            self._read(root, ref)
-            if row[8] != context.input_revision:
-                raise PortError("STALE_RESULT", "Cannot decide an obsolete input revision")
-            previous = str(row[7])
-            if previous != target_state and (previous, target_state) not in {
-                ("proposed", "accepted"),
-                ("proposed", "rejected"),
-                ("accepted", "superseded"),
-            }:
-                raise PortError(
-                    "INVALID_STATE_TRANSITION", "Artifact decision conflicts with state"
-                )
-            db.execute(
-                "UPDATE artifacts SET state=? WHERE artifact_id=? AND revision=?",
-                (target_state, ref.artifact_id, ref.revision),
-            )
-            return StoredArtifact(ref, str(row[6]), cast(ArtifactState, target_state))
+            return self._decide_in_transaction(context, root, db, ref, decision)
