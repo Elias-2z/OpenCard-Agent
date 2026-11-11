@@ -42,3 +42,7 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## 原子决策提交
 
 新增DecisionJournal/FileDecisionJournal，在同一SQLite事务提交目标状态、事件和原子凭据。通用append_event拒绝decision；低层set_decision仍保留，不具备自动审计保证。108项测试、Ruff、Mypy通过。后续回到G1：受控源码快照、最小生成器和真实构建。
+
+## 首份生成卡片与真实构建
+
+M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整工程。本周学习样例在examples/generated-study-card，实际构建PASS（155554），HAP与源码manifest证据在docs/logs。124项测试、Ruff、Mypy通过。尚无自然语言/LLM接线，新卡片预览/设备运行NOT_RUN。详见docs/development/generator-report.md。

@@ -6,19 +6,19 @@
 
 ## 规范设计（2026-11-11）
 
-已完成 [多 Agent 与卡片协议设计 v0.1.0](docs/design/README.md)：数据语义、布局规范、消息与版本协议、生成边界、验证修复、实施验收，以及 [11 份 JSON Schema 与示例](schemas/README.md)。这是后续开发指导，后端、前端和 Agent 仍未实现。规范校验结果见 [设计验证报告](docs/design/validation-report.md)。
+已完成 [多 Agent 与卡片协议设计 v0.1.0](docs/design/README.md)：数据语义、布局规范、消息与版本协议、生成边界、验证修复、实施验收，以及 [11 份 JSON Schema 与示例](schemas/README.md)。这是后续开发指导，后端已开始实现，前端与运行时Agent尚未实现。规范校验结果见 [设计验证报告](docs/design/validation-report.md)。
 
 ## 模块化开发与多人协作
 
-已补充 [开发协作指南](docs/development/README.md)，包含九个模块的职责与接口、开发先后关系、多人分支协作、无SDK开发方式、模块任务卡和六份AI开发提示模板。目标是单仓库模块化开发，当前尚未创建后端/前端实现。
+已补充 [开发协作指南](docs/development/README.md)，包含九个模块的职责与接口、开发先后关系、多人分支协作、无SDK开发方式、模块任务卡和六份AI开发提示模板。目标是单仓库模块化开发，后端已按模块开始实现，前端尚未实现。
 
 ## 首批后端代码
 
-已开始契约与局部布局校验开发，108项离线测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+已开始契约与局部布局校验开发，124项离线测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
 
 ## 当前实现
 
-卡片显示“今日任务”“完成软件工程作业”“明天 18:00”，使用 Column/Text 原生布局、固定文案与基础颜色资源。包含 FormExtensionAbility、module 注册、form_config、ArkTS 卡片 UI、应用入口、资源和构建配置。只支持 2×2 静态卡片，不接 API。backend/frontend/schemas 仅预留说明，尚未实现 Agent 或网页。
+卡片显示“今日任务”“完成软件工程作业”“明天 18:00”，使用 Column/Text 原生布局、固定文案与基础颜色资源。包含 FormExtensionAbility、module 注册、form_config、ArkTS 卡片 UI、应用入口、资源和构建配置。只支持 2×2 静态卡片，不接 API。backend已有契约、存储与首版生成器，schemas已有正式协议；尚未实现Agent或网页。
 
 ```text
 OpenCard-Agent/
@@ -80,6 +80,10 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 
 ## 下一阶段
 
-当前处于设计讨论阶段，尚未开始后端/前端开发。后续实现以 [设计规范](docs/design/README.md) 和 [分阶段验收计划](docs/design/05-implementation-acceptance.md) 为准，先实现契约、受控生成和真实构建，再逐步扩大组件、尺寸、修复和预览能力。
+当前已进入后端实现阶段，前端尚未开始。后续实现以 [设计规范](docs/design/README.md) 和 [分阶段验收计划](docs/design/05-implementation-acceptance.md) 为准，先实现契约、受控生成和真实构建，再逐步扩大组件、尺寸、修复和预览能力。
 
 模拟器下载尚受网络/组件获取问题阻塞；CA1 客服反馈其鸿蒙镜像不适合作为可靠二次开发基础，详见 [板端兼容性记录](docs/board-compatibility-notes.md)。硬件运行另行验证，当前不连接开发板、不刷机。
+
+## 第一份自动生成工程
+
+固定结构化输入现可生成完整2×2服务卡片工程：[generated-study-card](examples/generated-study-card/)，显示“本周学习 / 完成数据库实验 / 周五20:00”。已使用OpenHarmony API20工具链真实编译PASS，新卡片尚未预览。生成命令、源码快照及证据见[生成报告](docs/development/generator-report.md)。

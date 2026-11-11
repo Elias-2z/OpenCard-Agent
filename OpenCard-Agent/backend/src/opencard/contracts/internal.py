@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
+from .artifacts import SourceManifest
 from .base import ArtifactKind, ArtifactRef, Contract, Issue, Status
 from .messages import Message
 
@@ -89,3 +90,9 @@ class EventPage(Contract):
     items: list[EventRecord]
     next_cursor: int
     has_more: bool
+
+
+@dataclass(frozen=True)
+class WorkspaceSnapshot:
+    path: Path
+    manifest: SourceManifest
