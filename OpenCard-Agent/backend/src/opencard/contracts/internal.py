@@ -1,0 +1,69 @@
+"""First frozen internal types, scoped to offline validation and artifact storage."""
+
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+from typing import Literal
+
+from .base import ArtifactKind, ArtifactRef, Contract, Issue, Status
+
+Decision = Literal["accept", "reject", "supersede"]
+ArtifactState = Literal["proposed", "accepted", "rejected", "superseded"]
+
+
+class CheckResult(Contract):
+    status: Status
+    issues: list[Issue]
+    summary: str
+
+
+@dataclass(frozen=True)
+class RuntimeContext:
+    task_id: str
+    request_id: str
+    input_revision: int
+    task_root: Path
+
+
+@dataclass(frozen=True)
+class ArtifactDraft:
+    kind: ArtifactKind
+    schema_version: str
+    content: bytes
+    media_type: str
+
+
+@dataclass(frozen=True)
+class StoredArtifact:
+    ref: ArtifactRef
+    media_type: str
+    state: ArtifactState
+
+
+class PortError(RuntimeError):
+    def __init__(self, code: str, message: str, *, retryable: bool = False) -> None:
+        super().__init__(message)
+        self.code = code
+        self.retryable = retryable
+
+
+def make_issue(
+    code: str,
+    location: str,
+    message: str,
+    owner: Literal[
+        "requirements_agent", "layout_agent", "code_agent", "orchestrator", "user"
+    ] = "layout_agent",
+) -> Issue:
+    """Stable identity independent of process, timestamps and random UUIDs."""
+    fingerprint = sha256(f"{code}\0{location}\0{message}".encode()).hexdigest()
+    return Issue(
+        issue_id="issue_" + fingerprint[:24],
+        code=code,
+        severity="error",
+        owner=owner,
+        message=message,
+        location=location,
+        evidence_refs=[],
+        fingerprint=fingerprint,
+    )

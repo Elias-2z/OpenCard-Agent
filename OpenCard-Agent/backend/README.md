@@ -16,11 +16,11 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 ## 当前实现
 
 - 11份原始Schema中的10种独立契约（common是引用库）可离线结构校验。
-- CardSpec、LayoutSpec、CapabilityProfile、TaskRequest返回Pydantic强类型对象；其他类型暂返回经过Schema校验的JSON结构。
+- 全部10种独立契约返回Pydantic强类型对象；message以kind区分六种信封，Message.root是具体消息，序列化仍为扁平信封。
 - 严格JSON入口拒绝重复键、NaN/Infinity、非法UTF-8、超过2MiB输入和超过64层嵌套。
 - 稳定UTF-8序列化，以及opencard命令行检查入口。
 - `check_layout_coverage`：尺寸集合、实际字段绑定、进度字段顺序、必需信息、容器假覆盖和省略规则。
-- 28项离线测试，Ruff与Mypy检查通过。
+- 54项离线测试，Ruff与Mypy检查通过。
 
 ## 公开入口与范围
 
@@ -28,10 +28,10 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 
 `serialize_contract(value)` 按实际字节生成可哈希JSON；它不接受/登记正式产物，不证明语义合法。
 
-`opencard.validation.check_layout_coverage(layout, card)` 返回CoverageIssue列表。它是M02局部纯函数，不是完整check_layout；尚未实现能力准入、全部字段/派生语义、资产安全、源码与证据核验。不要将其空错误列表直接当产品PASS。
+`opencard.validation.check_layout_coverage(layout, card)` 返回公共Issue列表（含稳定ID、fingerprint和字段位置）。它是M02局部纯函数，不是完整check_layout；尚未实现能力准入、全部字段/派生语义、资产安全、源码与证据核验。不要将其空错误列表直接当产品PASS。
 
 ## 后续开发
 
-M01仍需补全消息及其他产物的强类型入口、公共Issue/CheckResult与内部Protocol/DTO；这些接口尚未冻结为代码，其他模块不可假设已存在。接着补齐M02、M03存储，再推进工程生成与真实构建链。
+已落地公共Issue/CheckResult、稳定诊断工厂，以及M03首批ArtifactDraft/StoredArtifact/RuntimeContext/PortError和ArtifactStore端口。端口仅定义put_proposed/read_verified/set_decision，尚无存储实现；事件、执行、模型与编排端口仍待分批落地。RuntimeContext当前只含任务身份和任务根路径，取消/截止时间会在执行端口任务中设计。后续先实现M03文件存储并补齐M02，再推进工程生成与真实构建链。
 
 没有实现API服务、LLM调用、工程自动生成或修复循环。本次测试不代表新卡片编译/预览通过。设计与分工见[开发指南](../docs/development/README.md)。

@@ -26,3 +26,7 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## 第一批后端实现
 
 已开始M01与M02局部实现：backend/pyproject.toml与uv.lock、严格JSON/离线Schema解析、四类强类型契约、布局必需信息覆盖检查和CLI。28项测试、Ruff、Mypy通过。其他协议强类型和公共端口尚待补齐；未实现模型/API/生成器。具体命令和边界见backend/README.md。
+
+## 契约与首批端口补齐
+
+全部10种独立契约均接入Pydantic，六类消息以kind判别，新增公共CheckResult/Issue诊断与M03首批存储DTO/Protocol。54项测试、Ruff、Mypy和仓库外wheel资源检查通过。M03存储、事件端口、执行/模型/编排端口仍未实现；本轮未运行模型或新卡片构建。
