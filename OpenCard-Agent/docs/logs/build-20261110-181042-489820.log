@@ -1,0 +1,7 @@
+Time (Asia/Shanghai): 20261110-181042-489820
+CWD: /Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/examples/baseline-card
+Planned command: hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap
+BLOCKED: compiler was NOT executed.
+Missing executable hvigorw; set HVIGORW to the official tool path.
+No usable Java runtime. Use the selected DevEco bundled JBR.
+OHOS_SDK_HOME is not set to a complete OpenHarmony SDK root.

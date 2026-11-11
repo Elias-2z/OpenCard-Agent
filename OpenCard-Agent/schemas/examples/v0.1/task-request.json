@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "cardId": "reading_progress",
+  "inputRevision": 1,
+  "createdAt": "2026-11-11T04:00:00Z",
+  "mode": "generate",
+  "userInputRef": {
+    "artifactId": "user-input",
+    "kind": "user_input",
+    "revision": 1,
+    "path": "user-input.json",
+    "sha256": "1233c228c12dddc190decf550eda9bf3b004ca5f178fc143df07c0161500a67e",
+    "schemaVersion": "0.1.0"
+  },
+  "capabilityProfileRef": {
+    "artifactId": "capability-profile",
+    "kind": "capability_profile",
+    "revision": 1,
+    "path": "capability-profile.json",
+    "sha256": "5bc4fc7fcdfc0a31500c6143975f5a2d8628bc0fbea57eb23115a202ee546719",
+    "schemaVersion": "0.1.0"
+  },
+  "deliveryLevel": "preview_verified",
+  "capabilityMode": "development",
+  "budget": {
+    "maxModelCalls": 12,
+    "maxRepairRounds": 3,
+    "maxActiveSeconds": 600
+  }
+}

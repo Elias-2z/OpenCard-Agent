@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "0.1.0",
+  "cardId": "reading_progress",
+  "revision": 1,
+  "sourceManifestRef": {
+    "artifactId": "source-manifest",
+    "kind": "source_manifest",
+    "revision": 1,
+    "path": "source-manifest.json",
+    "sha256": "824758835145172c958b252e37e261fe834caad558893edcc0fb8bb7223f042f",
+    "schemaVersion": "0.1.0"
+  },
+  "cardSpecRef": {
+    "artifactId": "card-spec",
+    "kind": "card_spec",
+    "revision": 1,
+    "path": "card-spec.json",
+    "sha256": "59fc5598c81420fd5629de1606ab6265ff204122db75bb92f337ceba98f33895",
+    "schemaVersion": "0.1.0"
+  },
+  "layoutSpecRef": {
+    "artifactId": "layout_missing_goal",
+    "kind": "layout_spec",
+    "revision": 1,
+    "path": "invalid-missing-required.json",
+    "sha256": "770d2d0898a72bab63431ea45dbc5c424a49337aa9e575c4418dbd11f445ee88",
+    "schemaVersion": "0.1.0"
+  },
+  "capabilityProfileRef": {
+    "artifactId": "capability-profile",
+    "kind": "capability_profile",
+    "revision": 1,
+    "path": "capability-profile.json",
+    "sha256": "5bc4fc7fcdfc0a31500c6143975f5a2d8628bc0fbea57eb23115a202ee546719",
+    "schemaVersion": "0.1.0"
+  },
+  "overallStatus": "FAIL",
+  "checks": [
+    {
+      "checkId": "fixture_coverage",
+      "status": "FAIL",
+      "executor": "program",
+      "summary": "协议测试场景：2x2变体删除了必需进度节点；仅反例校验，不是实际卡片构建。",
+      "evidenceRefs": [
+        {
+          "artifactId": "layout_missing_goal",
+          "kind": "layout_spec",
+          "revision": 1,
+          "path": "invalid-missing-required.json",
+          "sha256": "770d2d0898a72bab63431ea45dbc5c424a49337aa9e575c4418dbd11f445ee88",
+          "schemaVersion": "0.1.0"
+        }
+      ],
+      "issueIds": [
+        "missing_goal"
+      ]
+    }
+  ],
+  "build": {
+    "runId": "build_not_started",
+    "status": "NOT_RUN",
+    "exitCode": null,
+    "commandId": "assemble_hap",
+    "outputRefs": []
+  },
+  "preview": {
+    "status": "NOT_RUN",
+    "mode": "none",
+    "renderer": "none",
+    "cases": []
+  },
+  "deviceRuntimeStatus": "NOT_RUN",
+  "issues": [
+    {
+      "issueId": "missing_goal",
+      "code": "REQUIRED_INFORMATION_MISSING",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "反例的2x2布局缺少目标进度",
+      "location": "variants/0/root",
+      "evidenceRefs": [
+        {
+          "artifactId": "layout_missing_goal",
+          "kind": "layout_spec",
+          "revision": 1,
+          "path": "invalid-missing-required.json",
+          "sha256": "770d2d0898a72bab63431ea45dbc5c424a49337aa9e575c4418dbd11f445ee88",
+          "schemaVersion": "0.1.0"
+        }
+      ],
+      "fingerprint": "bd0a84d9708cca06b028931a4f117d2aef8e770af45ba0529fe5caa68928a659"
+    }
+  ],
+  "recommendation": "repair"
+}

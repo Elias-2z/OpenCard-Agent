@@ -1,0 +1,31 @@
+{
+  "protocolVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "correlationId": "corr_codegen_1",
+  "createdAt": "2026-11-11T04:00:01Z",
+  "stage": "codegen",
+  "attempt": 1,
+  "inputRevision": 1,
+  "messageId": "message_error",
+  "causationId": null,
+  "idempotencyKey": "fixture:message-error",
+  "sender": "code_agent",
+  "recipient": "orchestrator",
+  "kind": "error",
+  "payload": {
+    "code": "BASE_HASH_MISMATCH",
+    "message": "示例：源码基准已改变，需要重新调度",
+    "retryable": false,
+    "evidenceRefs": [
+      {
+        "artifactId": "source-manifest",
+        "kind": "source_manifest",
+        "revision": 1,
+        "path": "source-manifest.json",
+        "sha256": "824758835145172c958b252e37e261fe834caad558893edcc0fb8bb7223f042f",
+        "schemaVersion": "0.1.0"
+      }
+    ]
+  }
+}

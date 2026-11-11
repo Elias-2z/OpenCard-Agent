@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "scope": "documentation links and preservation of baseline source; not application tests",
+  "documents": 15,
+  "guides": 9,
+  "promptTemplates": 6,
+  "missingLinks": [],
+  "baselineFilesChecked": 21,
+  "baselineChanges": [],
+  "files": [
+    "docs/development/01-module-architecture.md",
+    "docs/development/02-module-interfaces.md",
+    "docs/development/03-roadmap.md",
+    "docs/development/04-collaboration.md",
+    "docs/development/05-testing-and-integration.md",
+    "docs/development/06-ai-development-guide.md",
+    "docs/development/07-work-packages.md",
+    "docs/development/README.md",
+    "docs/development/prompts/architecture-change.md",
+    "docs/development/prompts/debug.md",
+    "docs/development/prompts/example-m02.md",
+    "docs/development/prompts/handoff.md",
+    "docs/development/prompts/implement.md",
+    "docs/development/prompts/review.md",
+    "docs/development/review-report.md"
+  ]
+}

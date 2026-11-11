@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/capability-profile.schema.json",
+  "title": "capability-profile",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "profileId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "runtimeOS": {
+      "const": "OpenHarmony"
+    },
+    "apiVersion": {
+      "const": 20
+    },
+    "sdkVersion": {
+      "const": "6.0.0.47"
+    },
+    "ideVersion": {
+      "const": "6.1.0.860"
+    },
+    "hvigorVersion": {
+      "const": "6.23.7"
+    },
+    "cardMode": {
+      "const": "static"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "candidate",
+              "unsupported"
+            ]
+          },
+          "evidencePaths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@/-]+$"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "evidencePaths",
+          "note"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "verified"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidencePaths": {
+                  "minItems": 1,
+                  "type": "array"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "sizes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "size": {
+            "enum": [
+              "2x2",
+              "2x4",
+              "4x4"
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "candidate",
+              "unsupported"
+            ]
+          },
+          "evidencePaths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@/-]+$"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "size",
+          "status",
+          "evidencePaths"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "dataModes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "sample",
+          "inline"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxNodes": {
+          "const": 64
+        },
+        "maxDepth": {
+          "const": 6
+        },
+        "maxSourceFiles": {
+          "const": 32
+        },
+        "maxSourceBytes": {
+          "const": 1048576
+        },
+        "maxRepairRounds": {
+          "const": 3
+        },
+        "maxBuildSeconds": {
+          "const": 180
+        },
+        "maxTaskSeconds": {
+          "const": 600
+        }
+      },
+      "required": [
+        "maxNodes",
+        "maxDepth",
+        "maxSourceFiles",
+        "maxSourceBytes",
+        "maxRepairRounds",
+        "maxBuildSeconds",
+        "maxTaskSeconds"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 1,
+      "maxItems": 16
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "revision",
+    "runtimeOS",
+    "apiVersion",
+    "sdkVersion",
+    "ideVersion",
+    "hvigorVersion",
+    "cardMode",
+    "components",
+    "sizes",
+    "dataModes",
+    "actions",
+    "limits",
+    "notes"
+  ]
+}

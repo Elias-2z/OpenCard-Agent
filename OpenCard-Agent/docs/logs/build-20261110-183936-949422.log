@@ -1,0 +1,46 @@
+Time (Asia/Shanghai): 20261110-183936-949422
+CWD: /Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/examples/baseline-card
+Planned command: /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap
+Installing pnpm@10.27.0...
+
+added 1 package, and audited 2 packages in 7s
+
+1 package is looking for funding
+  run `npm fund` for details
+
+1 high severity vulnerability
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+Pnpm install success.
+> hvigor [91mERROR: [31m00303024 Configuration Error
+Error Message: The project structure and configuration need to be upgraded before use.
+
+* Try the following:
+  > Use the migration tool to update the project structure and configuration with Deveco Studio, or refer to the guide to manually update the project structure and configuration.
+[39m
+
+[31m* Try:
+> Run with --debug option to get more log output.
+[39m
+> hvigor [91mERROR: AdaptorError: [31m00303024 Configuration Error
+Error Message: The project structure and configuration need to be upgraded before use.
+
+* Try the following:
+  > Use the migration tool to update the project structure and configuration with Deveco Studio, or refer to the guide to manually update the project structure and configuration.
+[39m
+    at OhosLogger.printErrorExit (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor/src/base/log/hvigor-log.js:1:5087)
+    at ValidateUtil.modelVersionCheck (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js:1:3745)
+    at ProjectModelImpl.projectStatusCheck (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/model/project/core-project-model-impl.js:1:5872)
+    at new CoreProjectModelImpl (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/model/project/core-project-model-impl.js:1:2843)
+    at new ProjectModelImpl (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/model/project/project-model-impl.js:1:596)
+    at new AppPlugin (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/plugin/app-plugin.js:1:514)
+    at StageInitializationStrategy.createAppPlugin (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/plugin/strategy/stage-init-strategy.js:1:949)
+    at AppPluginBuilder.createPlugin (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/plugin/builder/app-plugin-builder.js:1:1610)
+    at AppPluginBuilder.build (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/plugin/builder/abstract-plugin-builder.js:1:756)
+    at PluginFactory.getAppPlugin (/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor-ohos-plugin/src/plugin/factory/plugin-factory.js:1:481)[39m
+> hvigor [91mERROR: BUILD FAILED in 748 ms [39m
+
+Result: {"time": "20261110-183936-949422", "timezone": "Asia/Shanghai", "status": "FAIL", "compiler_executed": true, "project": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/examples/baseline-card", "log": "build-20261110-183936-949422.log", "sdk_components": {"ets": {"apiVersion": "20", "displayName": "Ets", "meta": {"metaVersion": "3.0.0"}, "path": "ets", "releaseType": "Beta1", "version": "6.0.0.47"}, "js": {"apiVersion": "20", "displayName": "Js", "meta": {"metaVersion": "3.0.0"}, "path": "js", "releaseType": "Beta1", "version": "6.0.0.47"}, "toolchains": {"apiVersion": "20", "displayName": "Toolchains", "meta": {"metaVersion": "3.0.0"}, "path": "toolchains", "releaseType": "Beta1", "version": "6.0.0.47"}}, "command": ["/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw", "--mode", "module", "-p", "product=default", "-p", "module=entry@default", "-p", "buildMode=debug", "assembleHap"], "exit_code": 255}

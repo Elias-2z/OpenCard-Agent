@@ -1,0 +1,22 @@
+{
+  "checked_at": "2026-11-10T18:24:52.994775+08:00",
+  "source_page": "https://developer.huawei.com/consumer/cn/download/deveco-studio",
+  "product": "DevEco Studio",
+  "version": "6.1.0.860",
+  "architecture": "Mac ARM",
+  "display_size": "3.4GB",
+  "sha256_from_official_page": "3aa16cf07f9cb54800ce72d82eaccf2e6eda5d3a14967850f84c0985d95c609d",
+  "download_status": "verified",
+  "installed": true,
+  "file": "/Users/2zelias/Downloads/OpenCard-installers/devecostudio-mac-arm-6.1.0.860.zip",
+  "bytes": 3694738017,
+  "actual_sha256": "3aa16cf07f9cb54800ce72d82eaccf2e6eda5d3a14967850f84c0985d95c609d",
+  "install_path": "/Applications/DevEco-Studio.app",
+  "signature_verified": true,
+  "gatekeeper": "accepted: Notarized Developer ID",
+  "first_launch_agreements": "accepted personally by user",
+  "node": "18.20.1",
+  "jbr": "21.0.8",
+  "ohpm": "6.1.1.830",
+  "hvigor": "6.23.7"
+}

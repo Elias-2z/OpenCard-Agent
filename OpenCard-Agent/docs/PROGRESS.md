@@ -1,0 +1,28 @@
+# 当前进度与续接入口
+
+更新：2026-11-11。用户当前要求详细设计规范，尚未要求开始后端/前端开发。
+
+## 已完成
+
+- 官方 DevEco Studio 6.1.0.860 ARM 与独立 OpenHarmony API20 / SDK6.0.0.47 五组件已安装。
+- 基准2×2静态服务卡片真实编译 PASS，两次 clean 构建成功；保留 unsigned HAP、源码与原始日志。
+- 已使用 OpenHarmony Previewer 实际显示卡片并保存 docs/images/baseline-card-preview.png，详见 preview-report.md。
+- 多 Agent 与卡片规范 v0.1.0 已写入 docs/design；11 份 Schema、协议示例和反例位于 schemas；规范验证报告见 docs/design/validation-report.md。
+
+## 后续工作边界
+
+本轮只设计契约，没有实现 Agent、生成器、后端或网页，也没有接入模型 API。后续先读 docs/design/README.md、schemas/README.md 与实施验收计划，再根据用户指示开发。
+
+模拟器安装未完成：CLI 提示仅中国大陆可用，IDE 提示无法获取 emulator 组件；已发现系统代理开启但未修改。下载授权和用户对相关协议的同意仍保留，无需重复询问同一许可。
+
+用户转述正点原子客服：CA1 鸿蒙镜像不能可靠二次开发、外设适配不完整，不能根据旧宣传页认定可运行项目。未连接开发板、未刷机、未签名、未完成桌面宿主运行验收。
+
+Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture，不能当成已生成、编译或预览的应用。
+
+## 协作开发规划补充
+
+2026-11-11：新增 docs/development，明确单仓库九模块、Python内部端口/HTTP边界、分阶段开发、多电脑分工、测试等级及六份AI开发提示模板。后续从该目录README进入；先落实M00/M01，再分配独立实现任务。本轮仍未开发后端/前端或调用模型API。
+
+## 第一批后端实现
+
+已开始M01与M02局部实现：backend/pyproject.toml与uv.lock、严格JSON/离线Schema解析、四类强类型契约、布局必需信息覆盖检查和CLI。28项测试、Ruff、Mypy通过。其他协议强类型和公共端口尚待补齐；未实现模型/API/生成器。具体命令和边界见backend/README.md。

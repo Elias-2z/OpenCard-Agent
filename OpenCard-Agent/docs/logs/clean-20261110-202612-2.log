@@ -1,0 +1,4 @@
+CWD: /Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/examples/baseline-card
+Command: /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw --mode module -p product=default -p module=entry@default clean
+> hvigor [32mFinished :entry:clean... after 12 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 503 ms [39m

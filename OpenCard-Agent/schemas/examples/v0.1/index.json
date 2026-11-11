@@ -1,0 +1,113 @@
+{
+  "fixtureOnly": true,
+  "positive": [
+    {
+      "path": "capability-profile.json",
+      "schema": "capability-profile.schema.json"
+    },
+    {
+      "path": "card-spec.json",
+      "schema": "card-spec.schema.json"
+    },
+    {
+      "path": "layout-spec.json",
+      "schema": "layout-spec.schema.json"
+    },
+    {
+      "path": "source-manifest.json",
+      "schema": "source-manifest.schema.json"
+    },
+    {
+      "path": "code-change-set.json",
+      "schema": "code-change-set.schema.json"
+    },
+    {
+      "path": "task-request.json",
+      "schema": "task-request.schema.json"
+    },
+    {
+      "path": "validation-report.json",
+      "schema": "validation-report.schema.json"
+    },
+    {
+      "path": "change-request.json",
+      "schema": "change-request.schema.json"
+    },
+    {
+      "path": "validation-failure-fixture.json",
+      "schema": "validation-report.schema.json"
+    },
+    {
+      "path": "repair-proposal.json",
+      "schema": "repair-proposal.schema.json"
+    },
+    {
+      "path": "message-dispatch.json",
+      "schema": "message.schema.json"
+    },
+    {
+      "path": "message-result.json",
+      "schema": "message.schema.json"
+    },
+    {
+      "path": "message-decision.json",
+      "schema": "message.schema.json"
+    },
+    {
+      "path": "message-clarification.json",
+      "schema": "message.schema.json"
+    },
+    {
+      "path": "message-error.json",
+      "schema": "message.schema.json"
+    },
+    {
+      "path": "message-cancel.json",
+      "schema": "message.schema.json"
+    }
+  ],
+  "negative": [
+    {
+      "path": "invalid-unknown-field.json",
+      "schema": "card-spec.schema.json",
+      "layer": "schema",
+      "expectedCode": "SCHEMA_REJECT"
+    },
+    {
+      "path": "invalid-component.json",
+      "schema": "layout-spec.schema.json",
+      "layer": "schema",
+      "expectedCode": "SCHEMA_REJECT"
+    },
+    {
+      "path": "invalid-missing-required.json",
+      "schema": "layout-spec.schema.json",
+      "layer": "semantics",
+      "expectedCode": "REQUIRED_INFORMATION_MISSING"
+    },
+    {
+      "path": "invalid-binding.json",
+      "schema": "layout-spec.schema.json",
+      "layer": "semantics",
+      "expectedCode": "BINDING_NOT_FOUND"
+    },
+    {
+      "path": "invalid-fake-pass.json",
+      "schema": "validation-report.schema.json",
+      "layer": "schema",
+      "expectedCode": "SCHEMA_REJECT"
+    },
+    {
+      "path": "invalid-size-coverage.json",
+      "schema": "layout-spec.schema.json",
+      "layer": "semantics",
+      "expectedCode": "SIZE_COVERAGE_MISMATCH"
+    },
+    {
+      "path": "invalid-duplicate-node.json",
+      "schema": "layout-spec.schema.json",
+      "layer": "semantics",
+      "expectedCode": "DUPLICATE_NODE_ID"
+    }
+  ]
+}

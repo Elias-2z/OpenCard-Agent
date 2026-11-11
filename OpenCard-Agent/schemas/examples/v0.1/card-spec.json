@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "0.1.0",
+  "cardId": "reading_progress",
+  "revision": 1,
+  "intent": "快速理解本月阅读完成情况与目标差距",
+  "title": "本月阅读",
+  "locale": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "capabilityProfileRef": {
+    "artifactId": "capability-profile",
+    "kind": "capability_profile",
+    "revision": 1,
+    "path": "capability-profile.json",
+    "sha256": "5bc4fc7fcdfc0a31500c6143975f5a2d8628bc0fbea57eb23115a202ee546719",
+    "schemaVersion": "0.1.0"
+  },
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "data": {
+    "source": {
+      "mode": "sample",
+      "refresh": "none",
+      "freshnessLabel": "示例数据"
+    },
+    "fields": [
+      {
+        "id": "completed",
+        "label": "已读",
+        "type": "integer",
+        "nullable": false,
+        "unit": "本"
+      },
+      {
+        "id": "target",
+        "label": "目标",
+        "type": "integer",
+        "nullable": false,
+        "unit": "本"
+      }
+    ],
+    "derived": [],
+    "sample": {
+      "completed": 3,
+      "target": 5
+    },
+    "assets": []
+  },
+  "information": [
+    {
+      "id": "main_metric",
+      "kind": "metric",
+      "fieldIds": [
+        "completed"
+      ],
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "label": "已读本数"
+    },
+    {
+      "id": "goal_progress",
+      "kind": "progress",
+      "fieldIds": [
+        "completed",
+        "target"
+      ],
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "label": "目标进度"
+    }
+  ],
+  "style": {
+    "theme": "warm_light",
+    "density": "comfortable",
+    "accent": "#AD4E25"
+  },
+  "actions": [],
+  "assumptions": [
+    {
+      "id": "sample_data",
+      "text": "使用明确标注的示例数据",
+      "basis": "user_explicit",
+      "requiresConfirmation": false
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "show_count",
+      "description": "所有尺寸突出已读本数",
+      "check": "field_present",
+      "targetId": "main_metric",
+      "required": true
+    },
+    {
+      "id": "show_goal",
+      "description": "所有尺寸显示目标进度",
+      "check": "field_present",
+      "targetId": "goal_progress",
+      "required": true
+    }
+  ]
+}

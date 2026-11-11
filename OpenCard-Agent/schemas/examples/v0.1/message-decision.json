@@ -1,0 +1,30 @@
+{
+  "protocolVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "correlationId": "corr_layout_1",
+  "createdAt": "2026-11-11T04:00:01Z",
+  "stage": "layout",
+  "attempt": 1,
+  "inputRevision": 1,
+  "messageId": "message_decision",
+  "causationId": "message_result",
+  "idempotencyKey": "fixture:message-decision",
+  "sender": "orchestrator",
+  "recipient": "layout_agent",
+  "kind": "decision",
+  "payload": {
+    "decision": "reject",
+    "outputRefs": [
+      {
+        "artifactId": "layout-spec",
+        "kind": "layout_spec",
+        "revision": 1,
+        "path": "layout-spec.json",
+        "sha256": "d4645c2be73e07093838448693d5dd8a801011e8d67c950c4d6a247880557d1c",
+        "schemaVersion": "0.1.0"
+      }
+    ],
+    "reason": "本样例未执行实际语义和能力适配验收，不能登记真实 accepted 产物"
+  }
+}

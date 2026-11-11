@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/change-request.schema.json",
+  "title": "change-request",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "changeId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "cardId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "baseArtifactRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "target": {
+      "enum": [
+        "card_spec",
+        "layout_spec"
+      ]
+    },
+    "userInstructionRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "value": {}
+            },
+            "required": [
+              "op",
+              "path",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "remove"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/"
+              }
+            },
+            "required": [
+              "op",
+              "path"
+            ]
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "preserveIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "changeId",
+    "cardId",
+    "baseArtifactRef",
+    "target",
+    "userInstructionRef",
+    "operations",
+    "preserveIds",
+    "reason"
+  ]
+}

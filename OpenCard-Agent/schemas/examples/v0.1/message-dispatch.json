@@ -1,0 +1,42 @@
+{
+  "protocolVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "correlationId": "corr_layout_1",
+  "createdAt": "2026-11-11T04:00:01Z",
+  "stage": "layout",
+  "attempt": 1,
+  "inputRevision": 1,
+  "messageId": "message_dispatch",
+  "causationId": null,
+  "idempotencyKey": "fixture:message-dispatch",
+  "sender": "orchestrator",
+  "recipient": "layout_agent",
+  "kind": "dispatch",
+  "payload": {
+    "inputs": [
+      {
+        "artifactId": "card-spec",
+        "kind": "card_spec",
+        "revision": 1,
+        "path": "card-spec.json",
+        "sha256": "59fc5598c81420fd5629de1606ab6265ff204122db75bb92f337ceba98f33895",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "capability-profile",
+        "kind": "capability_profile",
+        "revision": 1,
+        "path": "capability-profile.json",
+        "sha256": "5bc4fc7fcdfc0a31500c6143975f5a2d8628bc0fbea57eb23115a202ee546719",
+        "schemaVersion": "0.1.0"
+      }
+    ],
+    "expectedOutput": "layout_spec",
+    "constraints": {
+      "deadlineAt": "2026-11-11T04:01:31Z",
+      "maxOutputBytes": 262144,
+      "remainingRepairRounds": 3
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "OpenCard 基准服务卡片" },
+    { "name": "card_name", "value": "今日任务" },
+    { "name": "card_description", "value": "显示固定任务及截止时间的 2×2 服务卡片" }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "0.1.0",
+  "cardId": "reading_progress",
+  "revision": 1,
+  "sourceManifestRef": {
+    "artifactId": "source-manifest",
+    "kind": "source_manifest",
+    "revision": 1,
+    "path": "source-manifest.json",
+    "sha256": "824758835145172c958b252e37e261fe834caad558893edcc0fb8bb7223f042f",
+    "schemaVersion": "0.1.0"
+  },
+  "cardSpecRef": {
+    "artifactId": "card-spec",
+    "kind": "card_spec",
+    "revision": 1,
+    "path": "card-spec.json",
+    "sha256": "59fc5598c81420fd5629de1606ab6265ff204122db75bb92f337ceba98f33895",
+    "schemaVersion": "0.1.0"
+  },
+  "layoutSpecRef": {
+    "artifactId": "layout-spec",
+    "kind": "layout_spec",
+    "revision": 1,
+    "path": "layout-spec.json",
+    "sha256": "d4645c2be73e07093838448693d5dd8a801011e8d67c950c4d6a247880557d1c",
+    "schemaVersion": "0.1.0"
+  },
+  "capabilityProfileRef": {
+    "artifactId": "capability-profile",
+    "kind": "capability_profile",
+    "revision": 1,
+    "path": "capability-profile.json",
+    "sha256": "5bc4fc7fcdfc0a31500c6143975f5a2d8628bc0fbea57eb23115a202ee546719",
+    "schemaVersion": "0.1.0"
+  },
+  "overallStatus": "NOT_RUN",
+  "checks": [
+    {
+      "checkId": "build_gate",
+      "status": "NOT_RUN",
+      "executor": "tool",
+      "summary": "协议样例；读书卡尚未构建",
+      "evidenceRefs": [],
+      "issueIds": []
+    }
+  ],
+  "build": {
+    "runId": "build_not_started",
+    "status": "NOT_RUN",
+    "exitCode": null,
+    "commandId": "assemble_hap",
+    "outputRefs": []
+  },
+  "preview": {
+    "status": "NOT_RUN",
+    "mode": "none",
+    "renderer": "none",
+    "cases": []
+  },
+  "deviceRuntimeStatus": "NOT_RUN",
+  "issues": [],
+  "recommendation": "stop"
+}

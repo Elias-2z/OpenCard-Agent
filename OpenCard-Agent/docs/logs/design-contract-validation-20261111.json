@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "schemaCount": 11,
+  "positiveSchemaFixtures": 16,
+  "negativeFixtures": 7,
+  "artifactReferencesChecked": 27,
+  "positiveLayoutSemanticCheck": "PASS",
+  "validator": "Ajv 8.18.0 / Draft 2020-12",
+  "scope": "Contract validation only. No Agent, ArkTS build, preview or device execution."
+}

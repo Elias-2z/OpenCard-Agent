@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/repair-proposal.schema.json",
+  "title": "repair-proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "cardId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "validationReportRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "baseSourceManifestRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "repairRound": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "diagnoses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "issueId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "issueId",
+          "hypothesis",
+          "evidenceRefs"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "disposition": {
+      "enum": [
+        "repair",
+        "clarify",
+        "environment_blocked",
+        "stop"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "enum": [
+              "requirements_agent",
+              "layout_agent",
+              "code_agent",
+              "orchestrator"
+            ]
+          },
+          "artifactKind": {
+            "enum": [
+              "card_spec",
+              "layout_spec",
+              "code_change_set"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "issueIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "owner",
+          "artifactKind",
+          "paths",
+          "instruction",
+          "issueIds"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 16
+    },
+    "preserveRequirementIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      },
+      "minItems": 0,
+      "maxItems": 32
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "cardId",
+    "revision",
+    "validationReportRef",
+    "baseSourceManifestRef",
+    "repairRound",
+    "diagnoses",
+    "disposition",
+    "steps",
+    "preserveRequirementIds"
+  ]
+}

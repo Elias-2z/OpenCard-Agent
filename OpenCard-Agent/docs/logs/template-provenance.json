@@ -1,0 +1,32 @@
+{
+  "deveco_version": "6.1.0.860",
+  "gui_empty_ability_created": "/tmp/OpenCardBaselineTemplate-20261110",
+  "gui_widget_wizard_completed": false,
+  "comparison": "Read installed official templates; kept minimal UI, registration and lifecycle; build independently verified",
+  "files": [
+    {
+      "path": "/Applications/DevEco-Studio.app/Contents/plugins/openharmony/lib/templates/widget/common/stageMode/ets/FormAbility/form.ts.ftl",
+      "sha256": "7953310692ea372baafb1c6213629ac1792ad80a4e5cd4bbe43a4d7bdb59bdb3"
+    },
+    {
+      "path": "/Applications/DevEco-Studio.app/Contents/plugins/openharmony/lib/templates/widget/common/stageMode/ets/FormAbility/form_kit.ets.ftl",
+      "sha256": "6376a438e1022bcea31ba7f18706aa404edb2a61ca3f3bdbe4b8928851b7a0b5"
+    },
+    {
+      "path": "/Applications/DevEco-Studio.app/Contents/plugins/openharmony/lib/templates/widget/common/stageMode/ets/form_config.json.ftl",
+      "sha256": "5efcd60b1cb82910e4700895acc8bfc5fc4a75a3a1da63c19bfa927bdee85be3"
+    },
+    {
+      "path": "/Applications/DevEco-Studio.app/Contents/plugins/openharmony/lib/templates/widget/common/stageMode/formAbility.json5.ftl",
+      "sha256": "d318eddace7a604de05dfc9a814ce609d44e551121d86f3a99e92d4e36c82ced"
+    },
+    {
+      "path": "/Applications/DevEco-Studio.app/Contents/plugins/openharmony/lib/templates/widget/Hello World/code template/common/src/ets/widget/staticCard.ets.ftl",
+      "sha256": "5aee98144b5cd6d3b4ed7b91522777eff8f2988c6105789ffb329d25f55bdeaf"
+    },
+    {
+      "path": "/Applications/DevEco-Studio.app/Contents/plugins/openharmony/lib/templates/widget/Hello World/commands/stageCommand.xml.ftl",
+      "sha256": "aff663e512ab25db682f39e41b30d68561e7615f665f9dd78740b4d28be3b520"
+    }
+  ]
+}

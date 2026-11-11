@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opencard-agent"
+version = "0.1.0"
+description = "Contracts and offline validation for OpenHarmony service card generation"
+requires-python = ">=3.11,<3.13"
+dependencies = ["pydantic>=2.10,<3", "jsonschema>=4.23,<5", "referencing>=0.36,<1"]
+
+[project.scripts]
+opencard = "opencard.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1", "mypy>=1.15,<2", "types-jsonschema>=4.23"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opencard"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../schemas/v0.1" = "opencard/contracts/schemas"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["requires_sdk: requires OpenHarmony SDK", "requires_model: requires authorized model access", "requires_previewer: requires real Previewer"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/opencard"]

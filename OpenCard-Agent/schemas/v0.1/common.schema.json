@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/common.schema.json",
+  "title": "common",
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "card_spec",
+            "layout_spec",
+            "code_change_set",
+            "repair_proposal",
+            "validation_report",
+            "capability_profile",
+            "source_manifest",
+            "raw_log",
+            "screenshot",
+            "hap",
+            "source_archive",
+            "user_input",
+            "change_request"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@/-]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schemaVersion": {
+          "const": "0.1.0"
+        }
+      },
+      "required": [
+        "artifactId",
+        "kind",
+        "revision",
+        "path",
+        "sha256",
+        "schemaVersion"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@/-]+$"
+    },
+    "utcTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "size": {
+      "enum": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "requirements",
+        "layout",
+        "codegen",
+        "validation",
+        "repair",
+        "delivery"
+      ]
+    },
+    "role": {
+      "enum": [
+        "orchestrator",
+        "requirements_agent",
+        "layout_agent",
+        "code_agent",
+        "repair_agent",
+        "validator",
+        "renderer",
+        "user"
+      ]
+    },
+    "checkStatus": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "time": "20261110-202613-294595",
+  "timezone": "Asia/Shanghai",
+  "status": "PASS",
+  "compiler_executed": true,
+  "project": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/examples/baseline-card",
+  "log": "build-20261110-202613-294595.log",
+  "sdk_components": {
+    "ets": {
+      "apiVersion": "20",
+      "displayName": "Ets",
+      "meta": {
+        "metaVersion": "3.0.0"
+      },
+      "path": "ets",
+      "releaseType": "Beta1",
+      "version": "6.0.0.47"
+    },
+    "js": {
+      "apiVersion": "20",
+      "displayName": "Js",
+      "meta": {
+        "metaVersion": "3.0.0"
+      },
+      "path": "js",
+      "releaseType": "Beta1",
+      "version": "6.0.0.47"
+    },
+    "toolchains": {
+      "apiVersion": "20",
+      "displayName": "Toolchains",
+      "meta": {
+        "metaVersion": "3.0.0"
+      },
+      "path": "toolchains",
+      "releaseType": "Beta1",
+      "version": "6.0.0.47"
+    }
+  },
+  "command": [
+    "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw",
+    "--mode",
+    "module",
+    "-p",
+    "product=default",
+    "-p",
+    "module=entry@default",
+    "-p",
+    "buildMode=debug",
+    "assembleHap"
+  ],
+  "exit_code": 0,
+  "artifacts": [
+    "examples/baseline-card/entry/build/default/outputs/default/entry-default-unsigned.hap"
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "0.1.0",
+  "manifestId": "baseline_source",
+  "cardId": "reading_progress",
+  "revision": 1,
+  "templateId": "baseline_card",
+  "templateRevision": 1,
+  "files": [
+    {
+      "path": "AppScope/app.json5",
+      "sha256": "6cb2250bf90d080e7098707de4e6cc20dbc2d69dd1bd5cb56b7a3eea615bbcd8",
+      "bytes": 207,
+      "owner": "template"
+    },
+    {
+      "path": "AppScope/resources/base/element/string.json",
+      "sha256": "df7531bebc86f280302f88515c0a325f462974e03d81a8663d06e23a150f72a1",
+      "bytes": 70,
+      "owner": "template"
+    },
+    {
+      "path": "AppScope/resources/base/media/app_icon.svg",
+      "sha256": "d41e257d1e7164176a2d669aee5193e2e3c7f3d1b75e1a9ec30e0401ee6f6ec4",
+      "bytes": 311,
+      "owner": "template"
+    },
+    {
+      "path": "build-profile.json5",
+      "sha256": "fe8e65f30688fc5159e183c7d67d2d74a49560cf8aa79691893b43b946ffbd7b",
+      "bytes": 504,
+      "owner": "template"
+    },
+    {
+      "path": "entry/build-profile.json5",
+      "sha256": "e2348e96de5503e32bb861e27e862855fa5338cd54e9afd4b4ee4a7ddb2ee455",
+      "bytes": 96,
+      "owner": "template"
+    },
+    {
+      "path": "entry/hvigorfile.ts",
+      "sha256": "96b0c1c4c9492360b6d72fd457625aafe460c9a616f74a159c3f5da524d1d3ba",
+      "bytes": 108,
+      "owner": "template"
+    },
+    {
+      "path": "entry/oh-package.json5",
+      "sha256": "f7a1bc2f4b79ae4131588729f49cfb96c45ec37beb90869c9ed1dd361134f82d",
+      "bytes": 131,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "sha256": "b7a277c2c7de1df35e7181d491e243989d3894ecaa01b652770b954f8e74ff8e",
+      "bytes": 375,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/ets/entryformability/EntryFormAbility.ets",
+      "sha256": "82ad3698c442aef75e051ef44755534ba9fb853d9cc0c8126de92ecf7489a78f",
+      "bytes": 594,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/ets/pages/Index.ets",
+      "sha256": "d041849da4c45f943f98fec86101df3b22a03f4a963871161cc496813ea5efee",
+      "bytes": 370,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/ets/widget/pages/WidgetCard.ets",
+      "sha256": "dc47f2c66601132da41e5f71e78aa3bf57e40905fb8e692c1fa594477de4d285",
+      "bytes": 687,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/module.json5",
+      "sha256": "d6b3d85f1751aea661822d2edcafae3a076bc9b0a00da86f00a7192a060413f8",
+      "bytes": 1223,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/resources/base/element/color.json",
+      "sha256": "b95ae0cfaf8604072051672b74a0933c9716a44c0fece268244801a10d059830",
+      "bytes": 242,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/resources/base/element/string.json",
+      "sha256": "d460fa351de2a87ed540131f72571dbbb9144ad7dc7e6450341047c6d696aca3",
+      "bytes": 249,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/resources/base/profile/form_config.json",
+      "sha256": "29aa865b426b146664d3fa30c2828a6510b35f03842b57e20c857f4b7b71a865",
+      "bytes": 378,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/resources/base/profile/main_pages.json",
+      "sha256": "5308f930c5518fda4f244086266274cf6e1f09c8a3c1200830cfef22bbd7ae74",
+      "bytes": 29,
+      "owner": "template"
+    },
+    {
+      "path": "entry/src/main/resources/dark/element/color.json",
+      "sha256": "dbbc1695aacffd76c5c229130350787400d5c3ff5937da454ab258c274964e43",
+      "bytes": 242,
+      "owner": "template"
+    },
+    {
+      "path": "hvigor/hvigor-config.json5",
+      "sha256": "2f5ba4ac230930e51b09c179d88a51789014226fb624fdd895b9864d3302fd22",
+      "bytes": 190,
+      "owner": "template"
+    },
+    {
+      "path": "hvigorfile.ts",
+      "sha256": "561d3af07f6c82dbb7bb20bc1b6f719d0d83d0ca6b0131657b8fab55e255b7b4",
+      "bytes": 108,
+      "owner": "template"
+    },
+    {
+      "path": "local.properties.example",
+      "sha256": "8c61791f3d12a15a96945200b81724568ef5053557b65db6a34e62ce0303fa59",
+      "bytes": 186,
+      "owner": "template"
+    },
+    {
+      "path": "oh-package.json5",
+      "sha256": "9b1a9f6d57764e0de09dd5a87979f0c7a3c226cb0de85a2be747a1304d4691ac",
+      "bytes": 203,
+      "owner": "template"
+    }
+  ]
+}

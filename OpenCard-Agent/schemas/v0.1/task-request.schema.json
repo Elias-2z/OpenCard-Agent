@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/task-request.schema.json",
+  "title": "task-request",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "taskId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "cardId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "inputRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "mode": {
+      "enum": [
+        "generate",
+        "modify"
+      ]
+    },
+    "userInputRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "baseCardSpecRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "capabilityProfileRef": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+    },
+    "deliveryLevel": {
+      "enum": [
+        "source_build",
+        "preview_verified",
+        "runtime_verified"
+      ]
+    },
+    "capabilityMode": {
+      "enum": [
+        "verified_only",
+        "development"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxModelCalls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "maxRepairRounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "maxActiveSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "maxModelCalls",
+        "maxRepairRounds",
+        "maxActiveSeconds"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "requestId",
+    "cardId",
+    "inputRevision",
+    "createdAt",
+    "mode",
+    "userInputRef",
+    "capabilityProfileRef",
+    "deliveryLevel",
+    "capabilityMode",
+    "budget"
+  ]
+}

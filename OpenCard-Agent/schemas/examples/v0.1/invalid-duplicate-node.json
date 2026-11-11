@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "0.1.0",
+  "cardId": "reading_progress",
+  "revision": 1,
+  "cardSpecRef": {
+    "artifactId": "card-spec",
+    "kind": "card_spec",
+    "revision": 1,
+    "path": "card-spec.json",
+    "sha256": "59fc5598c81420fd5629de1606ab6265ff204122db75bb92f337ceba98f33895",
+    "schemaVersion": "0.1.0"
+  },
+  "theme": "warm_light",
+  "variants": [
+    {
+      "size": "2x2",
+      "padding": "md",
+      "root": {
+        "id": "root_2_2",
+        "type": "column",
+        "gap": "md",
+        "children": [
+          {
+            "id": "title_2_2",
+            "type": "text",
+            "value": {
+              "literal": "本月阅读"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "metric_2_2",
+            "type": "metric",
+            "informationId": "main_metric",
+            "field": "completed",
+            "label": "已读",
+            "unit": "本",
+            "style": {
+              "role": "hero"
+            }
+          },
+          {
+            "id": "progress_2_2",
+            "type": "progress",
+            "informationId": "goal_progress",
+            "valueField": "completed",
+            "maxField": "target",
+            "showLabel": true
+          }
+        ]
+      },
+      "omittedInformation": [],
+      "emptyState": "暂无阅读记录"
+    },
+    {
+      "size": "2x4",
+      "padding": "md",
+      "root": {
+        "id": "root_2_2",
+        "type": "row",
+        "gap": "md",
+        "children": [
+          {
+            "id": "title_2_4",
+            "type": "text",
+            "value": {
+              "literal": "本月阅读"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "metric_2_4",
+            "type": "metric",
+            "informationId": "main_metric",
+            "field": "completed",
+            "label": "已读",
+            "unit": "本",
+            "style": {
+              "role": "hero"
+            }
+          },
+          {
+            "id": "progress_2_4",
+            "type": "progress",
+            "informationId": "goal_progress",
+            "valueField": "completed",
+            "maxField": "target",
+            "showLabel": true
+          }
+        ]
+      },
+      "omittedInformation": [],
+      "emptyState": "暂无阅读记录"
+    },
+    {
+      "size": "4x4",
+      "padding": "md",
+      "root": {
+        "id": "root_4_4",
+        "type": "column",
+        "gap": "md",
+        "children": [
+          {
+            "id": "title_4_4",
+            "type": "text",
+            "value": {
+              "literal": "本月阅读"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "metric_4_4",
+            "type": "metric",
+            "informationId": "main_metric",
+            "field": "completed",
+            "label": "已读",
+            "unit": "本",
+            "style": {
+              "role": "hero"
+            }
+          },
+          {
+            "id": "progress_4_4",
+            "type": "progress",
+            "informationId": "goal_progress",
+            "valueField": "completed",
+            "maxField": "target",
+            "showLabel": true
+          }
+        ]
+      },
+      "omittedInformation": [],
+      "emptyState": "暂无阅读记录"
+    }
+  ],
+  "rationale": [
+    {
+      "informationId": "main_metric",
+      "decision": "用大数字突出已读本数"
+    },
+    {
+      "informationId": "goal_progress",
+      "decision": "显示当前值和目标；大尺寸保持克制，不虚构更多阅读记录"
+    }
+  ]
+}

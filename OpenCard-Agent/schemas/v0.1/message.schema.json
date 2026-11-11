@@ -1,0 +1,876 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/message.schema.json",
+  "title": "message",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "0.1.0"
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "causationId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sender": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "recipient": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "requirements",
+            "layout",
+            "codegen",
+            "validation",
+            "repair",
+            "delivery"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "inputRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "const": "dispatch"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+              },
+              "minItems": 1,
+              "maxItems": 16
+            },
+            "expectedOutput": {
+              "enum": [
+                "card_spec",
+                "layout_spec",
+                "code_change_set",
+                "repair_proposal",
+                "validation_report"
+              ]
+            },
+            "constraints": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "deadlineAt": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+                },
+                "maxOutputBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2097152
+                },
+                "remainingRepairRounds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "deadlineAt",
+                "maxOutputBytes",
+                "remainingRepairRounds"
+              ]
+            }
+          },
+          "required": [
+            "inputs",
+            "expectedOutput",
+            "constraints"
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "messageId",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "causationId",
+        "idempotencyKey",
+        "createdAt",
+        "sender",
+        "recipient",
+        "stage",
+        "attempt",
+        "inputRevision",
+        "kind",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "0.1.0"
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "causationId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sender": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "recipient": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "requirements",
+            "layout",
+            "codegen",
+            "validation",
+            "repair",
+            "delivery"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "inputRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "const": "result"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "outputs",
+            "summary"
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "messageId",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "causationId",
+        "idempotencyKey",
+        "createdAt",
+        "sender",
+        "recipient",
+        "stage",
+        "attempt",
+        "inputRevision",
+        "kind",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "0.1.0"
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "causationId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sender": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "recipient": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "requirements",
+            "layout",
+            "codegen",
+            "validation",
+            "repair",
+            "delivery"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "inputRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "const": "clarification"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "questionId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "blocking": {
+                    "type": "boolean"
+                  },
+                  "choices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ]
+                    },
+                    "minItems": 0,
+                    "maxItems": 8
+                  }
+                },
+                "required": [
+                  "questionId",
+                  "reason",
+                  "question",
+                  "blocking",
+                  "choices"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "questions"
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "messageId",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "causationId",
+        "idempotencyKey",
+        "createdAt",
+        "sender",
+        "recipient",
+        "stage",
+        "attempt",
+        "inputRevision",
+        "kind",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "0.1.0"
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "causationId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sender": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "recipient": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "requirements",
+            "layout",
+            "codegen",
+            "validation",
+            "repair",
+            "delivery"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "inputRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "const": "error"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "evidenceRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+              },
+              "minItems": 0,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "retryable",
+            "evidenceRefs"
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "messageId",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "causationId",
+        "idempotencyKey",
+        "createdAt",
+        "sender",
+        "recipient",
+        "stage",
+        "attempt",
+        "inputRevision",
+        "kind",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "0.1.0"
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "causationId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sender": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "recipient": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "requirements",
+            "layout",
+            "codegen",
+            "validation",
+            "repair",
+            "delivery"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "inputRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "const": "decision"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "enum": [
+                "accept",
+                "reject",
+                "supersede"
+              ]
+            },
+            "outputRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+              },
+              "minItems": 0,
+              "maxItems": 8
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "decision",
+            "outputRefs",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "messageId",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "causationId",
+        "idempotencyKey",
+        "createdAt",
+        "sender",
+        "recipient",
+        "stage",
+        "attempt",
+        "inputRevision",
+        "kind",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "const": "0.1.0"
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "causationId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sender": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "recipient": {
+          "enum": [
+            "orchestrator",
+            "requirements_agent",
+            "layout_agent",
+            "code_agent",
+            "repair_agent",
+            "validator",
+            "renderer",
+            "user"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "requirements",
+            "layout",
+            "codegen",
+            "validation",
+            "repair",
+            "delivery"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "inputRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "const": "cancel"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "messageId",
+        "taskId",
+        "requestId",
+        "correlationId",
+        "causationId",
+        "idempotencyKey",
+        "createdAt",
+        "sender",
+        "recipient",
+        "stage",
+        "attempt",
+        "inputRevision",
+        "kind",
+        "payload"
+      ]
+    }
+  ]
+}

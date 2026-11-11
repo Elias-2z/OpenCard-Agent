@@ -1,0 +1,36 @@
+{
+  "protocolVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "correlationId": "corr_requirements_1",
+  "createdAt": "2026-11-11T04:00:01Z",
+  "stage": "requirements",
+  "attempt": 1,
+  "inputRevision": 1,
+  "messageId": "message_clarification",
+  "causationId": null,
+  "idempotencyKey": "fixture:message-clarification",
+  "sender": "requirements_agent",
+  "recipient": "orchestrator",
+  "kind": "clarification",
+  "payload": {
+    "questions": [
+      {
+        "questionId": "data_source",
+        "reason": "连接器尚未实现",
+        "question": "当前使用示例数据，还是先提供数据快照？",
+        "blocking": true,
+        "choices": [
+          {
+            "id": "sample",
+            "label": "示例数据"
+          },
+          {
+            "id": "inline",
+            "label": "数据快照"
+          }
+        ]
+      }
+    ]
+  }
+}

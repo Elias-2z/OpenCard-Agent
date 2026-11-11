@@ -1,0 +1,29 @@
+{
+  "protocolVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "correlationId": "corr_layout_1",
+  "createdAt": "2026-11-11T04:00:01Z",
+  "stage": "layout",
+  "attempt": 1,
+  "inputRevision": 1,
+  "messageId": "message_result",
+  "causationId": "message_dispatch",
+  "idempotencyKey": "fixture:message-result",
+  "sender": "layout_agent",
+  "recipient": "orchestrator",
+  "kind": "result",
+  "payload": {
+    "outputs": [
+      {
+        "artifactId": "layout-spec",
+        "kind": "layout_spec",
+        "revision": 1,
+        "path": "layout-spec.json",
+        "sha256": "d4645c2be73e07093838448693d5dd8a801011e8d67c950c4d6a247880557d1c",
+        "schemaVersion": "0.1.0"
+      }
+    ],
+    "summary": "拟议读书布局，仅协议示例，尚未进入真实任务"
+  }
+}

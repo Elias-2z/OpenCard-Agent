@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "0.1.0",
+  "cardId": "reading_progress",
+  "revision": 1,
+  "cardSpecRef": {
+    "artifactId": "card-spec",
+    "kind": "card_spec",
+    "revision": 1,
+    "path": "card-spec.json",
+    "sha256": "59fc5598c81420fd5629de1606ab6265ff204122db75bb92f337ceba98f33895",
+    "schemaVersion": "0.1.0"
+  },
+  "layoutSpecRef": {
+    "artifactId": "layout-spec",
+    "kind": "layout_spec",
+    "revision": 1,
+    "path": "layout-spec.json",
+    "sha256": "d4645c2be73e07093838448693d5dd8a801011e8d67c950c4d6a247880557d1c",
+    "schemaVersion": "0.1.0"
+  },
+  "baseSourceManifestRef": {
+    "artifactId": "source-manifest",
+    "kind": "source_manifest",
+    "revision": 1,
+    "path": "source-manifest.json",
+    "sha256": "824758835145172c958b252e37e261fe834caad558893edcc0fb8bb7223f042f",
+    "schemaVersion": "0.1.0"
+  },
+  "changes": [
+    {
+      "operation": "update",
+      "path": "entry/src/main/ets/widget/pages/WidgetCard.ets",
+      "baseSha256": "dc47f2c66601132da41e5f71e78aa3bf57e40905fb8e692c1fa594477de4d285",
+      "content": "@Entry\n@Component\nstruct WidgetCard {\n  build() {\n    Column({ space: 10 }) {\n      Text('本月阅读')\n        .fontSize(18)\n        .fontWeight(FontWeight.Bold)\n        .fontColor($r('app.color.card_title'))\n        .width('100%')\n      Text('已读 3 本')\n        .fontSize(15)\n        .fontColor($r('app.color.card_title'))\n        .width('100%')\n      Text('目标 5 本')\n        .fontSize(13)\n        .fontColor($r('app.color.card_secondary'))\n        .width('100%')\n    }\n    .alignItems(HorizontalAlign.Start)\n    .justifyContent(FlexAlign.Center)\n    .padding(16)\n    .width('100%')\n    .height('100%')\n    .backgroundColor($r('app.color.card_background'))\n  }\n}\n",
+      "reason": "演示完整文件替换协议；仅文本变更，不代表已满足读书布局规范"
+    }
+  ],
+  "requirementCoverage": [
+    {
+      "requirementId": "show_count",
+      "paths": [
+        "entry/src/main/ets/widget/pages/WidgetCard.ets"
+      ]
+    }
+  ],
+  "notes": [
+    "仅结构合法的文件变更样例，刻意没有实现进度条与三尺寸；未来语义/需求门禁必须拒绝完整交付。未应用到基准工程。"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "0.1.0",
+  "changeId": "change_accent",
+  "cardId": "reading_progress",
+  "baseArtifactRef": {
+    "artifactId": "card-spec",
+    "kind": "card_spec",
+    "revision": 1,
+    "path": "card-spec.json",
+    "sha256": "59fc5598c81420fd5629de1606ab6265ff204122db75bb92f337ceba98f33895",
+    "schemaVersion": "0.1.0"
+  },
+  "target": "card_spec",
+  "userInstructionRef": {
+    "artifactId": "user-modification",
+    "kind": "user_input",
+    "revision": 1,
+    "path": "user-modification.json",
+    "sha256": "7bbe33ea6214b4b893d283370ad7a550b53977fe1e5e748777a91d0945aceca3",
+    "schemaVersion": "0.1.0"
+  },
+  "operations": [
+    {
+      "op": "replace",
+      "path": "/style/accent",
+      "value": "#2563EB"
+    }
+  ],
+  "preserveIds": [
+    "main_metric",
+    "goal_progress"
+  ],
+  "reason": "只修改强调色"
+}

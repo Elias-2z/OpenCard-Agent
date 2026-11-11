@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "0.1.0",
+  "taskId": "task_reading",
+  "requestId": "request_reading_1",
+  "correlationId": "corr_codegen_1",
+  "createdAt": "2026-11-11T04:00:01Z",
+  "stage": "codegen",
+  "attempt": 1,
+  "inputRevision": 1,
+  "messageId": "message_cancel",
+  "causationId": null,
+  "idempotencyKey": "fixture:message-cancel",
+  "sender": "orchestrator",
+  "recipient": "code_agent",
+  "kind": "cancel",
+  "payload": {
+    "reason": "示例：用户取消请求"
+  }
+}

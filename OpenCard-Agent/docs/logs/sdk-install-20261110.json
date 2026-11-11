@@ -1,0 +1,31 @@
+{
+  "installed_at": "2026-11-10T18:16:59.122924+08:00",
+  "sdk_root": "/Users/2zelias/Library/OpenHarmony/Sdk",
+  "archive": "/Users/2zelias/Documents/Codex/2026-11-10/wo/work/openharmony-mac-arm64-sdk.tar.gz",
+  "sha256": "d4b0c942cbc8dfc7f28f49c0f33648f332d43c3a51399f2463655c2ef1f2c659",
+  "official_checksum_url": "https://repo.huaweicloud.com/openharmony/os/6.0-Release/L2-SDK-MAC-M1-PUBLIC.tar.gz.sha256",
+  "components": [
+    {
+      "member": "sdk/packages/ohos-sdk/darwin/ets-darwin-arm64-6.0.0.47-Beta1.zip",
+      "expanded_bytes": 296841362
+    },
+    {
+      "member": "sdk/packages/ohos-sdk/darwin/js-darwin-arm64-6.0.0.47-Beta1.zip",
+      "expanded_bytes": 202480824
+    },
+    {
+      "member": "sdk/packages/ohos-sdk/darwin/toolchains-darwin-arm64-6.0.0.47-Beta1.zip",
+      "expanded_bytes": 79328202
+    },
+    {
+      "member": "sdk/packages/ohos-sdk/darwin/native-darwin-arm64-6.0.0.47-Beta1.zip",
+      "expanded_bytes": 2966351410,
+      "reason": "Required by actual Hvigor SDK validation on 2026-11-10"
+    },
+    {
+      "member": "sdk/packages/ohos-sdk/darwin/previewer-darwin-arm64-6.0.0.47-Beta1.zip",
+      "expanded_bytes": 541214579,
+      "reason": "Required by actual Hvigor SDK validation on 2026-11-10"
+    }
+  ]
+}
