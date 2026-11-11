@@ -5,12 +5,20 @@ from typing import Protocol
 from .base import ArtifactRef
 from .internal import (
     ArtifactDraft,
+    BuildObservation,
     Decision,
     EventPage,
     EventRecord,
     NewEvent,
+    RunContext,
     RuntimeContext,
     StoredArtifact,
+    ToolchainConfig,
+    ToolchainProbe,
+    WorkspaceSnapshot,
+)
+from .internal import (
+    CancellationToken as CancellationToken,
 )
 
 
@@ -34,3 +42,11 @@ class EventStore(Protocol):
 
 class DecisionJournal(Protocol):
     def commit_decision(self, context: RuntimeContext, event: NewEvent) -> EventRecord: ...
+
+
+class BuildRunner(Protocol):
+    def probe(self, config: ToolchainConfig) -> ToolchainProbe: ...
+
+    async def build(
+        self, snapshot: WorkspaceSnapshot, config: ToolchainConfig, run: RunContext
+    ) -> BuildObservation: ...

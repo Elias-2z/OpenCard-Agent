@@ -20,7 +20,7 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 - 严格JSON入口拒绝重复键、NaN/Infinity、非法UTF-8、超过2MiB输入和超过64层嵌套。
 - 稳定UTF-8序列化，以及opencard命令行检查入口。
 - `check_layout_coverage`：尺寸集合、实际字段绑定、进度字段顺序、必需信息、容器假覆盖和省略规则。
-- 124项离线测试，Ruff与Mypy检查通过。
+- 148项测试，Ruff与Mypy检查通过。
 
 ## 公开入口与范围
 
@@ -32,7 +32,7 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 
 ## 后续开发
 
-已落地公共Issue/CheckResult、稳定诊断工厂，以及M03首批ArtifactDraft/StoredArtifact/RuntimeContext/PortError和ArtifactStore端口。FileArtifactStore已实现put_proposed/read_verified/set_decision，包含请求隔离、不可变文件、SQLite事务登记和哈希验证；EventStore的append_event/read_events及NewEvent/EventRecord/EventPage也已落地；执行、模型与编排端口仍待分批落地。RuntimeContext当前只含任务身份和任务根路径，取消/截止时间会在执行端口任务中设计。文件存储和事件追加现已实现，下一步推进受控源码快照、最小工程生成与真实构建链。
+已落地公共Issue/CheckResult、稳定诊断工厂，以及M03首批ArtifactDraft/StoredArtifact/RuntimeContext/PortError和ArtifactStore端口。FileArtifactStore已实现put_proposed/read_verified/set_decision，包含请求隔离、不可变文件、SQLite事务登记和哈希验证；EventStore的append_event/read_events及NewEvent/EventRecord/EventPage也已落地；BuildRunner已落地，模型与任务编排端口仍待实现。RuntimeContext保留任务身份和根路径；新增RunContext提供单次构建取消/截止时间。文件存储和事件追加现已实现，下一步推进受控源码快照、最小工程生成与真实构建链。
 
 已实现首版确定性工程生成（固定specs，2×2 Column/Text），尚无API服务、LLM调用或修复循环。本次测试不代表新卡片编译/预览通过。设计与分工见[开发指南](../docs/development/README.md)。
 
@@ -43,3 +43,5 @@ M03使用方式、状态规则、恢复边界及测试范围见[存储实现报�
 工作流决策使用`FileDecisionJournal.commit_decision`，在同一事务内更新产物状态并登记事件；普通append_event不再接受decision。重试和兼容边界见[原子决策说明](../docs/development/atomic-decision-report.md)。
 
 首条生成链已实际编译PASS，见[生成与构建报告](../docs/development/generator-report.md)。新生成卡片尚未预览或运行在设备上。
+
+已提供一条命令生成并实际编译：`python -m opencard.bootstrap`；独立构建入口为`python -m opencard.execution.cli`。参数、真实PASS证据和限制见[构建器报告](../docs/development/build-runner-report.md)。无需依赖大模型即可复现完整静态生成/编译流程。

@@ -14,7 +14,7 @@
 
 ## 首批后端代码
 
-已开始契约与局部布局校验开发，124项离线测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+已开始契约与局部布局校验开发，148项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
 
 ## 当前实现
 
@@ -87,3 +87,7 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 ## 第一份自动生成工程
 
 固定结构化输入现可生成完整2×2服务卡片工程：[generated-study-card](examples/generated-study-card/)，显示“本周学习 / 完成数据库实验 / 周五20:00”。已使用OpenHarmony API20工具链真实编译PASS，新卡片尚未预览。生成命令、源码快照及证据见[生成报告](docs/development/generator-report.md)。
+
+## 组合生成与构建入口
+
+`opencard.bootstrap`已将固定specs生成、快照和隔离构建接通并真实执行PASS；工具缺失、编译错误等明确区分。使用方式见[构建器报告](docs/development/build-runner-report.md)。尚未接入LLM/API或预览器。

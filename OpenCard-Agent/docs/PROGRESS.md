@@ -46,3 +46,7 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## 首份生成卡片与真实构建
 
 M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整工程。本周学习样例在examples/generated-study-card，实际构建PASS（155554），HAP与源码manifest证据在docs/logs。124项测试、Ruff、Mypy通过。尚无自然语言/LLM接线，新卡片预览/设备运行NOT_RUN。详见docs/development/generator-report.md。
+
+## M05与组合入口
+
+新增HvigorBuildRunner、LocalProcessRunner、BuildRunner端口与单次运行类型，提供opencard.execution.cli和opencard.bootstrap。组合入口已真实执行PASS；148项测试、Ruff、Mypy通过。构建始终使用新副本、固定argv/no-daemon，报告保留tool/test来源和源/日志/HAP哈希。LLM/API/预览仍未接线。
