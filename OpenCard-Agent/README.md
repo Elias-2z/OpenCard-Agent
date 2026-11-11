@@ -6,7 +6,7 @@
 
 ## 规范设计（2026-11-11）
 
-已完成 [多 Agent 与卡片协议设计 v0.1.0](docs/design/README.md)：数据语义、布局规范、消息与版本协议、生成边界、验证修复、实施验收，以及 [11 份 JSON Schema 与示例](schemas/README.md)。这是后续开发指导，后端已开始实现，前端与运行时Agent尚未实现。规范校验结果见 [设计验证报告](docs/design/validation-report.md)。
+已完成 [多 Agent 与卡片协议设计 v0.1.0](docs/design/README.md)：数据语义、布局规范、消息与版本协议、生成边界、验证修复、实施验收，以及 [11 份 JSON Schema 与示例](schemas/README.md)。这是后续开发指导，后端已开始实现，需求/布局角色已开始实现，前端尚未实现。规范校验结果见 [设计验证报告](docs/design/validation-report.md)。
 
 ## 模块化开发与多人协作
 
@@ -14,11 +14,11 @@
 
 ## 首批后端代码
 
-已开始契约与局部布局校验开发，148项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+已开始契约与局部布局校验开发，176项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
 
 ## 当前实现
 
-卡片显示“今日任务”“完成软件工程作业”“明天 18:00”，使用 Column/Text 原生布局、固定文案与基础颜色资源。包含 FormExtensionAbility、module 注册、form_config、ArkTS 卡片 UI、应用入口、资源和构建配置。只支持 2×2 静态卡片，不接 API。backend已有契约、存储与首版生成器，schemas已有正式协议；尚未实现Agent或网页。
+卡片显示“今日任务”“完成软件工程作业”“明天 18:00”，使用 Column/Text 原生布局、固定文案与基础颜色资源。包含 FormExtensionAbility、module 注册、form_config、ArkTS 卡片 UI、应用入口、资源和构建配置。只支持 2×2 静态卡片，不接 API。backend已有契约、存储与首版生成器，schemas已有正式协议；已实现需求/布局角色，尚无网页。
 
 ```text
 OpenCard-Agent/
@@ -91,3 +91,7 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 ## 组合生成与构建入口
 
 `opencard.bootstrap`已将固定specs生成、快照和隔离构建接通并真实执行PASS；工具缺失、编译错误等明确区分。使用方式见[构建器报告](docs/development/build-runner-report.md)。尚未接入LLM/API或预览器。
+
+## DeepSeek 接入
+
+DeepSeek适配器、需求/布局两个角色和自然语言组合入口已实现，保留本地校验、调用上限和可选真实编译。当前缺少本机密钥，真实API尚未验证；离线模拟链已通过。运行方式见[DeepSeek接入报告](docs/development/deepseek-report.md)。

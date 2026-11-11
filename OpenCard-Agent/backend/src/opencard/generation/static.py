@@ -74,11 +74,10 @@ def verify_snapshot(snapshot: WorkspaceSnapshot) -> None:
             raise PortError("SOURCE_HASH_MISMATCH", "Snapshot source changed")
 
 
-def _validate(card: CardSpec, layout: LayoutSpec) -> None:
-    if card.card_id != layout.card_id or card.style.theme != layout.theme:
-        raise PortError("SPEC_MISMATCH", "Card identity/theme differs from layout")
-    if card.sizes != ["2x2"] or [v.size for v in layout.variants] != ["2x2"]:
-        raise PortError("UNSUPPORTED_CAPABILITY", "Emitter currently supports only 2x2")
+def validate_static_card(card: CardSpec) -> None:
+    """Implemented emitter subset, not a full natural-language requirements validator."""
+    if card.sizes != ["2x2"]:
+        raise PortError("UNSUPPORTED_CAPABILITY", "Only 2x2 is implemented")
     if (
         card.actions
         or card.data.derived
@@ -103,6 +102,14 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
             raise PortError("DUPLICATE_ID", "Duplicate specification ID")
     if any(i.kind != "text" or not set(i.required_in) <= {"2x2"} for i in card.information):
         raise PortError("UNSUPPORTED_CAPABILITY", "Only text information is supported")
+
+
+def _validate(card: CardSpec, layout: LayoutSpec) -> None:
+    validate_static_card(card)
+    if card.card_id != layout.card_id or card.style.theme != layout.theme:
+        raise PortError("SPEC_MISMATCH", "Card identity/theme differs from layout")
+    if [v.size for v in layout.variants] != ["2x2"]:
+        raise PortError("UNSUPPORTED_CAPABILITY", "Only 2x2 is implemented")
     if check_layout_coverage(layout, card):
         raise PortError("INVALID_LAYOUT", "Layout does not satisfy information coverage")
     nodes: set[str] = set()

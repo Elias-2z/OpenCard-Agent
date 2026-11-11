@@ -20,6 +20,7 @@ from .internal import (
 from .internal import (
     CancellationToken as CancellationToken,
 )
+from .model import ModelClient as ModelClient
 
 
 class ArtifactStore(Protocol):

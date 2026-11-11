@@ -50,3 +50,7 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 ## M05与组合入口
 
 新增HvigorBuildRunner、LocalProcessRunner、BuildRunner端口与单次运行类型，提供opencard.execution.cli和opencard.bootstrap。组合入口已真实执行PASS；148项测试、Ruff、Mypy通过。构建始终使用新副本、固定argv/no-daemon，报告保留tool/test来源和源/日志/HAP哈希。LLM/API/预览仍未接线。
+
+## M06 DeepSeek与两角色组合
+
+新增HTTPX适配器、公共ModelClient/ModelRequest/ModelResponse、需求/布局角色、opencard.model_flow，接入已验证的确定性生成和可选构建。176项测试、Ruff、Mypy及wheel资源检查通过。真实API检查BLOCKED/MISSING_API_KEY，无HTTP调用或模型费用；用户需在运行CLI的同一终端配置密钥。完整M07编排/自动修复/预览仍待实现。
