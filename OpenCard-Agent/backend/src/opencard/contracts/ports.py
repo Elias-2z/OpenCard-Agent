@@ -3,7 +3,15 @@
 from typing import Protocol
 
 from .base import ArtifactRef
-from .internal import ArtifactDraft, Decision, RuntimeContext, StoredArtifact
+from .internal import (
+    ArtifactDraft,
+    Decision,
+    EventPage,
+    EventRecord,
+    NewEvent,
+    RuntimeContext,
+    StoredArtifact,
+)
 
 
 class ArtifactStore(Protocol):
@@ -14,3 +22,11 @@ class ArtifactStore(Protocol):
     def set_decision(
         self, context: RuntimeContext, ref: ArtifactRef, decision: Decision
     ) -> StoredArtifact: ...
+
+
+class EventStore(Protocol):
+    def append_event(self, context: RuntimeContext, event: NewEvent) -> EventRecord: ...
+
+    def read_events(
+        self, context: RuntimeContext, after_sequence: int, limit: int
+    ) -> EventPage: ...

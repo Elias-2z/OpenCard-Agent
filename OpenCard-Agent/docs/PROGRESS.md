@@ -34,3 +34,7 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## M03首批文件存储
 
 已实现FileArtifactStore前三个端口：不可变payload、SQLite本地事务索引、逐版本hash核验与接受状态。后端74项测试、Ruff、Mypy通过。事件追加/恢复和源码快照尚未实现，存储也未接入真实构建。详见docs/development/artifact-storage-report.md。
+
+## M03事件日志
+
+新增FileEventStore、NewEvent/EventRecord/EventPage和EventStore端口：顺序追加、幂等键、游标分页、JSONL单行镜像和半行备份恢复。94项测试、Ruff、Mypy通过。SQLite为权威事件源，JSONL可重建；尚无接受决策/事件统一事务或编排重放。见docs/development/event-storage-report.md。

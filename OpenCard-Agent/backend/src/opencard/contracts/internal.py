@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 from .base import ArtifactKind, ArtifactRef, Contract, Issue, Status
+from .messages import Message
 
 Decision = Literal["accept", "reject", "supersede"]
 ArtifactState = Literal["proposed", "accepted", "rejected", "superseded"]
@@ -67,3 +68,24 @@ def make_issue(
         evidence_refs=[],
         fingerprint=fingerprint,
     )
+
+
+# Event payloads retain the existing message envelope; storage owns sequence/time.
+
+EventType = Literal["dispatch", "result", "clarification", "error", "decision", "cancel"]
+
+
+class NewEvent(Contract):
+    event_type: EventType
+    message: Message
+
+
+class EventRecord(NewEvent):
+    sequence: int
+    recorded_at: str
+
+
+class EventPage(Contract):
+    items: list[EventRecord]
+    next_cursor: int
+    has_more: bool

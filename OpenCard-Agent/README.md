@@ -14,7 +14,7 @@
 
 ## 首批后端代码
 
-已开始契约与局部布局校验开发，74项离线测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+已开始契约与局部布局校验开发，94项离线测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
 
 ## 当前实现
 
