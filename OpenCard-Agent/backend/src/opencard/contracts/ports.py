@@ -21,6 +21,7 @@ from .internal import (
     CancellationToken as CancellationToken,
 )
 from .model import ModelClient as ModelClient
+from .tasks import TaskService as TaskService
 
 
 class ArtifactStore(Protocol):

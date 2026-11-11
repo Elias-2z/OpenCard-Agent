@@ -1,0 +1,384 @@
+"""Durable submit/claim/status/cancel, with no automatic replay of paid work.
+
+The SQLite history here records task views, not Agent message envelopes or M03
+artifact acceptance. A process-wide OS lock permits one worker per task root.
+"""
+
+import asyncio
+import fcntl
+import hashlib
+import json
+import re
+import sqlite3
+from collections.abc import Callable, Iterator
+from contextlib import closing, contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import cast
+from uuid import uuid4
+
+from opencard.contracts import parse_contract, serialize_contract
+from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
+from opencard.contracts.base import Stage
+from opencard.contracts.internal import (
+    BuildObservation,
+    PortError,
+    ToolchainConfig,
+    WorkspaceSnapshot,
+)
+from opencard.contracts.model import ModelClient, ModelRequest, ModelResponse
+from opencard.contracts.ports import CancellationToken
+from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
+from opencard.generation import verify_snapshot
+from opencard.model_flow import FlowResult, run_model_flow
+
+_PHASES: dict[str, TaskState] = {
+    "requirements": "SPECIFYING",
+    "layout": "PLANNING",
+    "codegen": "GENERATING",
+    "validation": "VALIDATING",
+}
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+class _Cancellation:
+    def __init__(self, service: "LocalTaskService", request_id: str) -> None:
+        self.service, self.request_id = service, request_id
+
+    def is_cancelled(self) -> bool:
+        return self.service.get(self.request_id).cancel_requested
+
+
+class _BudgetedClient:
+    def __init__(self, service: "LocalTaskService", request_id: str, client: ModelClient) -> None:
+        self.service, self.request_id, self.client = service, request_id, client
+
+    async def generate(
+        self, request: ModelRequest, cancellation: CancellationToken | None = None
+    ) -> ModelResponse:
+        # Reserve durably BEFORE external work. A timeout/crash never refunds it.
+        if cancellation and cancellation.is_cancelled():
+            raise PortError("CANCELLED", "Task cancellation requested")
+        with self.service._db() as db:
+            view = self.service._get(db, self.request_id)
+            if view.model_calls_reserved >= view.max_model_calls:
+                raise PortError("MODEL_BUDGET_EXHAUSTED", "Task model budget exhausted")
+            view.model_calls_reserved += 1
+            self.service._save(db, view)
+            ordinal = view.model_calls_reserved
+            db.execute(
+                "INSERT INTO model_calls VALUES (?, ?, ?, ?)",
+                (self.request_id, ordinal, "STARTED", None),
+            )
+        try:
+            # First M07 slice has no supplier retries. This makes every durable
+            # reservation bound exactly one allowed HTTP attempt for M06 clients.
+            response = await self.client.generate(
+                request.model_copy(update={"max_attempts": 1}), cancellation
+            )
+            if response.attempts != 1:
+                raise PortError("MODEL_ATTEMPT_MISMATCH", "Client exceeded assigned attempt")
+        except BaseException:
+            with self.service._db() as db:
+                db.execute(
+                    "UPDATE model_calls SET state='INTERRUPTED_OR_FAILED' "
+                    "WHERE request_id=? AND ordinal=?",
+                    (self.request_id, ordinal),
+                )
+            raise
+        # Raw content, prompts, provider errors and credentials never enter DB.
+        usage = response.model_dump(exclude={"content"})
+        with self.service._db() as db:
+            db.execute(
+                "UPDATE model_calls SET state='SUCCEEDED', summary=? "
+                "WHERE request_id=? AND ordinal=?",
+                (json.dumps(usage), self.request_id, ordinal),
+            )
+        return response
+
+
+class LocalTaskService:
+    def __init__(
+        self,
+        root: Path,
+        *,
+        profile: Path,
+        template: Path,
+        template_manifest: Path,
+        client_factory: Callable[[], ModelClient],
+        config: ToolchainConfig | None = None,
+    ) -> None:
+        if root.is_symlink():
+            raise PortError("UNSAFE_PATH", "Task root cannot be symlinked")
+        self.root = root.resolve()
+        self.profile, self.template, self.template_manifest = profile, template, template_manifest
+        self.client_factory, self.config = client_factory, config
+        base = template.resolve()
+        if self.root.is_relative_to(base) or base.is_relative_to(self.root):
+            raise PortError("UNSAFE_PATH", "Task root must be separate from template")
+        self.root.mkdir(parents=True, exist_ok=True)
+        for name in (
+            "tasks.sqlite3",
+            "tasks.sqlite3-journal",
+            "tasks.sqlite3-wal",
+            "tasks.sqlite3-shm",
+            ".worker.lock",
+            "requests",
+        ):
+            if (self.root / name).is_symlink():
+                raise PortError("UNSAFE_PATH", "Task control paths cannot be symlinked")
+        (self.root / "requests").mkdir(exist_ok=True)
+        with self._db() as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS tasks (
+                request_id TEXT PRIMARY KEY, idem TEXT NOT NULL UNIQUE,
+                body TEXT NOT NULL, profile BLOB NOT NULL,
+                view TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS history (
+                sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                request_id TEXT NOT NULL, view TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS model_calls (
+                request_id TEXT NOT NULL, ordinal INTEGER NOT NULL,
+                state TEXT NOT NULL, summary TEXT, PRIMARY KEY(request_id, ordinal))""")
+
+    @contextmanager
+    def _db(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(self.root / "tasks.sqlite3", timeout=5)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            yield db
+
+    @contextmanager
+    def _worker(self) -> Iterator[None]:
+        with (self.root / ".worker.lock").open("a+b") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise PortError("TASK_WORKER_BUSY", "Single task worker is occupied") from None
+            try:
+                yield
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+    @staticmethod
+    def _get(db: sqlite3.Connection, request_id: str) -> TaskView:
+        if not re.fullmatch(r"req_[0-9a-f]{32}", request_id):
+            raise PortError("TASK_NOT_FOUND", "Request not found")
+        row = db.execute("SELECT view FROM tasks WHERE request_id=?", (request_id,)).fetchone()
+        if row is None:
+            raise PortError("TASK_NOT_FOUND", "Request not found")
+        return TaskView.model_validate_json(row[0])
+
+    @staticmethod
+    def _save(db: sqlite3.Connection, view: TaskView) -> None:
+        view.updated_at = _now()
+        data = view.model_dump_json(by_alias=True)
+        db.execute("UPDATE tasks SET view=? WHERE request_id=?", (data, view.request_id))
+        db.execute("INSERT INTO history(request_id,view) VALUES (?,?)", (view.request_id, data))
+
+    def submit(self, command: SubmitCommand) -> TaskView:
+        # Snapshot server-selected capabilities; subsequent changes cannot change
+        # the meaning of an accepted submission. Idempotency compares body too.
+        body = command.model_dump_json(by_alias=True)
+        with self._db() as db:
+            previous = db.execute(
+                "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
+            ).fetchone()
+            if previous:
+                if previous[1] != body:
+                    raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
+                return self._get(db, previous[0])
+            capability = parse_contract("capability-profile", self.profile.read_bytes())
+            assert isinstance(capability, CapabilityProfile)
+            if command.max_active_seconds > capability.limits.max_task_seconds:
+                raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
+            profile = serialize_contract(capability)
+            view = TaskView(
+                task_id="task_" + uuid4().hex,
+                request_id="req_" + uuid4().hex,
+                state="RECEIVED",
+                updated_at=_now(),
+                max_model_calls=command.max_model_calls,
+                checks=[
+                    TaskCheck(check_id=name, status="NOT_RUN", summary="Not executed")
+                    for name in ("build", "preview", "device_runtime")
+                ],
+            )
+            db.execute(
+                "INSERT INTO tasks(request_id,idem,body,profile,view) VALUES (?,?,?,?,?)",
+                (view.request_id, command.idempotency_key, body, profile, view.model_dump_json()),
+            )
+            self._save(db, view)
+            return view
+
+    def get(self, request_id: str) -> TaskView:
+        with self._db() as db:
+            return self._get(db, request_id)
+
+    def history(self, request_id: str) -> list[TaskView]:
+        with self._db() as db:
+            self._get(db, request_id)
+            return [
+                TaskView.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT view FROM history WHERE request_id=? ORDER BY sequence", (request_id,)
+                )
+            ]
+
+    def cancel(self, request_id: str, reason: str) -> TaskView:
+        if not reason.strip() or len(reason) > 4096:
+            raise PortError("INVALID_CANCEL_REASON", "Cancellation reason must be nonblank")
+        with self._db() as db:
+            view = self._get(db, request_id)
+            if view.state in ("COMPLETED", "FAILED", "CANCELLED"):
+                return view
+            view.cancel_requested = True
+            # A running request is terminal only after its cleanup has finished.
+            if view.state in ("RECEIVED", "WAITING_INPUT", "BLOCKED_ENVIRONMENT"):
+                view.state, view.error_code = "CANCELLED", "CANCELLED"
+            self._save(db, view)
+            return view
+
+    def recover_interrupted(self, request_id: str) -> TaskView:
+        """Explicitly mark an abandoned claim; never automatically repeat work."""
+        with self._worker(), self._db() as db:
+            view = self._get(db, request_id)
+            if view.state in _PHASES.values():
+                view.state, view.error_code = "BLOCKED_ENVIRONMENT", "INTERRUPTED_REVIEW_REQUIRED"
+                self._save(db, view)
+            return view
+
+    def _phase(self, request_id: str, phase: str) -> None:
+        with self._db() as db:
+            view = self._get(db, request_id)
+            if view.cancel_requested:
+                raise PortError("CANCELLED", "Task cancellation requested")
+            expected = {
+                "requirements": "SPECIFYING",
+                "layout": "SPECIFYING",
+                "codegen": "PLANNING",
+                "validation": "GENERATING",
+            }
+            if view.state != expected.get(phase):
+                raise PortError("INVALID_TASK_TRANSITION", "Unexpected task phase")
+            view.state, view.stage = _PHASES[phase], cast(Stage, phase)
+            self._save(db, view)
+
+    async def advance(self, request_id: str) -> TaskView:
+        # A committed claim survives process death. Calling advance twice is a
+        # read, never a second paid execution, even for blocked/clarifying tasks.
+        with self._worker():
+            with self._db() as db:
+                view = self._get(db, request_id)
+                row = db.execute(
+                    "SELECT body,profile,claimed FROM tasks WHERE request_id=?", (request_id,)
+                ).fetchone()
+                if row[2] or view.state != "RECEIVED":
+                    return view
+                db.execute("UPDATE tasks SET claimed=1 WHERE request_id=?", (request_id,))
+                view.state, view.stage = "SPECIFYING", "requirements"
+                self._save(db, view)
+                command = SubmitCommand.model_validate_json(row[0])
+                profile = bytes(row[1])
+            try:
+                run = self.root / "requests" / request_id
+                if run.exists() or run.is_symlink():
+                    raise PortError("OUTPUT_EXISTS", "Task output already exists")
+                run.mkdir()
+                profile_path = run / "input-profile.json"
+                profile_path.write_bytes(profile)
+                deadline = asyncio.get_running_loop().time() + command.max_active_seconds
+                async with asyncio.timeout_at(deadline):
+                    client = _BudgetedClient(self, request_id, self.client_factory())
+                    result = await run_model_flow(
+                        command.description,
+                        profile_path,
+                        self.template,
+                        self.template_manifest,
+                        run / "flow",
+                        client,
+                        self.config,
+                        cancellation=_Cancellation(self, request_id),
+                        on_stage=lambda phase: self._phase(request_id, phase),
+                    )
+                if asyncio.get_running_loop().time() >= deadline:
+                    raise TimeoutError
+                return self._finish(request_id, result, run / "flow")
+            except asyncio.CancelledError:
+                self._stop(request_id, "CANCELLED", "WORKER_CANCELLED")
+                raise
+            except TimeoutError:
+                return self._stop(request_id, "BLOCKED_ENVIRONMENT", "TASK_DEADLINE_EXCEEDED")
+            except PortError as exc:
+                return self._stop(request_id, "BLOCKED_ENVIRONMENT", exc.code)
+            except Exception:
+                # Retain the claim and hide possible credentials from arbitrary
+                # adapter exception strings. Inspection is required before retry.
+                return self._stop(request_id, "FAILED", "TASK_INTERNAL_ERROR")
+
+    def _stop(self, request_id: str, state: TaskState, code: str) -> TaskView:
+        with self._db() as db:
+            view = self._get(db, request_id)
+            view.state = "CANCELLED" if view.cancel_requested else state
+            view.error_code = "CANCELLED" if view.cancel_requested else code
+            self._save(db, view)
+            return view
+
+    def _finish(self, request_id: str, result: FlowResult, flow: Path) -> TaskView:
+        if result.status == "PASS":
+            # Only the trusted real runner can satisfy source_build delivery.
+            report = BuildObservation.model_validate_json(
+                (flow / "build/build-report.json").read_bytes()
+            )
+            manifest_bytes = (flow / "source-manifest.json").read_bytes()
+            manifest = parse_contract("source-manifest", manifest_bytes)
+            assert isinstance(manifest, SourceManifest)
+            verify_snapshot(WorkspaceSnapshot(flow / "source", manifest))
+            if (
+                report.execution_kind != "tool"
+                or not report.compiler_executed
+                or report.exit_code != 0
+                or report.status != "PASS"
+                or result.build_status != "PASS"
+                or report.source_manifest_sha256 != hashlib.sha256(manifest_bytes).hexdigest()
+                or report.workspace != flow / "build/workspace"
+                or report.log_path != flow / "build/build.log"
+                or report.log_sha256 != hashlib.sha256(report.log_path.read_bytes()).hexdigest()
+                or report.hap_path is None
+                or report.hap_sha256 is None
+                or not report.hap_path.is_relative_to(report.workspace)
+                or hashlib.sha256(report.hap_path.read_bytes()).hexdigest() != report.hap_sha256
+            ):
+                raise PortError("BUILD_EVIDENCE_INVALID", "Real build evidence required")
+        with self._db() as db:
+            view = self._get(db, request_id)
+            if view.cancel_requested:
+                view.state, view.error_code = "CANCELLED", "CANCELLED"
+            elif result.status == "PASS":
+                view.state, view.stage = "PREVIEWING", "delivery"
+                self._save(db, view)
+                view.state = "COMPLETED"
+            else:
+                states: dict[str, TaskState] = {
+                    "GENERATED": "BLOCKED_ENVIRONMENT",
+                    "BLOCKED": "BLOCKED_ENVIRONMENT",
+                    "WAITING_INPUT": "WAITING_INPUT",
+                    "FAIL": "FAILED",
+                }
+                view.state = states[result.status]
+                view.error_code = (
+                    "TOOLCHAIN_NOT_CONFIGURED"
+                    if result.status == "GENERATED"
+                    else result.error_code
+                )
+            view.pending_questions = result.questions
+            view.checks[0] = TaskCheck(
+                check_id="build",
+                status=result.build_status,
+                summary="Real build passed"
+                if result.build_status == "PASS"
+                else result.build_status,
+            )
+            self._save(db, view)
+            return view

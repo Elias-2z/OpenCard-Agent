@@ -20,7 +20,7 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 - 严格JSON入口拒绝重复键、NaN/Infinity、非法UTF-8、超过2MiB输入和超过64层嵌套。
 - 稳定UTF-8序列化，以及opencard命令行检查入口。
 - `check_layout_coverage`：尺寸集合、实际字段绑定、进度字段顺序、必需信息、容器假覆盖和省略规则。
-- 176项测试，Ruff与Mypy检查通过。
+- 204项测试，Ruff与Mypy检查通过。
 
 ## 公开入口与范围
 
@@ -47,3 +47,5 @@ M03使用方式、状态规则、恢复边界及测试范围见[存储实现报�
 已提供一条命令生成并实际编译：`python -m opencard.bootstrap`；独立构建入口为`python -m opencard.execution.cli`。参数、真实PASS证据和限制见[构建器报告](../docs/development/build-runner-report.md)。无需依赖大模型即可复现完整静态生成/编译流程。
 
 DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同一终端设置`DEEPSEEK_API_KEY`；[配置、调用预算与验证状态](../docs/development/deepseek-report.md)。已完成一次真实deepseek-flash需求→布局→生成→OpenHarmony API20编译测试，结果PASS；新卡片预览NOT_RUN。密钥未保存在项目中，后续运行仍需自行配置。
+
+任务入口：`python -m opencard.orchestration.cli`，支持submit/get/advance/cancel/history/recover。submit不调用模型，advance才执行；已认领任务不自动重放。用法、状态、预算和当前限制见[任务生命周期报告](../docs/development/task-lifecycle-report.md)。TaskService端口位于contracts.tasks，ports重导出；没有HTTP服务。

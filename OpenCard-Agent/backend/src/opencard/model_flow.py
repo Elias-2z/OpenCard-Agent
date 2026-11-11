@@ -7,6 +7,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
@@ -17,6 +18,7 @@ from opencard.contracts.artifacts import CapabilityProfile
 from opencard.contracts.base import ArtifactRef, Contract
 from opencard.contracts.internal import PortError, RunContext, ToolchainConfig
 from opencard.contracts.messages import Question
+from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
 
@@ -74,6 +76,9 @@ async def run_model_flow(
     output: Path,
     client: ModelClient,
     config: ToolchainConfig | None = None,
+    *,
+    cancellation: CancellationToken | None = None,
+    on_stage: Callable[[str], None] | None = None,
 ) -> FlowResult:
     if not description.strip() or len(description) > 8000:
         raise PortError("INVALID_DESCRIPTION", "Description must contain 1..8000 characters")
@@ -101,7 +106,15 @@ async def run_model_flow(
     card_id = "card_" + hashlib.sha256(str(root).encode()).hexdigest()[:16]
     runner = AgentRunner()
     result = FlowResult(status="FAIL")
+
+    def stage(name: str) -> None:
+        if cancellation and cancellation.is_cancelled():
+            raise PortError("CANCELLED", "Task cancellation requested")
+        if on_stage:
+            on_stage(name)
+
     try:
+        stage("requirements")
         requirements = await runner.invoke(
             "requirements",
             client,
@@ -110,6 +123,7 @@ async def run_model_flow(
             revision=1,
             profile_ref=profile_ref,
             profile=profile,
+            cancellation=cancellation,
         )
         calls.append(_summary("requirements", requirements.response))
         if requirements.questions:
@@ -122,6 +136,7 @@ async def run_model_flow(
                 raise PortError("UNSUPPORTED_CAPABILITY", "Data mode not allowed by profile")
             card_path = root / "card-spec.json"
             card_path.write_bytes(serialize_contract(card))
+            stage("layout")
             layout_outcome = await runner.invoke(
                 "layout",
                 client,
@@ -132,6 +147,7 @@ async def run_model_flow(
                 profile=profile,
                 card=card,
                 card_ref=_ref("card_spec", card.card_id, card_path, card.revision),
+                cancellation=cancellation,
             )
             calls.append(_summary("layout", layout_outcome.response))
             if layout_outcome.questions:
@@ -143,14 +159,18 @@ async def run_model_flow(
                 assert isinstance(layout, LayoutSpec)
                 layout_path = root / "layout-spec.json"
                 layout_path.write_bytes(serialize_contract(layout))
+                stage("codegen")
                 snapshot = generate_project(
                     card_path, layout_path, template, template_manifest, root / "source"
                 )
                 (root / "source-manifest.json").write_bytes(serialize_contract(snapshot.manifest))
                 result = FlowResult(status="GENERATED", source=snapshot.path)
                 if config is not None:
+                    stage("validation")
                     build = await HvigorBuildRunner(verify_snapshot).build(
-                        snapshot, config, RunContext("model_generated_build", root / "build")
+                        snapshot,
+                        config,
+                        RunContext("model_generated_build", root / "build", cancellation),
                     )
                     result = FlowResult(
                         status="BLOCKED" if build.status == "NOT_RUN" else build.status,

@@ -108,7 +108,8 @@ def invoke(snapshot, tmp_path, mode="valid", run=None):
     return obs, fake
 
 
-def test_valid_build_is_explicitly_a_test(snapshot, tmp_path):
+def test_valid_build_is_explicitly_a_test(snapshot, tmp_path, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-only-parent-key")
     obs, fake = invoke(snapshot, tmp_path)
     assert obs.status == "PASS" and obs.execution_kind == "test"
     assert obs.compiler_executed and obs.exit_code == 0
@@ -116,6 +117,7 @@ def test_valid_build_is_explicitly_a_test(snapshot, tmp_path):
     assert "--no-daemon" in fake.calls[0][0]
     assert "--no-incremental" in fake.calls[0][0]
     assert fake.calls[0][1] != snapshot.path
+    assert "DEEPSEEK_API_KEY" not in fake.calls[0][2]
     verify_snapshot(snapshot)
     assert not (snapshot.path / "local.properties").exists()
     assert (tmp_path / "run/build-report.json").is_file()

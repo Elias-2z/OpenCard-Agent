@@ -14,7 +14,7 @@
 
 ## 首批后端代码
 
-已开始契约与局部布局校验开发，176项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+已实现契约、存储、确定性生成、构建、需求/布局角色与首批任务管理，204项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
 
 ## 当前实现
 
@@ -95,3 +95,7 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 ## DeepSeek 接入
 
 DeepSeek适配器、需求/布局两个角色和自然语言组合入口已实现，保留本地校验、调用上限和可选真实编译。2026-11-11真实标准模型测试通过：需求/布局各调用一次deepseek-flash，总计7548 tokens，生成的OpenHarmony API20工程实际编译PASS；新卡片预览NOT_RUN。运行方式见[DeepSeek接入报告](docs/development/deepseek-report.md)。
+
+## 持久任务管理
+
+已实现单机TaskService与CLI：提交/查询/执行/取消、跨进程幂等、持久调用预留和中断标记。重复执行不会自动重发模型请求。只生成源码但未构建时不标记完成；真实构建通过后才允许source_build完成。本轮使用模拟模型响应通过真实OpenHarmony API20构建验收，没有付费模型调用。澄清恢复、产物登记、自动修复和网页API尚未接入。见[任务生命周期报告与运行方法](docs/development/task-lifecycle-report.md)。

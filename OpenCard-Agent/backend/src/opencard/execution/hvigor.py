@@ -180,6 +180,7 @@ class HvigorBuildRunner:
                         "NODE_PATH",
                         "JAVA_TOOL_OPTIONS",
                         "JDK_JAVA_OPTIONS",
+                        "DEEPSEEK_API_KEY",
                     ):
                         env.pop(key, None)
                     contents = config.deveco_contents

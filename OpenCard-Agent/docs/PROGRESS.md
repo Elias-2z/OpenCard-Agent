@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-11。已开始后端实现；最新进展为真实DeepSeek两角色生成及OpenHarmony API20编译PASS。下文早期条目为历史进度。
+更新：2026-11-11。已开始后端实现；最新进展为首批持久任务管理，并保留真实DeepSeek两角色生成及OpenHarmony API20编译PASS证据。下文早期条目为历史进度。
 
 ## 已完成
 
@@ -58,3 +58,7 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 ## 首次真实DeepSeek端到端测试
 
 用户授权使用标准模型后，deepseek-flash关闭思考完成requirements/layout各一次真实请求，共7548 tokens。模型输出通过契约和布局校验，生成完整静态2×2服务卡片，实际OpenHarmony API20编译PASS（exit 0），HAP包核验通过；预览/设备运行NOT_RUN。没有重试或自动修复。密钥只在本次进程内使用，未保存到仓库或构建环境。详见docs/development/deepseek-report.md及docs/logs/deepseek-live-20261111-195237。历史缺密钥检查不再代表当前验证状态。
+
+## M07首批持久任务管理
+
+新增contracts.tasks与LocalTaskService、CLI，实现submit/get/advance/cancel/history/recover。SQLite持久幂等、输入快照、认领和调用预留，OS锁限制单worker；取消等待清理，超时/中断不自动重发。204项测试、Ruff/Mypy通过。模拟模型响应→真实生成→OpenHarmony API20实际编译验收PASS，TaskView为COMPLETED、preview/device NOT_RUN；本轮没有付费调用。latestArtifacts为空，M03正式登记/Agent信封、澄清恢复、有限修复和HTTP尚未接入。见docs/development/task-lifecycle-report.md。

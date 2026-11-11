@@ -1,0 +1,82 @@
+"""Local task CLI. No web server and no implicit model calls on submit/get."""
+
+import argparse
+import asyncio
+import json
+from pathlib import Path
+
+from opencard.agents import DeepSeekClient
+from opencard.contracts.internal import PortError, ToolchainConfig
+from opencard.contracts.tasks import SubmitCommand
+
+from .service import LocalTaskService
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="OpenCard single-worker task lifecycle")
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--profile", type=Path, required=True)
+    parser.add_argument("--template", type=Path, required=True)
+    parser.add_argument("--template-manifest", type=Path, required=True)
+    parser.add_argument("--deveco-contents", type=Path)
+    parser.add_argument("--sdk-root", type=Path)
+    commands = parser.add_subparsers(dest="command", required=True)
+    submit = commands.add_parser("submit")
+    submit.add_argument("--description", required=True)
+    submit.add_argument("--idempotency-key", required=True)
+    submit.add_argument("--max-calls", type=int, default=2)
+    submit.add_argument("--max-active-seconds", type=int, default=360)
+    for name in ("get", "advance", "history", "recover", "cancel"):
+        command = commands.add_parser(name)
+        command.add_argument("request_id")
+        if name == "cancel":
+            command.add_argument("--reason", required=True)
+    args = parser.parse_args()
+    if (args.deveco_contents is None) != (args.sdk_root is None):
+        parser.error("--deveco-contents and --sdk-root must be provided together")
+    try:
+        config = (
+            ToolchainConfig(args.deveco_contents, args.sdk_root)
+            if args.deveco_contents is not None
+            else None
+        )
+        service = LocalTaskService(
+            args.root,
+            profile=args.profile,
+            template=args.template,
+            template_manifest=args.template_manifest,
+            client_factory=DeepSeekClient.from_env,
+            config=config,
+        )
+        if args.command == "submit":
+            view = service.submit(
+                SubmitCommand(
+                    description=args.description,
+                    idempotency_key=args.idempotency_key,
+                    max_model_calls=args.max_calls,
+                    max_active_seconds=args.max_active_seconds,
+                )
+            )
+        elif args.command == "history":
+            print(
+                json.dumps([v.model_dump(by_alias=True) for v in service.history(args.request_id)])
+            )
+            return 0
+        elif args.command == "advance":
+            view = asyncio.run(service.advance(args.request_id))
+        elif args.command == "cancel":
+            view = service.cancel(args.request_id, args.reason)
+        elif args.command == "recover":
+            view = service.recover_interrupted(args.request_id)
+        else:
+            view = service.get(args.request_id)
+        print(view.model_dump_json(by_alias=True, indent=2))
+        return {"FAILED": 1, "BLOCKED_ENVIRONMENT": 2, "WAITING_INPUT": 3}.get(view.state, 0)
+    except (PortError, ValueError, OSError) as exc:
+        # Do not print adapter exception text, local credentials or stack traces.
+        print(json.dumps({"error": {"code": getattr(exc, "code", "TASK_SETUP_ERROR")}}))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

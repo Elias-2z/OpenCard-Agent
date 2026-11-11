@@ -1,0 +1,74 @@
+"""First local task-service boundary; modification/resume are not implemented yet."""
+
+from typing import Literal, Protocol
+
+from pydantic import Field, field_validator
+
+from .base import ArtifactRef, Contract, Stage, Status
+from .messages import Question
+
+TaskState = Literal[
+    "RECEIVED",
+    "SPECIFYING",
+    "PLANNING",
+    "GENERATING",
+    "VALIDATING",
+    "PREVIEWING",
+    "WAITING_INPUT",
+    "BLOCKED_ENVIRONMENT",
+    "FAILED",
+    "CANCELLED",
+    "COMPLETED",
+]
+
+
+def _sizes() -> list[Literal["2x2"]]:
+    return ["2x2"]
+
+
+class SubmitCommand(Contract):
+    description: str = Field(min_length=1, max_length=8000)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+    sizes: list[Literal["2x2"]] = Field(default_factory=_sizes, min_length=1, max_length=1)
+    delivery_level: Literal["source_build"] = "source_build"
+    max_model_calls: int = Field(default=2, ge=1, le=12)
+    max_active_seconds: int = Field(default=360, ge=1, le=900)
+
+    @field_validator("description", "idempotency_key")
+    @classmethod
+    def nonblank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Value cannot be blank")
+        return value
+
+
+class TaskCheck(Contract):
+    check_id: str
+    status: Status
+    summary: str
+
+
+class TaskView(Contract):
+    task_id: str
+    request_id: str
+    input_revision: int = 1
+    state: TaskState
+    stage: Stage | None = None
+    latest_artifacts: list[ArtifactRef] = Field(default_factory=list)
+    checks: list[TaskCheck] = Field(default_factory=list)
+    pending_questions: list[Question] = Field(default_factory=list)
+    updated_at: str
+    max_model_calls: int
+    model_calls_reserved: int = 0
+    cancel_requested: bool = False
+    error_code: str | None = None
+
+
+class TaskService(Protocol):
+    def submit(self, command: SubmitCommand) -> TaskView: ...
+
+    def get(self, request_id: str) -> TaskView: ...
+
+    async def advance(self, request_id: str) -> TaskView: ...
+
+    def cancel(self, request_id: str, reason: str) -> TaskView: ...

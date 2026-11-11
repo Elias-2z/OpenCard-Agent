@@ -1,0 +1,409 @@
+import asyncio
+import json
+import sqlite3
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import httpx
+import pytest
+from pydantic import ValidationError
+
+from opencard.agents import DeepSeekClient
+from opencard.contracts.internal import BuildObservation, PortError, ToolchainConfig
+from opencard.contracts.tasks import SubmitCommand
+from opencard.model_flow import FlowResult
+from opencard.orchestration import LocalTaskService
+
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURE = ROOT / "backend/tests/fixtures/smoke_static_2x2"
+EXAMPLES = ROOT / "backend/src/opencard/agents/examples"
+
+
+def candidate(kind):
+    return {"status": "candidate", "payload": json.loads((EXAMPLES / f"{kind}.json").read_text())}
+
+
+QUESTION = {
+    "status": "clarification",
+    "questions": [
+        {
+            "questionId": "data",
+            "reason": "需要静态数据",
+            "question": "使用示例数据吗？",
+            "blocking": True,
+            "choices": [],
+        }
+    ],
+}
+
+
+def make_service(tmp_path, bodies=None, factory=None):
+    requests = []
+    bodies = [candidate("card-spec"), candidate("layout-spec")] if bodies is None else bodies
+
+    def handler(req):
+        requests.append(json.loads(req.content))
+        body = bodies[len(requests) - 1]
+        if isinstance(body, int):
+            return httpx.Response(body, json={"error": {"message": "secret provider detail"}})
+        return httpx.Response(
+            200,
+            json={
+                "model": "fixture-model",
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30},
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(body)}}],
+            },
+        )
+
+    service = LocalTaskService(
+        tmp_path / "tasks",
+        profile=FIXTURE / "profile.json",
+        template=ROOT / "examples/baseline-card",
+        template_manifest=ROOT / "schemas/examples/v0.1/source-manifest.json",
+        client_factory=factory
+        or (
+            lambda: DeepSeekClient(
+                "test-credential-do-not-persist", transport=httpx.MockTransport(handler)
+            )
+        ),
+    )
+    return service, requests
+
+
+def command(**changes):
+    return SubmitCommand(
+        description="本周学习，完成数据库实验，周五20:00截止", idempotency_key="demo", **changes
+    )
+
+
+def test_submit_is_durable_and_side_effect_free(tmp_path):
+    service, calls = make_service(tmp_path)
+    first = service.submit(command())
+    assert first.state == "RECEIVED" and first.model_calls_reserved == 0
+    assert not calls and not list((service.root / "requests").iterdir())
+    assert all(c.status == "NOT_RUN" for c in first.checks)
+    again, _ = make_service(tmp_path)
+    assert again.get(first.request_id) == first
+    assert again.submit(command()) == first
+    assert len(again.history(first.request_id)) == 1
+
+
+def test_same_key_different_body_conflicts(tmp_path):
+    service, _ = make_service(tmp_path)
+    first = service.submit(command())
+    with pytest.raises(PortError, match="different input") as error:
+        service.submit(command().model_copy(update={"description": "另一个任务"}))
+    assert error.value.code == "IDEMPOTENCY_CONFLICT"
+    assert service.get(first.request_id) == first
+
+
+def test_concurrent_submissions_get_one_identity(tmp_path):
+    service, _ = make_service(tmp_path)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        views = list(pool.map(lambda _: service.submit(command()), range(12)))
+    assert len({v.request_id for v in views}) == 1
+    assert len(service.history(views[0].request_id)) == 1
+
+
+def test_real_generation_without_sdk_is_blocked_not_completed(tmp_path):
+    service, requests = make_service(tmp_path)
+    request = service.submit(command())
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    assert final.error_code == "TOOLCHAIN_NOT_CONFIGURED"
+    assert final.model_calls_reserved == 2 and len(requests) == 2
+    assert all(c.status == "NOT_RUN" for c in final.checks)
+    assert not final.latest_artifacts  # No pretend M03 registration.
+    flow = service.root / "requests" / request.request_id / "flow"
+    assert (flow / "source/entry/src/main/resources/base/profile/form_config.json").exists()
+    assert (flow / "source-manifest.json").exists()
+    phases = {view.state for view in service.history(request.request_id)}
+    assert {"RECEIVED", "SPECIFYING", "PLANNING", "GENERATING"} <= phases
+    assert "COMPLETED" not in phases
+    assert asyncio.run(service.advance(request.request_id)) == final
+    assert len(requests) == 2
+    with sqlite3.connect(service.root / "tasks.sqlite3") as db:
+        rows = db.execute("SELECT state,summary FROM model_calls ORDER BY ordinal").fetchall()
+    assert len(rows) == 2 and all(state == "SUCCEEDED" for state, _ in rows)
+    assert all(json.loads(summary)["execution_kind"] == "test" for _, summary in rows)
+    assert all("content" not in json.loads(summary) for _, summary in rows)
+    assert b"test-credential-do-not-persist" not in (service.root / "tasks.sqlite3").read_bytes()
+
+
+@pytest.mark.parametrize("at_layout", [False, True])
+def test_clarification_is_queryable_and_not_automatically_rerun(tmp_path, at_layout):
+    service, requests = make_service(
+        tmp_path, [candidate("card-spec"), QUESTION] if at_layout else [QUESTION]
+    )
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "WAITING_INPUT" and final.pending_questions[0].question_id == "data"
+    assert final.stage == ("layout" if at_layout else "requirements")
+    assert asyncio.run(service.advance(first.request_id)) == final
+    assert len(requests) == (2 if at_layout else 1)
+
+
+def test_budget_persisted_before_call_and_not_reset_by_new_service(tmp_path):
+    service, calls = make_service(tmp_path)
+    first = service.submit(command(max_model_calls=1))
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "MODEL_BUDGET_EXHAUSTED"
+    assert final.model_calls_reserved == 1 and len(calls) == 1
+    restarted, calls2 = make_service(tmp_path)
+    assert asyncio.run(restarted.advance(first.request_id)) == final
+    assert not calls2
+
+
+def test_server_error_is_not_retried_by_orchestrator(tmp_path):
+    service, calls = make_service(tmp_path, [503])
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    assert final.error_code == "MODEL_OVERLOADED"
+    assert final.model_calls_reserved == 1 and len(calls) == 1
+    assert b"secret provider detail" not in (service.root / "tasks.sqlite3").read_bytes()
+
+
+def test_invalid_model_output_fails_without_layout(tmp_path):
+    service, calls = make_service(tmp_path, [{"status": "candidate", "payload": {}}])
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED" and final.error_code == "INVALID_AGENT_OUTPUT"
+    assert len(calls) == 1
+
+
+def test_cancel_before_execution_never_creates_client(tmp_path):
+    def forbidden():
+        pytest.fail("Cancelled task must not create client")
+
+    service, _ = make_service(tmp_path, factory=forbidden)
+    first = service.submit(command())
+    cancelled = service.cancel(first.request_id, "用户取消")
+    assert cancelled.state == "CANCELLED"
+    assert asyncio.run(service.advance(first.request_id)) == cancelled
+    assert service.cancel(first.request_id, "重复取消") == cancelled
+
+
+class WaitingClient:
+    def __init__(self):
+        self.started = asyncio.Event()
+        self.cleaned = False
+
+    async def generate(self, request, cancellation=None):
+        self.started.set()
+        try:
+            while not cancellation.is_cancelled():
+                await asyncio.sleep(0.005)
+            raise PortError("CANCELLED", "Cancelled")
+        finally:
+            self.cleaned = True
+
+
+def test_running_cancel_is_terminal_only_after_cleanup_and_worker_is_exclusive(tmp_path):
+    async def scenario():
+        client = WaitingClient()
+        service, _ = make_service(tmp_path, factory=lambda: client)
+        first = service.submit(command())
+        other = service.submit(command().model_copy(update={"idempotency_key": "other"}))
+        work = asyncio.create_task(service.advance(first.request_id))
+        await asyncio.wait_for(client.started.wait(), 2)
+        with pytest.raises(PortError) as error:
+            await service.advance(first.request_id)
+        assert error.value.code == "TASK_WORKER_BUSY"
+        with pytest.raises(PortError):
+            service.recover_interrupted(first.request_id)
+        cancelling = service.cancel(first.request_id, "停止")
+        assert cancelling.cancel_requested and cancelling.state == "SPECIFYING"
+        assert not client.cleaned
+        final = await asyncio.wait_for(work, 2)
+        assert final.state == "CANCELLED" and client.cleaned
+        assert service.get(other.request_id).state == "RECEIVED"
+        assert final.model_calls_reserved == 1
+
+    asyncio.run(scenario())
+
+
+def test_deadline_cancels_inflight_client_without_resetting_reservation(tmp_path):
+    async def scenario():
+        client = WaitingClient()
+        service, _ = make_service(tmp_path, factory=lambda: client)
+        first = service.submit(command(max_active_seconds=1))
+        final = await service.advance(first.request_id)
+        assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "TASK_DEADLINE_EXCEEDED"
+        assert client.cleaned and final.model_calls_reserved == 1
+        assert (await service.advance(first.request_id)) == final
+
+    asyncio.run(scenario())
+
+
+def test_external_worker_cancellation_cleans_up_and_propagates(tmp_path):
+    async def scenario():
+        client = WaitingClient()
+        service, _ = make_service(tmp_path, factory=lambda: client)
+        first = service.submit(command())
+        work = asyncio.create_task(service.advance(first.request_id))
+        await client.started.wait()
+        work.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await work
+        assert service.get(first.request_id).state == "CANCELLED" and client.cleaned
+
+    asyncio.run(scenario())
+
+
+def test_interrupted_claim_can_be_inspected_but_never_reexecuted(tmp_path):
+    service, calls = make_service(tmp_path)
+    first = service.submit(command())
+    # Simulate persistent state immediately after a process dies after claiming.
+    with service._db() as db:
+        view = service._get(db, first.request_id)
+        view.state, view.stage, view.model_calls_reserved = "SPECIFYING", "requirements", 1
+        db.execute("UPDATE tasks SET claimed=1 WHERE request_id=?", (first.request_id,))
+        service._save(db, view)
+    restarted, _ = make_service(tmp_path)
+    final = restarted.recover_interrupted(first.request_id)
+    assert final.state == "BLOCKED_ENVIRONMENT" and final.model_calls_reserved == 1
+    assert final.error_code == "INTERRUPTED_REVIEW_REQUIRED"
+    assert asyncio.run(restarted.advance(first.request_id)) == final
+    assert not calls
+
+
+def test_real_process_death_keeps_reservation_and_releases_worker_lock(tmp_path):
+    service, _ = make_service(tmp_path)
+    first = service.submit(command())
+    # Exit inside generate after M07 committed the claim and call reservation.
+    script = """
+import asyncio, os, sys
+from pathlib import Path
+from opencard.orchestration import LocalTaskService
+class CrashClient:
+    async def generate(self, request, cancellation=None):
+        os._exit(73)
+root, repo, request_id = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+profile = repo/'backend/tests/fixtures/smoke_static_2x2/profile.json'
+service = LocalTaskService(root, profile=profile,
+    template=repo/'examples/baseline-card',
+    template_manifest=repo/'schemas/examples/v0.1/source-manifest.json', client_factory=CrashClient)
+asyncio.run(service.advance(request_id))
+"""
+    process = subprocess.run(
+        [sys.executable, "-c", script, str(service.root), str(ROOT), first.request_id],
+        capture_output=True,
+        timeout=5,
+    )
+    assert process.returncode == 73
+    assert service.get(first.request_id).state == "SPECIFYING"
+    assert service.get(first.request_id).model_calls_reserved == 1
+    assert service.recover_interrupted(first.request_id).error_code == "INTERRUPTED_REVIEW_REQUIRED"
+    assert asyncio.run(service.advance(first.request_id)).state == "BLOCKED_ENVIRONMENT"
+
+
+def test_simulated_build_pass_cannot_be_delivered_as_real(tmp_path, monkeypatch):
+    async def simulated_build(self, snapshot, config, run):
+        run.output_dir.mkdir()
+        log = run.output_dir / "build.log"
+        log.write_text("SIMULATED BUILD - NOT REAL")
+        report = BuildObservation(
+            run_id=run.run_id,
+            status="PASS",
+            compiler_executed=False,
+            toolchain_versions={},
+            execution_kind="test",
+            exit_code=0,
+            source_manifest_sha256="0" * 64,
+            started_at="test",
+            finished_at="test",
+            duration_ms=0,
+            command=[],
+            log_path=log,
+            log_sha256="0" * 64,
+            workspace=run.output_dir / "workspace",
+            hap_path=None,
+            hap_sha256=None,
+            issues=[],
+        )
+        (run.output_dir / "build-report.json").write_text(report.model_dump_json())
+        return report
+
+    monkeypatch.setattr("opencard.model_flow.HvigorBuildRunner.build", simulated_build)
+    service, calls = make_service(tmp_path)
+    service.config = ToolchainConfig(Path("/not-used"), Path("/not-used"))
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert len(calls) == 2
+    assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "BUILD_EVIDENCE_INVALID"
+    assert all(c.status == "NOT_RUN" for c in final.checks)
+
+
+def test_capability_profile_is_snapshotted_and_deadline_cannot_exceed_limit(tmp_path):
+    service, _ = make_service(tmp_path)
+    local_profile = tmp_path / "profile.json"
+    local_profile.write_bytes((FIXTURE / "profile.json").read_bytes())
+    service.profile = local_profile
+    with pytest.raises(PortError) as error:
+        service.submit(command(max_active_seconds=900))
+    assert error.value.code == "TASK_BUDGET_INVALID"
+    first = service.submit(command())
+    local_profile.write_text("invalid changed profile")
+    assert service.submit(command()) == first
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.error_code == "TOOLCHAIN_NOT_CONFIGURED"
+
+
+def test_symlinked_control_paths_are_rejected(tmp_path):
+    root = tmp_path / "tasks"
+    root.mkdir()
+    (root / "requests").symlink_to(tmp_path, target_is_directory=True)
+    with pytest.raises(PortError) as error:
+        make_service(tmp_path)
+    assert error.value.code == "UNSAFE_PATH"
+
+
+def test_factory_errors_are_sanitized_and_never_retried(tmp_path):
+    def broken():
+        raise RuntimeError("very secret credential")
+
+    service, _ = make_service(tmp_path, factory=broken)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED" and final.error_code == "TASK_INTERNAL_ERROR"
+    assert final.model_calls_reserved == 0
+    assert b"very secret credential" not in (service.root / "tasks.sqlite3").read_bytes()
+
+
+def test_fake_pass_cannot_complete_without_real_build_evidence(tmp_path, monkeypatch):
+    async def fake(*args, **kwargs):
+        return FlowResult(status="PASS", build_status="PASS")
+
+    monkeypatch.setattr("opencard.orchestration.service.run_model_flow", fake)
+    service, _ = make_service(tmp_path)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED" and all(c.status == "NOT_RUN" for c in final.checks)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"description": " "},
+        {"sizes": ["4x4"]},
+        {"max_model_calls": True},
+        {"max_model_calls": 0},
+        {"delivery_level": "preview_verified"},
+    ],
+)
+def test_unsupported_submit_commands_are_rejected(changes):
+    with pytest.raises(ValidationError):
+        SubmitCommand.model_validate(
+            {"description": "学习卡片", "idempotency_key": "key", **changes}
+        )
+
+
+def test_unknown_request_and_path_traversal_are_not_found(tmp_path):
+    service, _ = make_service(tmp_path)
+    for value in ("../private", "req_" + "f" * 32):
+        with pytest.raises(PortError) as error:
+            service.get(value)
+        assert error.value.code == "TASK_NOT_FOUND"
