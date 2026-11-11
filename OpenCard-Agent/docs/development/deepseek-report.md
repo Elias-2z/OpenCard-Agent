@@ -1,6 +1,6 @@
 # M06：DeepSeek 适配器与需求/布局 Agent
 
-日期：2026-11-11。**离线验证通过；真实 DeepSeek API 验证 BLOCKED（MISSING_API_KEY）**。不能将模拟响应的成功描述为真实API已连通。
+日期：2026-11-11。**真实 DeepSeek API 两角色调用通过，生成工程的 OpenHarmony API20 实际编译 PASS；新卡片预览 NOT_RUN。**
 
 ## 实现范围
 
@@ -88,7 +88,25 @@ JSON输出模式只保证格式方向，不等于符合我们的Schema。空白c
 - wheel构建并在仓库外验证角色示例和原始Schema可读取；后续代码调整均通过完整测试。
 - [真实API入口检查](../logs/deepseek-live-check-20261111.json)：BLOCKED/MISSING_API_KEY，退出2，real_api_executed=false。
 
-没有真实DeepSeek调用，没有消费模型额度，也没有将模拟内容当作真实模型输出。本轮不重复运行SDK构建；真实生成/编译底座的证据见此前build-runner-report。
+### 首次真实端到端测试（19:52）
+
+用户授权后，通过官方端点调用 `deepseek-flash`，关闭思考，整个流程最多2次请求。密钥仅保存在本次Python进程中的客户端对象，没有写入文件、环境变量或构建子进程。
+
+输入：暖色2×2静态学习任务卡，标题“本周学习”，任务“完成数据库实验”，截止“周五20:00”。
+
+| 阶段 | 实际结果 | 输入 / 输出 tokens |
+| --- | --- | --- |
+| requirements | SUCCEEDED，一次HTTP调用 | 2808 / 337 |
+| layout | SUCCEEDED，一次HTTP调用 | 4149 / 254 |
+| Schema与确定性生成 | 通过 | — |
+| OpenHarmony真实构建 | PASS，编译执行、退出码0，3710ms | — |
+| 新卡片预览/设备运行 | NOT_RUN | — |
+
+供应商返回模型名为 `deepseek-flash`，共6957输入tokens、591输出tokens、7548总tokens。费用未查询，不推算人民币金额。没有触发重试或自动修复；本次单例成功不代表所有自然语言描述均可成功。
+
+证据保存在 [本次记录目录](../logs/deepseek-live-20261111-195237/model-flow-report.json)，包括两次真实调用审计、CardSpec/LayoutSpec/profile、源码manifest、实际构建报告和原始构建日志。此前缺密钥记录仍保留为历史检查结果。
+
+完整源码位于本机 `runs/deepseek-live-20261111-195237/source/`，构建副本与unsigned HAP在该次运行的build目录；runs不提交Git。构建确认SDK五组件6.0.0.47、Node18.20.1、Java21.0.8、Hvigor6.23.7，HAP SHA-256为 `ba904a347b55858bcc707e34ecd8336f4cf52d9257543f34956b9dd4d6aefb89`。
 
 ## 官方依据（核对日期同上）
 
@@ -97,4 +115,4 @@ JSON输出模式只保证格式方向，不等于符合我们的Schema。空白c
 - [JSON输出](https://api-docs.deepseek.com/guides/json_mode/)：json_object及空白输出处理。
 - [错误码](https://api-docs.deepseek.com/quick_start/error_codes/)：认证、余额、限流和服务错误。
 
-下一步：由用户在本机配置密钥并设置预算，运行一次真实需求→布局→生成测试；通过后再加--build核验端到端结果。
+下一步：预览本次真实模型生成的卡片，再扩充自然语言评测样本；完整M07编排与有限修复循环尚未实现。

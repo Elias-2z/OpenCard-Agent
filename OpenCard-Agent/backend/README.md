@@ -46,4 +46,4 @@ M03使用方式、状态规则、恢复边界及测试范围见[存储实现报�
 
 已提供一条命令生成并实际编译：`python -m opencard.bootstrap`；独立构建入口为`python -m opencard.execution.cli`。参数、真实PASS证据和限制见[构建器报告](../docs/development/build-runner-report.md)。无需依赖大模型即可复现完整静态生成/编译流程。
 
-DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同一终端设置`DEEPSEEK_API_KEY`；[配置、调用预算与验证状态](../docs/development/deepseek-report.md)。当前真实API因缺密钥BLOCKED，模拟测试不代表已连通。
+DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同一终端设置`DEEPSEEK_API_KEY`；[配置、调用预算与验证状态](../docs/development/deepseek-report.md)。已完成一次真实deepseek-flash需求→布局→生成→OpenHarmony API20编译测试，结果PASS；新卡片预览NOT_RUN。密钥未保存在项目中，后续运行仍需自行配置。

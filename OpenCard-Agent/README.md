@@ -94,4 +94,4 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 
 ## DeepSeek 接入
 
-DeepSeek适配器、需求/布局两个角色和自然语言组合入口已实现，保留本地校验、调用上限和可选真实编译。当前缺少本机密钥，真实API尚未验证；离线模拟链已通过。运行方式见[DeepSeek接入报告](docs/development/deepseek-report.md)。
+DeepSeek适配器、需求/布局两个角色和自然语言组合入口已实现，保留本地校验、调用上限和可选真实编译。2026-11-11真实标准模型测试通过：需求/布局各调用一次deepseek-flash，总计7548 tokens，生成的OpenHarmony API20工程实际编译PASS；新卡片预览NOT_RUN。运行方式见[DeepSeek接入报告](docs/development/deepseek-report.md)。

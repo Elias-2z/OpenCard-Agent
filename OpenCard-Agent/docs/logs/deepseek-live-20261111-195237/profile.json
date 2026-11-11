@@ -1,0 +1,103 @@
+{
+  "actions": [],
+  "apiVersion": 20,
+  "cardMode": "static",
+  "components": [
+    {
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "id": "text",
+      "note": "现有静态基线范围",
+      "status": "verified"
+    },
+    {
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "id": "column",
+      "note": "现有静态基线范围",
+      "status": "verified"
+    },
+    {
+      "evidencePaths": [],
+      "id": "row",
+      "note": "协议支持表达；适配器和边界数据尚未验证",
+      "status": "candidate"
+    },
+    {
+      "evidencePaths": [],
+      "id": "grid",
+      "note": "协议支持表达；适配器和边界数据尚未验证",
+      "status": "candidate"
+    },
+    {
+      "evidencePaths": [],
+      "id": "metric",
+      "note": "协议支持表达；适配器和边界数据尚未验证",
+      "status": "candidate"
+    },
+    {
+      "evidencePaths": [],
+      "id": "progress",
+      "note": "协议支持表达；适配器和边界数据尚未验证",
+      "status": "candidate"
+    },
+    {
+      "evidencePaths": [],
+      "id": "image",
+      "note": "协议支持表达；适配器和边界数据尚未验证",
+      "status": "candidate"
+    },
+    {
+      "evidencePaths": [],
+      "id": "list",
+      "note": "协议支持表达；适配器和边界数据尚未验证",
+      "status": "candidate"
+    }
+  ],
+  "dataModes": [
+    "sample",
+    "inline"
+  ],
+  "hvigorVersion": "6.23.7",
+  "ideVersion": "6.1.0.860",
+  "limits": {
+    "maxBuildSeconds": 180,
+    "maxDepth": 6,
+    "maxNodes": 64,
+    "maxRepairRounds": 3,
+    "maxSourceBytes": 1048576,
+    "maxSourceFiles": 32,
+    "maxTaskSeconds": 600
+  },
+  "notes": [
+    "设计输入快照；verified 不覆盖本规范新增的全部属性和派生运算。",
+    "evidencePaths 相对仓库 OpenCard-Agent 根目录，ArtifactRef.path 则相对本示例目录。",
+    "2x2 之外的尺寸与所有高级组件均需后续验证。"
+  ],
+  "profileId": "oh_api20_static",
+  "revision": 1,
+  "runtimeOS": "OpenHarmony",
+  "schemaVersion": "0.1.0",
+  "sdkVersion": "6.0.0.47",
+  "sizes": [
+    {
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "size": "2x2",
+      "status": "verified"
+    },
+    {
+      "evidencePaths": [],
+      "size": "2x4",
+      "status": "candidate"
+    },
+    {
+      "evidencePaths": [],
+      "size": "4x4",
+      "status": "candidate"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-11。用户当前要求详细设计规范，尚未要求开始后端/前端开发。
+更新：2026-11-11。已开始后端实现；最新进展为真实DeepSeek两角色生成及OpenHarmony API20编译PASS。下文早期条目为历史进度。
 
 ## 已完成
 
@@ -11,7 +11,7 @@
 
 ## 后续工作边界
 
-本轮只设计契约，没有实现 Agent、生成器、后端或网页，也没有接入模型 API。后续先读 docs/design/README.md、schemas/README.md 与实施验收计划，再根据用户指示开发。
+当前已实现契约、存储、确定性生成、构建及需求/布局模型角色。完整编排器、网页服务、自动修复和新生成卡片预览尚待实现。开发入口见 docs/development/README.md。
 
 模拟器安装未完成：CLI 提示仅中国大陆可用，IDE 提示无法获取 emulator 组件；已发现系统代理开启但未修改。下载授权和用户对相关协议的同意仍保留，无需重复询问同一许可。
 
@@ -54,3 +54,7 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 ## M06 DeepSeek与两角色组合
 
 新增HTTPX适配器、公共ModelClient/ModelRequest/ModelResponse、需求/布局角色、opencard.model_flow，接入已验证的确定性生成和可选构建。176项测试、Ruff、Mypy及wheel资源检查通过。真实API检查BLOCKED/MISSING_API_KEY，无HTTP调用或模型费用；用户需在运行CLI的同一终端配置密钥。完整M07编排/自动修复/预览仍待实现。
+
+## 首次真实DeepSeek端到端测试
+
+用户授权使用标准模型后，deepseek-flash关闭思考完成requirements/layout各一次真实请求，共7548 tokens。模型输出通过契约和布局校验，生成完整静态2×2服务卡片，实际OpenHarmony API20编译PASS（exit 0），HAP包核验通过；预览/设备运行NOT_RUN。没有重试或自动修复。密钥只在本次进程内使用，未保存到仓库或构建环境。详见docs/development/deepseek-report.md及docs/logs/deepseek-live-20261111-195237。历史缺密钥检查不再代表当前验证状态。
