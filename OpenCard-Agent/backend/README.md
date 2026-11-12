@@ -57,3 +57,7 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## 显示目标输入（A1首批接线）
 
 任务CLI的submit支持`--display-targets examples/display-targets-2x2.json`（以backend为当前目录），将已声明目标持久化并传给需求/布局两角色。旧命令不带该参数仍可运行。当前只接受OpenHarmony API20的2×2 Previewer目标声明，不表示已执行预览；说明和本轮255项测试结果见[接线记录](../docs/development/display-target-integration-report.md)。
+
+## 固定输入多规格生成（A2）
+
+确定性生成/构建入口现支持2×2、2×4、4×4的Column/Text布局变体；完整工程与真实构建证据见[三规格报告](../docs/development/multisize-generator-report.md)。任务CLI和模型提示仍只开放2×2，多规格视觉验收尚未完成。本轮259项测试、Ruff/Mypy通过。

@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-12。显示目标已接入本地任务提交/持久化、两角色上下文与正式输入快照，255项测试、Ruff/Mypy通过。详见[目标接线记录](development/display-target-integration-report.md)。A0多规格探测及A1后续映射仍待完成；当前仍只生成2×2，本轮没有新编译或预览。
+更新：2026-11-12。固定输入三规格生成已实现，实际OpenHarmony API20编译及新HAP核验PASS，259项测试、Ruff/Mypy通过。完整源码在examples/generated-three-size-card，见[三规格报告](development/multisize-generator-report.md)。任务/模型入口仍限2×2；多规格实际预览与适配矩阵尚未执行，不能标适配PASS。
 
 ## 当前方向与下一次首任务
 

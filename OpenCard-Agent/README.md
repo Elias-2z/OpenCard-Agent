@@ -4,7 +4,7 @@
 
 **当前目标（2026-11-12）：交付可复用的服务卡片生成与适配 Skill／工作流，以多规格、不同可用尺寸和边界内容下的适配质量作为核心指标。** 输入自然语言需求、数据和目标显示约束，输出完整ArkTS服务卡片工程、实际构建与适配验证结果。具体目标见[项目方向](docs/project-direction.md)。
 
-本轮只更新文档。Skill指封装并调用卡片生成能力，当前不开发自动生成任意Skill定义的系统；实际Skill包与适配报告尚未实现。
+目标调整记录保留在文档中，当前已开始按计划修改代码。Skill指封装并调用卡片生成能力，当前不开发自动生成任意Skill定义的系统；实际Skill包与适配报告尚未实现。
 
 ## 开发前先读
 
@@ -23,8 +23,8 @@
 | 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已完成一次真实调用验证 |
 | 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出 |
 | 协议与校验 | schemas/v0.1和Pydantic契约；222项离线测试、Ruff/Mypy此前通过 |
-| 多规格与跨条件适配 | 设计已预留；生成器、任务入口和提示词目前仍限制2×2 Column/Text |
-| 待开发 | 2×4/4×4生成、适配矩阵与报告、稳定预览采集、Skill封装；网页未实现 |
+| 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型入口仍限2×2，视觉矩阵待验收 |
+| 待开发 | 三规格模型接入、适配矩阵与报告、稳定预览采集、Skill封装；网页未实现 |
 
 222项测试和构建结果来自此前代码验收，本轮文档修改没有产生新的功能或验证结论。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
@@ -48,7 +48,7 @@ OpenCard-Agent/
 
 ## 现有运行入口
 
-后端安装与离线检查见[backend/README](backend/README.md)。固定输入生成/构建见[构建器报告](docs/development/build-runner-report.md)，自然语言调用见[DeepSeek报告](docs/development/deepseek-report.md)，任务操作见[生命周期报告](docs/development/task-lifecycle-report.md)，events/export见[产物登记报告](docs/development/registered-artifacts-report.md)。这些入口目前仅支持已验证的2×2静态范围。
+后端安装与离线检查见[backend/README](backend/README.md)。固定输入生成/构建见[构建器报告](docs/development/build-runner-report.md)，自然语言调用见[DeepSeek报告](docs/development/deepseek-report.md)，任务操作见[生命周期报告](docs/development/task-lifecycle-report.md)，events/export见[产物登记报告](docs/development/registered-artifacts-report.md)。任务/模型入口仍只开放2×2；固定输入生成/构建已支持三规格，见[三规格实测报告](docs/development/multisize-generator-report.md)。
 
 ## 已验证环境
 

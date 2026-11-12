@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "OpenCard 基准服务卡片"
+    },
+    {
+      "name": "card_name",
+      "value": "本周学习"
+    },
+    {
+      "name": "card_description",
+      "value": "直观展示本周最重要的学习任务和截止时间"
+    }
+  ]
+}
