@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 
 from opencard.agents import DeepSeekClient
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError, ToolchainConfig
+from opencard.contracts.io import parse_json
 from opencard.contracts.tasks import SubmitCommand
 
 from .service import LocalTaskService
@@ -23,6 +25,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     submit = commands.add_parser("submit")
     submit.add_argument("--description", required=True)
+    submit.add_argument("--display-targets", type=Path, help="Internal display-target JSON file")
     submit.add_argument("--idempotency-key", required=True)
     submit.add_argument("--max-calls", type=int, default=2)
     submit.add_argument("--max-active-seconds", type=int, default=360)
@@ -56,9 +59,16 @@ def main() -> int:
             config=config,
         )
         if args.command == "submit":
+            display_targets = None
+            if args.display_targets is not None:
+                with args.display_targets.open("rb") as stream:
+                    raw = stream.read(2 * 1024 * 1024 + 1)
+                parse_json(raw)  # Reject duplicate keys and oversized/deep input.
+                display_targets = DisplayTargets.model_validate_json(raw)
             view = service.submit(
                 SubmitCommand(
                     description=args.description,
+                    display_targets=display_targets,
                     idempotency_key=args.idempotency_key,
                     max_model_calls=args.max_calls,
                     max_active_seconds=args.max_active_seconds,

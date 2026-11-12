@@ -16,11 +16,13 @@ from opencard.agents.types import ModelClient, ModelResponse
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile
 from opencard.contracts.base import ArtifactKind, ArtifactRef, Contract
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError, RunContext, ToolchainConfig
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
+from opencard.validation.display_targets import require_current_display_targets
 
 
 class ModelSummary(Contract):
@@ -78,9 +80,12 @@ async def run_model_flow(
     config: ToolchainConfig | None = None,
     *,
     cancellation: CancellationToken | None = None,
+    display_targets: DisplayTargets | None = None,
     on_stage: Callable[[str], None] | None = None,
     on_artifact: Callable[[ArtifactKind, bytes], ArtifactRef] | None = None,
 ) -> FlowResult:
+    if display_targets is not None:
+        require_current_display_targets(display_targets)
     if not description.strip() or len(description) > 8000:
         raise PortError("INVALID_DESCRIPTION", "Description must contain 1..8000 characters")
     if output.exists() or output.is_symlink():
@@ -97,9 +102,10 @@ async def run_model_flow(
         raise PortError("UNSUPPORTED_CAPABILITY", "Verified text/column/2x2 profile required")
     root.mkdir(parents=True)
     (root / "profile.json").write_bytes(serialize_contract(profile))
-    (root / "user-input.json").write_text(
-        json.dumps({"description": description}, ensure_ascii=False) + "\n"
-    )
+    user_input: dict[str, object] = {"description": description}
+    if display_targets is not None:
+        user_input["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
+    (root / "user-input.json").write_text(json.dumps(user_input, ensure_ascii=False) + "\n")
     profile_ref = _ref(
         "capability_profile", profile.profile_id, root / "profile.json", profile.revision
     )
@@ -127,6 +133,7 @@ async def run_model_flow(
             revision=1,
             profile_ref=profile_ref,
             profile=profile,
+            display_targets=display_targets,
             cancellation=cancellation,
         )
         calls.append(_summary("requirements", requirements.response))
@@ -156,6 +163,7 @@ async def run_model_flow(
                 profile=profile,
                 card=card,
                 card_ref=card_ref,
+                display_targets=display_targets,
                 cancellation=cancellation,
             )
             calls.append(_summary("layout", layout_outcome.response))

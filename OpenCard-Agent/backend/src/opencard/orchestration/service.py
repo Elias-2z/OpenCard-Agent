@@ -33,6 +33,7 @@ from opencard.contracts.ports import CancellationToken
 from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
 from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
+from opencard.validation.display_targets import require_current_display_targets
 
 from .publication import RequestArtifacts
 
@@ -186,7 +187,15 @@ class LocalTaskService:
     def submit(self, command: SubmitCommand) -> TaskView:
         # Snapshot server-selected capabilities; subsequent changes cannot change
         # the meaning of an accepted submission. Idempotency compares body too.
-        body = command.model_dump_json(by_alias=True)
+        if command.display_targets is not None:
+            try:
+                require_current_display_targets(command.display_targets)
+            except ValueError as exc:
+                raise PortError(
+                    "UNSUPPORTED_DISPLAY_TARGET", "Display target is not supported"
+                ) from exc
+        # Excluding the new optional field preserves legacy idempotency bytes.
+        body = command.model_dump_json(by_alias=True, exclude_none=True)
         with self._db() as db:
             previous = db.execute(
                 "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
@@ -342,6 +351,7 @@ class LocalTaskService:
                         run / "flow",
                         client,
                         self.config,
+                        display_targets=command.display_targets,
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
                         on_artifact=lambda kind, data: self._publish(

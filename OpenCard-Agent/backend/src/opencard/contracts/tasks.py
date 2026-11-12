@@ -2,9 +2,10 @@
 
 from typing import Literal, Protocol
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from .base import ArtifactRef, Contract, Stage, Status
+from .display import DisplayTargets
 from .internal import EventPage
 from .messages import Question
 
@@ -31,9 +32,16 @@ class SubmitCommand(Contract):
     description: str = Field(min_length=1, max_length=8000)
     idempotency_key: str = Field(min_length=1, max_length=128)
     sizes: list[Literal["2x2"]] = Field(default_factory=_sizes, min_length=1, max_length=1)
+    display_targets: DisplayTargets | None = None
     delivery_level: Literal["source_build"] = "source_build"
     max_model_calls: int = Field(default=2, ge=1, le=12)
     max_active_seconds: int = Field(default=360, ge=1, le=900)
+
+    @model_validator(mode="after")
+    def matching_targets(self) -> "SubmitCommand":
+        if self.display_targets is not None and set(self.display_targets.sizes) != set(self.sizes):
+            raise ValueError("Display targets must match submission sizes")
+        return self
 
     @field_validator("description", "idempotency_key")
     @classmethod

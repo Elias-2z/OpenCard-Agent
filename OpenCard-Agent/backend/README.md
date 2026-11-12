@@ -53,3 +53,7 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 任务入口：`python -m opencard.orchestration.cli`，支持submit/get/advance/cancel/history/recover。submit不调用模型，advance才执行；已认领任务不自动重放。用法、状态、预算和当前限制见[任务生命周期报告](../docs/development/task-lifecycle-report.md)。TaskService端口位于contracts.tasks，ports重导出；没有HTTP服务。
 
 正式产物接线已完成：TaskView.latestArtifacts从M03接受状态与原子凭据重建，规范引用连接到正式profile/CardSpec。任务CLI新增events/export，支持源码ZIP和已完成任务HAP，读取时校验hash，导出不覆盖已有文件。用法见[登记与导出报告](../docs/development/registered-artifacts-report.md)。这仍不是完整Agent消息调度或HTTP服务。
+
+## 显示目标输入（A1首批接线）
+
+任务CLI的submit支持`--display-targets examples/display-targets-2x2.json`（以backend为当前目录），将已声明目标持久化并传给需求/布局两角色。旧命令不带该参数仍可运行。当前只接受OpenHarmony API20的2×2 Previewer目标声明，不表示已执行预览；说明和本轮255项测试结果见[接线记录](../docs/development/display-target-integration-report.md)。

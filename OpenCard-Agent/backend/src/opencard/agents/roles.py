@@ -11,10 +11,12 @@ from pydantic import Field, JsonValue
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile
 from opencard.contracts.base import ArtifactRef, Contract
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
 from opencard.contracts.io import parse_json, schema_directory
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
+from opencard.validation.display_targets import require_current_display_targets
 
 from .types import AgentRole, ModelClient, ModelRequest, ModelResponse
 
@@ -101,6 +103,7 @@ class AgentRunner:
         revision: int,
         profile_ref: ArtifactRef,
         profile: CapabilityProfile,
+        display_targets: DisplayTargets | None = None,
         card: CardSpec | None = None,
         card_ref: ArtifactRef | None = None,
         cancellation: CancellationToken | None = None,
@@ -123,6 +126,9 @@ class AgentRunner:
                 "dataModes": ["sample", "inline"],
             },
         }
+        if display_targets is not None:
+            require_current_display_targets(display_targets)
+            context["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
         if card is not None:
             context["cardSpec"] = json.loads(serialize_contract(card))
         response = await client.generate(

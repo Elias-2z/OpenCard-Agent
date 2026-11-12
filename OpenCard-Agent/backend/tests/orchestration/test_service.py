@@ -494,3 +494,86 @@ def test_unknown_request_and_path_traversal_are_not_found(tmp_path):
         with pytest.raises(PortError) as error:
             service.get(value)
         assert error.value.code == "TASK_NOT_FOUND"
+
+
+def display_targets(width=132.0, **changes):
+    from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
+
+    values = dict(
+        profile_id="minimum", revision=1, runtime_os="OpenHarmony", api_version=20,
+        host="Previewer", size="2x2", width_vp=width, height_vp=132.0,
+        provenance="sdk_previewer", evidence="docs/preview-report.md",
+    )
+    values.update(changes)
+    return DisplayTargets(
+        sizes=("2x2",), profiles=(TargetDisplayProfile(**values),), data_case_ids=("normal",),
+    )
+
+
+def test_display_targets_persist_and_reach_both_roles(tmp_path):
+    service, calls = make_service(tmp_path)
+    targets = display_targets()
+    first = service.submit(command(display_targets=targets))
+    restored, _ = make_service(tmp_path)
+    assert restored.submit(command(display_targets=targets)).request_id == first.request_id
+    # Execute using the original mock transport, not a paid provider.
+    asyncio.run(service.advance(first.request_id))
+    assert len(calls) == 2
+    expected = targets.model_dump(mode="json", by_alias=True)
+    for call in calls:
+        assert json.loads(call["messages"][1]["content"])["displayTargets"] == expected
+    user_input = json.loads(
+        (service.root / "requests" / first.request_id / "flow/user-input.json").read_text()
+    )
+    assert user_input["displayTargets"] == expected
+    with pytest.raises(PortError) as exc:
+        restored.submit(command(display_targets=display_targets(width=140.0)))
+    assert exc.value.code == "IDEMPOTENCY_CONFLICT"
+
+
+@pytest.mark.parametrize("changes", [
+    {"provenance": "synthetic"}, {"runtime_os": "HarmonyOS"}, {"api_version": 23},
+])
+def test_unsupported_display_rejected_before_task_or_calls(tmp_path, changes):
+    service, calls = make_service(tmp_path)
+    with pytest.raises(PortError) as exc:
+        service.submit(command(display_targets=display_targets(**changes)))
+    assert exc.value.code == "UNSUPPORTED_DISPLAY_TARGET"
+    assert not calls
+    with service._db() as db:
+        assert db.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 0
+
+
+def test_legacy_idempotency_body_has_no_new_null_field(tmp_path):
+    service, _ = make_service(tmp_path)
+    first = service.submit(command())
+    with service._db() as db:
+        body = db.execute(
+            "SELECT body FROM tasks WHERE request_id=?", (first.request_id,)
+        ).fetchone()[0]
+    assert "displayTargets" not in json.loads(body)
+    assert service.submit(SubmitCommand.model_validate_json(body)).request_id == first.request_id
+
+
+@pytest.mark.parametrize("valid", [True, False])
+def test_cli_display_target_input(tmp_path, valid):
+    path = tmp_path / "targets.json"
+    raw = display_targets().model_dump_json(by_alias=True)
+    if not valid:
+        raw = raw.replace('{', '{"sizes":["2x2"],', 1)  # Duplicate key is rejected.
+    path.write_text(raw)
+    result = subprocess.run(
+        [sys.executable, "-m", "opencard.orchestration.cli",
+         "--root", str(tmp_path / "tasks"), "--profile", str(FIXTURE / "profile.json"),
+         "--template", str(ROOT / "examples/baseline-card"),
+         "--template-manifest", str(ROOT / "schemas/examples/v0.1/source-manifest.json"),
+         "submit", "--description", "学习卡片", "--idempotency-key", "cli",
+         "--display-targets", str(path)],
+        capture_output=True, text=True, timeout=15,
+    )
+    assert result.returncode == (0 if valid else 2)
+    output = json.loads(result.stdout)
+    if valid:
+        assert output["state"] == "RECEIVED" and output["modelCallsReserved"] == 0
+    else:
+        assert "error" in output
