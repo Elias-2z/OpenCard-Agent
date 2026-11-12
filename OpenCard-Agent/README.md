@@ -1,35 +1,54 @@
 # OpenCard Agent
 
-比赛课题：基于多智能体的自然语言生成服务卡片。最终让需求理解、布局规划、代码生成和编译验证通过统一协议协作，输出完整 OpenHarmony 服务卡片工程，并支持有限自动修复。
+比赛课题：基于多智能体的自然语言生成服务卡片。
 
-**第一阶段构建目标已完成：OpenHarmony API 20 的 2×2 基准卡片已实际编译 PASS，最终配置下两次 clean → assembleHap 均成功。** 当前产物为 unsigned debug HAP；已完成 OpenHarmony Previewer 的 2×2 实际显示；未做签名或真机运行验收。
+**当前目标（2026-11-12）：交付可复用的服务卡片生成与适配 Skill／工作流，以多规格、不同可用尺寸和边界内容下的适配质量作为核心指标。** 输入自然语言需求、数据和目标显示约束，输出完整ArkTS服务卡片工程、实际构建与适配验证结果。具体目标见[项目方向](docs/project-direction.md)。
 
-## 规范设计（2026-11-11）
+本轮只更新文档。Skill指封装并调用卡片生成能力，当前不开发自动生成任意Skill定义的系统；实际Skill包与适配报告尚未实现。
 
-已完成 [多 Agent 与卡片协议设计 v0.1.0](docs/design/README.md)：数据语义、布局规范、消息与版本协议、生成边界、验证修复、实施验收，以及 [11 份 JSON Schema 与示例](schemas/README.md)。这是后续开发指导，后端已开始实现，需求/布局角色已开始实现，前端尚未实现。规范校验结果见 [设计验证报告](docs/design/validation-report.md)。
+## 开发前先读
 
-## 模块化开发与多人协作
+1. [项目方向与范围](docs/project-direction.md)：新的目标、平台边界与优先级。
+2. [下一次代码调整计划](docs/development/08-adaptation-code-change-plan.md)：先执行A0，再逐步修改现有单尺寸限制。
+3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
+4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
 
-已补充 [开发协作指南](docs/development/README.md)，包含九个模块的职责与接口、开发先后关系、多人分支协作、无SDK开发方式、模块任务卡和六份AI开发提示模板。目标是单仓库模块化开发，后端已按模块开始实现，前端尚未实现。
+默认下一步是确认目标显示条件和最小适配接口，随后完成固定输入的多规格生成与真实预览。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
 
-## 首批后端代码
+## 当前已经实现什么
 
-已实现契约、存储、确定性生成、构建、需求/布局角色与首批任务管理，222项测试及Ruff/Mypy通过。安装与验证命令见 [backend/README.md](backend/README.md)。目前不是完整Agent系统。
+| 能力 | 当前事实 |
+|---|---|
+| OpenHarmony基准 | API20静态2×2服务卡片真实编译；基准有实际Previewer截图 |
+| 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已完成一次真实调用验证 |
+| 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出 |
+| 协议与校验 | schemas/v0.1和Pydantic契约；222项离线测试、Ruff/Mypy此前通过 |
+| 多规格与跨条件适配 | 设计已预留；生成器、任务入口和提示词目前仍限制2×2 Column/Text |
+| 待开发 | 2×4/4×4生成、适配矩阵与报告、稳定预览采集、Skill封装；网页未实现 |
 
-## 当前实现
+222项测试和构建结果来自此前代码验收，本轮文档修改没有产生新的功能或验证结论。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
-卡片显示“今日任务”“完成软件工程作业”“明天 18:00”，使用 Column/Text 原生布局、固定文案与基础颜色资源。包含 FormExtensionAbility、module 注册、form_config、ArkTS 卡片 UI、应用入口、资源和构建配置。只支持 2×2 静态卡片，不接 API。backend已有契约、存储与首版生成器，schemas已有正式协议；已实现需求/布局角色，尚无网页。
+现有实现可继续复用，不重建存储、模型接口或编译系统。JSON Schema版本仍是0.1.0；文档计划0.2不表示协议已升级。
+
+## 项目结构
 
 ```text
 OpenCard-Agent/
-├── docs/                    环境、技术决策、安装与构建报告、原始日志
-├── examples/baseline-card/   已通过真实编译的完整源码工程
-├── scripts/                 当前 shell 工具链配置与构建入口
-├── tests/                   卡片配置链检查、手工验收说明
-├── backend/                 后端预留
-├── frontend/                前端预留
-└── schemas/                 协议预留
+├── AGENTS.md                编程助手续接规则
+├── docs/                    目标、设计、计划、历史证据
+├── examples/baseline-card/   已真实验证的2×2基准，作为只读回归依据
+├── examples/generated-study-card/  已生成并编译的样例
+├── backend/                 Python工作流、模型/生成/构建/存储模块
+├── schemas/                 0.1.0 JSON契约与fixture
+├── scripts/                 现有工具链与构建入口
+├── tests/                   基准和设计契约检查
+├── frontend/                可选展示入口，尚未开发
+└── runs/                    本机任务产物，不提交Git
 ```
+
+## 现有运行入口
+
+后端安装与离线检查见[backend/README](backend/README.md)。固定输入生成/构建见[构建器报告](docs/development/build-runner-report.md)，自然语言调用见[DeepSeek报告](docs/development/deepseek-report.md)，任务操作见[生命周期报告](docs/development/task-lifecycle-report.md)，events/export见[产物登记报告](docs/development/registered-artifacts-report.md)。这些入口目前仅支持已验证的2×2静态范围。
 
 ## 已验证环境
 
@@ -78,28 +97,8 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 - IDE 官方 Empty Ability 向导已使用；GUI 卡片向导未完成，卡片按已安装官方模板文件核对、精简实现，真实编译已通过。
 - 2×2 静态实际预览已通过，见 [预览报告](docs/preview-report.md)；尚未验证签名、字体缩放、深色模式效果或板端卡片宿主。未连接开发板、未刷机。
 
-## 下一阶段
+## 下一阶段与验收边界
 
-当前已进入后端实现阶段，前端尚未开始。后续实现以 [设计规范](docs/design/README.md) 和 [分阶段验收计划](docs/design/05-implementation-acceptance.md) 为准，先实现契约、受控生成和真实构建，再逐步扩大组件、尺寸、修复和预览能力。
+按A0～A6推进：目标/接口核对→多规格生成→真实适配矩阵→Agent接线→有界改进→工作流/Skill交付。新规划详见[开发顺序](docs/development/03-roadmap.md)，执行前先完成[代码调整计划](docs/development/08-adaptation-code-change-plan.md)的前置任务。
 
-模拟器下载尚受网络/组件获取问题阻塞；CA1 客服反馈其鸿蒙镜像不适合作为可靠二次开发基础，详见 [板端兼容性记录](docs/board-compatibility-notes.md)。硬件运行另行验证，当前不连接开发板、不刷机。
-
-## 第一份自动生成工程
-
-固定结构化输入现可生成完整2×2服务卡片工程：[generated-study-card](examples/generated-study-card/)，显示“本周学习 / 完成数据库实验 / 周五20:00”。已使用OpenHarmony API20工具链真实编译PASS，新卡片尚未预览。生成命令、源码快照及证据见[生成报告](docs/development/generator-report.md)。
-
-## 组合生成与构建入口
-
-`opencard.bootstrap`已将固定specs生成、快照和隔离构建接通并真实执行PASS；工具缺失、编译错误等明确区分。使用方式见[构建器报告](docs/development/build-runner-report.md)。尚未接入LLM/API或预览器。
-
-## DeepSeek 接入
-
-DeepSeek适配器、需求/布局两个角色和自然语言组合入口已实现，保留本地校验、调用上限和可选真实编译。2026-11-11真实标准模型测试通过：需求/布局各调用一次deepseek-flash，总计7548 tokens，生成的OpenHarmony API20工程实际编译PASS；新卡片预览NOT_RUN。运行方式见[DeepSeek接入报告](docs/development/deepseek-report.md)。
-
-## 持久任务管理
-
-已实现单机TaskService与CLI：提交/查询/执行/取消、跨进程幂等、持久调用预留和中断标记。重复执行不会自动重发模型请求。只生成源码但未构建时不标记完成；真实构建通过后才允许source_build完成。本轮使用模拟模型响应通过真实OpenHarmony API20构建验收，没有付费模型调用。澄清恢复、自动修复和网页API尚未接入；正式产物登记已在下一批接线。见[任务生命周期报告与运行方法](docs/development/task-lifecycle-report.md)。
-
-## 正式产物与导出
-
-持久任务现在返回正式CardSpec/LayoutSpec/源码清单/源码ZIP/执行证据/HAP等引用，带不可变hash、原子接受凭据和审计事件。支持按requestId与产物ID读取/导出；HAP仅对已完成任务开放。真实SDK构建与8类产物读回验证通过，模型来自模拟响应，本轮没有付费调用。见[登记与导出报告](docs/development/registered-artifacts-report.md)。
+保留OpenHarmony API20基线。商用HarmonyOS设备需另立目标与证据，不从“华为设备”自动推定兼容。模拟器下载仍有环境问题，CA1镜像不适合作为可靠二次开发基础，见[板端记录](docs/board-compatibility-notes.md)。当前不连接开发板、不刷机。

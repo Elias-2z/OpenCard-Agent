@@ -1,6 +1,8 @@
-# OpenCard Agent 后端：第一批可运行代码
+# OpenCard Agent 工作流执行基础
 
-需要 Python 3.11 和 uv；无需鸿蒙 SDK、模型密钥或数据库。
+需要Python 3.11和uv。下列离线检查无需鸿蒙SDK或模型密钥；任务/产物登记使用内置SQLite，无需额外数据库服务。真实生成后的构建需要SDK，真实模型调用需要凭据与预算。
+
+2026-11-12起，以[生成与适配工作流](../docs/project-direction.md)为目标；下一次先执行[代码调整计划A0](../docs/development/08-adaptation-code-change-plan.md)。当前仍只有2×2静态生成，本轮仅更新文档。
 
 ```sh
 cd OpenCard-Agent/backend
@@ -20,7 +22,7 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 - 严格JSON入口拒绝重复键、NaN/Infinity、非法UTF-8、超过2MiB输入和超过64层嵌套。
 - 稳定UTF-8序列化，以及opencard命令行检查入口。
 - `check_layout_coverage`：尺寸集合、实际字段绑定、进度字段顺序、必需信息、容器假覆盖和省略规则。
-- 222项测试，Ruff与Mypy检查通过。
+- 上一轮代码验收222项测试、Ruff与Mypy通过；本轮文档更新没有重跑测试。
 
 ## 公开入口与范围
 
@@ -30,11 +32,11 @@ uv run --locked opencard card-spec ../schemas/examples/v0.1/card-spec.json
 
 `opencard.validation.check_layout_coverage(layout, card)` 返回公共Issue列表（含稳定ID、fingerprint和字段位置）。它是M02局部纯函数，不是完整check_layout；尚未实现能力准入、全部字段/派生语义、资产安全、源码与证据核验。不要将其空错误列表直接当产品PASS。
 
-## 后续开发
+## 现有执行链与后续开发
 
-已落地公共Issue/CheckResult、稳定诊断工厂，以及M03首批ArtifactDraft/StoredArtifact/RuntimeContext/PortError和ArtifactStore端口。FileArtifactStore已实现put_proposed/read_verified/set_decision，包含请求隔离、不可变文件、SQLite事务登记和哈希验证；EventStore的append_event/read_events及NewEvent/EventRecord/EventPage也已落地；BuildRunner已落地，ModelClient及需求/布局角色现已实现；完整任务编排仍待实现。RuntimeContext保留任务身份和根路径；新增RunContext提供单次构建取消/截止时间。文件存储和事件追加现已实现，下一步推进受控源码快照、最小工程生成与真实构建链。
+已落地公共Issue/CheckResult、稳定诊断工厂，以及M03首批ArtifactDraft/StoredArtifact/RuntimeContext/PortError和ArtifactStore端口。FileArtifactStore已实现put_proposed/read_verified/set_decision，包含请求隔离、不可变文件、SQLite事务登记和哈希验证；EventStore的append_event/read_events及NewEvent/EventRecord/EventPage也已落地；BuildRunner已落地，ModelClient及需求/布局角色现已实现；持久任务服务和登记/导出已实现，完整信封调度及澄清/修复恢复仍待实现。RuntimeContext保留任务身份和根路径；新增RunContext提供单次构建取消/截止时间。源码快照、最小工程生成和真实构建链也已落地。后续按A0～A6补目标约束、多规格生成、真实适配矩阵及Skill薄封装，不重做存储与构建基础。
 
-已实现首版确定性工程生成（固定specs，2×2 Column/Text），已有DeepSeek调用适配器和需求/布局角色，尚无网页API服务或修复循环。本次测试不代表新卡片编译/预览通过。设计与分工见[开发指南](../docs/development/README.md)。
+已实现首版确定性工程生成（固定specs，2×2 Column/Text），已有DeepSeek调用适配器和需求/布局角色，尚无网页API服务或修复循环。离线测试不等于实际构建/预览证据；已有真实构建记录见下文，新卡片预览仍未执行。设计与分工见[开发指南](../docs/development/README.md)。
 
 M03使用方式、状态规则、恢复边界及测试范围见[存储实现报告](../docs/development/artifact-storage-report.md)。SQLite只用作本地索引，无额外服务依赖。
 

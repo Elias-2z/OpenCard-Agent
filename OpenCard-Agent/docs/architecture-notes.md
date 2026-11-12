@@ -1,6 +1,6 @@
 # 第一阶段技术决策
 
-> 本文保留第一阶段构建决策。2026-11-11 已另行完成 [实际预览](preview-report.md) 与 [后续多 Agent 设计规范](design/README.md)；以下未显示/未验收措辞按阶段历史理解。
+> 本文保留第一阶段历史构建决策。已有[实际预览](preview-report.md)及后续后端实现；以下“占位/未实现”等仅描述当时阶段。2026-11-12当前方向为[可复用生成与适配工作流](project-direction.md)，模块增量与下次任务见[代码调整计划](development/08-adaptation-code-change-plan.md)。本文不作为最新开发排序。
 
 ## 范围与结果
 

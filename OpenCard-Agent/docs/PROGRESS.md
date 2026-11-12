@@ -1,6 +1,18 @@
 # 当前进度与续接入口
 
-更新：2026-11-11。已开始后端实现；最新进展为正式产物登记与源码ZIP导出，并保留真实DeepSeek两角色生成及OpenHarmony API20编译PASS证据。下文早期条目为历史进度。
+更新：2026-11-12。最新变更为**文档目标调整**，没有修改Python/ArkTS/Schema或执行新构建。核心交付改为可复用的卡片生成与适配Skill/工作流，适配质量优先。
+
+## 当前方向与下一次首任务
+
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。下一次从A0只读核对目标规格/真实视口与最小接口开始，再按A1～A6实施；不要沿旧记录自动推进澄清恢复或网页。
+
+可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。三规格生成、新卡片自动预览、完整适配报告和Skill包仍待实现。
+
+文档计划修订0.2不改变可执行JSON协议0.1.0。首个适配试点计划18个案例，尚未建立通过结果；OpenHarmony基线不等于商用HarmonyOS所有设备兼容。
+
+本轮检查见[目标调整检查记录](development/direction-update-review-20261112.md)。
+
+以下为历史阶段记录，保留当时的测试数量、限制和后续建议；其中旧的任务排序已由A0～A6替代。
 
 ## 已完成
 
@@ -65,4 +77,4 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 
 ## M07正式登记与导出
 
-正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。下一步为澄清恢复；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。
+正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。当时建议下一步为澄清恢复，现已被2026-11-12适配优先计划替代；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。
