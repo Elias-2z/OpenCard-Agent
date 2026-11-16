@@ -69,3 +69,7 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## A3场景矩阵准备
 
 `python -m opencard.orchestration.suite_cli`可生成正常/长文本/空数据的独立工程及18项源码绑定案例。完全空白字符串快照现在使用布局的emptyState。实际三份构建PASS；长文本2×2预览存在截断，矩阵尚未通过。用法和证据见[场景报告](../docs/development/adaptation-scenarios-report.md)。
+
+## 已登记适配报告
+
+`python -m opencard.orchestration.report_cli`按同请求原子接受凭据复核观察与截图，再计算矩阵结论；新增rendered指标区分实际渲染和完整适配。当前6项有真实渲染证据，5项长文本失败。复算方法见[报告说明](../docs/development/registered-adaptation-report.md)。

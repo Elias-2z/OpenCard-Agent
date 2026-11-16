@@ -1,0 +1,124 @@
+[
+  {
+    "dataCase": "long",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "664c43145ff97595ed09ac720e042fb8eecaedf123e9ebafa5c6042b20fab66d",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "28196650b5a5de185aba0dd791e6eeccea7d535dcf00ca7c442a6d79ec488cbd",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "dataCase": "empty",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "e5435572d9bf2d1da6f58dbe2435cf4d52d75284dc505f64acd697d82a596de5",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "fad94b108a3f7b8d3ea22e7c2579f8845693727a4624088e59df8b431453e358",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "dataCase": "long",
+    "size": "2x4",
+    "viewport": "minimum",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 3,
+      "path": "artifacts/screenshot/r0003.data",
+      "sha256": "e0acd7d152fdafaf6fa37a3e6f613b6d20255a5f2e6c2d9df18765c59b6c9204",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 3,
+      "path": "artifacts/raw_log/r0003.data",
+      "sha256": "7f44bfaab9f8421eeb3c9c380bae7a34fa207e9a383331d1d9c038a68dfd55ad",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "dataCase": "long",
+    "size": "2x4",
+    "viewport": "default",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 4,
+      "path": "artifacts/screenshot/r0004.data",
+      "sha256": "344b5a65d4d0bd23c18ab45b9f05c6018d3633a69076ca8aa2545748352b8a7f",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 4,
+      "path": "artifacts/raw_log/r0004.data",
+      "sha256": "04c3e06115e1f2cd1b45980c861ad9a65cc84982a725bf9791172bf47fd22ecc",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "dataCase": "long",
+    "size": "4x4",
+    "viewport": "minimum",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 5,
+      "path": "artifacts/screenshot/r0005.data",
+      "sha256": "e341373664530afae5999672df018b58c71835dddebfaca6529cb87042be6442",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 5,
+      "path": "artifacts/raw_log/r0005.data",
+      "sha256": "3848638eaa9fb758f331a09758c78fb38d4583a5723f2905460da29b8f086100",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "dataCase": "long",
+    "size": "4x4",
+    "viewport": "default",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 6,
+      "path": "artifacts/screenshot/r0006.data",
+      "sha256": "7475484c4ddc0978ed5807500d11522c28ebc350f50f8507d6bd30aaaccdfb74",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 6,
+      "path": "artifacts/raw_log/r0006.data",
+      "sha256": "4207957f9aa2cca0064d0fd4bc079370d61a6f7791cd02f180fc0b206d7e85e2",
+      "schemaVersion": "0.1.0"
+    }
+  }
+]

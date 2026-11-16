@@ -1,4 +1,5 @@
 """Bounded matrix accounting; missing and fake observations never become PASS."""
+
 import hashlib
 from collections.abc import Callable, Mapping, Sequence
 
@@ -14,18 +15,23 @@ def plan_cases(
         raise ValueError("Each data case needs its own source and input identity")
     return tuple(
         AdaptationCase(
-            case_id="case_" + hashlib.sha256(
+            case_id="case_"
+            + hashlib.sha256(
                 f"{profile.profile_id}\0{profile.revision}\0{data_id}".encode()
             ).hexdigest()[:24],
-            target=profile, data_case_id=data_id,
-            source_sha256=sources[data_id], input_sha256=inputs[data_id],
+            target=profile,
+            data_case_id=data_id,
+            source_sha256=sources[data_id],
+            input_sha256=inputs[data_id],
         )
-        for profile in targets.profiles for data_id in targets.data_case_ids
+        for profile in targets.profiles
+        for data_id in targets.data_case_ids
     )
 
 
 def summarize_adaptation(
-    cases: Sequence[AdaptationCase], observations: Sequence[PreviewObservation],
+    cases: Sequence[AdaptationCase],
+    observations: Sequence[PreviewObservation],
     read_verified: Callable[[ArtifactRef], bytes],
 ) -> AdaptationSummary:
     if len(cases) > 32 or len(observations) > 32:
@@ -36,6 +42,7 @@ def summarize_adaptation(
     seen: set[str] = set()
     statuses: list[Status] = []
     screenshots: set[str] = set()
+    rendered = 0
     for observation in observations:
         case = observation.case
         if case.case_id in seen or planned.get(case.case_id) != case:
@@ -54,6 +61,8 @@ def summarize_adaptation(
             if ref.sha256 in screenshots:
                 raise ValueError("Screenshot reused across cases")
             screenshots.add(ref.sha256)
+        if observation.render_status == "PASS":
+            rendered += 1
         pair = (observation.render_status, observation.visual_status)
         statuses.append(next((s for s in ("FAIL", "BLOCKED", "NOT_RUN") if s in pair), "PASS"))
     statuses.extend(["NOT_RUN"] * (len(cases) - len(seen)))
@@ -67,7 +76,13 @@ def summarize_adaptation(
     u = statuses.count("NOT_RUN")
     n = len(cases)
     return AdaptationSummary(
-        status=overall, planned=n, passed=p, failed=f, blocked=b, not_run=u,
+        status=overall,
+        planned=n,
+        rendered=rendered,
+        passed=p,
+        failed=f,
+        blocked=b,
+        not_run=u,
         planned_pass_rate=p / n if n else None,
         execution_coverage=(p + f) / n if n else None,
     )
