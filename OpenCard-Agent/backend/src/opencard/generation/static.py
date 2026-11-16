@@ -9,9 +9,14 @@ from pathlib import Path
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract
 from opencard.contracts.artifacts import SourceFile, SourceManifest
+from opencard.contracts.base import Size
 from opencard.contracts.internal import PortError, WorkspaceSnapshot
 from opencard.contracts.layout import Column, FieldText, Node, Text
 from opencard.validation import check_layout_coverage
+
+from .typography import EMPTY_GAP, empty_data, font_size, root_alignment
+from .typography import GAPS as GAPS
+from .typography import PADDING as PADDING
 
 UI = "entry/src/main/ets/widget/pages/WidgetCard.ets"
 COLORS = {
@@ -20,9 +25,6 @@ COLORS = {
     "neutral_light": ["#FFFFFF", "#172033", "#586174"],
     "neutral_dark": ["#18202C", "#F5F7FA", "#B2BDCC"],
 }
-FONT_SIZES = dict(title=16, hero=32, body=14, caption=12)
-GAPS = {"sm": 4, "md": 8, "lg": 12}
-PADDING = {"sm": 8, "md": 12, "lg": 16}
 
 
 def _json(value: object) -> bytes:
@@ -153,12 +155,12 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
             raise PortError("UNSUPPORTED_ACCEPTANCE", "Required acceptance rule cannot be verified")
 
 
-def _emit(node: Node, card: CardSpec, level: int = 2) -> list[str]:
+def _emit(node: Node, card: CardSpec, size: Size, level: int = 2) -> list[str]:
     indent = "  " * level
     if isinstance(node, Column):
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
-            lines.extend(_emit(child, card, level + 1))
+            lines.extend(_emit(child, card, size, level + 1))
         align = (node.style.align if node.style and node.style.align else "start").title()
         lines += [
             indent + "}",
@@ -182,7 +184,7 @@ def _emit(node: Node, card: CardSpec, level: int = 2) -> list[str]:
     align = (node.style.align if node.style and node.style.align else "start").title()
     lines = [
         indent + "Text(" + json.dumps(value, ensure_ascii=True) + ")",
-        indent + f".fontSize({FONT_SIZES[role]})",
+        indent + f".fontSize({font_size(size, role)})",
     ]
     lines += [
         indent + f".fontColor($r('app.color.{resource}'))",
@@ -249,10 +251,13 @@ def generate_project(
                 lines += [f"{prefix} (this.dimension === {dimension[variant.size]}) {{"]
         level = 3 if multi else 2
         indent = "  " * level
-        if card.data.sample and all(not str(value).strip() for value in card.data.sample.values()):
+        if empty_data(card.data.sample):
             # A wholly empty string snapshot is a defined business empty state.
-            lines += [indent + "Column({ space: 12 }) {"]
-            for text, font in ((card.title, 16), (variant.empty_state, 14)):
+            lines += [indent + f"Column({{ space: {EMPTY_GAP} }}) {{"]
+            for text, font in (
+                (card.title, font_size(variant.size, "title")),
+                (variant.empty_state, font_size(variant.size, "body")),
+            ):
                 lines += [
                     indent + "  Text(" + json.dumps(text, ensure_ascii=True) + ")",
                     indent + f"    .fontSize({font})",
@@ -261,10 +266,10 @@ def generate_project(
                 ]
             lines += [indent + "}", indent + ".width('100%')"]
         else:
-            lines += _emit(variant.root, card, level)
+            lines += _emit(variant.root, card, variant.size, level)
         lines += [
             indent + ".height('100%')",
-            indent + ".justifyContent(FlexAlign.Center)",
+            indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",
             indent + f".padding({PADDING[variant.padding]})",
             indent + ".backgroundColor($r('app.color.card_background'))",
         ]

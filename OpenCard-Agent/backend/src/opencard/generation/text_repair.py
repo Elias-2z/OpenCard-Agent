@@ -11,7 +11,8 @@ from opencard.contracts.internal import make_issue
 from opencard.contracts.layout import Column, FieldText, Text, Variant
 from opencard.validation import check_layout_coverage
 
-from .static import FONT_SIZES, GAPS, PADDING, validate_static_card
+from .static import validate_static_card
+from .typography import EMPTY_GAP, GAPS, PADDING, empty_data, font_size
 
 
 @dataclass(frozen=True)
@@ -21,8 +22,8 @@ class TextRepairProposal:
     issues: tuple[Issue, ...]
 
 
-def _font(node: Text) -> int:
-    return FONT_SIZES[node.style.role if node.style and node.style.role else "body"]
+def _font(node: Text, size: Size) -> int:
+    return font_size(size, node.style.role if node.style and node.style.role else "body")
 
 
 def _lines(value: str, font: int, width: float) -> int:
@@ -76,6 +77,12 @@ def propose_text_repair(
             if available <= 0:
                 return False
             used = 2.0 * PADDING[variant.padding]
+            if empty_data(card.data.sample):
+                used += EMPTY_GAP
+                for value, role in ((card.title, "title"), (variant.empty_state, "body")):
+                    font = font_size(variant.size, role)
+                    used += _lines(value, font, available) * font * 1.2
+                return used <= height
             used += max(0, len(variant.root.children) - 1) * GAPS[variant.root.gap]
             for node in variant.root.children:
                 assert isinstance(node, Text)
@@ -84,14 +91,14 @@ def propose_text_repair(
                     if isinstance(node.value, FieldText)
                     else node.value.literal
                 )
-                needed = _lines(value, _font(node), available)
+                needed = _lines(value, _font(node, variant.size), available)
                 item = information.get(node.information_id or "")
                 if item and variant.size in item.required_in:
                     if needed > 4:  # Current Schema bound, never loosened here.
                         return False
                     node.max_lines = max(node.max_lines, needed)
                     node.overflow = "wrap"
-                used += min(needed, node.max_lines) * _font(node) * 1.2
+                used += min(needed, node.max_lines) * _font(node, variant.size) * 1.2
             return used <= height
 
         if not adjust(candidate):

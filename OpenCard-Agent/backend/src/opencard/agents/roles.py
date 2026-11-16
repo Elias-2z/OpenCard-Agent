@@ -18,6 +18,7 @@ from opencard.contracts.io import parse_json, schema_directory
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.generation import validate_static_card
+from opencard.generation.typography import type_context
 from opencard.validation import check_layout_coverage
 from opencard.validation.display_targets import require_model_scope
 
@@ -101,6 +102,7 @@ def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
         )
         rules += "每个请求规格恰好一个variant；可选信息省略必须记录原因，必需正文不能裁字或缩字。\n"
     rules += "displayTargets包含真实可用vp宽高；字号保持title16/body14/caption12fp下限。\n"
+    rules += "实际字号按上下文typography策略计算。\n"
     rules += "只输出候选设计；空间不够时先澄清，不宣称容量、预览、编译或适配已通过。\n"
     return (
         rules
@@ -150,6 +152,7 @@ class AgentRunner:
             },
         }
         context["requestedSizes"] = list(requested_sizes)
+        context["typography"] = type_context(requested_sizes)
         if display_targets is not None:
             context["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
         if card is not None:

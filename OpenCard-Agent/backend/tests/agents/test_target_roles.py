@@ -129,6 +129,8 @@ def test_two_role_contexts_preserve_targets_and_reach_three_size_generator(tmp_p
         context = json.loads(client.calls[0].user_prompt)
         assert context["requestedSizes"] == list(SIZES)
         assert context["capabilities"]["sizes"] == list(SIZES)
+        assert context["typography"]["policyId"] == "static_type_v1"
+        assert context["typography"]["fontsFp"]["4x4"]["body"] == 18
         assert context["displayTargets"] == targets().model_dump(mode="json", by_alias=True)
         assert "目前只支持OpenHarmony API20静态2x2" not in client.calls[0].system_prompt
         assert client.calls[0].max_output_tokens == 4096  # No automatic budget increase.

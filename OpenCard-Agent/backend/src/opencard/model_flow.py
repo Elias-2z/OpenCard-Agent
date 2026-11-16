@@ -24,6 +24,7 @@ from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
 from opencard.generation.text_repair import propose_text_repair
+from opencard.generation.typography import type_context
 from opencard.validation.display_targets import require_model_scope
 
 
@@ -187,6 +188,7 @@ async def run_model_flow(
                         "kind": "text_capacity_estimate",
                         "method": "bounded_character_width_estimate",
                         "visualVerified": False,
+                        "typography": type_context(requested_sizes),
                         "inputLayoutSha256": hashlib.sha256(serialize_contract(layout)).hexdigest(),
                         "proposedLayoutSha256": hashlib.sha256(
                             serialize_contract(proposal.layout)
