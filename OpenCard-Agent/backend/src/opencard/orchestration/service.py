@@ -185,8 +185,46 @@ class LocalTaskService:
         db.execute("INSERT INTO history(request_id,view) VALUES (?,?)", (view.request_id, data))
 
     def submit(self, command: SubmitCommand) -> TaskView:
-        # Snapshot server-selected capabilities; subsequent changes cannot change
-        # the meaning of an accepted submission. Idempotency compares body too.
+        with self._db() as db:
+            return self._submit(db, command)
+
+    def retry_capacity(
+        self, request_id: str, *, description: str, idempotency_key: str
+    ) -> TaskView:
+        """Explicit new submission, never a resume or an automatic model attempt."""
+        with self._db() as db:
+            parent = self._get(db, request_id)
+            if (
+                parent.state != "WAITING_INPUT"
+                or parent.error_code != "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+                or parent.cancel_requested
+            ):
+                raise PortError("CAPACITY_RETRY_NOT_ALLOWED", "Task is not awaiting concise input")
+            row = db.execute(
+                "SELECT body,profile FROM tasks WHERE request_id=?", (request_id,)
+            ).fetchone()
+            original = SubmitCommand.model_validate_json(row[0])
+            if original.display_targets is None:
+                raise PortError("CAPACITY_RETRY_NOT_ALLOWED", "Explicit display targets required")
+            command = SubmitCommand.model_validate(
+                original.model_dump() | {
+                    "description": description,
+                    "idempotency_key": idempotency_key,
+                }
+            )
+            if command.description.strip() == original.description.strip():
+                raise PortError("CAPACITY_INPUT_UNCHANGED", "Provide revised concise wording")
+            return self._submit(db, command, retry_of=request_id, profile=bytes(row[1]))
+
+    def _submit(
+        self,
+        db: sqlite3.Connection,
+        command: SubmitCommand,
+        *,
+        retry_of: str | None = None,
+        profile: bytes | None = None,
+    ) -> TaskView:
+        # One transaction covers eligibility, idempotency and the new identity.
         if command.display_targets is not None:
             try:
                 require_current_display_targets(command.display_targets)
@@ -194,38 +232,41 @@ class LocalTaskService:
                 raise PortError(
                     "UNSUPPORTED_DISPLAY_TARGET", "Display target is not supported"
                 ) from exc
-        # Excluding the new optional field preserves legacy idempotency bytes.
+        # Excluding the optional field preserves legacy idempotency bytes.
         body = command.model_dump_json(by_alias=True, exclude_none=True)
-        with self._db() as db:
-            previous = db.execute(
-                "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
-            ).fetchone()
-            if previous:
-                if previous[1] != body:
-                    raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
-                return self._project_artifacts(self._get(db, previous[0]))
-            capability = parse_contract("capability-profile", self.profile.read_bytes())
-            assert isinstance(capability, CapabilityProfile)
-            if command.max_active_seconds > capability.limits.max_task_seconds:
-                raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
-            profile = serialize_contract(capability)
-            view = TaskView(
-                task_id="task_" + uuid4().hex,
-                request_id="req_" + uuid4().hex,
-                state="RECEIVED",
-                updated_at=_now(),
-                max_model_calls=command.max_model_calls,
-                checks=[
-                    TaskCheck(check_id=name, status="NOT_RUN", summary="Not executed")
-                    for name in ("build", "preview", "device_runtime")
-                ],
-            )
-            db.execute(
-                "INSERT INTO tasks(request_id,idem,body,profile,view) VALUES (?,?,?,?,?)",
-                (view.request_id, command.idempotency_key, body, profile, view.model_dump_json()),
-            )
-            self._save(db, view)
-            return view
+        previous = db.execute(
+            "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
+        ).fetchone()
+        if previous:
+            view = self._get(db, previous[0])
+            if previous[1] != body or view.retry_of_request_id != retry_of:
+                raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
+            return self._project_artifacts(view)
+        if profile is None:
+            profile = self.profile.read_bytes()
+        capability = parse_contract("capability-profile", profile)
+        assert isinstance(capability, CapabilityProfile)
+        if command.max_active_seconds > capability.limits.max_task_seconds:
+            raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
+        profile = serialize_contract(capability)
+        view = TaskView(
+            task_id="task_" + uuid4().hex,
+            request_id="req_" + uuid4().hex,
+            retry_of_request_id=retry_of,
+            state="RECEIVED",
+            updated_at=_now(),
+            max_model_calls=command.max_model_calls,
+            checks=[
+                TaskCheck(check_id=name, status="NOT_RUN", summary="Not executed")
+                for name in ("build", "preview", "device_runtime")
+            ],
+        )
+        db.execute(
+            "INSERT INTO tasks(request_id,idem,body,profile,view) VALUES (?,?,?,?,?)",
+            (view.request_id, command.idempotency_key, body, profile, view.model_dump_json()),
+        )
+        self._save(db, view)
+        return view
 
     def get(self, request_id: str) -> TaskView:
         with self._db() as db:

@@ -29,6 +29,13 @@ def main() -> int:
     submit.add_argument("--idempotency-key", required=True)
     submit.add_argument("--max-calls", type=int, default=2)
     submit.add_argument("--max-active-seconds", type=int, default=360)
+    retry = commands.add_parser(
+        "retry-capacity",
+        help="Create a separate task from revised wording; does not call the model",
+    )
+    retry.add_argument("request_id")
+    retry.add_argument("--description", required=True)
+    retry.add_argument("--idempotency-key", required=True)
     for name in ("get", "advance", "history", "recover", "cancel", "events", "export"):
         command = commands.add_parser(name)
         command.add_argument("request_id")
@@ -73,6 +80,12 @@ def main() -> int:
                     max_model_calls=args.max_calls,
                     max_active_seconds=args.max_active_seconds,
                 )
+            )
+        elif args.command == "retry-capacity":
+            view = service.retry_capacity(
+                args.request_id,
+                description=args.description,
+                idempotency_key=args.idempotency_key,
             )
         elif args.command == "history":
             print(

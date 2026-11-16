@@ -60,6 +60,7 @@ class TaskCheck(Contract):
 class TaskView(Contract):
     task_id: str
     request_id: str
+    retry_of_request_id: str | None = None
     input_revision: int = 1
     state: TaskState
     stage: Stage | None = None
@@ -75,6 +76,10 @@ class TaskView(Contract):
 
 class TaskService(Protocol):
     def submit(self, command: SubmitCommand) -> TaskView: ...
+
+    def retry_capacity(
+        self, request_id: str, *, description: str, idempotency_key: str
+    ) -> TaskView: ...
 
     def get(self, request_id: str) -> TaskView: ...
 

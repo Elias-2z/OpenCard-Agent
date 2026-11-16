@@ -81,3 +81,5 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## 显式显示目标的任务容量反馈
 
 带displayTargets的任务现在在生成源码前检查文字容量估计。超预算或结构需要人工核验时进入WAITING_INPUT；可行的有限调整会保存审计记录并继续原构建门禁。等待任务不自动重放或恢复，旧无目标任务行为保留。范围及297项测试结果见[接线报告](../docs/development/task-text-capacity-report.md)。
+
+容量失败任务可用`retry-capacity <request_id> --description <精简描述> --idempotency-key <新键>`创建独立新任务，继承显示约束、能力快照与预算上限，创建时不调用模型。原任务与已用预算不变，新请求只有显式advance才执行；不支持一般澄清恢复或自动摘要。用法、幂等规则与311项测试结果见[容量重提报告](../docs/development/capacity-resubmission-report.md)。历史适配矩阵仍为16通过、2失败，不因提供重提路径变为PASS。
