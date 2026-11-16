@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。修正后两个长文本Default视口及normal/empty的4×4 Default已完成新采集，四项通过本轮静态可读性R1检查。新源码矩阵P=4/F=0/B=0/U=14，整体NOT_RUN；旧失败矩阵保留，2×2容量问题仍未解决。见[修正后回归报告](development/post-repair-regression-report.md)。本轮未改业务代码，上一轮294项测试结果保留。
+更新：2026-11-16。显式显示目标任务已接入容量估算：超预算进入WAITING_INPUT，可行候选保留审计后继续原生成/构建门禁；不会自动重发模型或判视觉通过。新增normal/empty的2×4 Default真实回归，R1矩阵P=6/F=0/B=0/U=12，整体NOT_RUN。297项测试、Ruff/Mypy通过，见[容量反馈接线报告](development/task-text-capacity-report.md)。2×2长文本及其余验收仍待解决。
 
 ## 当前方向与下一次首任务
 

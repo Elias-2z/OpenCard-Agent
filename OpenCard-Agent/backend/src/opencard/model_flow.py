@@ -22,6 +22,7 @@ from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
+from opencard.generation.text_repair import propose_text_repair
 from opencard.validation.display_targets import require_current_display_targets
 
 
@@ -174,30 +175,90 @@ async def run_model_flow(
             else:
                 layout = layout_outcome.candidate
                 assert isinstance(layout, LayoutSpec)
-                layout_path = root / "layout-spec.json"
-                layout_path.write_bytes(serialize_contract(layout))
-                stage("codegen")
-                snapshot = generate_project(
-                    card_path, layout_path, template, template_manifest, root / "source"
-                )
-                (root / "source-manifest.json").write_bytes(serialize_contract(snapshot.manifest))
-                if on_artifact:
-                    # generate_project has now checked semantic bindings too.
-                    on_artifact("layout_spec", layout_path.read_bytes())
-                    on_artifact("source_manifest", serialize_contract(snapshot.manifest))
-                result = FlowResult(status="GENERATED", source=snapshot.path)
-                if config is not None:
-                    stage("validation")
-                    build = await HvigorBuildRunner(verify_snapshot).build(
-                        snapshot,
-                        config,
-                        RunContext("model_generated_build", root / "build", cancellation),
-                    )
+                capacity_questions: list[Question] = []
+                capacity_code = "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+                if display_targets is not None:
+                    (root / "layout-agent-candidate.json").write_bytes(serialize_contract(layout))
+                    try:
+                        proposal = propose_text_repair(card, layout, display_targets)
+                    except ValueError as exc:
+                        raise PortError(
+                            "INVALID_LAYOUT", "Inconsistent layout capacity inputs"
+                        ) from exc
+                    log = {
+                        "kind": "text_capacity_estimate",
+                        "method": "bounded_character_width_estimate",
+                        "visualVerified": False,
+                        "inputLayoutSha256": hashlib.sha256(serialize_contract(layout)).hexdigest(),
+                        "proposedLayoutSha256": hashlib.sha256(
+                            serialize_contract(proposal.layout)
+                        ).hexdigest(),
+                        "status": "NEEDS_INPUT" if proposal.issues else "WITHIN_ESTIMATE",
+                        "changedSizes": proposal.changed_sizes,
+                        "issues": [issue.model_dump(by_alias=True) for issue in proposal.issues],
+                    }
+                    log_bytes = (json.dumps(log, ensure_ascii=False, indent=2) + "\n").encode()
+                    (root / "text-capacity.json").write_bytes(log_bytes)
+                    if on_artifact:
+                        on_artifact("raw_log", log_bytes)
+                    if proposal.issues:
+                        unsupported = any(
+                            i.code == "TEXT_REPAIR_UNSUPPORTED" for i in proposal.issues
+                        )
+                        if unsupported:
+                            capacity_code = "TEXT_LAYOUT_REVIEW_REQUIRED"
+                        capacity_questions = [
+                            Question(
+                                question_id="text_capacity",
+                                reason=(
+                                    "当前布局尚无可靠的容量估计规则，需要人工核验。"
+                                    if unsupported
+                                    else "当前目标下，布局可能无法容纳必需文字；这不是编译失败。"
+                                ),
+                                question=(
+                                    "请简化卡片内容或先完成预览确认；当前任务不会自动生成未经容量核验的布局。"
+                                    if unsupported
+                                    else "请用保留关键信息的简短文字提交新任务；当前任务停止生成。"
+                                ),
+                                blocking=True,
+                                choices=[],
+                            )
+                        ]
+                    else:
+                        layout = proposal.layout
+                if capacity_questions:
                     result = FlowResult(
-                        status="BLOCKED" if build.status == "NOT_RUN" else build.status,
-                        build_status=build.status,
-                        source=snapshot.path,
+                        status="WAITING_INPUT",
+                        questions=capacity_questions,
+                        error_code=capacity_code,
                     )
+                else:
+                    layout_path = root / "layout-spec.json"
+                    layout_path.write_bytes(serialize_contract(layout))
+                    stage("codegen")
+                    snapshot = generate_project(
+                        card_path, layout_path, template, template_manifest, root / "source"
+                    )
+                    (root / "source-manifest.json").write_bytes(
+                        serialize_contract(snapshot.manifest)
+                    )
+                    if on_artifact:
+                        # generate_project has now checked semantic bindings too.
+                        on_artifact("layout_spec", layout_path.read_bytes())
+                        on_artifact("source_manifest", serialize_contract(snapshot.manifest))
+                    result = FlowResult(status="GENERATED", source=snapshot.path)
+                    if config is not None:
+                        stage("validation")
+                        build = await HvigorBuildRunner(verify_snapshot).build(
+                            snapshot,
+                            config,
+                            RunContext("model_generated_build", root / "build", cancellation),
+                        )
+                        result = FlowResult(
+                            status="BLOCKED" if build.status == "NOT_RUN" else build.status,
+                            build_status=build.status,
+                            source=snapshot.path,
+                        )
     except PortError as exc:
         blocked = exc.code in {
             "MODEL_AUTH_FAILED",

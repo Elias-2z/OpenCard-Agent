@@ -500,13 +500,22 @@ def display_targets(width=132.0, **changes):
     from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
 
     values = dict(
-        profile_id="minimum", revision=1, runtime_os="OpenHarmony", api_version=20,
-        host="Previewer", size="2x2", width_vp=width, height_vp=132.0,
-        provenance="sdk_previewer", evidence="docs/preview-report.md",
+        profile_id="minimum",
+        revision=1,
+        runtime_os="OpenHarmony",
+        api_version=20,
+        host="Previewer",
+        size="2x2",
+        width_vp=width,
+        height_vp=132.0,
+        provenance="sdk_previewer",
+        evidence="docs/preview-report.md",
     )
     values.update(changes)
     return DisplayTargets(
-        sizes=("2x2",), profiles=(TargetDisplayProfile(**values),), data_case_ids=("normal",),
+        sizes=("2x2",),
+        profiles=(TargetDisplayProfile(**values),),
+        data_case_ids=("normal",),
     )
 
 
@@ -531,9 +540,14 @@ def test_display_targets_persist_and_reach_both_roles(tmp_path):
     assert exc.value.code == "IDEMPOTENCY_CONFLICT"
 
 
-@pytest.mark.parametrize("changes", [
-    {"provenance": "synthetic"}, {"runtime_os": "HarmonyOS"}, {"api_version": 23},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"provenance": "synthetic"},
+        {"runtime_os": "HarmonyOS"},
+        {"api_version": 23},
+    ],
+)
 def test_unsupported_display_rejected_before_task_or_calls(tmp_path, changes):
     service, calls = make_service(tmp_path)
     with pytest.raises(PortError) as exc:
@@ -560,16 +574,32 @@ def test_cli_display_target_input(tmp_path, valid):
     path = tmp_path / "targets.json"
     raw = display_targets().model_dump_json(by_alias=True)
     if not valid:
-        raw = raw.replace('{', '{"sizes":["2x2"],', 1)  # Duplicate key is rejected.
+        raw = raw.replace("{", '{"sizes":["2x2"],', 1)  # Duplicate key is rejected.
     path.write_text(raw)
     result = subprocess.run(
-        [sys.executable, "-m", "opencard.orchestration.cli",
-         "--root", str(tmp_path / "tasks"), "--profile", str(FIXTURE / "profile.json"),
-         "--template", str(ROOT / "examples/baseline-card"),
-         "--template-manifest", str(ROOT / "schemas/examples/v0.1/source-manifest.json"),
-         "submit", "--description", "学习卡片", "--idempotency-key", "cli",
-         "--display-targets", str(path)],
-        capture_output=True, text=True, timeout=15,
+        [
+            sys.executable,
+            "-m",
+            "opencard.orchestration.cli",
+            "--root",
+            str(tmp_path / "tasks"),
+            "--profile",
+            str(FIXTURE / "profile.json"),
+            "--template",
+            str(ROOT / "examples/baseline-card"),
+            "--template-manifest",
+            str(ROOT / "schemas/examples/v0.1/source-manifest.json"),
+            "submit",
+            "--description",
+            "学习卡片",
+            "--idempotency-key",
+            "cli",
+            "--display-targets",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
     )
     assert result.returncode == (0 if valid else 2)
     output = json.loads(result.stdout)
@@ -577,3 +607,59 @@ def test_cli_display_target_input(tmp_path, valid):
         assert output["state"] == "RECEIVED" and output["modelCallsReserved"] == 0
     else:
         assert "error" in output
+
+
+def test_declared_small_target_stops_oversized_text_before_generation(tmp_path):
+    card, layout = candidate("card-spec"), candidate("layout-spec")
+    card["payload"]["data"]["sample"]["task"] = "需要完整保留的重要任务说明" * 20
+    service, calls = make_service(tmp_path, [card, layout])
+    first = service.submit(command(display_targets=display_targets()))
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "WAITING_INPUT"
+    assert final.error_code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+    assert len(calls) == 2 and final.model_calls_reserved == 2
+    assert final.pending_questions[0].question_id == "text_capacity"
+    flow = service.root / "requests" / first.request_id / "flow"
+    assert not (flow / "source").exists() and not (flow / "build").exists()
+    assert not any(
+        ref.kind in ("hap", "source_manifest", "layout_spec") for ref in final.latest_artifacts
+    )
+    assert json.loads((flow / "text-capacity.json").read_text())["status"] == "NEEDS_INPUT"
+    restarted, _ = make_service(tmp_path)
+    assert restarted.get(first.request_id).pending_questions == final.pending_questions
+    assert asyncio.run(service.advance(first.request_id)).state == "WAITING_INPUT"
+    assert len(calls) == 2
+
+
+def test_declared_target_applies_feasible_repair_with_audit(tmp_path):
+    card, layout = candidate("card-spec"), candidate("layout-spec")
+    card["payload"]["data"]["sample"]["task"] = "学习数据库事务并完成实验测试与记录"
+    service, calls = make_service(tmp_path, [card, layout])
+    first = service.submit(command(display_targets=display_targets()))
+    final = asyncio.run(service.advance(first.request_id))
+    assert len(calls) == 2
+    flow = service.root / "requests" / first.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["status"] == "WITHIN_ESTIMATE" and audit["visualVerified"] is False
+    assert (flow / "source").is_dir()
+    original = json.loads((flow / "layout-agent-candidate.json").read_text())
+    applied = json.loads((flow / "layout-spec.json").read_text())
+    assert applied["revision"] == original["revision"] + 1
+    assert applied["cardSpecRef"] == original["cardSpecRef"]
+    assert final.state != "COMPLETED"  # No SDK configured in this offline test.
+
+
+def test_unknown_capacity_structure_requests_review_instead_of_false_fit(tmp_path):
+    layout = candidate("layout-spec")
+    previous = layout["payload"]["variants"][0]["root"]
+    layout["payload"]["variants"][0]["root"] = {
+        "id": "outer",
+        "type": "column",
+        "gap": "sm",
+        "children": [previous],
+    }
+    service, calls = make_service(tmp_path, [candidate("card-spec"), layout])
+    first = service.submit(command(display_targets=display_targets()))
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "WAITING_INPUT" and final.error_code == "TEXT_LAYOUT_REVIEW_REQUIRED"
+    assert len(calls) == 2 and "人工核验" in final.pending_questions[0].reason

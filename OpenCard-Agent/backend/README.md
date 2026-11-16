@@ -77,3 +77,7 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## 有界正文修正候选
 
 `python -m opencard.orchestration.text_repair_cli`可根据声明的视口提出一次LayoutSpec局部修正，保留原输入和字号；空间不足时输出诊断，不能自动判PASS。本轮较大规格正文经实际预览已完整显示，2×2仍未解决，见[修正报告](../docs/development/bounded-text-repair-report.md)。
+
+## 显式显示目标的任务容量反馈
+
+带displayTargets的任务现在在生成源码前检查文字容量估计。超预算或结构需要人工核验时进入WAITING_INPUT；可行的有限调整会保存审计记录并继续原构建门禁。等待任务不自动重放或恢复，旧无目标任务行为保留。范围及297项测试结果见[接线报告](../docs/development/task-text-capacity-report.md)。
