@@ -1,0 +1,14 @@
+{
+  "normal": {
+    "card": "normal-card.json",
+    "layout": "normal-layout.json"
+  },
+  "long": {
+    "card": "long-card.json",
+    "layout": "long-layout.json"
+  },
+  "empty": {
+    "card": "empty-card.json",
+    "layout": "empty-layout.json"
+  }
+}

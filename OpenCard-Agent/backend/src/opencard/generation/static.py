@@ -248,7 +248,19 @@ def generate_project(
                 lines += [f"{prefix} (this.dimension === {dimension[variant.size]}) {{"]
         level = 3 if multi else 2
         indent = "  " * level
-        lines += _emit(variant.root, card, level)
+        if card.data.sample and all(not str(value).strip() for value in card.data.sample.values()):
+            # A wholly empty string snapshot is a defined business empty state.
+            lines += [indent + "Column({ space: 12 }) {"]
+            for text, font in ((card.title, 16), (variant.empty_state, 14)):
+                lines += [
+                    indent + "  Text(" + json.dumps(text, ensure_ascii=True) + ")",
+                    indent + f"    .fontSize({font})",
+                    indent + "    .fontColor($r('app.color.card_title'))",
+                    indent + "    .width('100%')",
+                ]
+            lines += [indent + "}", indent + ".width('100%')"]
+        else:
+            lines += _emit(variant.root, card, level)
         lines += [
             indent + ".height('100%')",
             indent + ".justifyContent(FlexAlign.Center)",
