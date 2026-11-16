@@ -1,14 +1,14 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。显式显示目标任务已接入容量估算：超预算进入WAITING_INPUT，可行候选保留审计后继续原生成/构建门禁；不会自动重发模型或判视觉通过。新增normal/empty的2×4 Default真实回归，R1矩阵P=6/F=0/B=0/U=12，整体NOT_RUN。297项测试、Ruff/Mypy通过，见[容量反馈接线报告](development/task-text-capacity-report.md)。2×2长文本及其余验收仍待解决。
+更新：2026-11-16。首轮R1真实Previewer矩阵18例全部执行，P=16/F=2/B=0/U=0，执行覆盖100%，整体FAIL；两项失败为long/2×2的Minimum与Default正文截断。截图、源/输入哈希和M03接受凭据已复核，见[完整验收记录](development/final-r1-matrix-report.md)。本轮只补齐真实验收证据，未修改业务代码或重新编译；最近代码检查为上一轮297项pytest、Ruff/Mypy通过。
 
 ## 当前方向与下一次首任务
 
-先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。当前优先建立各规格/数据的显式预览副本，完成长文本与合法空态采集；沿A3继续，不重复搭建已有接口，也不要沿旧记录自动推进澄清恢复或网页。
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。下一步处理2×2长文本容量冲突的交付策略（保留显式目标门禁、精简输入的新任务路径，后续完整接入后才可选择更大规格），并据此准备A4。不得把FAIL改为PASS或直接放宽模型规格；不要沿历史记录推进通用澄清恢复或网页。
 
 可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；新卡片自动预览、完整适配报告、三规格模型接入与Skill包仍待实现。
 
-文档计划修订0.2不改变可执行JSON协议0.1.0。首个适配试点计划18个案例，尚未建立通过结果；OpenHarmony基线不等于商用HarmonyOS所有设备兼容。
+文档计划修订0.2不改变可执行JSON协议0.1.0。首个适配试点18个案例已有真实结果：16通过、2失败；OpenHarmony基线不等于商用HarmonyOS所有设备兼容。
 
 本轮检查见[目标调整检查记录](development/direction-update-review-20261112.md)。
 
