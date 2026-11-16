@@ -20,6 +20,7 @@ COLORS = {
     "neutral_light": ["#FFFFFF", "#172033", "#586174"],
     "neutral_dark": ["#18202C", "#F5F7FA", "#B2BDCC"],
 }
+FONT_SIZES = dict(title=16, hero=32, body=14, caption=12)
 GAPS = {"sm": 4, "md": 8, "lg": 12}
 PADDING = {"sm": 8, "md": 12, "lg": 16}
 
@@ -181,7 +182,7 @@ def _emit(node: Node, card: CardSpec, level: int = 2) -> list[str]:
     align = (node.style.align if node.style and node.style.align else "start").title()
     lines = [
         indent + "Text(" + json.dumps(value, ensure_ascii=True) + ")",
-        indent + f".fontSize({dict(title=16, hero=32, body=14, caption=12)[role]})",
+        indent + f".fontSize({FONT_SIZES[role]})",
     ]
     lines += [
         indent + f".fontColor($r('app.color.{resource}'))",

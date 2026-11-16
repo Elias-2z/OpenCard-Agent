@@ -73,3 +73,7 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## 已登记适配报告
 
 `python -m opencard.orchestration.report_cli`按同请求原子接受凭据复核观察与截图，再计算矩阵结论；新增rendered指标区分实际渲染和完整适配。当前6项有真实渲染证据，5项长文本失败。复算方法见[报告说明](../docs/development/registered-adaptation-report.md)。
+
+## 有界正文修正候选
+
+`python -m opencard.orchestration.text_repair_cli`可根据声明的视口提出一次LayoutSpec局部修正，保留原输入和字号；空间不足时输出诊断，不能自动判PASS。本轮较大规格正文经实际预览已完整显示，2×2仍未解决，见[修正报告](../docs/development/bounded-text-repair-report.md)。
