@@ -1,10 +1,10 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。人工截图登记已接入M03与原子凭据，新增命令行和源码/输入/PNG校验，281项测试、Ruff/Mypy通过，见[登记报告](development/manual-preview-registration-report.md)。三规格真实预览仍因IDE路径浮层异常BLOCKED，截图/适配评测NOT_RUN；此前三规格编译PASS保留，任务/模型入口仍限2×2。
+更新：2026-11-16。三规格工程已打开并实际PreviewBuild成功，获得真实截图及视口尺寸。发现Previewer未按预期切换业务布局；新增显式规格测试副本，4×4备注已实际显示，两份对照截图已登记。285项测试、Ruff/Mypy通过，见[真实预览报告](development/real-preview-report.md)。完整18槽位矩阵未执行，生产宿主运行与三规格模型入口仍未验证。
 
 ## 当前方向与下一次首任务
 
-先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。当前优先恢复实际预览操作，补齐目标真实视口并登记截图；沿A3继续，不重复搭建已有接口，也不要沿旧记录自动推进澄清恢复或网页。
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。当前优先建立各规格/数据的显式预览副本，完成长文本与合法空态采集；沿A3继续，不重复搭建已有接口，也不要沿旧记录自动推进澄清恢复或网页。
 
 可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；新卡片自动预览、完整适配报告、三规格模型接入与Skill包仍待实现。
 
