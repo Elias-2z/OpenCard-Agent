@@ -13,7 +13,7 @@
 3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
 4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
 
-当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，下一步补齐新策略的边界回归，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
+当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，下一步关联任务交付与预览证据，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
 
 ## 当前已经实现什么
 
@@ -104,3 +104,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 保留OpenHarmony API20基线。商用HarmonyOS设备需另立目标与证据，不从“华为设备”自动推定兼容。模拟器下载仍有环境问题，CA1镜像不适合作为可靠二次开发基础，见[板端记录](docs/board-compatibility-notes.md)。当前不连接开发板、不刷机。
 
 分规格排版已落地：2×2保持原字号，较大规格使用更清楚的文字层级；340项测试与真实编译通过，本轮八项受影响视口R1通过，范围和对比截图见[排版报告](docs/development/responsive-typography-report.md)。历史长文本失败未改写。
+
+新字号下2×4/4×4的normal、long、empty在Minimum/Default共12项R1已通过；本轮补齐4项Default真实截图，见[回归报告](docs/development/typography-default-review-report.md)。该范围不包含2×2，历史长文本失败与未验证条件继续保留。

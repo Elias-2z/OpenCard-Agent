@@ -1,10 +1,10 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。A5首轮分规格字号已实现：2×2为16/14/12fp不变，2×4为20/16/12fp，4×4为24/18/14fp并顶部对齐；Agent、生成器、容量估算共用static_type_v1规则，空态估算实际标题/提示。340项pytest、Ruff/Mypy通过，离线响应→真实SDK编译PASS，受影响规格八项实际预览均R1 PASS，见[排版改进报告](development/responsive-typography-report.md)。本轮只覆盖normal双视口及long/empty Minimum，不是全18例适配通过；历史2×2长文本失败保留。原示例已恢复，无付费调用。
+更新：2026-11-16。新字号下long/empty的Default四项已完成真实预览，合并同源码原八项后，较大规格R1为12 PASS/0 FAIL/0 NOT_RUN，见[默认视口回归报告](development/typography-default-review-report.md)。仅覆盖2×4/4×4、normal/long/empty、Minimum/Default；不包含2×2、不替代原18例16通过/2失败。原示例已恢复，人工sidecar仍未自动回填任务视图。本轮无业务代码、新编译或付费调用，最近代码检查仍为前轮340项pytest、Ruff/Mypy通过。
 
 ## 当前方向与下一次首任务
 
-先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色与持久任务链已有离线响应和真实编译证据，较大规格只在显式能力配置及目标下准入；新任务普通数据六视口已有受控预览证据；分规格文字策略及八项受影响预览已实现；下一步补齐新字号下long/empty的Default回归，再评估完整矩阵及信息结构改进。真实DeepSeek三规格试验待本次预算授权。不得把历史FAIL改为PASS；不要沿历史记录推进通用澄清恢复或网页。
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色与持久任务链已有离线响应和真实编译证据，较大规格只在显式能力配置及目标下准入；新任务普通数据六视口已有受控预览证据；分规格文字策略及八项受影响预览已实现；较大规格十二项回归已采齐；下一步将人工预览证据与任务交付明确关联，支持从任务入口查看及复现范围，保留2×2容量失败和未验证条件。真实DeepSeek三规格试验待本次预算授权。不得把历史FAIL改为PASS；不要沿历史记录推进通用澄清恢复或网页。
 
 可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；已有真实人工适配矩阵及汇总报告；新卡片自动预览、真实三规格大模型验收与Skill包仍待完成。
 
