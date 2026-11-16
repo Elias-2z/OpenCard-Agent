@@ -33,7 +33,7 @@ from opencard.contracts.ports import CancellationToken
 from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
 from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
-from opencard.validation.display_targets import require_current_display_targets
+from opencard.validation.display_targets import require_model_scope, require_static_design_targets
 
 from .publication import RequestArtifacts
 
@@ -227,7 +227,7 @@ class LocalTaskService:
         # One transaction covers eligibility, idempotency and the new identity.
         if command.display_targets is not None:
             try:
-                require_current_display_targets(command.display_targets)
+                require_static_design_targets(command.display_targets)
             except ValueError as exc:
                 raise PortError(
                     "UNSUPPORTED_DISPLAY_TARGET", "Display target is not supported"
@@ -246,6 +246,8 @@ class LocalTaskService:
             profile = self.profile.read_bytes()
         capability = parse_contract("capability-profile", profile)
         assert isinstance(capability, CapabilityProfile)
+        if command.sizes != ["2x2"]:
+            require_model_scope(tuple(command.sizes), command.display_targets, capability)
         if command.max_active_seconds > capability.limits.max_task_seconds:
             raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
         profile = serialize_contract(capability)
@@ -393,6 +395,7 @@ class LocalTaskService:
                         client,
                         self.config,
                         display_targets=command.display_targets,
+                        requested_sizes=tuple(command.sizes),
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
                         on_artifact=lambda kind, data: self._publish(

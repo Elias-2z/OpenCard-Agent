@@ -15,15 +15,16 @@ from opencard.agents import AgentRunner, CallBudget, DeepSeekClient
 from opencard.agents.types import ModelClient, ModelResponse
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile
-from opencard.contracts.base import ArtifactKind, ArtifactRef, Contract
+from opencard.contracts.base import ArtifactKind, ArtifactRef, Contract, Size
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError, RunContext, ToolchainConfig
+from opencard.contracts.io import parse_json
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
 from opencard.generation.text_repair import propose_text_repair
-from opencard.validation.display_targets import require_current_display_targets
+from opencard.validation.display_targets import require_model_scope
 
 
 class ModelSummary(Contract):
@@ -82,11 +83,10 @@ async def run_model_flow(
     *,
     cancellation: CancellationToken | None = None,
     display_targets: DisplayTargets | None = None,
+    requested_sizes: tuple[Size, ...] = ("2x2",),
     on_stage: Callable[[str], None] | None = None,
     on_artifact: Callable[[ArtifactKind, bytes], ArtifactRef] | None = None,
 ) -> FlowResult:
-    if display_targets is not None:
-        require_current_display_targets(display_targets)
     if not description.strip() or len(description) > 8000:
         raise PortError("INVALID_DESCRIPTION", "Description must contain 1..8000 characters")
     if output.exists() or output.is_symlink():
@@ -96,14 +96,10 @@ async def run_model_flow(
         raise PortError("UNSAFE_PATH", "Output must be separate from template")
     profile = parse_contract("capability-profile", profile_path.read_bytes())
     assert isinstance(profile, CapabilityProfile)
-    if any(
-        not any(c.id == name and c.status == "verified" for c in profile.components)
-        for name in ("text", "column")
-    ) or not any(s.size == "2x2" and s.status == "verified" for s in profile.sizes):
-        raise PortError("UNSUPPORTED_CAPABILITY", "Verified text/column/2x2 profile required")
+    require_model_scope(requested_sizes, display_targets, profile)
     root.mkdir(parents=True)
     (root / "profile.json").write_bytes(serialize_contract(profile))
-    user_input: dict[str, object] = {"description": description}
+    user_input: dict[str, object] = {"description": description, "sizes": list(requested_sizes)}
     if display_targets is not None:
         user_input["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
     (root / "user-input.json").write_text(json.dumps(user_input, ensure_ascii=False) + "\n")
@@ -135,6 +131,7 @@ async def run_model_flow(
             profile_ref=profile_ref,
             profile=profile,
             display_targets=display_targets,
+            requested_sizes=requested_sizes,
             cancellation=cancellation,
         )
         calls.append(_summary("requirements", requirements.response))
@@ -165,6 +162,7 @@ async def run_model_flow(
                 card=card,
                 card_ref=card_ref,
                 display_targets=display_targets,
+                requested_sizes=requested_sizes,
                 cancellation=cancellation,
             )
             calls.append(_summary("layout", layout_outcome.response))
@@ -285,6 +283,8 @@ def main() -> int:
     for name in ("profile", "template", "template-manifest", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--model", default=None)
+    parser.add_argument("--sizes", nargs="+", choices=("2x2", "2x4", "4x4"), default=["2x2"])
+    parser.add_argument("--display-targets", type=Path)
     parser.add_argument("--max-calls", type=int, default=4)
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--deveco-contents", type=Path)
@@ -293,6 +293,12 @@ def main() -> int:
     if args.build and (args.deveco_contents is None or args.sdk_root is None):
         parser.error("--build requires --deveco-contents and --sdk-root")
     try:
+        display_targets = None
+        if args.display_targets is not None:
+            with args.display_targets.open("rb") as stream:
+                raw = stream.read(2 * 1024 * 1024 + 1)
+            parse_json(raw)
+            display_targets = DisplayTargets.model_validate_json(raw)
         client = DeepSeekClient.from_env(model=args.model, budget=CallBudget(args.max_calls))
         config = ToolchainConfig(args.deveco_contents, args.sdk_root) if args.build else None
         result = asyncio.run(
@@ -304,6 +310,8 @@ def main() -> int:
                 args.output,
                 client,
                 config,
+                requested_sizes=tuple(args.sizes),
+                display_targets=display_targets,
             )
         )
         (args.output / "model-attempts.json").write_text(

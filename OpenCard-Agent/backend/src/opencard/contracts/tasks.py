@@ -4,7 +4,7 @@ from typing import Literal, Protocol
 
 from pydantic import Field, field_validator, model_validator
 
-from .base import ArtifactRef, Contract, Stage, Status
+from .base import ArtifactRef, Contract, Size, Stage, Status
 from .display import DisplayTargets
 from .internal import EventPage
 from .messages import Question
@@ -24,14 +24,14 @@ TaskState = Literal[
 ]
 
 
-def _sizes() -> list[Literal["2x2"]]:
+def _sizes() -> list[Size]:
     return ["2x2"]
 
 
 class SubmitCommand(Contract):
     description: str = Field(min_length=1, max_length=8000)
     idempotency_key: str = Field(min_length=1, max_length=128)
-    sizes: list[Literal["2x2"]] = Field(default_factory=_sizes, min_length=1, max_length=1)
+    sizes: list[Size] = Field(default_factory=_sizes, min_length=1, max_length=3)
     display_targets: DisplayTargets | None = None
     delivery_level: Literal["source_build"] = "source_build"
     max_model_calls: int = Field(default=2, ge=1, le=12)
@@ -39,6 +39,10 @@ class SubmitCommand(Contract):
 
     @model_validator(mode="after")
     def matching_targets(self) -> "SubmitCommand":
+        if len(set(self.sizes)) != len(self.sizes):
+            raise ValueError("Duplicate submission sizes")
+        if self.sizes != ["2x2"] and self.display_targets is None:
+            raise ValueError("Non-default sizes require explicit display targets")
         if self.display_targets is not None and set(self.display_targets.sizes) != set(self.sizes):
             raise ValueError("Display targets must match submission sizes")
         return self

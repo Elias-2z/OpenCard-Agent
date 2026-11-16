@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "0.1.0",
+  "profileId": "oh_api20_static_three_sizes",
+  "revision": 1,
+  "runtimeOS": "OpenHarmony",
+  "apiVersion": 20,
+  "sdkVersion": "6.0.0.47",
+  "ideVersion": "6.1.0.860",
+  "hvigorVersion": "6.23.7",
+  "cardMode": "static",
+  "components": [
+    {
+      "id": "text",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "note": "现有静态基线范围"
+    },
+    {
+      "id": "column",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "note": "现有静态基线范围"
+    },
+    {
+      "id": "row",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "grid",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "metric",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "progress",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "image",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "list",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    }
+  ],
+  "sizes": [
+    {
+      "size": "2x2",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/development/multisize-generator-report.md",
+        "docs/logs/three-sizes-20261112-a2/build-report.json",
+        "docs/development/final-r1-matrix-report.md"
+      ]
+    },
+    {
+      "size": "2x4",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/development/multisize-generator-report.md",
+        "docs/logs/three-sizes-20261112-a2/build-report.json",
+        "docs/development/final-r1-matrix-report.md"
+      ]
+    },
+    {
+      "size": "4x4",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/development/multisize-generator-report.md",
+        "docs/logs/three-sizes-20261112-a2/build-report.json",
+        "docs/development/final-r1-matrix-report.md"
+      ]
+    }
+  ],
+  "dataModes": [
+    "sample",
+    "inline"
+  ],
+  "actions": [],
+  "limits": {
+    "maxNodes": 64,
+    "maxDepth": 6,
+    "maxSourceFiles": 32,
+    "maxSourceBytes": 1048576,
+    "maxRepairRounds": 3,
+    "maxBuildSeconds": 180,
+    "maxTaskSeconds": 600
+  },
+  "notes": [
+    "Scope: static Column/Text source generation and real OpenHarmony API20 HAP build for 2x2/2x4/4x4 only.",
+    "Size verified is NOT adaptation PASS: R1 matrix is 16 PASS / 2 FAIL; long 2x2 requires concise input. Default font/current theme only; no device runtime certification.",
+    "No new platform API/component or paid model certification. Old profiles remain unchanged."
+  ]
+}

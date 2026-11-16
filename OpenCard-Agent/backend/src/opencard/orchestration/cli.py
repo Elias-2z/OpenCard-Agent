@@ -27,6 +27,7 @@ def main() -> int:
     submit.add_argument("--description", required=True)
     submit.add_argument("--display-targets", type=Path, help="Internal display-target JSON file")
     submit.add_argument("--idempotency-key", required=True)
+    submit.add_argument("--sizes", nargs="+", choices=("2x2", "2x4", "4x4"), default=["2x2"])
     submit.add_argument("--max-calls", type=int, default=2)
     submit.add_argument("--max-active-seconds", type=int, default=360)
     retry = commands.add_parser(
@@ -76,6 +77,7 @@ def main() -> int:
                 SubmitCommand(
                     description=args.description,
                     display_targets=display_targets,
+                    sizes=args.sizes,
                     idempotency_key=args.idempotency_key,
                     max_model_calls=args.max_calls,
                     max_active_seconds=args.max_active_seconds,

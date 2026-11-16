@@ -85,3 +85,5 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 容量失败任务可用`retry-capacity <request_id> --description <精简描述> --idempotency-key <新键>`创建独立新任务，继承显示约束、能力快照与预算上限，创建时不调用模型。原任务与已用预算不变，新请求只有显式advance才执行；不支持一般澄清恢复或自动摘要。用法、幂等规则与311项测试结果见[容量重提报告](../docs/development/capacity-resubmission-report.md)。历史适配矩阵仍为16通过、2失败，不因提供重提路径变为PASS。
 
 A4角色层已支持显式`requested_sizes`规划目标，需求/布局Agent共享显示约束并检查完整变体与必需信息。326项离线测试通过；三规格测试能力为内存测试快照，正式能力状态、任务和model_flow准入仍限2×2。具体范围与后续接线见[角色目标接线报告](../docs/development/agent-target-context-report.md)。未调用付费API。
+
+2026-11-16：三规格任务/model_flow链已接通。使用`examples/profile-static-three-sizes.json`以及匹配的`--sizes 2x2 2x4 4x4 --display-targets examples/display-targets-three-sizes.json`显式提交；默认仍2×2，旧配置不自动开放新规格。337项测试通过，离线响应→真实SDK编译PASS。新任务预览NOT_RUN，真实三规格API验收未执行。完整命令与证据见[三规格任务报告](../docs/development/multisize-task-flow-report.md)。

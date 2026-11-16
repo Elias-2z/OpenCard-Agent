@@ -19,7 +19,7 @@ from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.generation import validate_static_card
 from opencard.validation import check_layout_coverage
-from opencard.validation.display_targets import require_static_design_targets
+from opencard.validation.display_targets import require_model_scope
 
 from .types import AgentRole, ModelClient, ModelRequest, ModelResponse
 
@@ -136,26 +136,9 @@ class AgentRunner:
             raise PortError(
                 "MISSING_AGENT_INPUT", "Layout needs an accepted local CardSpec candidate"
             )
-        if (
-            not 1 <= len(requested_sizes) <= 3
-            or len(set(requested_sizes)) != len(requested_sizes)
-            or any(size not in ("2x2", "2x4", "4x4") for size in requested_sizes)
-            or any(
-                not any(c.size == size and c.status == "verified" for c in profile.sizes)
-                for size in requested_sizes
-            )
-            or profile.runtime_os != "OpenHarmony"
-            or profile.api_version != 20
-            or any(
-                not any(c.id == name and c.status == "verified" for c in profile.components)
-                for name in ("column", "text")
-            )
-        ):
-            raise PortError("UNSUPPORTED_CAPABILITY", "Requested role targets are not verified")
+        require_model_scope(requested_sizes, display_targets, profile)
         if card is not None and set(card.sizes) != set(requested_sizes):
             raise PortError("MISSING_AGENT_INPUT", "Card sizes differ from requested role targets")
-        if requested_sizes != ("2x2",) and display_targets is None:
-            raise PortError("MISSING_AGENT_INPUT", "Explicit display targets required for planning")
         context = {
             "userDescription": description,
             "capabilities": {
@@ -168,9 +151,6 @@ class AgentRunner:
         }
         context["requestedSizes"] = list(requested_sizes)
         if display_targets is not None:
-            require_static_design_targets(display_targets)
-            if set(display_targets.sizes) != set(requested_sizes):
-                raise PortError("MISSING_AGENT_INPUT", "Display targets differ from role targets")
             context["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
         if card is not None:
             context["cardSpec"] = json.loads(serialize_contract(card))
