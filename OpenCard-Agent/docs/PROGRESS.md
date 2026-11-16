@@ -1,10 +1,10 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。A4三规格持久任务链已接通：显式sizes/显示目标贯穿两Agent、容量门禁、生成、真实构建和产物导出。离线模型响应→真实OpenHarmony API20编译PASS，任务source_build为COMPLETED，正式产物读回验证通过；模型为test响应，没有付费调用。337项pytest、Ruff/Mypy通过，见[三规格任务报告](development/multisize-task-flow-report.md)。旧配置不自动开放较大规格，须明确使用限定能力配置和匹配目标；新任务预览/设备NOT_RUN，历史R1仍16通过、2失败。
+更新：2026-11-16。新三规格任务的普通数据六视口已完成真实Previewer人工验收，R1为6 PASS/0 FAIL/0 NOT_RUN；独立保存规则、源/输入/截图哈希和M03接受凭据，见[新任务预览报告](development/task-preview-review-report.md)。仅覆盖当前普通数据/默认字体/主题，原18例仍16通过、2失败；原任务视图preview仍是历史NOT_RUN，人工sidecar尚未自动回填。已恢复原示例工程，本轮未改业务代码或新增编译/付费调用；最近代码检查仍为此前337项pytest、Ruff/Mypy通过。
 
 ## 当前方向与下一次首任务
 
-先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色与持久任务链已有离线响应和真实编译证据，较大规格只在显式能力配置及目标下准入；下一步对本轮新任务建立受控预览证据，再推进A5适配与排版改进。真实DeepSeek三规格试验待本次预算授权。不得把历史FAIL改为PASS；不要沿历史记录推进通用澄清恢复或网页。
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色与持久任务链已有离线响应和真实编译证据，较大规格只在显式能力配置及目标下准入；新任务普通数据六视口已有受控预览证据；下一步实施A5有限分规格文字策略，让生成器和容量估算共用字号/间距规则，再真实编译和复验受影响案例。真实DeepSeek三规格试验待本次预算授权。不得把历史FAIL改为PASS；不要沿历史记录推进通用澄清恢复或网页。
 
 可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；已有真实人工适配矩阵及汇总报告；新卡片自动预览、真实三规格大模型验收与Skill包仍待完成。
 
