@@ -1,10 +1,10 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。新增容量失败专用retry-capacity入口：用户改写描述后创建独立新任务，继承原显示目标、能力快照与预算上限，retryOfRequestId保留来源；创建时无模型调用，原请求/消耗/产物不变。311项pytest、Ruff/Mypy通过，见[容量重提报告](development/capacity-resubmission-report.md)。此前R1真实矩阵仍为18例、P=16/F=2/B=0/U=0，整体FAIL；本轮没有新增编译或视觉结论。
+更新：2026-11-16。A4第一部分已实现：AgentRunner根据requested_sizes构造两角色上下文、提示及格式示例，候选必须满足规格集合、主题、必需信息和绑定检查。326项pytest、Ruff/Mypy通过，见[角色目标接线报告](development/agent-target-context-report.md)。三规格仅完成角色层离线测试，任务/model_flow准入仍限2×2，正式能力快照未修改；无付费调用、新编译或新增视觉PASS。历史R1矩阵仍P=16/F=2/B=0/U=0，整体FAIL。
 
 ## 当前方向与下一次首任务
 
-先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；下一步按A4先做目标/规格上下文和完整变体校验的离线实现，待链路完整后才开放三规格任务准入。不得把FAIL改为PASS或直接放宽模型规格；不要沿历史记录推进通用澄清恢复或网页。
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色目标上下文与完整变体检查已有离线验证；下一步将规格/目标贯穿model_flow和持久任务，先离线验证预算、容量、注册与产物链路，再真实编译，待证据完整后才开放三规格任务准入。不得把FAIL改为PASS或直接放宽模型规格；不要沿历史记录推进通用澄清恢复或网页。
 
 可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；已有真实人工适配矩阵及汇总报告；新卡片自动预览、三规格模型接入与Skill包仍待实现。
 
