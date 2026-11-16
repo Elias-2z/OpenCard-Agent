@@ -13,7 +13,7 @@
 3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
 4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
 
-当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，下一步补齐任务缺口并封装复现入口，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
+当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，当前普通数据任务已补齐六视口，下一步封装复现入口，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
 
 ## 当前已经实现什么
 
@@ -108,3 +108,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 新字号下2×4/4×4的normal、long、empty在Minimum/Default共12项R1已通过；本轮补齐4项Default真实截图，见[回归报告](docs/development/typography-default-review-report.md)。该范围不包含2×2，历史长文本失败与未验证条件继续保留。
 
 任务CLI支持`attach-preview`关联匹配的人工预览证据，`preview-reports`查询范围与缺口，`get`返回报告引用。353项测试通过；本机任务示例显示4/6通过、2项未测试，不能把部分覆盖当成全部适配通过。用法见[任务预览关联报告](docs/development/task-preview-link-report.md)。
+
+当前普通数据任务的六视口R1验收已完成，并通过任务入口查询/导出完整报告；原部分覆盖报告保留。见[六视口任务记录](docs/development/task-six-view-report.md)。这不替代历史长文本失败或真机/其他字体条件验证。
