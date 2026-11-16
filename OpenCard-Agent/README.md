@@ -13,7 +13,7 @@
 3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
 4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
 
-当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，下一步关联任务交付与预览证据，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
+当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，下一步补齐任务缺口并封装复现入口，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
 
 ## 当前已经实现什么
 
@@ -22,11 +22,11 @@
 | OpenHarmony基准 | API20静态2×2服务卡片真实编译；基准有实际Previewer截图 |
 | 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已完成一次真实调用验证 |
 | 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出 |
-| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收340项离线测试、Ruff/Mypy通过 |
+| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收353项离线测试、Ruff/Mypy通过 |
 | 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型流程已支持显式配置与显示目标下的三规格，离线响应→真实编译PASS；R1矩阵16 PASS、2 FAIL，整体未通过 |
 | 待开发 | 真实三规格大模型验收、更多容量/排版策略、自动预览采集、Skill封装；网页未实现 |
 
-最新代码验收340项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。本轮新增普通数据六视口人工R1 PASS，范围和未完成项见[预览验收报告](docs/development/task-preview-review-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
+最新代码验收353项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。本轮新增普通数据六视口人工R1 PASS，范围和未完成项见[预览验收报告](docs/development/task-preview-review-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
 现有实现可继续复用，不重建存储、模型接口或编译系统。JSON Schema版本仍是0.1.0；文档计划0.2不表示协议已升级。
 
@@ -106,3 +106,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 分规格排版已落地：2×2保持原字号，较大规格使用更清楚的文字层级；340项测试与真实编译通过，本轮八项受影响视口R1通过，范围和对比截图见[排版报告](docs/development/responsive-typography-report.md)。历史长文本失败未改写。
 
 新字号下2×4/4×4的normal、long、empty在Minimum/Default共12项R1已通过；本轮补齐4项Default真实截图，见[回归报告](docs/development/typography-default-review-report.md)。该范围不包含2×2，历史长文本失败与未验证条件继续保留。
+
+任务CLI支持`attach-preview`关联匹配的人工预览证据，`preview-reports`查询范围与缺口，`get`返回报告引用。353项测试通过；本机任务示例显示4/6通过、2项未测试，不能把部分覆盖当成全部适配通过。用法见[任务预览关联报告](docs/development/task-preview-link-report.md)。

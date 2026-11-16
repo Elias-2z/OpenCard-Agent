@@ -89,3 +89,5 @@ A4角色层已支持显式`requested_sizes`规划目标，需求/布局Agent共�
 2026-11-16：三规格任务/model_flow链已接通。使用`examples/profile-static-three-sizes.json`以及匹配的`--sizes 2x2 2x4 4x4 --display-targets examples/display-targets-three-sizes.json`显式提交；默认仍2×2，旧配置不自动开放新规格。337项测试通过，离线响应→真实SDK编译PASS。新任务预览NOT_RUN，真实三规格API验收未执行。完整命令与证据见[三规格任务报告](../docs/development/multisize-task-flow-report.md)。
 
 static_type_v1分规格文字策略由Agent上下文、生成器与容量估算共用。2×2仍16/14/12fp；2×4为20/16/12fp，4×4为24/18/14fp且顶部对齐。空态也检查实际提示文字容量。340项测试、Ruff/Mypy及真实SDK编译通过；实际预览范围见[排版报告](../docs/development/responsive-typography-report.md)。旧源码的视觉PASS不自动适用于新字号。
+
+任务入口新增`attach-preview <request_id> --evidence-root <路径> --selection <选择文件>`及`preview-reports <request_id>`。证据复制到任务内，输入/预览源/目标及接受凭据必须匹配；分母取全部任务目标，原source_build状态和预算不变。`get`返回`previewReports`，报告按现有`export`命令导出。仅支持单个生产数据案例，详情与353项测试结果见[关联报告](../docs/development/task-preview-link-report.md)。
