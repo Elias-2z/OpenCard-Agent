@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-12。固定输入三规格生成已实现，实际OpenHarmony API20编译及新HAP核验PASS，259项测试、Ruff/Mypy通过。完整源码在examples/generated-three-size-card，见[三规格报告](development/multisize-generator-report.md)。任务/模型入口仍限2×2；多规格实际预览与适配矩阵尚未执行，不能标适配PASS。
+更新：2026-11-16。新增适配案例、观察与状态汇总基础，270项测试、Ruff/Mypy通过，见[证据基础报告](development/adaptation-evidence-report.md)。三规格实际预览尝试受IDE路径对话框阻塞，未取得截图，适配验收NOT_RUN。此前三规格真实编译PASS保留；任务/模型入口仍限2×2，A3尚未完成。
 
 ## 当前方向与下一次首任务
 
