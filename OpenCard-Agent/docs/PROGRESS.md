@@ -1,12 +1,12 @@
 # 当前进度与续接入口
 
-更新：2026-11-16。新增适配案例、观察与状态汇总基础，270项测试、Ruff/Mypy通过，见[证据基础报告](development/adaptation-evidence-report.md)。三规格实际预览尝试受IDE路径对话框阻塞，未取得截图，适配验收NOT_RUN。此前三规格真实编译PASS保留；任务/模型入口仍限2×2，A3尚未完成。
+更新：2026-11-16。人工截图登记已接入M03与原子凭据，新增命令行和源码/输入/PNG校验，281项测试、Ruff/Mypy通过，见[登记报告](development/manual-preview-registration-report.md)。三规格真实预览仍因IDE路径浮层异常BLOCKED，截图/适配评测NOT_RUN；此前三规格编译PASS保留，任务/模型入口仍限2×2。
 
 ## 当前方向与下一次首任务
 
-先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。下一次从A0只读核对目标规格/真实视口与最小接口开始，再按A1～A6实施；不要沿旧记录自动推进澄清恢复或网页。
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。当前优先恢复实际预览操作，补齐目标真实视口并登记截图；沿A3继续，不重复搭建已有接口，也不要沿旧记录自动推进澄清恢复或网页。
 
-可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。三规格生成、新卡片自动预览、完整适配报告和Skill包仍待实现。
+可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；新卡片自动预览、完整适配报告、三规格模型接入与Skill包仍待实现。
 
 文档计划修订0.2不改变可执行JSON协议0.1.0。首个适配试点计划18个案例，尚未建立通过结果；OpenHarmony基线不等于商用HarmonyOS所有设备兼容。
 

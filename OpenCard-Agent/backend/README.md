@@ -61,3 +61,7 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## 固定输入多规格生成（A2）
 
 确定性生成/构建入口现支持2×2、2×4、4×4的Column/Text布局变体；完整工程与真实构建证据见[三规格报告](../docs/development/multisize-generator-report.md)。任务CLI和模型提示仍只开放2×2，多规格视觉验收尚未完成。本轮259项测试、Ruff/Mypy通过。
+
+## 人工截图登记（A3）
+
+新增`python -m opencard.orchestration.preview_cli`，核对实际截图对应的源码/输入后，登记PNG、观察与原子接受凭据。默认视觉NOT_RUN，登记本身不判适配通过。用法与本轮281项测试记录见[截图登记报告](../docs/development/manual-preview-registration-report.md)。真实三规格预览仍阻塞，尚无新截图。
