@@ -249,6 +249,25 @@ def test_invalid_model_output_fails_without_layout(tmp_path):
     final = asyncio.run(service.advance(first.request_id))
     assert final.state == "FAILED" and final.error_code == "INVALID_AGENT_OUTPUT"
     assert len(calls) == 1
+    assert final.model_calls_reserved == 1
+    flow = service.root / "requests" / first.request_id / "flow"
+    diagnostic = json.loads((flow / "agent-output-diagnostics.json").read_text())
+    report = json.loads((flow / "model-flow-report.json").read_text())
+    assert report["model_calls"][0]["total_tokens"] == 30
+    accepted = [
+        json.loads(service.read_artifact(first.request_id, ref.artifact_id, ref.revision))
+        for ref in final.latest_artifacts
+        if ref.kind == "raw_log"
+    ]
+    assert diagnostic in accepted
+    assert not {ref.kind for ref in final.latest_artifacts} & {
+        "card_spec",
+        "layout_spec",
+        "source_manifest",
+        "source_archive",
+        "hap",
+    }
+    assert asyncio.run(service.advance(first.request_id)) == final and len(calls) == 1
 
 
 def test_cancel_before_execution_never_creates_client(tmp_path):

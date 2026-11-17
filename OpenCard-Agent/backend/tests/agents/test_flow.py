@@ -135,3 +135,72 @@ def test_duplicate_clarification_identity_is_rejected(tmp_path):
     }
     result, _ = invoke(tmp_path, [{"status": "clarification", "questions": [question, question]}])
     assert result.status == "FAIL" and result.error_code == "INVALID_AGENT_OUTPUT"
+
+
+@pytest.mark.parametrize(
+    ("body", "stage", "location", "keyword"),
+    [
+        ("not json", "json", "/", "INVALID_JSON"),
+        ({"status": "clarification", "questions": []}, "envelope", "/questions", "too_short"),
+        ({"status": "candidate", "payload": {}}, "contract", "/", "required"),
+    ],
+)
+def test_rejection_has_safe_diagnostics_and_records_completed_call(
+    tmp_path, body, stage, location, keyword
+):
+    result, calls = invoke(tmp_path, [body])
+    diagnostic = json.loads((tmp_path / "run/agent-output-diagnostics.json").read_text())
+    assert result.status == "FAIL" and result.build_status == "NOT_RUN"
+    assert len(calls) == len(result.model_calls) == 1
+    assert diagnostic["role"] == "requirements" and diagnostic["stage"] == stage
+    assert any(i["location"] == location and i["keyword"] == keyword for i in diagnostic["issues"])
+    assert len(diagnostic["issues"]) <= 20
+    assert not (tmp_path / "run/card-spec.json").exists()
+
+
+def test_schema_type_error_locates_known_field_without_echoing_input(tmp_path):
+    body = candidate("card-spec")
+    body["payload"]["title"] = {"private-value": "DO_NOT_RETAIN"}
+    result, _ = invoke(tmp_path, [body])
+    raw = (tmp_path / "run/agent-output-diagnostics.json").read_text()
+    diagnostic = json.loads(raw)
+    assert result.error_code == "INVALID_AGENT_OUTPUT"
+    assert any(i["location"] == "/title" and i["keyword"] == "type" for i in diagnostic["issues"])
+    assert "DO_NOT_RETAIN" not in raw and "private-value" not in raw
+
+
+def test_unknown_envelope_field_names_and_values_are_redacted(tmp_path):
+    body = {"status": "clarification", "questions": [], "secret-extra-key": "DO_NOT_RETAIN"}
+    invoke(tmp_path, [body])
+    raw = (tmp_path / "run/agent-output-diagnostics.json").read_text()
+    assert "secret-extra-key" not in raw and "DO_NOT_RETAIN" not in raw
+    assert "<key>" in raw
+
+
+def test_layout_contract_failure_keeps_both_call_summaries(tmp_path):
+    layout = candidate("layout-spec")
+    layout["payload"]["variants"][0]["root"]["children"][0]["style"]["fontSize"] = "bad"
+    result, calls = invoke(tmp_path, [candidate("card-spec"), layout])
+    diagnostic = json.loads((tmp_path / "run/agent-output-diagnostics.json").read_text())
+    assert result.error_code == "INVALID_AGENT_OUTPUT"
+    assert len(calls) == len(result.model_calls) == 2
+    assert diagnostic["role"] == "layout" and diagnostic["stage"] == "contract"
+    assert not (tmp_path / "run/source").exists()
+
+
+def test_static_capability_rejection_keeps_code_and_locates_assumption(tmp_path):
+    body = candidate("card-spec")
+    body["payload"]["assumptions"][0]["requiresConfirmation"] = True
+    result, calls = invoke(tmp_path, [body])
+    diagnostic = json.loads((tmp_path / "run/agent-output-diagnostics.json").read_text())
+    assert result.error_code == "UNSUPPORTED_CAPABILITY"
+    assert diagnostic["stage"] == "semantics"
+    assert diagnostic["issues"] == [
+        {
+            "keyword": "STATIC_CARD_ONLY",
+            "location": "/assumptions/0/requiresConfirmation",
+            "schema_location": "/",
+        }
+    ]
+    assert len(calls) == len(result.model_calls) == 1
+    assert not (tmp_path / "run/card-spec.json").exists()

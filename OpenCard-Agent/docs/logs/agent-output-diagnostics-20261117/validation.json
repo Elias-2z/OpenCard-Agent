@@ -1,0 +1,20 @@
+{
+  "pytest": {
+    "passed": 414,
+    "failed": 0,
+    "durationSeconds": 371.9
+  },
+  "finalAssumptionPointerTest": {
+    "passed": 1
+  },
+  "ruff": "PASS",
+  "mypy": {
+    "status": "PASS",
+    "sourceFiles": 63
+  },
+  "realCalls": 2,
+  "realTokens": 9106,
+  "realCompile": "NOT_RUN",
+  "newPreview": "NOT_RUN",
+  "promptFixRealRetest": "NOT_RUN"
+}

@@ -7,14 +7,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, JsonValue
+from pydantic import Field, JsonValue, ValidationError
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile
 from opencard.contracts.base import ArtifactRef, Contract, Size
+from opencard.contracts.diagnostics import ContractDiagnostic, safe_pointer
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
-from opencard.contracts.io import parse_json, schema_directory
+from opencard.contracts.io import ContractError, diagnostic_keys, parse_json, schema_directory
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.generation import validate_static_card
@@ -23,6 +24,7 @@ from opencard.validation import check_layout_coverage
 from opencard.validation.display_targets import require_model_scope
 from opencard.validation.layout_identity import LayoutIdentityError, check_layout_identity
 
+from .diagnostics import AgentOutputError
 from .types import AgentRole, ModelClient, ModelRequest, ModelResponse
 
 OWNED = {
@@ -95,6 +97,14 @@ def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
         rules += "你负责理解需求；sizes与requestedSizes集合相等，information.kind=text。\n"
         rules += "requiredIn按信息必要性和请求规格声明；核心任务和截止信息不可为适配而改成可选。\n"
         rules += "actions/derived/assets为空。\n"
+        rules += (
+            "用户明确提供的静态文字直接展示，包括相对日期、时间、车次和地点；"
+            "不需要解析成绝对日期、查询真实性或推算结果，也不要因此添加待确认假设。\n"
+        )
+        rules += (
+            "candidate中的assumptions只能包含无需确认的说明；若确实存在阻塞问题，"
+            "返回status=clarification，不得输出requiresConfirmation=true的候选。\n"
+        )
         rules += "refresh=none，freshnessLabel明确数据来源；不能完成的必需功能先澄清。\n"
         rules += "acceptance仅使用field_present，targetId引用information.id。\n"
     else:
@@ -172,16 +182,24 @@ class AgentRunner:
             ),
             cancellation,
         )
+        parse_stage = "json"
+        rule = "INVALID_JSON"
+        location = "/"
         try:
             raw = parse_json(response.content.encode())
             if not isinstance(raw, dict):
                 raise ValueError("Response must be a JSON object")
+            parse_stage = "envelope"
+            rule = "INVALID_ENVELOPE"
             wire = (
                 CandidatePayload.model_validate(raw)
                 if raw.get("status") == "candidate"
                 else ClarificationPayload.model_validate(raw)
             )
             if isinstance(wire, ClarificationPayload):
+                parse_stage = "clarification"
+                rule = "INVALID_CLARIFICATION"
+                location = "/questions"
                 if len({q.question_id for q in wire.questions}) != len(wire.questions):
                     raise ValueError("Duplicate question identity")
                 for question in wire.questions:
@@ -204,6 +222,9 @@ class AgentRunner:
                         ):
                             raise ValueError("Invalid choice")
                 return AgentOutcome(None, tuple(wire.questions), response)
+            parse_stage = "metadata"
+            rule = "PROGRAM_OWNED_METADATA"
+            location = "/payload"
             if OWNED[role].intersection(wire.payload):
                 raise ValueError("Program-owned metadata")
             metadata: dict[str, JsonValue] = {
@@ -222,25 +243,59 @@ class AgentRunner:
                 assert card_ref is not None
                 metadata["cardSpecRef"] = json.loads(serialize_contract(card_ref))
                 kind = "layout-spec"
+            parse_stage = "contract"
             value = parse_contract(
                 kind, json.dumps({**wire.payload, **metadata}, ensure_ascii=False).encode()
             )
             assert isinstance(value, (CardSpec, LayoutSpec))
+            parse_stage = "semantics"
             if isinstance(value, CardSpec):
                 if set(value.sizes) != set(requested_sizes):
-                    raise PortError("UNSUPPORTED_CAPABILITY", "Agent changed requested sizes")
+                    raise PortError(
+                        "UNSUPPORTED_CAPABILITY",
+                        "Agent changed requested sizes",
+                        diagnostics=(ContractDiagnostic("REQUESTED_SIZES", "/sizes"),),
+                    )
                 validate_static_card(value)
                 if value.data.source.mode not in profile.data_modes:
-                    raise PortError("UNSUPPORTED_CAPABILITY", "Agent data mode is not admitted")
+                    raise PortError(
+                        "UNSUPPORTED_CAPABILITY",
+                        "Agent data mode is not admitted",
+                        diagnostics=(
+                            ContractDiagnostic("ADMITTED_DATA_MODE", "/data/source/mode"),
+                        ),
+                    )
             else:
                 assert card is not None
                 identity_issues = check_layout_identity(value)
                 if identity_issues:
                     raise LayoutIdentityError(identity_issues)
+                parse_stage = "semantics"
+                rule = "LAYOUT_THEME_OR_COVERAGE"
+                location = "/variants"
                 if value.theme != card.style.theme or check_layout_coverage(value, card):
                     raise ValueError("Layout differs from card or lacks required information")
             return AgentOutcome(value, (), response)
-        except (ValueError, TypeError):
-            raise PortError(
-                "INVALID_AGENT_OUTPUT", "Agent response failed contract validation"
+        except LayoutIdentityError:
+            raise
+        except PortError as exc:
+            raise AgentOutputError(
+                role,
+                parse_stage,
+                exc.diagnostics or (ContractDiagnostic(exc.code),),
+                response,
+                code=exc.code,
             ) from None
+        except (ValueError, TypeError) as exc:
+            diagnostics: tuple[ContractDiagnostic, ...] = (ContractDiagnostic(rule, location),)
+            if isinstance(exc, ContractError) and exc.diagnostics:
+                diagnostics = exc.diagnostics
+            elif isinstance(exc, ValidationError):
+                known = diagnostic_keys()
+                diagnostics = tuple(
+                    ContractDiagnostic(e["type"], safe_pointer(e["loc"], known))
+                    for e in exc.errors(
+                        include_url=False, include_context=False, include_input=False
+                    )[:20]
+                )
+            raise AgentOutputError(role, parse_stage, diagnostics, response) from None

@@ -7,6 +7,7 @@ from typing import Literal, Protocol
 
 from .artifacts import SourceManifest
 from .base import ArtifactKind, ArtifactRef, Contract, Issue, Status
+from .diagnostics import ContractDiagnostic
 from .messages import Message
 
 Decision = Literal["accept", "reject", "supersede"]
@@ -43,10 +44,18 @@ class StoredArtifact:
 
 
 class PortError(RuntimeError):
-    def __init__(self, code: str, message: str, *, retryable: bool = False) -> None:
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        retryable: bool = False,
+        diagnostics: tuple[ContractDiagnostic, ...] = (),
+    ) -> None:
         super().__init__(message)
         self.code = code
         self.retryable = retryable
+        self.diagnostics = diagnostics
 
 
 def make_issue(

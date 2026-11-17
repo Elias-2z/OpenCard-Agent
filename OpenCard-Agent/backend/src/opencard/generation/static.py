@@ -10,6 +10,7 @@ from pathlib import Path
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract
 from opencard.contracts.artifacts import SourceFile, SourceManifest
 from opencard.contracts.base import Size
+from opencard.contracts.diagnostics import ContractDiagnostic
 from opencard.contracts.internal import PortError, WorkspaceSnapshot
 from opencard.contracts.layout import Column, FieldText, Node, Text
 from opencard.validation import check_layout_coverage
@@ -80,7 +81,11 @@ def verify_snapshot(snapshot: WorkspaceSnapshot) -> None:
 def validate_static_card(card: CardSpec) -> None:
     """Implemented emitter subset, not a full natural-language requirements validator."""
     if not card.sizes or len(set(card.sizes)) != len(card.sizes):
-        raise PortError("INVALID_LAYOUT", "Requested sizes must be nonempty and unique")
+        raise PortError(
+            "INVALID_LAYOUT",
+            "Requested sizes must be nonempty and unique",
+            diagnostics=(ContractDiagnostic("UNIQUE_SIZES", "/sizes"),),
+        )
     if (
         card.actions
         or card.data.derived
@@ -88,23 +93,57 @@ def validate_static_card(card: CardSpec) -> None:
         or any(a.requires_confirmation for a in card.assumptions)
     ):
         raise PortError(
-            "UNSUPPORTED_CAPABILITY", "Unsupported action/data or unresolved assumption"
+            "UNSUPPORTED_CAPABILITY",
+            "Unsupported action/data or unresolved assumption",
+            diagnostics=tuple(
+                ContractDiagnostic("STATIC_CARD_ONLY", location)
+                for location, present in (
+                    ("/actions", bool(card.actions)),
+                    ("/data/derived", bool(card.data.derived)),
+                    ("/data/assets", bool(card.data.assets)),
+                    *(
+                        (f"/assumptions/{i}/requiresConfirmation", assumption.requires_confirmation)
+                        for i, assumption in enumerate(card.assumptions)
+                    ),
+                )
+                if present
+            ),
         )
     if card.data.source.mode not in ("sample", "inline") or card.data.source.refresh != "none":
-        raise PortError("UNSUPPORTED_CAPABILITY", "Only static snapshot data is supported")
+        raise PortError(
+            "UNSUPPORTED_CAPABILITY",
+            "Only static snapshot data is supported",
+            diagnostics=(ContractDiagnostic("STATIC_SOURCE", "/data/source"),),
+        )
     ids = [f.id for f in card.data.fields]
     if len(set(ids)) != len(ids) or set(ids) != set(card.data.sample):
-        raise PortError("DATA_TYPE_MISMATCH", "Fields and snapshot values must match exactly")
+        raise PortError(
+            "DATA_TYPE_MISMATCH",
+            "Fields and snapshot values must match exactly",
+            diagnostics=(ContractDiagnostic("FIELD_SAMPLE_SET", "/data"),),
+        )
     if any(f.type != "string" or f.nullable for f in card.data.fields) or any(
         not isinstance(v, str) for v in card.data.sample.values()
     ):
-        raise PortError("UNSUPPORTED_CAPABILITY", "Only non-null string fields are supported")
+        raise PortError(
+            "UNSUPPORTED_CAPABILITY",
+            "Only non-null string fields are supported",
+            diagnostics=(ContractDiagnostic("NON_NULL_STRING_DATA", "/data"),),
+        )
     for entries in (card.information, card.acceptance, card.actions):
         names = [x.id for x in entries]
         if len(names) != len(set(names)):
-            raise PortError("DUPLICATE_ID", "Duplicate specification ID")
+            raise PortError(
+                "DUPLICATE_ID",
+                "Duplicate specification ID",
+                diagnostics=(ContractDiagnostic("UNIQUE_SPEC_IDS"),),
+            )
     if any(i.kind != "text" or not set(i.required_in) <= set(card.sizes) for i in card.information):
-        raise PortError("UNSUPPORTED_CAPABILITY", "Only text information is supported")
+        raise PortError(
+            "UNSUPPORTED_CAPABILITY",
+            "Only text information is supported",
+            diagnostics=(ContractDiagnostic("TEXT_INFORMATION", "/information"),),
+        )
 
 
 def _validate(card: CardSpec, layout: LayoutSpec) -> None:

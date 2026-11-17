@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from opencard.agents import AgentRunner, CallBudget, DeepSeekClient
+from opencard.agents.diagnostics import AgentOutputError
 from opencard.agents.types import ModelClient, ModelResponse
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile
@@ -260,6 +261,26 @@ async def run_model_flow(
                             build_status=build.status,
                             source=snapshot.path,
                         )
+    except AgentOutputError as exc:
+        # HTTP has already completed, even though its candidate was rejected.
+        calls.append(_summary(exc.role, exc.response))
+        diagnostics = (
+            json.dumps(
+                {
+                    "kind": "agent_output_diagnostics",
+                    "role": exc.role,
+                    "stage": exc.stage,
+                    "issues": [issue.as_dict() for issue in exc.diagnostics],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n"
+        ).encode()
+        (root / "agent-output-diagnostics.json").write_bytes(diagnostics)
+        if on_artifact:
+            on_artifact("raw_log", diagnostics)
+        result = FlowResult(status="FAIL", error_code=exc.code)
     except LayoutIdentityError as exc:
         diagnostics = (
             json.dumps(

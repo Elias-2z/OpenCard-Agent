@@ -19,6 +19,7 @@ from .artifacts import (
     ValidationReport,
 )
 from .card import CardSpec
+from .diagnostics import ContractDiagnostic, safe_pointer
 from .layout import LayoutSpec
 from .messages import Message
 
@@ -38,6 +39,39 @@ MODELS: dict[str, type[BaseModel]] = {
 
 class ContractError(ValueError):
     """Invalid input; messages deliberately avoid echoing user data."""
+
+    def __init__(self, message: str, diagnostics: tuple[ContractDiagnostic, ...] = ()) -> None:
+        super().__init__(message)
+        self.diagnostics = diagnostics
+
+
+def diagnostic_keys() -> set[str]:
+    """Only trusted schema property names may appear in diagnostic pointers."""
+    keys = {
+        "status",
+        "payload",
+        "questions",
+        "questionId",
+        "reason",
+        "question",
+        "blocking",
+        "choices",
+        "id",
+        "label",
+    }
+
+    def collect(value: Any) -> None:
+        if isinstance(value, dict):
+            keys.update(value.get("properties", {}))
+            for child in value.values():
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+
+    for path in schema_directory().glob("*.schema.json"):
+        collect(json.loads(path.read_text()))
+    return keys
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -111,11 +145,25 @@ def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> Bas
     )
     errors = list(Draft202012Validator(schemas[kind], registry=registry).iter_errors(data))
     if errors:
-        raise ContractError("Schema rejected input at " + "/".join(map(str, errors[0].path)))
+        known = diagnostic_keys()
+        diagnostics = tuple(
+            ContractDiagnostic(
+                str(error.validator),
+                safe_pointer(error.absolute_path, known),
+                "/" + "/".join(map(str, error.absolute_schema_path)),
+            )
+            for error in errors[:20]
+        )
+        raise ContractError("Schema rejected input", diagnostics)
     try:
         return MODELS[kind].model_validate(data)
     except ValidationError as exc:
-        raise ContractError("Typed contract rejected input") from exc
+        known = diagnostic_keys()
+        diagnostics = tuple(
+            ContractDiagnostic(e["type"], safe_pointer(e["loc"], known))
+            for e in exc.errors(include_url=False, include_context=False, include_input=False)[:20]
+        )
+        raise ContractError("Typed contract rejected input", diagnostics) from None
 
 
 def serialize_contract(value: BaseModel) -> bytes:
