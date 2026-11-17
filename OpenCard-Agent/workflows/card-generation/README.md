@@ -1,6 +1,6 @@
 # 卡片生成与适配工作流：CLI 交接入口 v1
 
-这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、交接包导出与离线核验；尚无宿主专属 Skill 包、自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
+这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、固定响应的真实构建复现、交接包导出与离线核验；尚无宿主专属 Skill 包、自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
 
 ## 触发条件与输入范围
 
@@ -32,6 +32,26 @@ uv run --locked python -m opencard.execution.doctor \
 默认不要求模型密钥。如果准备运行本次已授权的真实模型任务，可在同一环境自行配置密钥，并加`--require-model-key`检查是否非空；PRESENT不表示凭据有效、API可达或有余额。原始密钥不进入报告或版本探测子进程。
 
 该入口不检测IDE UI版本、ohpm/hdc、磁盘空间、完整SDK二进制或模板/输入合法性；这些已实现检查项的PASS不能代替实际构建/适配结果。完整范围与实际缺工具/缺密钥结果见[环境探测报告](../../docs/development/workflow-doctor-report.md)。
+
+## 固定响应快速复现（不调用模型API）
+
+可以先用这一条工作流验证本机的完整source_build链。它内部先执行环境探测，使用工作流自带的两份固定响应，之后调用未替换的SDK构建器与交接模块；不需要DEEPSEEK_API_KEY。
+
+```sh
+# 当前目录为 backend
+mkdir -p ../runs
+uv run --locked python -m opencard.workflows.reproduce \
+  --project-root .. \
+  --output ../runs/my-fixed-workflow-001 \
+  --deveco-contents /Applications/DevEco-Studio.app/Contents \
+  --sdk-root "$HOME/Library/OpenHarmony/Sdk"
+```
+
+输出目录必须不存在，父目录需已存在。环境缺失返回BLOCKED/2并且不创建输出；成功返回PASS/0并保存environment.json、示例哈希、tasks/、final-task.json、result.json和evidence.zip。失败/等待保留新目录和诊断，不能用相同输出目录重复覆盖；没有自动重试。
+
+此命令固定生成“本周学习”三规格静态示例，两次响应明示为test并占用原任务的2次预算记录，真实编译仍须满足现有tool门禁。它不接受任意描述，不证明真实模型生成质量；新任务没有自动预览或旧截图继承，包的previewSummaries为空。跨电脑需要仓库资源与当前锁定工具链，单独安装wheel不足以提供示例/模板。
+
+本轮实际干净目录构建、交接和离线核验记录见[复现报告](../../docs/development/workflow-reproduce-report.md)。若要处理自然语言需求，继续按下面步骤显式提交与执行真实模型任务。
 
 ## 1. 定义并提交任务
 
@@ -118,8 +138,8 @@ uv run --locked python -m opencard.orchestration.bundle_cli /absolute/path/to/my
 
 当前真实交接样例见[六视口报告](../../docs/development/task-six-view-report.md)及[交接核验记录](../../docs/logs/workflow-bundle-20261117/offline-verification.json)。Git 只保存证据索引，完整包保留在本机 runs，跨电脑需要主动复制；克隆文档不等于已有本地任务库。
 
-需要重新生成和编译时，在工具链机器运行[已有固定响应复现脚本](../../docs/logs/multisize-task-20261116/reproduce.py)：它使用离线模型响应并执行真实 SDK 构建；输出必须新建。该脚本使用运行时的当前代码，不承诺得到历史二进制哈希，也不生成新的预览 PASS。调用及版本边界见[三规格任务报告](../../docs/development/multisize-task-flow-report.md)。
+需要重新生成和编译时，优先使用本文的`opencard.workflows.reproduce`入口。旧[固定响应验收脚本](../../docs/logs/multisize-task-20261116/reproduce.py)作为历史证据保留。新入口使用当前代码与新请求，不承诺历史二进制哈希，也不生成新的预览PASS。
 
 ## 当前未完成项
 
-历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。独立环境探测入口已实现；下一步补工作流级复现案例，再确定宿主 Skill 包格式；不将该说明包装成已自动验收全部适配条件的 Skill。
+历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。独立环境探测入口已实现；工作流级复现案例已实现；下一步确定实际宿主并做最小Skill封装；不将该说明包装成已自动验收全部适配条件的 Skill。

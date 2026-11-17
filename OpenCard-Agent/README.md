@@ -13,7 +13,7 @@
 3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
 4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
 
-当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，当前普通数据任务已补齐六视口，已实现完整证据包导出与离线核验，独立环境探测入口已实现，下一步补工作流复现样例，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
+当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，当前普通数据任务已补齐六视口，已实现完整证据包导出与离线核验，独立环境探测入口已实现，固定响应工作流复现已完成，下一步确定宿主Skill封装，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
 
 ## 当前已经实现什么
 
@@ -22,11 +22,11 @@
 | OpenHarmony基准 | API20静态2×2服务卡片真实编译；基准有实际Previewer截图 |
 | 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已完成一次真实调用验证 |
 | 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出、完整交接包与离线核验 |
-| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收385项离线测试、Ruff/Mypy通过 |
+| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收395项离线测试、Ruff/Mypy通过 |
 | 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型流程已支持显式配置与显示目标下的三规格，离线响应→真实编译PASS；R1矩阵16 PASS、2 FAIL，整体未通过 |
 | 待开发 | 真实三规格大模型验收、更多容量/排版策略、自动预览采集、Skill封装；网页未实现 |
 
-最新代码验收385项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
+最新代码验收395项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
 现有实现可继续复用，不重建存储、模型接口或编译系统。JSON Schema版本仍是0.1.0；文档计划0.2不表示协议已升级。
 
@@ -115,3 +115,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 工作流交接现支持 `export-bundle` 和独立 `bundle_cli`：一次导出全部已接受版本、源码 ZIP/HAP、报告与截图，在无 SDK/密钥/任务库的工作目录核验内容一致性。入口、环境和失败处理见[工作流操作说明](workflows/card-generation/README.md)，实际28份产物交接结果及范围见[实现报告](docs/development/workflow-bundle-report.md)。完整性 PASS 不替代编译或适配 PASS。
 
 工作流新增只读 `python -m opencard.execution.doctor`，复用锁定SDK/Node/Java/Hvigor探测，缺失项返回BLOCKED，可显式检查密钥是否配置而不请求API。用法与真实三场景验证见[环境探测报告](docs/development/workflow-doctor-report.md)；环境PASS不等于新编译或适配PASS。
+
+新增 `python -m opencard.workflows.reproduce`：工作流自带固定响应、环境探测、持久任务、真实SDK编译、交接包导出。已在干净工作目录实际新构建PASS并完成独立离线核验；不调用模型API，新任务预览仍NOT_RUN。用法见[工作流入口](workflows/card-generation/README.md)，证据与范围见[复现报告](docs/development/workflow-reproduce-report.md)。
