@@ -128,3 +128,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 项目级Skill入口已接入：根目录`.agents/skills/opencard-agent`链接到唯一Skill源，当前宿主从工作区/后端均实际发现一份enabled repo技能，临时最小Git仓库迁移检查也通过。没有全局安装或模型调用；电脑控制工具禁止操作Codex自身，界面选择/自动触发未通过本轮验证。见[宿主发现报告](docs/development/project-skill-discovery-report.md)。
 
 修正后的第二轮真实DeepSeek三规格测试已自动完成：2次调用/11224 tokens，任务COMPLETED、真实编译PASS、交接包独立核验PASS，无人工改名或本地fixture替换；预览/设备仍NOT_RUN。见[重验报告](docs/development/deepseek-course-live-r2-report.md)。本用户已授权本项目今后按需调用其DeepSeek API，不再逐次请示，任务预算仍有界。
+
+已新增三个课程之外的真实API测试：会议日程与阅读计划均生成三规格工程、真实编译PASS且交接包核验PASS；旅行安排在需求协议校验阶段失败，未编译。共5次调用/26732 tokens，无重试；新场景预览均未运行。样例数据、工程位置、成功与失败证据见[多场景测试报告](docs/development/varied-card-live-report.md)。
