@@ -1,0 +1,109 @@
+# 卡片生成与适配工作流：CLI 交接入口 v1
+
+这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前首先完成交接包导出与离线核验；尚无宿主专属 Skill 包、自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
+
+## 触发条件与输入范围
+
+适合将一个静态任务卡需求生成为 OpenHarmony API20 ArkTS 服务卡片，选择 2×2、2×4、4×4 的唯一子集，并将实际构建与人工预览证据交接给他人。当前生成范围为 Column/Text、固定数据、分规格排版，不包含 API 数据接入、任意交互组件或所有华为设备兼容。
+
+输入包括需求文字、规格集合、已确认视口的 displayTargets、相应 capability profile、只读模板、调用次数及执行时间上限。非默认规格必须提供匹配的能力配置与目标；不要只修改规格枚举或将一个输入映射为多个数据案例。源码身份、目标、输入和截图的对应关系由现有模块核对。
+
+## 环境与调用边界
+
+- Python 3.11、uv；在 backend 执行 `uv sync --locked --group dev`，仅安装仓库锁定依赖到本地环境。
+- 真实构建使用当前锁定基线：DevEco Studio 6.1.0.860 ARM、OpenHarmony API20 / 6.0.0.47 Beta1 的五组件、Node 18.20.1、JBR 21.0.8、Hvigor 6.23.7。现有构建器执行时探测版本；缺失/不匹配应保留 BLOCKED，不能用另一个 SDK 的通过结果替代。
+- 自然语言执行还需操作者在进程环境配置 `DEEPSEEK_API_KEY` 并确认本次运行预算。只执行 submit/get/preview-reports/export-bundle 或离线核验不调用模型；不要把密钥写进需求、文件或 Git。
+- 实际预览当前由 DevEco Previewer 人工采集，再登记与关联；没有自动渲染，也没有真机/模拟器运行证据。离线核验只需要 Python 运行依赖，无需 SDK、模型密钥、原任务库或模板。
+
+只读环境报告见[环境记录](../../docs/environment-report.md)。这里没有 SDK 自动安装步骤，运行失败也不修改全局配置。
+
+## 1. 定义并提交任务
+
+以下以仓库根目录下的 backend 为工作目录，输出使用独立 runs 目录；换电脑后应从自己的环境路径设置工具链。下面函数仅统一已有 CLI 参数，不实现第二套生成或构建逻辑。
+
+```sh
+cd OpenCard-Agent/backend
+export OPENCARD_TASK_ROOT=../runs/my-card-tasks
+export OPENCARD_DEVECO_CONTENTS=/Applications/DevEco-Studio.app/Contents
+export OPENCARD_SDK_ROOT="$HOME/Library/OpenHarmony/Sdk"
+
+task() {
+  uv run --locked python -m opencard.orchestration.cli \
+    --root "$OPENCARD_TASK_ROOT" \
+    --profile examples/profile-static-three-sizes.json \
+    --template ../examples/baseline-card \
+    --template-manifest ../schemas/examples/v0.1/source-manifest.json \
+    --deveco-contents "$OPENCARD_DEVECO_CONTENTS" \
+    --sdk-root "$OPENCARD_SDK_ROOT" "$@"
+}
+
+task submit --description '本周学习：完成数据库实验，周五20:00截止' \
+  --idempotency-key demo-three-size-001 \
+  --sizes 2x2 2x4 4x4 \
+  --display-targets examples/display-targets-three-sizes.json \
+  --max-calls 2 --max-active-seconds 360
+```
+
+保存返回的 requestId。相同幂等键与相同输入返回原任务；改变需求需使用新键。此步骤不调用模型。已有历史请求不因更换配置而升级能力或自动执行。
+
+## 2. 执行、查询与失败处理
+
+将下面示意 ID 换为上一步实际值。`advance` 是真实模型/构建执行边界，执行前确认本次凭据、费用预算与 SDK 路径。这里没有自动重试循环。
+
+```sh
+task advance req_REPLACE_WITH_ACTUAL_ID
+task get req_REPLACE_WITH_ACTUAL_ID
+```
+
+| 结果 | 含义与后续操作 |
+|---|---|
+| COMPLETED | source_build 完成；分别读取 build 检查与适配报告，不能推导预览或设备 PASS |
+| WAITING_INPUT | 保留容量/结构诊断；只在容量重提适用时，用 retry-capacity 创建新请求并人工精简文字，原失败及已用预算保留 |
+| BLOCKED_ENVIRONMENT | 检查错误码对应的 SDK、工具或密钥；认领后的任务不自动重放模型调用，不能无限 advance 或自行扩预算 |
+| FAILED | 用 get/history/events 定位错误，保留原日志，不交付为成功 |
+| CANCELLED / 中断 | cancel 请求清理；异常认领使用 recover 显式收束，不能把恢复命令当作继续付费执行 |
+
+任务 CLI 的原状态退出码：FAILED=1、BLOCKED_ENVIRONMENT=2、WAITING_INPUT=3。其他返回 0 的状态也必须读取 state；取消不是成功交付。容量重提说明见[重提报告](../../docs/development/capacity-resubmission-report.md)。
+
+## 3. 登记实际适配证据
+
+先冻结全部目标与评测规则，按实际生产输入建立受控预览快照，采集对应视口截图，通过 preview_cli 登记人工观察；最后调用：
+
+```sh
+task attach-preview req_REPLACE_WITH_ACTUAL_ID \
+  --evidence-root /absolute/path/to/your-evidence-store \
+  --selection /absolute/path/to/your-selection.json
+task preview-reports req_REPLACE_WITH_ACTUAL_ID
+```
+
+选择结构、采集与身份约束见[任务关联说明](../../docs/development/task-preview-link-report.md)和[截图登记说明](../../docs/development/manual-preview-registration-report.md)。不要复制历史 selection 来给新源码赋予 PASS；案例的源、输入或目标不同会被拒绝。关联只支持一个与生产 CardSpec 匹配的数据案例。缺少观察保留 NOT_RUN；FAIL 不自动变成 PASS；原 TaskCheck.preview/device 不自动升级。
+
+## 4. 导出完整交接包
+
+已完成任务可执行：
+
+```sh
+task export-bundle req_REPLACE_WITH_ACTUAL_ID --output ../runs/my-card-evidence.zip
+```
+
+输出必须是不存在的路径，父目录必须已存在。该命令重新验证任务本地 M03 接受凭据和报告，再复制**全部已接受版本**，包括生产源码 ZIP、未签名 HAP、能力/输入/布局、构建记录、预览 manifest、规则、观察、PNG 及各版本报告。没有预览证据时仍可导出源码构建包，但报告列表为空，不能标为适配通过。未完成任务或缺少源码 ZIP/HAP 拒绝导出，错误不留下半个交付文件。所有执行/导出均保持原调用预算。
+
+ZIP 根目录是 `manifest.json`，`artifacts/0000.data` 等文件名由程序生成，避免把引用路径当作写入路径。manifest 中每一项含原 ref、member、bytes；按 kind 找到 source_archive（本身为源码 ZIP）、hap 或 screenshot，再按 member 读取原始字节。没有单独复制源码目录，也不自动安装 HAP。
+
+## 5. 在其他工作目录/电脑核验
+
+将导出包与仓库代码交给合作者，安装锁定的 Python 依赖后：
+
+```sh
+uv run --locked python -m opencard.orchestration.bundle_cli /absolute/path/to/my-card-evidence.zip
+```
+
+核验不创建任务服务，不解压文件、不调用 SDK 或模型。它检查成员集合、体积预算、每份原始字节的大小与 SHA-256、报告依赖和案例汇总一致性。输出 `integrity=PASS` 只表示**复制内容与报告内部一致**，不是重新构建、重新预览、数字签名验证或重新接受 M03 产物；包不包含权威数据库凭据。运行退出码 0/1 表示完整性核验成功/失败，适配结果仍读取 previewSummaries；其中可同时保留部分、失败和通过报告。总解压后预算 512 MiB、最多4096个成员（含 manifest），manifest 不超过2 MiB；不解包嵌套源码 ZIP/HAP。
+
+当前真实交接样例见[六视口报告](../../docs/development/task-six-view-report.md)及[交接核验记录](../../docs/logs/workflow-bundle-20261117/offline-verification.json)。Git 只保存证据索引，完整包保留在本机 runs，跨电脑需要主动复制；克隆文档不等于已有本地任务库。
+
+需要重新生成和编译时，在工具链机器运行[已有固定响应复现脚本](../../docs/logs/multisize-task-20261116/reproduce.py)：它使用离线模型响应并执行真实 SDK 构建；输出必须新建。该脚本使用运行时的当前代码，不承诺得到历史二进制哈希，也不生成新的预览 PASS。调用及版本边界见[三规格任务报告](../../docs/development/multisize-task-flow-report.md)。
+
+## 当前未完成项
+
+历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。下一步补环境探测的独立薄入口及工作流级复现案例，再确定宿主 Skill 包格式；不将该说明包装成已自动验收全部适配条件的 Skill。

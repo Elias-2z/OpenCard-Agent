@@ -2,7 +2,7 @@
 
 需要Python 3.11和uv。下列离线检查无需鸿蒙SDK或模型密钥；任务/产物登记使用内置SQLite，无需额外数据库服务。真实生成后的构建需要SDK，真实模型调用需要凭据与预算。
 
-2026-11-12起，以[生成与适配工作流](../docs/project-direction.md)为目标；下一次先执行[代码调整计划A0](../docs/development/08-adaptation-code-change-plan.md)。当前仍只有2×2静态生成，本轮仅更新文档。
+最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增完整交接包和离线完整性核验。当前369项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。
 
 ```sh
 cd OpenCard-Agent/backend
@@ -91,3 +91,7 @@ A4角色层已支持显式`requested_sizes`规划目标，需求/布局Agent共�
 static_type_v1分规格文字策略由Agent上下文、生成器与容量估算共用。2×2仍16/14/12fp；2×4为20/16/12fp，4×4为24/18/14fp且顶部对齐。空态也检查实际提示文字容量。340项测试、Ruff/Mypy及真实SDK编译通过；实际预览范围见[排版报告](../docs/development/responsive-typography-report.md)。旧源码的视觉PASS不自动适用于新字号。
 
 任务入口新增`attach-preview <request_id> --evidence-root <路径> --selection <选择文件>`及`preview-reports <request_id>`。证据复制到任务内，输入/预览源/目标及接受凭据必须匹配；分母取全部任务目标，原source_build状态和预算不变。`get`返回`previewReports`，报告按现有`export`命令导出。仅支持单个生产数据案例，详情与353项测试结果见[关联报告](../docs/development/task-preview-link-report.md)。
+
+## A6 工作流交接包
+
+任务 CLI 新增 `export-bundle <request_id> --output <新ZIP路径>`，导出已完成任务全部接受版本；独立 `python -m opencard.orchestration.bundle_cli <ZIP>` 可在没有 SDK、密钥、原任务库的工作目录核验文件和报告内部一致性。原失败/部分报告保留，原任务、预算、源码ZIP及HAP不变。当前369项测试通过；真实28份产物交接与干净目录验证见[实现报告](../docs/development/workflow-bundle-report.md)，操作与复现说明见[工作流入口](../workflows/card-generation/README.md)。这不是重新构建、适配认证或完整Skill发布。
