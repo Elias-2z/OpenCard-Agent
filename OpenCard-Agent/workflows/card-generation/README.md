@@ -1,6 +1,6 @@
 # 卡片生成与适配工作流：CLI 交接入口 v1
 
-这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前首先完成交接包导出与离线核验；尚无宿主专属 Skill 包、自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
+这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、交接包导出与离线核验；尚无宿主专属 Skill 包、自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
 
 ## 触发条件与输入范围
 
@@ -16,6 +16,22 @@
 - 实际预览当前由 DevEco Previewer 人工采集，再登记与关联；没有自动渲染，也没有真机/模拟器运行证据。离线核验只需要 Python 运行依赖，无需 SDK、模型密钥、原任务库或模板。
 
 只读环境报告见[环境记录](../../docs/environment-report.md)。这里没有 SDK 自动安装步骤，运行失败也不修改全局配置。
+
+## 0. 检查锁定工具链
+
+在 backend 目录、准备执行生成任务前运行：
+
+```sh
+uv run --locked python -m opencard.execution.doctor \
+  --deveco-contents /Applications/DevEco-Studio.app/Contents \
+  --sdk-root "$HOME/Library/OpenHarmony/Sdk"
+```
+
+返回PASS/退出0表示当前构建器的已实现探测项通过；BLOCKED/退出2表示缺失或版本不匹配。检查五个SDK组件元数据、实际Node/Java版本、Hvigor元数据及入口，另检查Python范围。这里不会创建任务、编译、渲染、请求模型或安装SDK。报告中的四类执行状态均为NOT_RUN。
+
+默认不要求模型密钥。如果准备运行本次已授权的真实模型任务，可在同一环境自行配置密钥，并加`--require-model-key`检查是否非空；PRESENT不表示凭据有效、API可达或有余额。原始密钥不进入报告或版本探测子进程。
+
+该入口不检测IDE UI版本、ohpm/hdc、磁盘空间、完整SDK二进制或模板/输入合法性；这些已实现检查项的PASS不能代替实际构建/适配结果。完整范围与实际缺工具/缺密钥结果见[环境探测报告](../../docs/development/workflow-doctor-report.md)。
 
 ## 1. 定义并提交任务
 
@@ -106,4 +122,4 @@ uv run --locked python -m opencard.orchestration.bundle_cli /absolute/path/to/my
 
 ## 当前未完成项
 
-历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。下一步补环境探测的独立薄入口及工作流级复现案例，再确定宿主 Skill 包格式；不将该说明包装成已自动验收全部适配条件的 Skill。
+历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。独立环境探测入口已实现；下一步补工作流级复现案例，再确定宿主 Skill 包格式；不将该说明包装成已自动验收全部适配条件的 Skill。

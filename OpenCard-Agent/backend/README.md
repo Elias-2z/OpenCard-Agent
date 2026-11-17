@@ -2,7 +2,7 @@
 
 需要Python 3.11和uv。下列离线检查无需鸿蒙SDK或模型密钥；任务/产物登记使用内置SQLite，无需额外数据库服务。真实生成后的构建需要SDK，真实模型调用需要凭据与预算。
 
-最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增完整交接包和离线完整性核验。当前369项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。
+最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增独立环境探测、完整交接包和离线完整性核验。当前385项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。
 
 ```sh
 cd OpenCard-Agent/backend
@@ -95,3 +95,7 @@ static_type_v1分规格文字策略由Agent上下文、生成器与容量估算�
 ## A6 工作流交接包
 
 任务 CLI 新增 `export-bundle <request_id> --output <新ZIP路径>`，导出已完成任务全部接受版本；独立 `python -m opencard.orchestration.bundle_cli <ZIP>` 可在没有 SDK、密钥、原任务库的工作目录核验文件和报告内部一致性。原失败/部分报告保留，原任务、预算、源码ZIP及HAP不变。当前369项测试通过；真实28份产物交接与干净目录验证见[实现报告](../docs/development/workflow-bundle-report.md)，操作与复现说明见[工作流入口](../workflows/card-generation/README.md)。这不是重新构建、适配认证或完整Skill发布。
+
+## A6 独立环境探测
+
+`python -m opencard.execution.doctor --deveco-contents <Contents> --sdk-root <SDK根目录>`复用构建器的锁定版本探测，输出环境PASS/0或BLOCKED/2，始终保留编译/模型/预览/设备NOT_RUN。可选`--require-model-key`只检查配置存在，不验证API；不创建任务库或传入目录。当前385项测试、Ruff/Mypy通过。完整范围、实际三场景结果及未检查项见[环境探测报告](../docs/development/workflow-doctor-report.md)。
