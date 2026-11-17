@@ -4,7 +4,7 @@
 
 **当前目标（2026-11-12）：交付可复用的服务卡片生成与适配 Skill／工作流，以多规格、不同可用尺寸和边界内容下的适配质量作为核心指标。** 输入自然语言需求、数据和目标显示约束，输出完整ArkTS服务卡片工程、实际构建与适配验证结果。具体目标见[项目方向](docs/project-direction.md)。
 
-目标调整记录保留在文档中，当前已开始按计划修改代码。Skill指封装并调用卡片生成能力，当前不开发自动生成任意Skill定义的系统；实际Skill包尚未实现；已有固定输入的真实适配矩阵与报告。
+目标调整记录保留在文档中，当前已开始按计划修改代码。Skill指封装并调用卡片生成能力，当前不开发自动生成任意Skill定义的系统；Codex格式Skill分发包已创建，尚未安装到宿主或验证自动触发；已有固定输入的真实适配矩阵与报告。
 
 ## 开发前先读
 
@@ -13,7 +13,7 @@
 3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
 4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
 
-当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，当前普通数据任务已补齐六视口，已实现完整证据包导出与离线核验，独立环境探测入口已实现，固定响应工作流复现已完成，下一步确定宿主Skill封装，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
+当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，当前普通数据任务已补齐六视口，已实现完整证据包导出与离线核验，独立环境探测入口已实现，固定响应工作流复现已完成，最小Codex Skill分发包已提供，下一步做实际宿主载入/触发验收，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
 
 ## 当前已经实现什么
 
@@ -24,7 +24,7 @@
 | 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出、完整交接包与离线核验 |
 | 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收395项离线测试、Ruff/Mypy通过 |
 | 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型流程已支持显式配置与显示目标下的三规格，离线响应→真实编译PASS；R1矩阵16 PASS、2 FAIL，整体未通过 |
-| 待开发 | 真实三规格大模型验收、更多容量/排版策略、自动预览采集、Skill封装；网页未实现 |
+| 待开发 | 真实三规格大模型验收、更多容量/排版策略、自动预览采集、Skill宿主载入与调用验收；网页未实现 |
 
 最新代码验收395项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
@@ -40,6 +40,7 @@ OpenCard-Agent/
 ├── examples/generated-study-card/  已生成并编译的样例
 ├── backend/                 Python工作流、模型/生成/构建/存储模块
 ├── schemas/                 0.1.0 JSON契约与fixture
+├── skills/opencard-agent/    最小Codex Skill分发包，未全局安装
 ├── workflows/               宿主无关操作说明、交接与复现入口
 ├── scripts/                 现有工具链与构建入口
 ├── tests/                   基准和设计契约检查
@@ -117,3 +118,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 工作流新增只读 `python -m opencard.execution.doctor`，复用锁定SDK/Node/Java/Hvigor探测，缺失项返回BLOCKED，可显式检查密钥是否配置而不请求API。用法与真实三场景验证见[环境探测报告](docs/development/workflow-doctor-report.md)；环境PASS不等于新编译或适配PASS。
 
 新增 `python -m opencard.workflows.reproduce`：工作流自带固定响应、环境探测、持久任务、真实SDK编译、交接包导出。已在干净工作目录实际新构建PASS并完成独立离线核验；不调用模型API，新任务预览仍NOT_RUN。用法见[工作流入口](workflows/card-generation/README.md)，证据与范围见[复现报告](docs/development/workflow-reproduce-report.md)。
+
+已提供[opencard-agent Skill](skills/opencard-agent/SKILL.md)，区分固定复现、用户需求生成和证据核验，调用已有CLI并保留预算与适配门禁。原目录/仓库外复制目录结构校验及实际doctor/包核验命令通过；宿主安装、自动发现和触发尚未验证。范围及证据见[Skill报告](docs/development/opencard-skill-report.md)。
