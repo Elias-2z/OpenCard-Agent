@@ -120,3 +120,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 新增 `python -m opencard.workflows.reproduce`：工作流自带固定响应、环境探测、持久任务、真实SDK编译、交接包导出。已在干净工作目录实际新构建PASS并完成独立离线核验；不调用模型API，新任务预览仍NOT_RUN。用法见[工作流入口](workflows/card-generation/README.md)，证据与范围见[复现报告](docs/development/workflow-reproduce-report.md)。
 
 已提供[opencard-agent Skill](skills/opencard-agent/SKILL.md)，区分固定复现、用户需求生成和证据核验，调用已有CLI并保留预算与适配门禁。原目录/仓库外复制目录结构校验及实际doctor/包核验命令通过；宿主安装、自动发现和触发尚未验证。范围及证据见[Skill报告](docs/development/opencard-skill-report.md)。
+
+本次真实DeepSeek三规格课程作业卡测试已执行：两次API响应成功，原自动链因跨变体节点ID冲突失败；独立本地副本仅修正ID后实际编译PASS，并查看2×2最小视口。原失败及预算保留，未宣称全自动/六视口适配通过。根因、证据和下一次修改范围见[真实测试报告](docs/development/deepseek-course-live-report.md)。
