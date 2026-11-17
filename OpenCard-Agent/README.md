@@ -22,11 +22,11 @@
 | OpenHarmony基准 | API20静态2×2服务卡片真实编译；基准有实际Previewer截图 |
 | 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已完成一次真实调用验证 |
 | 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出、完整交接包与离线核验 |
-| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收395项离线测试、Ruff/Mypy通过 |
+| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收407项离线测试、Ruff/Mypy通过 |
 | 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型流程已支持显式配置与显示目标下的三规格，离线响应→真实编译PASS；R1矩阵16 PASS、2 FAIL，整体未通过 |
 | 待开发 | 真实三规格大模型验收、更多容量/排版策略、自动预览采集、Skill宿主载入与调用验收；网页未实现 |
 
-最新代码验收395项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
+最新代码验收407项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
 现有实现可继续复用，不重建存储、模型接口或编译系统。JSON Schema版本仍是0.1.0；文档计划0.2不表示协议已升级。
 
@@ -122,3 +122,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 已提供[opencard-agent Skill](skills/opencard-agent/SKILL.md)，区分固定复现、用户需求生成和证据核验，调用已有CLI并保留预算与适配门禁。原目录/仓库外复制目录结构校验及实际doctor/包核验命令通过；宿主安装、自动发现和触发尚未验证。范围及证据见[Skill报告](docs/development/opencard-skill-report.md)。
 
 本次真实DeepSeek三规格课程作业卡测试已执行：两次API响应成功，原自动链因跨变体节点ID冲突失败；独立本地副本仅修正ID后实际编译PASS，并查看2×2最小视口。原失败及预算保留，未宣称全自动/六视口适配通过。根因、证据和下一次修改范围见[真实测试报告](docs/development/deepseek-course-live-report.md)。
+
+已修正真实试验暴露的全局节点ID问题：角色提示及示例统一、重复ID前置定位并登记诊断。旧真实响应本地回放准确拒绝，原失败记录不变；407项pytest、Ruff/Mypy通过，本轮没有新API调用或编译。见[节点ID修正报告](docs/development/layout-id-validation-report.md)。

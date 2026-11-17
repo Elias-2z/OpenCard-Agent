@@ -2,7 +2,7 @@
 
 需要Python 3.11和uv。下列离线检查无需鸿蒙SDK或模型密钥；任务/产物登记使用内置SQLite，无需额外数据库服务。真实生成后的构建需要SDK，真实模型调用需要凭据与预算。
 
-最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增独立环境探测、完整交接包和离线完整性核验。当前395项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。
+最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增独立环境探测、完整交接包和离线完整性核验。当前407项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。
 
 ```sh
 cd OpenCard-Agent/backend
@@ -98,8 +98,12 @@ static_type_v1分规格文字策略由Agent上下文、生成器与容量估算�
 
 ## A6 独立环境探测
 
-`python -m opencard.execution.doctor --deveco-contents <Contents> --sdk-root <SDK根目录>`复用构建器的锁定版本探测，输出环境PASS/0或BLOCKED/2，始终保留编译/模型/预览/设备NOT_RUN。可选`--require-model-key`只检查配置存在，不验证API；不创建任务库或传入目录。当前395项测试、Ruff/Mypy通过。完整范围、实际三场景结果及未检查项见[环境探测报告](../docs/development/workflow-doctor-report.md)。
+`python -m opencard.execution.doctor --deveco-contents <Contents> --sdk-root <SDK根目录>`复用构建器的锁定版本探测，输出环境PASS/0或BLOCKED/2，始终保留编译/模型/预览/设备NOT_RUN。可选`--require-model-key`只检查配置存在，不验证API；不创建任务库或传入目录。当前407项测试、Ruff/Mypy通过。完整范围、实际三场景结果及未检查项见[环境探测报告](../docs/development/workflow-doctor-report.md)。
 
 ## A6 固定响应工作流复现
 
 `python -m opencard.workflows.reproduce --project-root <仓库根> --output <新目录> --deveco-contents <Contents> --sdk-root <SDK根>`直接使用工作流示例和本地ModelClient实现，先环境探测再执行真实生成/SDK构建/交接。无提供商客户端或API调用，固定两次响应标test；原预算、接受凭据与真实构建门禁保留。395项测试、Ruff/Mypy通过；新任务实际构建PASS，预览/设备仍NOT_RUN。用法、失败处理及证据见[复现报告](../docs/development/workflow-reproduce-report.md)。
+
+## 全局节点ID诊断
+
+角色提示及发送示例已按整个LayoutSpec全局唯一规则修正。共享check_layout_identity返回重复与首次定义位置，角色在容量/生成前拒绝错误候选；model_flow保存并登记layout-id-diagnostics.json（raw_log），任务FAILED/DUPLICATE_NODE_ID，预算不重置。407项pytest、Ruff/Mypy通过；本轮无新API/编译，修改后真实模型表现尚未重验。见[修正报告](../docs/development/layout-id-validation-report.md)。
