@@ -20,11 +20,11 @@
 | 能力 | 当前事实 |
 |---|---|
 | OpenHarmony基准 | API20静态2×2服务卡片真实编译；基准有实际Previewer截图 |
-| 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已完成一次真实调用验证 |
+| 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已有2×2及修正后三规格真实调用成功记录 |
 | 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出、完整交接包与离线核验 |
 | 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收407项离线测试、Ruff/Mypy通过 |
 | 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型流程已支持显式配置与显示目标下的三规格，离线响应→真实编译PASS；R1矩阵16 PASS、2 FAIL，整体未通过 |
-| 待开发 | 真实三规格大模型验收、更多容量/排版策略、自动预览采集、Skill界面/实际调用验收；网页未实现 |
+| 待开发 | 新三规格卡片视觉验收、多场景模型评测、更多容量/排版策略、自动预览采集、Skill界面/实际调用验收；网页未实现 |
 
 最新代码验收407项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
 
@@ -126,3 +126,5 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 已修正真实试验暴露的全局节点ID问题：角色提示及示例统一、重复ID前置定位并登记诊断。旧真实响应本地回放准确拒绝，原失败记录不变；407项pytest、Ruff/Mypy通过，本轮没有新API调用或编译。见[节点ID修正报告](docs/development/layout-id-validation-report.md)。
 
 项目级Skill入口已接入：根目录`.agents/skills/opencard-agent`链接到唯一Skill源，当前宿主从工作区/后端均实际发现一份enabled repo技能，临时最小Git仓库迁移检查也通过。没有全局安装或模型调用；电脑控制工具禁止操作Codex自身，界面选择/自动触发未通过本轮验证。见[宿主发现报告](docs/development/project-skill-discovery-report.md)。
+
+修正后的第二轮真实DeepSeek三规格测试已自动完成：2次调用/11224 tokens，任务COMPLETED、真实编译PASS、交接包独立核验PASS，无人工改名或本地fixture替换；预览/设备仍NOT_RUN。见[重验报告](docs/development/deepseek-course-live-r2-report.md)。本用户已授权本项目今后按需调用其DeepSeek API，不再逐次请示，任务预算仍有界。
