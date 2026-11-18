@@ -1,0 +1,78 @@
+{
+  "cardId": "card_f16d08893dd16a85",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "8b4170bd29d3d367c9be14d1667c0c8fc0938d0ef395e99840c241c6b4bfd2b0"
+  },
+  "rationale": [
+    {
+      "decision": "任务正文居中展示，标题和截止时间分层",
+      "informationId": "task"
+    }
+  ],
+  "revision": 2,
+  "schemaVersion": "0.1.0",
+  "theme": "warm_light",
+  "variants": [
+    {
+      "emptyState": "暂无学习任务",
+      "omittedInformation": [
+        {
+          "informationId": "note",
+          "reason": "小规格保留任务和截止时间"
+        }
+      ],
+      "padding": "sm",
+      "root": {
+        "children": [
+          {
+            "id": "heading_2_2",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "本周学习"
+            }
+          },
+          {
+            "id": "task_text_2_2",
+            "informationId": "task",
+            "maxLines": 4,
+            "overflow": "wrap",
+            "type": "text",
+            "value": {
+              "field": "task",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "deadline_text_2_2",
+            "informationId": "deadline",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "root_2_2",
+        "type": "column"
+      },
+      "size": "2x2"
+    }
+  ]
+}

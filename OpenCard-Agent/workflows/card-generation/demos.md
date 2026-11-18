@@ -1,0 +1,34 @@
+# OpenCard Agent 演示与复现
+
+## 旅行卡 · 自然语言生成三尺寸
+
+展示「周末出行」卡片如何从自然语言生成 ArkTS 工程，再通过 OpenHarmony API20 SDK 编译并关联预览。演示时打开三尺寸各自的最小及默认画板，逐一确认「杭州、G1234、周六08:30、东站2号口」。2×4 展示自动收紧间距后的布局。
+
+- [真实运行结果](../../docs/logs/travel-compact-preview/live-replay/results.json)
+- [六个实际视口及源码关联记录](../../docs/logs/travel-live-six-preview/attachment.json)
+- [带预览交接包的离线核验摘要](../../docs/logs/travel-live-six-preview/bundle-verification.json)
+
+重新运行时，按 [工作流入口](README.md) 配置独立任务目录和已有工具链。从 [旅行测试计划](../../docs/logs/travel-compact-preview/live-replay/test-plan.json) 取 `cases[0].description` 作为输入，选择 `2x2 2x4 4x4`，使用 `backend/examples/display-targets-three-sizes.json`，预算设为两次。已有交接包可以直接离线核验。新模型运行使用模型 API，结果按该次任务重新验收。
+
+## 学习卡 · 长文案超限后的两条路径
+
+演示顺序为 44 字正文提交 2×2 → 任务等待输入 → 分别展示保留原文的 2×4 与使用 31 字精简样例的 2×2。选择更大规格时重新提交任务。保留 2×2 时使用 `retry-capacity`，它创建新任务、记录原任务引用并复用原视口约束。31 字文案是预先写好的测试输入，演示时由操作者提供。
+
+| 路径 | 真实编译 | 最小画板 | 默认画板 |
+| --- | --- | --- | --- |
+| 2×4 保留 44 字原文 | PASS | [285×132 vp](../../docs/images/long-text-recovery-demo/original-2x4-minimum.jpg) | [300×140 vp](../../docs/images/long-text-recovery-demo/original-2x4-default.jpg) |
+| 2×2 精简为 31 字样例 | PASS | [132×132 vp](../../docs/images/long-text-recovery-demo/concise-2x2-minimum.jpg) | [140×140 vp](../../docs/images/long-text-recovery-demo/concise-2x2-default.jpg) |
+
+四个画板均可完整阅读各自的正文和「周五 20:00」。原任务仍为等待输入。两份关联预览的交接包已重新导出并核验。验收范围为 OpenHarmony API20 Previewer、静态样例和默认字体主题。[运行结果](../../docs/logs/long-text-recovery-demo/result.json)
+
+从仓库的 `backend` 目录运行。输出目录需尚未存在，父目录需已准备好。
+
+```sh
+mkdir -p ../runs
+uv run --locked python ../workflows/card-generation/example/replay_capacity.py \
+  --output ../runs/my-capacity-demo \
+  --deveco-contents /Applications/DevEco-Studio.app/Contents \
+  --sdk-root "$HOME/Library/OpenHarmony/Sdk"
+```
+
+脚本使用六次固定响应，实际编译两个 HAP，并核验两份导出的交接包。打开输出目录的 `result.json` 查看三个请求 ID。两份源码分别位于 `tasks/requests/<请求ID>/flow/source`。在 DevEco 打开生成工程的 `entry/src/main/ets/widget/pages/WidgetCard.ets`，用 Previewer 选择任务对应的尺寸，核对最小与默认画板。新的截图通过 [预览关联入口](../../docs/development/task-preview-link-report.md) 登记，再导出包含新预览的交接包。

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "original": "req_564ace4a20fc47deb7986e308cd7e1ef",
+  "originalState": "WAITING_INPUT",
+  "wider": "req_49180934606f4387b9866914e1207a42",
+  "widerState": "COMPLETED",
+  "concise": "req_676dad80a6524e07b91683186de41b98",
+  "conciseState": "COMPLETED",
+  "parentPreserved": true,
+  "fixtureCalls": 6,
+  "paidModelCalls": 0
+}
