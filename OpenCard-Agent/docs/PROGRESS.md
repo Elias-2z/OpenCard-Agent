@@ -1,5 +1,7 @@
 # 当前进度与续接入口
 
+更新：三尺寸旅行卡新增固定响应入口 `opencard.workflows.reproduce --example travel`。在未提供模型密钥的进程完成真实 OpenHarmony API20 编译和交接包独立核验。两份固定响应标为 test，实际模型调用 0 次。界面源码与历史旅行卡逐字节一致，新任务的 Previewer 与真机状态为 NOT_RUN。[复现命令](../workflows/card-generation/demos.md)、[复现核验](logs/travel-offline-replay/verification.json)。
+
 更新：长文本两条恢复路径已完成固定响应复现。44 字原文本在 2×2 保留 WAITING_INPUT，独立重提 2×4 完整显示 44 字正文，`retry-capacity` 的 2×2 子任务完整显示预先准备的 31 字测试文案。两份真实编译 PASS，四个最小及默认画板均通过可读性检查，关联预览的两份交接包均核验通过。原任务状态和历史保留。实际模型调用 0 次。本轮增加演示脚本和复现说明。[旅行卡与长文本演示](../workflows/card-generation/demos.md)。
 
 更新：2×2 文字容量按完整字符逐行估算，常规间距放不下时复用 4 vp 行距和 8 vp 内边距，必需正文允许在原字号下换行。独立 30 字边界样例通过 OpenHarmony API20 真实编译，132×132 与 140×140 vp 在默认字体和主题下完整显示四行正文、标题及截止时间。原 44 字样例在 132×132 vp 预计需 6 行，超过 4 行上限，现有流程会显示具体限制并等待澄清。此前 18 例矩阵仍按历史结果记录。 [真实预览](images/long-text-2x2-compact.jpg)、[构建](logs/long-text-2x2-compact/build-report.json)、[超限诊断](logs/long-text-2x2-compact/original-overflow.json)。

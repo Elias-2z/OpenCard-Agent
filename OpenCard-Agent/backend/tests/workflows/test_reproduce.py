@@ -106,8 +106,9 @@ def test_cancelled_replay_does_not_consume_response():
 
 
 @pytest.mark.parametrize("build_failure", [False, True])
+@pytest.mark.parametrize("example", ["study", "travel"])
 def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
-    tmp_path, monkeypatch, build_failure
+    tmp_path, monkeypatch, build_failure, example
 ):
     from opencard.agents import DeepSeekClient
     from opencard.orchestration import LocalTaskService
@@ -129,7 +130,7 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
             return ProcessOutcome(1, True)
 
         monkeypatch.setattr("opencard.execution.process.LocalProcessRunner.run", fail_process)
-    result = asyncio.run(reproduce(ROOT, tmp_path / "run", CONFIG))
+    result = asyncio.run(reproduce(ROOT, tmp_path / "run", CONFIG, example=example))
     assert result.status == ("FAIL" if build_failure else "BLOCKED")
     assert result.fixture_calls == ["requirements", "layout"]
     assert result.task.model_calls_reserved == result.task.max_model_calls == 2
@@ -145,6 +146,21 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     assert service.get(result.task.request_id) == result.task
     assert result.task.preview_reports == []
     assert all(c.status == "NOT_RUN" for c in result.task.checks if c.check_id != "build")
+    if example == "travel":
+        flow = service.root / "requests" / result.task.request_id / "flow"
+        card = json.loads((flow / "card-spec.json").read_text())
+        expected = {"杭州", "G1234", "周六08:30", "东站2号口"}
+        sample = card["data"]["sample"]
+        layout = json.loads((flow / "layout-spec.json").read_text())
+        assert set(sample.values()) == expected
+        assert {v["size"] for v in layout["variants"]} == {"2x2", "2x4", "4x4"}
+        for variant in layout["variants"]:
+            values = {
+                sample.get(node["value"].get("field")) for node in variant["root"]["children"]
+            }
+            assert expected <= values
+            if variant["size"] == "2x4":
+                assert variant["padding"] == variant["root"]["gap"] == "sm"
 
 
 def test_cli_blocked_environment_returns_two_and_no_task(tmp_path, monkeypatch, capsys):

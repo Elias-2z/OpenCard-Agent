@@ -51,7 +51,7 @@ uv run --locked python -m opencard.workflows.reproduce \
 
 输出目录必须不存在，父目录需已存在。环境缺失返回BLOCKED/2并且不创建输出；成功返回PASS/0并保存environment.json、示例哈希、tasks/、final-task.json、result.json和evidence.zip。失败/等待保留新目录和诊断，不能用相同输出目录重复覆盖；没有自动重试。
 
-此命令固定生成“本周学习”三规格静态示例，两次响应明示为test并占用原任务的2次预算记录，真实编译仍须满足现有tool门禁。它不接受任意描述，不证明真实模型生成质量；新任务没有自动预览或旧截图继承，包的previewSummaries为空。跨电脑需要仓库资源与当前锁定工具链，单独安装wheel不足以提供示例/模板。
+此命令默认生成“本周学习”三规格静态示例。传入 `--example travel` 可复现“周末出行”三规格示例，包括 2×4 的紧凑间距调整。两次固定响应标为 `test`，实际编译由已验证工具链执行。新交接包的 `previewSummaries` 在采集新预览前为空。跨电脑复现需要完整仓库和锁定工具链。
 
 本轮实际干净目录构建、交接和离线核验记录见[复现报告](../../docs/development/workflow-reproduce-report.md)。若要处理自然语言需求，继续按下面步骤显式提交与执行真实模型任务。
 

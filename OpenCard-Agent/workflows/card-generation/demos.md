@@ -8,7 +8,19 @@
 - [六个实际视口及源码关联记录](../../docs/logs/travel-live-six-preview/attachment.json)
 - [带预览交接包的离线核验摘要](../../docs/logs/travel-live-six-preview/bundle-verification.json)
 
-重新运行时，按 [工作流入口](README.md) 配置独立任务目录和已有工具链。从 [旅行测试计划](../../docs/logs/travel-compact-preview/live-replay/test-plan.json) 取 `cases[0].description` 作为输入，选择 `2x2 2x4 4x4`，使用 `backend/examples/display-targets-three-sizes.json`，预算设为两次。已有交接包可以直接离线核验。新模型运行使用模型 API，结果按该次任务重新验收。
+答辩现场可从 `backend` 运行固定响应复现。输出目录需尚未存在。程序用已归档的需求数据和布局候选重新生成源码，执行真实 SDK 编译，并导出新的 `evidence.zip`。
+
+```sh
+mkdir -p ../runs
+uv run --locked python -m opencard.workflows.reproduce \
+  --example travel --project-root .. --output ../runs/my-travel-demo \
+  --deveco-contents /Applications/DevEco-Studio.app/Contents \
+  --sdk-root "$HOME/Library/OpenHarmony/Sdk"
+```
+
+固定响应运行无需模型密钥。 [本机复现和独立交接包核验](../../docs/logs/travel-offline-replay/verification.json)。两次响应在流程报告中标为 `test`，实际编译标为 `tool`。上面的六张预览属于历史真实模型任务。复现输出若需要预览证据，应按该次源码重新采集。
+
+要重新执行真实模型任务，按[工作流入口](README.md)配置独立任务目录和工具链，从[旅行测试计划](../../docs/logs/travel-compact-preview/live-replay/test-plan.json)取 `cases[0].description`，选择 `2x2 2x4 4x4`，使用 `backend/examples/display-targets-three-sizes.json`，预算设为两次。模型结果按该次任务重新验收。
 
 ## 学习卡 · 长文案超限后的两条路径
 

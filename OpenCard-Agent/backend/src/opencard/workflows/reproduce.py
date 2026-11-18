@@ -22,6 +22,8 @@ from opencard.execution.doctor import EnvironmentReport, inspect_environment
 from opencard.orchestration import LocalTaskService
 from opencard.orchestration.bundle import export_bundle
 
+Example = Literal["study", "travel"]
+
 
 class ReproductionResult(Contract):
     kind: Literal["fixed_response_reproduction"] = "fixed_response_reproduction"
@@ -70,7 +72,9 @@ def _read(path: Path) -> bytes:
     return raw
 
 
-async def reproduce(root: Path, output: Path, config: ToolchainConfig) -> ReproductionResult:
+async def reproduce(
+    root: Path, output: Path, config: ToolchainConfig, *, example: Example = "study"
+) -> ReproductionResult:
     root, output = root.resolve(), output.absolute()
     if output.exists() or output.is_symlink():
         raise PortError("OUTPUT_EXISTS", "Reproduction output must be new")
@@ -81,8 +85,15 @@ async def reproduce(root: Path, output: Path, config: ToolchainConfig) -> Reprod
     environment = inspect_environment(config)  # No model-key check and no task directory yet.
     if environment.status != "PASS":
         return ReproductionResult(status="BLOCKED", environment=environment, fixture_calls=[])
+    hashes: dict[str, str] = {}
+    if example == "travel":
+        samples = samples / "travel"
+        description_bytes = (samples / "description.txt").read_bytes()
+        description = description_bytes.decode("utf-8").strip()
+        hashes["description"] = hashlib.sha256(description_bytes).hexdigest()
+    else:
+        description = "本周学习：完成数据库实验，周五20:00截止；三规格保留任务和截止时间。"
     bodies: dict[AgentRole, str] = {}
-    hashes = {}
     for role in ("requirements", "layout"):
         raw = _read(samples / f"{role}-response.json")
         CandidatePayload.model_validate_json(raw)
@@ -105,7 +116,7 @@ async def reproduce(root: Path, output: Path, config: ToolchainConfig) -> Reprod
     )
     submitted = service.submit(
         SubmitCommand(
-            description="本周学习：完成数据库实验，周五20:00截止；三规格保留任务和截止时间。",
+            description=description,
             idempotency_key="fixed-response-workflow-v1",
             sizes=["2x2", "2x4", "4x4"],
             display_targets=targets,
@@ -144,11 +155,15 @@ def main() -> int:
     )
     for name in ("project-root", "output", "deveco-contents", "sdk-root"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--example", choices=("study", "travel"), default="study")
     args = parser.parse_args()
     try:
         result = asyncio.run(
             reproduce(
-                args.project_root, args.output, ToolchainConfig(args.deveco_contents, args.sdk_root)
+                args.project_root,
+                args.output,
+                ToolchainConfig(args.deveco_contents, args.sdk_root),
+                example=args.example,
             )
         )
         print(result.model_dump_json(by_alias=True, indent=2))
