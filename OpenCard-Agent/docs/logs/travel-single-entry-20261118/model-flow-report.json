@@ -1,0 +1,36 @@
+{
+  "status": "WAITING_INPUT",
+  "build_status": "NOT_RUN",
+  "preview_status": "NOT_RUN",
+  "questions": [
+    {
+      "question_id": "text_capacity",
+      "reason": "当前目标下，布局可能无法容纳必需文字；这不是编译失败。",
+      "question": "请用保留关键信息的简短文字提交新任务；当前任务停止生成。",
+      "blocking": true,
+      "choices": []
+    }
+  ],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 3346,
+      "completion_tokens": 611,
+      "total_tokens": 3957,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 6134,
+      "completion_tokens": 1174,
+      "total_tokens": 7308,
+      "attempts": 1
+    }
+  ],
+  "error_code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+  "source": null
+}

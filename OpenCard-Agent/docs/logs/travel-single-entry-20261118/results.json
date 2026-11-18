@@ -1,0 +1,27 @@
+[
+  {
+    "id": "travel",
+    "name": "旅行安排",
+    "requestId": "req_70538407b11b42b9b7169621e5cbdffc",
+    "state": "WAITING_INPUT",
+    "errorCode": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+    "modelCallsReserved": 2,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "NOT_RUN",
+        "summary": "NOT_RUN"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ]
+  }
+]

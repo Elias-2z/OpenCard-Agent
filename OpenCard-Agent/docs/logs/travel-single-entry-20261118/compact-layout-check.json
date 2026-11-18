@@ -1,0 +1,20 @@
+{
+  "scope": "offline capacity estimate on an independent layout copy",
+  "originalStatus": "NEEDS_INPUT",
+  "size": "2x4",
+  "minimumTargetHeightVp": 132,
+  "originalFallbackEstimatedHeightVp": 136,
+  "candidateEstimatedHeightVp": 128,
+  "candidatePadding": "sm",
+  "candidateGap": "sm",
+  "candidateStatus": "WITHIN_ESTIMATE",
+  "declaredRequiredFacts": [
+    "G1234",
+    "东站2号口",
+    "周六08:30",
+    "杭州"
+  ],
+  "requiredInformationCoverage": "PASS",
+  "realBuild": "NOT_RUN",
+  "visualVerified": false
+}

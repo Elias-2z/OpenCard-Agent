@@ -25,6 +25,7 @@ from opencard.validation.display_targets import require_model_scope
 from opencard.validation.layout_identity import LayoutIdentityError, check_layout_identity
 
 from .diagnostics import AgentOutputError
+from .requirements_data import RequirementsData
 from .types import AgentRole, ModelClient, ModelRequest, ModelResponse
 
 OWNED = {
@@ -65,6 +66,22 @@ def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
     schema["required"] = [k for k in schema["required"] if k not in OWNED[role]]
     example = json.loads((Path(__file__).parent / "examples" / f"{kind}.json").read_text())
     if role == "requirements":
+        # Keep references local to the combined prompt schema.
+        data_schema = RequirementsData.model_json_schema(by_alias=True)
+        schema.setdefault("$defs", {}).update(data_schema.pop("$defs"))
+        schema["properties"]["data"] = data_schema
+        stored_data = example["data"]
+        example["data"] = {
+            "source": stored_data["source"],
+            "entries": [
+                {
+                    "id": field["id"],
+                    "label": field["label"],
+                    "value": stored_data["sample"][field["id"]],
+                }
+                for field in stored_data["fields"]
+            ],
+        }
         example["sizes"] = list(sizes)
         for info in example["information"]:
             info["requiredIn"] = list(sizes)
@@ -96,7 +113,10 @@ def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
     if role == "requirements":
         rules += "你负责理解需求；sizes与requestedSizes集合相等，information.kind=text。\n"
         rules += "requiredIn按信息必要性和请求规格声明；核心任务和截止信息不可为适配而改成可选。\n"
-        rules += "actions/derived/assets为空。\n"
+        rules += (
+            "actions为空。每项静态数据只在data.entries中写一次，包含id、label和字符串value。"
+            "不要在data中输出fields、sample、derived或assets。information.fieldIds引用entries的id。\n"
+        )
         rules += (
             "用户明确提供的静态文字直接展示，包括相对日期、时间、车次和地点；"
             "不需要解析成绝对日期、查询真实性或推算结果，也不要因此添加待确认假设。\n"
@@ -243,9 +263,14 @@ class AgentRunner:
                 assert card_ref is not None
                 metadata["cardSpecRef"] = json.loads(serialize_contract(card_ref))
                 kind = "layout-spec"
+            payload = wire.payload
+            data = payload.get("data")
+            if role == "requirements" and isinstance(data, dict) and "entries" in data:
+                parse_stage = "requirements_data"
+                payload = {**payload, "data": RequirementsData.model_validate(data).to_card_data()}
             parse_stage = "contract"
             value = parse_contract(
-                kind, json.dumps({**wire.payload, **metadata}, ensure_ascii=False).encode()
+                kind, json.dumps({**payload, **metadata}, ensure_ascii=False).encode()
             )
             assert isinstance(value, (CardSpec, LayoutSpec))
             parse_stage = "semantics"
@@ -292,8 +317,9 @@ class AgentRunner:
                 diagnostics = exc.diagnostics
             elif isinstance(exc, ValidationError):
                 known = diagnostic_keys()
+                prefix = ("data",) if parse_stage == "requirements_data" else ()
                 diagnostics = tuple(
-                    ContractDiagnostic(e["type"], safe_pointer(e["loc"], known))
+                    ContractDiagnostic(e["type"], safe_pointer((*prefix, *e["loc"]), known))
                     for e in exc.errors(
                         include_url=False, include_context=False, include_input=False
                     )[:20]

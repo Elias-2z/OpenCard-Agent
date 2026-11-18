@@ -48,6 +48,7 @@ class ContractError(ValueError):
 def diagnostic_keys() -> set[str]:
     """Only trusted schema property names may appear in diagnostic pointers."""
     keys = {
+        "entries",
         "status",
         "payload",
         "questions",

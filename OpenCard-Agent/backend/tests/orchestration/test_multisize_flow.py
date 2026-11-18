@@ -122,6 +122,37 @@ def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source
     assert len(calls) == 2
 
 
+@pytest.mark.parametrize("scenario", ["meeting", "reading"])
+def test_single_entry_requirements_preserve_existing_card_data_and_generate(tmp_path, scenario):
+    logs = ROOT / "docs/logs/deepseek-varied-cards-20261117" / scenario
+    card = json.loads((logs / "card-spec.json").read_text())
+    layout = json.loads((logs / "layout-agent-candidate.json").read_text())
+    data = card["data"]
+    requirements = {k: v for k, v in card.items() if k not in OWNED["requirements"]}
+    requirements["data"] = {
+        "source": data["source"],
+        "entries": [
+            {"id": f["id"], "label": f["label"], "value": data["sample"][f["id"]]}
+            for f in data["fields"]
+        ],
+    }
+    bodies = [
+        {"status": "candidate", "payload": requirements},
+        {
+            "status": "candidate",
+            "payload": {k: v for k, v in layout.items() if k not in OWNED["layout"]},
+        },
+    ]
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert len(calls) == final.model_calls_reserved == 2
+    flow = service.root / "requests" / first.request_id / "flow"
+    assert json.loads((flow / "card-spec.json").read_text())["data"] == data
+    assert json.loads(calls[1]["messages"][1]["content"])["cardSpec"]["data"] == data
+    assert (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").is_file()
+
+
 @pytest.mark.parametrize("kind", ["missing_variant", "missing_required", "wrong_requested_sizes"])
 def test_incomplete_multisize_outputs_never_publish_source(tmp_path, kind):
     bodies = candidates()

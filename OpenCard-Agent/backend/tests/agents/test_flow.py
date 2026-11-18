@@ -204,3 +204,38 @@ def test_static_capability_rejection_keeps_code_and_locates_assumption(tmp_path)
     ]
     assert len(calls) == len(result.model_calls) == 1
     assert not (tmp_path / "run/card-spec.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("entries", "extra", "keyword", "location"),
+    [
+        (
+            [{"id": "task", "label": "任务", "value": "A"}] * 2,
+            {},
+            "DUPLICATE_FIELD_ID",
+            "/data/entries/1/id",
+        ),
+        ([{"id": "task", "label": "任务", "value": 5}], {}, "string_type", "/data/entries/0/value"),
+        (
+            [{"id": "task", "label": "任务", "value": "A"}],
+            {"sample": {"task": "B"}},
+            "extra_forbidden",
+            "/data/sample",
+        ),
+    ],
+)
+def test_single_entry_data_rejects_ambiguous_or_invalid_inputs(
+    tmp_path, entries, extra, keyword, location
+):
+    body = candidate("card-spec")
+    body["payload"]["data"] = {
+        "source": body["payload"]["data"]["source"],
+        "entries": entries,
+        **extra,
+    }
+    result, calls = invoke(tmp_path, [body])
+    assert result.status == "FAIL" and len(calls) == 1
+    log = json.loads((tmp_path / "run/agent-output-diagnostics.json").read_text())
+    assert log["stage"] == "requirements_data"
+    assert [(i["keyword"], i["location"]) for i in log["issues"]] == [(keyword, location)]
+    assert not (tmp_path / "run/card-spec.json").exists()
