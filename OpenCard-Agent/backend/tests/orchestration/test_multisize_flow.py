@@ -153,6 +153,33 @@ def test_single_entry_requirements_preserve_existing_card_data_and_generate(tmp_
     assert (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").is_file()
 
 
+def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):
+    logs = ROOT / "docs/logs/travel-single-entry-20261118"
+    card = json.loads((logs / "card-spec.json").read_text())
+    layout = json.loads((logs / "layout-agent-candidate.json").read_text())
+    bodies = [
+        {"status": "candidate", "payload": {k: v for k, v in value.items() if k not in OWNED[role]}}
+        for role, value in (("requirements", card), ("layout", layout))
+    ]
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command(description="杭州、G1234、周六08:30、东站2号口"))
+    final = asyncio.run(service.advance(first.request_id))
+    flow = service.root / "requests" / first.request_id / "flow"
+    assert len(calls) == final.model_calls_reserved == 2
+    assert final.state == "BLOCKED_ENVIRONMENT"  # No SDK configured in offline fixture.
+    capacity = json.loads((flow / "text-capacity.json").read_text())
+    assert capacity["status"] == "WITHIN_ESTIMATE" and capacity["issues"] == []
+    accepted = json.loads((flow / "layout-spec.json").read_text())
+    original = next(v for v in layout["variants"] if v["size"] == "2x4")
+    compact = next(v for v in accepted["variants"] if v["size"] == "2x4")
+    assert compact["padding"] == compact["root"]["gap"] == "sm"
+    for before, after in zip(
+        original["root"]["children"], compact["root"]["children"], strict=True
+    ):
+        assert before["value"] == after["value"] and before["style"] == after["style"]
+    assert (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").is_file()
+
+
 @pytest.mark.parametrize("kind", ["missing_variant", "missing_required", "wrong_requested_sizes"])
 def test_incomplete_multisize_outputs_never_publish_source(tmp_path, kind):
     bodies = candidates()

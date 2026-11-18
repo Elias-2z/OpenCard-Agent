@@ -106,7 +106,15 @@ def propose_text_repair(
             assert isinstance(candidate.root, Column)
             candidate.root.gap = "sm"
             candidate.padding = "md"  # 12vp; retain readable type and edge space.
-            if not adjust(candidate):
+            fits = adjust(candidate)
+            if not fits and original.size == "2x4":
+                # Recompute wrapping from the original under the wider content area.
+                candidate = original.model_copy(deep=True)
+                assert isinstance(candidate.root, Column)
+                candidate.root.gap = "sm"
+                candidate.padding = "sm"
+                fits = adjust(candidate)
+            if not fits:
                 issues.append(
                     make_issue(
                         "TEXT_LAYOUT_NEEDS_CLARIFICATION",
