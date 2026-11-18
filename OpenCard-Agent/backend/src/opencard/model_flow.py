@@ -215,7 +215,7 @@ async def run_model_flow(
                                 reason=(
                                     "当前布局尚无可靠的容量估计规则，需要人工核验。"
                                     if unsupported
-                                    else "当前目标下，布局可能无法容纳必需文字；这不是编译失败。"
+                                    else " ".join(issue.message for issue in proposal.issues)
                                 ),
                                 question=(
                                     "请简化卡片内容或先完成预览确认；当前任务不会自动生成未经容量核验的布局。"

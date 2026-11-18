@@ -1,6 +1,5 @@
 """One deterministic layout proposal; estimates never certify visual PASS."""
 
-import math
 import unicodedata
 from dataclasses import dataclass
 
@@ -26,21 +25,25 @@ def _font(node: Text, size: Size) -> int:
     return font_size(size, node.style.role if node.style and node.style.role else "body")
 
 
-def _lines(value: str, font: int, width: float) -> int:
-    # Deliberately simple estimate. Actual shaping/wrapping must be previewed.
-    return sum(
-        max(
-            1,
-            math.ceil(
-                sum(
-                    font * (1 if unicodedata.east_asian_width(c) in ("W", "F") else 0.6)
-                    for c in line
-                )
-                / width
-            ),
-        )
-        for line in value.split("\n")
-    )
+def _lines(value: str, font: int, width: float) -> int | None:
+    # Count whole characters per line. Summing all widths first can incorrectly
+    # reuse the leftover width at the end of each line.
+    lines = 1
+    used = 0
+    available = width * 10
+    for char in value:
+        if char == "\n":
+            lines += 1
+            used = 0
+            continue
+        advance = font * (10 if unicodedata.east_asian_width(char) in ("W", "F") else 6)
+        if advance > available:
+            return None
+        if used + advance > available:
+            lines += 1
+            used = 0
+        used += advance
+    return lines
 
 
 def propose_text_repair(
@@ -71,56 +74,61 @@ def propose_text_repair(
         width = min(p.width_vp for p in profiles)
         height = min(p.height_vp for p in profiles)
 
-        def adjust(variant: Variant, width: float = width, height: float = height) -> bool:
+        def adjust(variant: Variant, width: float = width, height: float = height) -> str | None:
             assert isinstance(variant.root, Column)
             available = width - 2 * PADDING[variant.padding]
             if available <= 0:
-                return False
+                return "内边距已占满可用宽度"
             used = 2.0 * PADDING[variant.padding]
             if empty_data(card.data.sample):
                 used += EMPTY_GAP
                 for value, role in ((card.title, "title"), (variant.empty_state, "body")):
                     font = font_size(variant.size, role)
-                    used += _lines(value, font, available) * font * 1.2
-                return used <= height
-            used += max(0, len(variant.root.children) - 1) * GAPS[variant.root.gap]
-            for node in variant.root.children:
-                assert isinstance(node, Text)
-                value = (
-                    str(card.data.sample[node.value.field])
-                    if isinstance(node.value, FieldText)
-                    else node.value.literal
-                )
-                needed = _lines(value, _font(node, variant.size), available)
-                item = information.get(node.information_id or "")
-                if item and variant.size in item.required_in:
-                    if needed > 4:  # Current Schema bound, never loosened here.
-                        return False
-                    node.max_lines = max(node.max_lines, needed)
-                    node.overflow = "wrap"
-                used += min(needed, node.max_lines) * _font(node, variant.size) * 1.2
-            return used <= height
+                    needed = _lines(value, font, available)
+                    if needed is None:
+                        return "可用宽度不足以显示单个字符"
+                    used += needed * font * 1.2
+            else:
+                used += max(0, len(variant.root.children) - 1) * GAPS[variant.root.gap]
+                for node_index, node in enumerate(variant.root.children, start=1):
+                    assert isinstance(node, Text)
+                    value = (
+                        str(card.data.sample[node.value.field])
+                        if isinstance(node.value, FieldText)
+                        else node.value.literal
+                    )
+                    needed = _lines(value, _font(node, variant.size), available)
+                    if needed is None:
+                        return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
+                    item = information.get(node.information_id or "")
+                    if item and variant.size in item.required_in:
+                        if needed > 4:  # Current Schema bound.
+                            return f"第 {node_index} 项文字预计需要 {needed} 行，最多允许 4 行"
+                        node.max_lines = max(node.max_lines, needed)
+                        node.overflow = "wrap"
+                    used += min(needed, node.max_lines) * _font(node, variant.size) * 1.2
+            return f"预计需要 {used:g} vp 高度，可用 {height:g} vp" if used > height else None
 
-        if not adjust(candidate):
+        problem = adjust(candidate)
+        if problem:
             candidate = original.model_copy(deep=True)
             assert isinstance(candidate.root, Column)
             candidate.root.gap = "sm"
             candidate.padding = "md"  # 12vp; retain readable type and edge space.
-            fits = adjust(candidate)
-            if not fits and original.size == "2x4":
+            problem = adjust(candidate)
+            if problem and original.size in ("2x2", "2x4"):
                 # Recompute wrapping from the original under the wider content area.
                 candidate = original.model_copy(deep=True)
                 assert isinstance(candidate.root, Column)
                 candidate.root.gap = "sm"
                 candidate.padding = "sm"
-                fits = adjust(candidate)
-            if not fits:
+                problem = adjust(candidate)
+            if problem:
                 issues.append(
                     make_issue(
                         "TEXT_LAYOUT_NEEDS_CLARIFICATION",
                         f"variants/{index}",
-                        f"{original.size}: required text exceeds the current line/space budget; "
-                        "preserve content and request a larger target or approved concise wording",
+                        f"{original.size}（{width:g}×{height:g} vp）：{problem}。",
                     )
                 )
                 continue

@@ -19,6 +19,8 @@ def test_bounded_repair_keeps_content_and_flags_impossible_small_target():
     result = propose_text_repair(card, layout, targets)
     assert result.changed_sizes == ("2x4", "4x4")
     assert len(result.issues) == 1 and result.issues[0].code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+    assert "132×132 vp" in result.issues[0].message
+    assert "需要 6 行" in result.issues[0].message
     assert result.layout.variants[0] == layout.variants[0]
     assert result.layout.revision == layout.revision + 1
     assert serialize_contract(card) == before_card and serialize_contract(layout) == before_layout

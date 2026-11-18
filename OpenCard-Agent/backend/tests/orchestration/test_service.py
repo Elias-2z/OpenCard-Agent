@@ -638,6 +638,8 @@ def test_declared_small_target_stops_oversized_text_before_generation(tmp_path):
     assert final.error_code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
     assert len(calls) == 2 and final.model_calls_reserved == 2
     assert final.pending_questions[0].question_id == "text_capacity"
+    assert "132×132 vp" in final.pending_questions[0].reason
+    assert "最多允许 4 行" in final.pending_questions[0].reason
     flow = service.root / "requests" / first.request_id / "flow"
     assert not (flow / "source").exists() and not (flow / "build").exists()
     assert not any(
@@ -666,6 +668,24 @@ def test_declared_target_applies_feasible_repair_with_audit(tmp_path):
     assert applied["revision"] == original["revision"] + 1
     assert applied["cardSpecRef"] == original["cardSpecRef"]
     assert final.state != "COMPLETED"  # No SDK configured in this offline test.
+
+
+def test_2x2_wraps_whole_characters_using_compact_padding(tmp_path):
+    card, layout = candidate("card-spec"), candidate("layout-spec")
+    text = "完成软件工程课程项目需求分析模块设计数据库实现集成测试及提交"
+    card["payload"]["data"]["sample"]["task"] = text
+    layout["payload"]["variants"][0]["padding"] = "md"
+    service, calls = make_service(tmp_path, [card, layout])
+    first = service.submit(command(display_targets=display_targets()))
+    final = asyncio.run(service.advance(first.request_id))
+    assert len(calls) == 2 and final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / first.request_id / "flow"
+    applied = json.loads((flow / "layout-spec.json").read_text())["variants"][0]
+    assert applied["padding"] == applied["root"]["gap"] == "sm"
+    task = next(n for n in applied["root"]["children"] if n.get("informationId") == "task")
+    assert task["maxLines"] == 4 and task["overflow"] == "wrap"
+    source = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert json.dumps(text) in source
 
 
 def test_unknown_capacity_structure_requests_review_instead_of_false_fit(tmp_path):
