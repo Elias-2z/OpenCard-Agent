@@ -1,6 +1,6 @@
 # 当前进度与续接入口
 
-更新：2026-11-17。已补通用候选失败的阶段/字段/规则诊断、静态能力拒绝字段定位及已返回HTTP调用摘要，错误码、拒绝行为、登记和预算保持不变。两次独立旅行观测均在需求阶段被UNSUPPORTED_CAPABILITY拒绝，第二次定位到待确认假设；总计2次/9106 tokens，无编译。需求提示已要求静态原文不额外产生待确认假设，真正阻塞时返回clarification；提示修正后的真实复测尚未执行，不能称旅行成功。414项pytest、Ruff/Mypy通过。详见[诊断报告](development/agent-output-diagnostics-report.md)。4×4排版本轮未改，下一子任务先采集三规格正确分支的真实预览，再制定视觉改进。
+更新：2026-11-18。按用户要求复测提示修正后的旅行卡：新请求req_fe5cf7b767c44a3b898dee75916d81dc，1次真实DeepSeek调用/4602 tokens，在需求阶段被DATA_TYPE_MISMATCH拒绝（FIELD_SAMPLE_SET，/data）。本次通过了待确认假设检查，但尚不能称修复稳定；没有生成源码、编译或预览，无追加重试。见[复测报告](development/travel-prompt-retest-report.md)。下一步先细化字段重复/集合不一致诊断及输出约束，再离线验证和有界复测。按用户最新要求，4×4视觉美化延后，保留三规格正确性检查。本轮未改生产代码，最近仍414项pytest、Ruff/Mypy通过。
 
 ## 当前方向与下一次首任务
 

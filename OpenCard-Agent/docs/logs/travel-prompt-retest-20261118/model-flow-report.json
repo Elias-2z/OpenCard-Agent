@@ -1,0 +1,19 @@
+{
+  "status": "FAIL",
+  "build_status": "NOT_RUN",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 3994,
+      "completion_tokens": 608,
+      "total_tokens": 4602,
+      "attempts": 1
+    }
+  ],
+  "error_code": "DATA_TYPE_MISMATCH",
+  "source": null
+}
