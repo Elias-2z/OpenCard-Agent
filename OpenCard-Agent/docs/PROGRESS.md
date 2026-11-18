@@ -1,5 +1,7 @@
 # 当前进度与续接入口
 
+更新：自动生成的旅行卡已关联六项 DevEco Previewer 可读性证据，任务 `req_b7a8da70b3424a9b9991dac286a58deb` 的 2×2、2×4 和 4×4 各最小及默认视口均通过。六个画板均完整显示周末出行、杭州、G1234、周六08:30、东站2号口，未见裁切或重叠。使用已编译源码的分尺寸副本，仅设置预览默认规格。新交接包 `runs/travel-live-six-preview/travel-with-preview.zip` 包含任务关联报告并重新核验通过。[六视口报告](logs/travel-live-six-preview/attachment.json)、[交接包核验](logs/travel-live-six-preview/bundle-verification.json)。本轮只采集证据，未调用模型或重编 HAP。验收限普通静态输入、默认字体和主题下的 SDK Previewer。后续优先解决 2×2 长文本截断。
+
 更新：旅行卡的 2×4 紧凑布局已完成独立候选真实编译和 DevEco 预览。最小 285×132 vp 与默认 300×140 vp 均完整显示四项必需信息。[截图](images/travel-compact-2x4-preview.jpg)及[采集记录](logs/travel-compact-preview/preview-review.json)。
 
 自动流程在 2×4 常规布局与原有间距尝试均超出估算容量时，继续尝试 4 vp 行距和 8 vp 内边距。原旅行需求的新真实任务 `req_b7a8da70b3424a9b9991dac286a58deb` 自动采用紧凑布局，三尺寸工程真实编译 PASS，交接包独立核验通过。实际 DeepSeek 调用 2 次，共 11185 tokens。新任务的预览与真机运行尚未执行，截图对应上述独立候选。420 项 pytest、Ruff 与 Mypy 通过。4×4 整体美化仍延后。[端到端结果](logs/travel-compact-preview/live-replay/results.json)。

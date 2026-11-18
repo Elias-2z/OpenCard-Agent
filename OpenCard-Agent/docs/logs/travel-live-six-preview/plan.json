@@ -1,0 +1,127 @@
+{
+  "requestId": "req_b7a8da70b3424a9b9991dac286a58deb",
+  "productionSourceSha256": "fa371a5a5a9714bddec33a8f1f79a5a8e2060cdd3b0b2a13560e5f00ae074c43",
+  "cases": [
+    {
+      "caseId": "case_898ac2ba35c58112f4b21705",
+      "target": {
+        "profileId": "oh20-2x2-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x2",
+        "widthVp": 132.0,
+        "heightVp": 132.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "d7b22adce6b40c554e7f5f5ef1b4fb020f47474b8a588d5f4151b513646cc27c",
+      "inputSha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+    },
+    {
+      "caseId": "case_5ddb629453c92ecd98007a99",
+      "target": {
+        "profileId": "oh20-2x2-default",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x2",
+        "widthVp": 140.0,
+        "heightVp": 140.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "d7b22adce6b40c554e7f5f5ef1b4fb020f47474b8a588d5f4151b513646cc27c",
+      "inputSha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+    },
+    {
+      "caseId": "case_03e9f100adbedbad7e57fa35",
+      "target": {
+        "profileId": "oh20-2x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x4",
+        "widthVp": 285.0,
+        "heightVp": 132.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "b99e60ab3a343f7cfdf6aae3d25d2322adaddd8241da463f73f99bd1986a8def",
+      "inputSha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+    },
+    {
+      "caseId": "case_1ab4c55556ec765cce08598a",
+      "target": {
+        "profileId": "oh20-2x4-default",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x4",
+        "widthVp": 300.0,
+        "heightVp": 140.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "b99e60ab3a343f7cfdf6aae3d25d2322adaddd8241da463f73f99bd1986a8def",
+      "inputSha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+    },
+    {
+      "caseId": "case_c66e7e3dcb0a11a3c2dbb529",
+      "target": {
+        "profileId": "oh20-4x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "4x4",
+        "widthVp": 285.0,
+        "heightVp": 293.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "9514b2d65d997746d7f45d6f27ee746aaf51b4085410875e75d580902d727098",
+      "inputSha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+    },
+    {
+      "caseId": "case_002c485f7332d20a9b917048",
+      "target": {
+        "profileId": "oh20-4x4-default",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "4x4",
+        "widthVp": 300.0,
+        "heightVp": 312.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "9514b2d65d997746d7f45d6f27ee746aaf51b4085410875e75d580902d727098",
+      "inputSha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+    }
+  ],
+  "requiredText": [
+    "G1234",
+    "东站2号口",
+    "周六08:30",
+    "杭州"
+  ],
+  "title": "周末出行"
+}
