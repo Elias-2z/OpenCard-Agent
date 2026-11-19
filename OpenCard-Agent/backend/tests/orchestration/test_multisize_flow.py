@@ -158,7 +158,7 @@ def visual_candidates(scenario):
         "value",
         "description",
         "expected",
-        "height_4x4",
+        "viewport_4x4",
         "expected_4x4",
     ),
     [
@@ -177,12 +177,30 @@ def visual_candidates(scenario):
         ("reading", 285.0, 132.0, "80/0页", "阅读计划", "two_zone", None, "paired"),
         ("reading", 285.0, 132.0, "80/200页", "阅读计划，不加进度条", "two_zone", None, "paired"),
         ("reading", 148.0, 132.0, "80/200页", "阅读计划", None, None, "paired_progress"),
-        ("reading", 285.0, 132.0, "80/200页", "阅读计划", "two_zone_progress", 252.0, "grouped"),
-        ("reading", 285.0, 132.0, "80/200页", "阅读计划", "two_zone_progress", 220.0, None),
+        (
+            "reading",
+            285.0,
+            132.0,
+            "80/200页",
+            "阅读计划",
+            "two_zone_progress",
+            (240.0, 252.0),
+            "grouped",
+        ),
+        (
+            "reading",
+            285.0,
+            132.0,
+            "80/200页",
+            "阅读计划",
+            "two_zone_progress",
+            (285.0, 220.0),
+            None,
+        ),
     ],
 )
 def test_flow_selects_visual_components_and_preserves_fallback(
-    tmp_path, scenario, width, height, value, description, expected, height_4x4, expected_4x4
+    tmp_path, scenario, width, height, value, description, expected, viewport_4x4, expected_4x4
 ):
     data, bodies = visual_candidates(scenario)
     if value is not None:
@@ -201,8 +219,8 @@ def test_flow_selects_visual_components_and_preserves_fallback(
     service, calls = service_at(tmp_path / "tasks", bodies=bodies)
     raw_targets = targets()
     overrides = {"2x4": {"width_vp": width, "height_vp": height}}
-    if height_4x4 is not None:
-        overrides["4x4"] = {"height_vp": height_4x4}
+    if viewport_4x4 is not None:
+        overrides["4x4"] = dict(zip(("width_vp", "height_vp"), viewport_4x4, strict=True))
     profiles = tuple(p.model_copy(update=overrides.get(p.size, {})) for p in raw_targets.profiles)
     first = service.submit(
         command(

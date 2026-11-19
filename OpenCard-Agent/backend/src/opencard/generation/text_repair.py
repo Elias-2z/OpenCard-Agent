@@ -11,8 +11,12 @@ from opencard.contracts.layout import Column, FieldText, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
 from .reading_progress import (
+    PAIR_COLUMN_GAP,
+    PAIR_CONTENT_GAP,
     PAIR_HEIGHT,
+    PAIR_HORIZONTAL_MARGIN,
     PAIR_PADDING,
+    PAIR_TOP_PADDING,
     PAIR_VALUE_FONTS,
     PANEL_PADDING,
     TRACK_HEIGHT,
@@ -109,7 +113,10 @@ def propose_text_repair(
         ) -> str | None:
             root_node = variant.root
             assert isinstance(root_node, (Column, Row))
-            available = width - 2 * PADDING[variant.padding]
+            empty = empty_data(card.data.sample)
+            paired = grouped and paired_reading and not empty
+            margin = PAIR_HORIZONTAL_MARGIN if paired else PADDING[variant.padding]
+            available = width - 2 * margin
             columns: tuple[Column, ...] | None = (
                 (root_node,) if isinstance(root_node, Column) else two_zone_columns(root_node)
             )
@@ -117,7 +124,6 @@ def propose_text_repair(
                 assert isinstance(root_node, Column)
                 columns = reading_sections(root_node)
             assert columns is not None
-            empty = empty_data(card.data.sample)
             if isinstance(root_node, Row) and not empty:
                 available = (available - GAPS[root_node.gap]) / 2
             if available <= 0:
@@ -132,7 +138,6 @@ def propose_text_repair(
                         return "可用宽度不足以显示单个字符"
                     used += needed * font * 1.2
             else:
-                paired = grouped and paired_reading
                 heights = []
                 for column_index, column in enumerate(columns):
                     panel = grouped and column_index == 1
@@ -140,9 +145,16 @@ def propose_text_repair(
                     column_width = available
                     in_pair = paired and column_index > 0
                     if in_pair:
-                        inset = PAIR_PADDING + (0 if panel else 1)
-                        column_width = (available - GAPS[root_node.gap]) / 2 - 2 * inset
-                        column_height += 2 * inset
+                        border = 0 if panel else 1
+                        column_width = (available - GAPS[PAIR_COLUMN_GAP]) / 2 - 2 * (
+                            PAIR_PADDING + border
+                        )
+                        column_height = (
+                            max(0, len(column.children) - 1) * GAPS[PAIR_CONTENT_GAP]
+                            + PAIR_TOP_PADDING
+                            + PAIR_PADDING
+                            + 2 * border
+                        )
                     elif panel:
                         column_width -= 2 * PANEL_PADDING
                         column_height += 2 * PANEL_PADDING
@@ -174,7 +186,9 @@ def propose_text_repair(
                             and (isinstance(root_node, Row) or panel)
                             and reading_ratio(card, node, reading_progress_field)
                         ):
-                            column_height += GAPS[column.gap] + TRACK_HEIGHT
+                            column_height += (
+                                GAPS[PAIR_CONTENT_GAP if in_pair else column.gap] + TRACK_HEIGHT
+                            )
                     heights.append(column_height)
                 if paired:
                     if max(heights[1:]) > PAIR_HEIGHT:

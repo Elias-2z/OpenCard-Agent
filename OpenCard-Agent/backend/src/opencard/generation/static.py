@@ -17,8 +17,12 @@ from opencard.contracts.layout import Column, FieldText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
 from .reading_progress import (
+    PAIR_COLUMN_GAP,
+    PAIR_CONTENT_GAP,
     PAIR_HEIGHT,
+    PAIR_HORIZONTAL_MARGIN,
     PAIR_PADDING,
+    PAIR_TOP_PADDING,
     PAIR_VALUE_FONTS,
     PANEL_COLORS,
     PANEL_PADDING,
@@ -334,7 +338,7 @@ def _emit_label_value_panel(
     indent = "  " * level
     surface = PANEL_COLORS[card.style.theme]
     return _emit(
-        section,
+        section.model_copy(update={"gap": PAIR_CONTENT_GAP}),
         card,
         "4x4",
         level,
@@ -344,9 +348,9 @@ def _emit_label_value_panel(
         paired_reading=True,
     ) + [
         indent + ".height('100%')",
-        indent + f".padding({PAIR_PADDING})",
+        indent + f".padding({{ top: {PAIR_TOP_PADDING}, bottom: {PAIR_PADDING}, "
+        f"left: {PAIR_PADDING}, right: {PAIR_PADDING} }})",
         indent + ".borderRadius(18)",
-        indent + ".justifyContent(FlexAlign.Center)",
         indent
         + (
             f".backgroundColor('{surface}')"
@@ -367,7 +371,7 @@ def _emit_reading_pair(
     gap = GAPS[root.gap]
     lines = [indent + f"Column({{ space: {gap} }}) {{"]
     lines += _emit(heading, card, "4x4", level + 1, compact_focus=False)
-    lines.append(inner + f"Row({{ space: {gap} }}) {{")
+    lines.append(inner + f"Row({{ space: {GAPS[PAIR_COLUMN_GAP]} }}) {{")
     lines += _emit_label_value_panel(
         progress, card, level + 2, highlighted=True, progress_field=progress_field
     )
@@ -482,10 +486,19 @@ def generate_project(
                 ),
                 grouped_reading=grouped,
             )
+        paired = grouped and paired_reading
+        padding = PADDING[variant.padding]
+        insets = (
+            f"{{ top: {padding}, bottom: {padding}, left: {PAIR_HORIZONTAL_MARGIN}, "
+            f"right: {PAIR_HORIZONTAL_MARGIN} }}"
+            if paired
+            else str(padding)
+        )
+        alignment = "Center" if paired else root_alignment(variant.size)
         lines += [
             indent + ".height('100%')",
-            indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",
-            indent + f".padding({PADDING[variant.padding]})",
+            indent + f".justifyContent(FlexAlign.{alignment})",
+            indent + f".padding({insets})",
             indent + ".backgroundColor($r('app.color.card_background'))",
         ]
     if multi:

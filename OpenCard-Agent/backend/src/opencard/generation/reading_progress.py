@@ -8,7 +8,11 @@ from opencard.contracts.layout import Column, FieldText, LiteralText, NodeStyle,
 TRACK_HEIGHT = 6
 PANEL_PADDING = 12
 PAIR_PADDING = 8
-PAIR_HEIGHT = 168
+PAIR_TOP_PADDING = 24
+PAIR_HORIZONTAL_MARGIN = 12
+PAIR_COLUMN_GAP = "md"
+PAIR_CONTENT_GAP = "md"
+PAIR_HEIGHT = 128
 PAIR_FOCUS_FONT = 22
 PAIR_VALUE_FONTS = {"hero": PAIR_FOCUS_FONT, "title": 20}
 PANEL_COLORS = {
