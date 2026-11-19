@@ -124,8 +124,8 @@ def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source
     assert len(calls) == 2
 
 
-def visual_candidates(scenario):
-    logs = (
+def visual_candidates(scenario, *, logs=None):
+    logs = logs or (
         ROOT / "docs/logs/deepseek-course-live-r2-20261117"
         if scenario == "course"
         else ROOT / "docs/logs/deepseek-varied-cards-20261117" / scenario
@@ -321,11 +321,64 @@ def test_course_reuses_text_components_across_sizes_without_progress(tmp_path, l
     assert audit["readingProgressSizes"] == []
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert "Progress({" not in ui
-    assert ui.count(json.dumps(assignment, ensure_ascii=True)) == 3
+    assert ui.replace(r"\u2060", "").count(json.dumps(assignment, ensure_ascii=True)) == 3
     assert ui.count(json.dumps("周五18:00", ensure_ascii=True)) == (3 if long_title else 2)
     if not long_title:
         assert f"Text({json.dumps('周五', ensure_ascii=True)})" in ui
         assert 'Text("18:00")' in ui and ".fontSize(34)" in ui
+
+
+@pytest.mark.parametrize(
+    ("extra_literal", "title", "explicit_title", "expected_heading"),
+    [
+        (False, "数据库系统作业", False, "课程作业"),
+        (True, "数据库系统作业", False, "课程作业"),
+        (False, "实验报告提交提醒", False, "实验报告提交提醒"),
+        (False, "数据库系统作业", True, "数据库系统作业"),
+    ],
+)
+def test_live_course_layout_without_heading(
+    tmp_path, extra_literal, title, explicit_title, expected_heading
+):
+    _, bodies = visual_candidates("course", logs=ROOT / "docs/logs/course-live-acceptance-20261119")
+    bodies[0]["payload"]["title"] = title
+    if extra_literal:
+        bodies[1]["payload"]["variants"][1]["root"]["children"].append(
+            {
+                "type": "text",
+                "id": "user_note",
+                "value": {"literal": "记得提交"},
+                "maxLines": 1,
+                "overflow": "wrap",
+            }
+        )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    description = "数据库系统课程作业卡，三规格保留全部字段。"
+    if explicit_title:
+        description += f"标题用「{title}」。"
+    request = service.submit(command(description=description))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    expected = {"2x2": "focus_hero", "4x4": "paired"}
+    if not extra_literal:
+        expected["2x4"] = "two_zone"
+    assert audit["presentation"] == expected
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assignment = json.dumps("事务隔离实验报告", ensure_ascii=True)
+    joined_assignment = json.dumps("事务隔离实验报\u2060告", ensure_ascii=True)
+    assert ui.count(assignment) == (2 if extra_literal else 1)
+    assert ui.count(joined_assignment) == (1 if extra_literal else 2)
+    assert ui.count(json.dumps("数据库系统", ensure_ascii=True)) == 3
+    assert ui.count(json.dumps(expected_heading, ensure_ascii=True)) == (2 if extra_literal else 3)
+    if title != expected_heading:
+        assert json.dumps(title, ensure_ascii=True) not in ui
+    assert json.loads((flow / "card-spec.json").read_text())["title"] == title
+    assert ui.count(json.dumps("周日21:30", ensure_ascii=True)) == 2
+    assert 'Text("21:30")' in ui
+    assert "Progress({" not in ui
+    assert (json.dumps("记得提交", ensure_ascii=True) in ui) == extra_literal
 
 
 def test_default_single_size_can_highlight_reading_without_a_bar(tmp_path):
@@ -469,7 +522,7 @@ def test_wide_cards_prioritize_complete_detail_when_space_is_tight(
     assert detail["maxLines"] == lines and detail["overflow"] == "wrap"
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert ("Progress({" in ui) == (mode == "two_zone_progress")
-    assert json.dumps(value, ensure_ascii=True) in ui
+    assert json.dumps(value, ensure_ascii=True) in ui.replace(r"\u2060", "")
     if scenario == "reading":
         assert json.dumps("80/200页", ensure_ascii=True) in ui
 
@@ -499,6 +552,26 @@ def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):
     ):
         assert before["value"] == after["value"] and before["style"] == after["style"]
     assert (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").is_file()
+
+
+def test_travel_square_stacks_long_meeting_point_and_keeps_its_ending_together(tmp_path):
+    samples = ROOT / "workflows/card-generation/example/travel"
+    point = "杭州东站东广场地铁出口旁服务台"
+    bodies = [
+        json.loads((samples / f"{role}-response.json").read_text().replace("东站2号口", point))
+        for role in ("requirements", "layout")
+    ]
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command(description=f"周末出行，杭州、G1234、周六08:30、{point}。"))
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / first.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == {"4x4": "grouped"} and audit["issues"] == []
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count(json.dumps(point, ensure_ascii=True)) == 2
+    assert json.dumps(point[:-1] + "\u2060" + point[-1], ensure_ascii=True) in ui
+    assert ui.count(json.dumps("周六08:30", ensure_ascii=True)) == 3
 
 
 @pytest.mark.parametrize("kind", ["missing_variant", "missing_required", "wrong_requested_sizes"])

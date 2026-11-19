@@ -74,9 +74,15 @@ def reading_sections(root: Column) -> tuple[Column, Column, Column] | None:
     if not all(isinstance(section, Column) for section in (header, progress, goal)):
         return None
     assert isinstance(header, Column) and isinstance(progress, Column) and isinstance(goal, Column)
-    if any(
-        len(section.children) != 2 or not all(isinstance(node, Text) for node in section.children)
-        for section in (header, progress, goal)
+    if (
+        len(header.children) not in (2, 3)
+        or len(progress.children) != 2
+        or len(goal.children) != 2
+        or any(
+            not isinstance(node, Text)
+            for section in (header, progress, goal)
+            for node in section.children
+        )
     ):
         return None
     return header, progress, goal
@@ -115,7 +121,9 @@ def paired_value_lines(
     label = column.children[0]
     if not isinstance(label, Text) or not isinstance(label.value, LiteralText):
         return ()
-    if label.value.literal == "截止时间" and (deadline := DEADLINE.fullmatch(value.strip())):
+    if label.value.literal in ("截止时间", "出发时间") and (
+        deadline := DEADLINE.fullmatch(value.strip())
+    ):
         date, time = deadline.groups()
         return ((date, PAIR_DETAIL_FONT, False), (time, PAIR_KEY_FONT, True))
     if label.value.literal == "本次目标":

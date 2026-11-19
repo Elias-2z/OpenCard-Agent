@@ -1,0 +1,204 @@
+{
+  "cardId": "card_f57b4cca588ab612",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "032049115740e3554595a6a383ebf34c6136d04140208cb39ddde5fe01e25fc8"
+  },
+  "rationale": [
+    {
+      "decision": "作业名作为卡片主体，2x2与2x4用body、4x4用title突出，两行内换行不截断",
+      "informationId": "assignment_info"
+    },
+    {
+      "decision": "截止时间使用accent色吸引注意，单行省略，三规格均保留",
+      "informationId": "deadline_info"
+    },
+    {
+      "decision": "课程名作为次要上下文置于顶部，用caption与secondary_text压低层级，三规格均保留",
+      "informationId": "course_info"
+    }
+  ],
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无作业信息",
+      "omittedInformation": [],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_course_text",
+            "informationId": "course_info",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "course",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_assignment_text",
+            "informationId": "assignment_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "assignment",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_deadline_text",
+            "informationId": "deadline_info",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    },
+    {
+      "emptyState": "暂无作业信息",
+      "omittedInformation": [],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "v2x4_course_text",
+            "informationId": "course_info",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "course",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_assignment_text",
+            "informationId": "assignment_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "assignment",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_deadline_text",
+            "informationId": "deadline_info",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x4_root",
+        "type": "column"
+      },
+      "size": "2x4"
+    },
+    {
+      "emptyState": "暂无作业信息",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v4x4_course_text",
+            "informationId": "course_info",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "course",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_assignment_text",
+            "informationId": "assignment_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "field": "assignment",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_deadline_text",
+            "informationId": "deadline_info",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "lg",
+        "id": "v4x4_root",
+        "type": "column"
+      },
+      "size": "4x4"
+    }
+  ]
+}

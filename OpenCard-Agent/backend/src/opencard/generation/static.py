@@ -232,6 +232,7 @@ def _emit(
     reading_panel: bool = False,
     paired_reading: bool = False,
     value_line: tuple[str, int, bool] | None = None,
+    keep_text_ending_together: bool = False,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
@@ -277,6 +278,11 @@ def _emit(
                         reading_panel=panel,
                         paired_reading=paired_reading,
                         value_line=value_line_override,
+                        keep_text_ending_together=(
+                            weighted
+                            or keep_text_ending_together
+                            or (grouped_reading and index == 2)
+                        ),
                     )
                 )
             if reading_progress_field and isinstance(child, Text):
@@ -318,6 +324,15 @@ def _emit(
     bold = role in ("title", "hero")
     if value_line is not None:
         value, font, bold = value_line
+    if (
+        keep_text_ending_together
+        and node.overflow == "wrap"
+        and node.max_lines == 2
+        and isinstance(value, str)
+        and re.fullmatch(r"[\u4e00-\u9fff]{5,}", value)
+    ):
+        # The word joiner keeps the last two Han characters together without a forced newline.
+        value = value[:-1] + "\u2060" + value[-1]
     color = node.style.color if node.style and node.style.color else "primary_text"
     resource = {
         "primary_text": "card_title",

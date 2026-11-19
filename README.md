@@ -2,7 +2,7 @@
 
 基于多 Agent 的自然语言生成 OpenHarmony 服务卡片项目。
 
-**第一次参与试跑？** 从[同门试跑指南](OpenCard-Agent/docs/collaborator-quickstart.md)开始，里面有下载项、复制即可运行的命令、验收标准和反馈模板。
+**第一次参与试跑？** 从[同门试跑指南](OpenCard-Agent/docs/collaborator-quickstart.md)开始，里面有下载项、复制即可运行的命令、验收标准和反馈模板。 本轮适配测试可直接把 [TEST.md](TEST.md) 交给 AI 助手，让它实跑并生成反馈。
 
 主要工程位于 [OpenCard-Agent/](OpenCard-Agent/README.md)，保留本地已有目录结构。
 

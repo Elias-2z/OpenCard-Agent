@@ -38,6 +38,18 @@ Windows 一键复现移到后续。根据同门的试跑记录，Windows 11 Inte
 
 2026-11-19 新增 `--example reading` 和 `--example course` 两个离线入口。两者从独立输出目录完成 OpenHarmony API 20 实编和交接包核验，卡片 ArkTS 与此前已预览的同数据版本一致。新任务预览和真机为 NOT_RUN，461 项测试通过。新的数据库系统作业卡真实模型任务 `req_3c4adb6a103346afb23f736d8567d680` 已接收，因执行环境缺少 `DEEPSEEK_API_KEY` 暂未执行，已用调用数为零。[操作步骤](../workflows/card-generation/demos.md) · [离线核验](logs/replay-showcase-20261119/verification.json)
 
+2026-11-19 同一真实模型作业任务已完成。DeepSeek 两次调用、OpenHarmony API 20 实编、交接包完整性核验通过。9 个 DevEco 画板保留全部字段。模型省略独立标题后，三规格均未触发课程组件规则，最小 2×2 有孤字换行，4×4 存在大片留白。下一项用本次模型输出离线验证无标题布局也能使用课程组件。[验收报告](development/course-live-acceptance-report.md)
+
+2026-11-19 无独立标题的课程卡现可使用三规格布局。使用前一真实任务的录制结果离线回放，OpenHarmony API 20 实编、交接包核验及全量 463 项测试通过。DevEco 九个画板均保留三个字段，最小 2×2 的作业名恢复单行。双栏 2×4 最小档和 4×4 最大档仍各有一次作业名孤字换行。人工预览独立保存，真机尚未验证。[回放与预览记录](development/course-live-acceptance-report.md#组件选择修复后的离线回放)
+
+2026-11-19 修复课程样例的窄栏孤字换行。OpenHarmony API 20 实编、交接包及 463 项测试通过。2×4 和 4×4 六个实测画板保留全部字段，「报告」在需要换行时同排显示。2×2 源码分支与前次一致。真机未验证。[实编与预览](development/course-live-acceptance-report.md#窄栏孤字换行修复)
+
+2026-11-19 课程卡省略独立标题时，重复课程名的自动标题改为「课程作业」，保留自定义标题。离线回放实编、交接包及 465 项测试通过。九个 DevEco 画板均保留三项信息，真机未验证。[实编与预览](development/course-live-acceptance-report.md#课程标题去重)
+
+2026-11-19 完成阅读卡、常规旅行卡及 15 字集合点旅行卡离线适配验收。三个交接包实编及完整性核验通过，27 个 DevEco 画板显示全部必需字段。52 字集合点进入待澄清，未生成源码。旅行卡 2×4 和 4×4 仍使用单列布局，空间利用有改善余地。下一项可用阅读卡验证正式预览登记和交接包关联。[验收报告](development/cross-scenario-acceptance-report.md)
+
+2026-11-19 旅行卡 4×4 增加出发时间与集合点分区。短集合点并排，15 字集合点切换通栏，最小及默认档避免单字换行。两个样例实编、交接包及六个 DevEco 画板验证完成；2×2 和 2×4 源码分支逐字节一致。466 项测试通过，真机未验证。[4×4 调整](development/cross-scenario-acceptance-report.md#旅行卡-44-布局调整)
+
 更新：三尺寸旅行卡新增固定响应入口 `opencard.workflows.reproduce --example travel`。在未提供模型密钥的进程完成真实 OpenHarmony API20 编译和交接包独立核验。两份固定响应标为 test，实际模型调用 0 次。界面源码与历史旅行卡逐字节一致，新任务的 Previewer 与真机状态为 NOT_RUN。[复现命令](../workflows/card-generation/demos.md)、[复现核验](logs/travel-offline-replay/verification.json)。
 
 更新：长文本两条恢复路径已完成固定响应复现。44 字原文本在 2×2 保留 WAITING_INPUT，独立重提 2×4 完整显示 44 字正文，`retry-capacity` 的 2×2 子任务完整显示预先准备的 31 字测试文案。两份真实编译 PASS，四个最小及默认画板均通过可读性检查，关联预览的两份交接包均核验通过。原任务状态和历史保留。实际模型调用 0 次。本轮增加演示脚本和复现说明。[旅行卡与长文本演示](../workflows/card-generation/demos.md)。

@@ -166,12 +166,18 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
         assert set(sample.values()) == expected
         assert {v["size"] for v in layout["variants"]} == {"2x2", "2x4", "4x4"}
         for variant in layout["variants"]:
-            values = {
-                sample.get(node["value"].get("field")) for node in variant["root"]["children"]
-            }
+            nodes = variant["root"]["children"]
+            if variant["size"] == "4x4":
+                assert [len(section["children"]) for section in nodes] == [3, 2, 2]
+                nodes = [node for section in nodes for node in section["children"]]
+            values = {sample.get(node["value"].get("field")) for node in nodes}
             assert expected <= values
             if variant["size"] == "2x4":
                 assert variant["padding"] == variant["root"]["gap"] == "sm"
+        audit = json.loads((flow / "text-capacity.json").read_text())
+        assert audit["presentation"] == {"4x4": "paired"}
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        assert 'Text("08:30")' in ui and "Progress({" not in ui
 
 
 def test_cli_blocked_environment_returns_two_and_no_task(tmp_path, monkeypatch, capsys):

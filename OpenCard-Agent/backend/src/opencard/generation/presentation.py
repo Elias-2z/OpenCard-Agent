@@ -33,7 +33,7 @@ Mode = Literal[
     "grouped",
     "grouped_progress",
 ]
-Scenario = Literal["reading", "meeting", "course"]
+Scenario = Literal["reading", "meeting", "course", "travel"]
 RECIPES: dict[Scenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "reading": (
         ("book_title", ("书名",)),
@@ -50,11 +50,18 @@ RECIPES: dict[Scenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
         ("deadline", ("截止时间", "作业截止时间")),
         ("assignment", ("作业", "作业名称")),
     ),
+    "travel": (
+        ("destination", ("目的地",)),
+        ("depart_time", ("出发时间",)),
+        ("meeting_point", ("集合点", "集合地点")),
+        ("train_no", ("车次",)),
+    ),
 }
 LABELS = {
     "reading": ("阅读进度", "本次目标"),
     "meeting": ("开始时间", "地点"),
     "course": ("截止时间", "作业"),
+    "travel": ("出发时间", "集合点"),
 }
 NO_PROGRESS = re.compile(
     r"纯文字|(?:不用|不要|不加|不做|无需|不需要|不显示|不使用)[^，。；;\n]{0,12}进度条"
@@ -94,7 +101,7 @@ class Presentation:
         return self.modes.get("4x4") in ("paired", "paired_progress")
 
 
-def _fields(card: CardSpec) -> tuple[tuple[str, str, str], Scenario] | None:
+def _fields(card: CardSpec) -> tuple[tuple[str, ...], Scenario] | None:
     for scenario, recipe in RECIPES.items():
         matched = []
         for key, labels in recipe:
@@ -104,16 +111,21 @@ def _fields(card: CardSpec) -> tuple[tuple[str, str, str], Scenario] | None:
             if len(candidates) != 1 or not str(card.data.sample[candidates[0]]).strip():
                 break
             matched.append(candidates[0])
-        if len(matched) == 3 and len(set(matched)) == 3:
-            return (matched[0], matched[1], matched[2]), scenario
+        if len(matched) == len(recipe) and len(set(matched)) == len(recipe):
+            return tuple(matched), scenario
     return None
 
 
 def _parts(
-    variant: Variant, title: str, fields: tuple[str, str, str]
-) -> tuple[Column, Text, Text, Text, Text] | None:
+    variant: Variant, title: str, fields: tuple[str, ...], missing_heading: str | None
+) -> tuple[Column, Text, dict[str, Text]] | None:
     root = variant.root
-    if not isinstance(root, Column) or root.style or root.action_id or len(root.children) != 4:
+    if (
+        not isinstance(root, Column)
+        or root.style
+        or root.action_id
+        or len(root.children) not in (len(fields), len(fields) + 1)
+    ):
         return None
     headings: list[Text] = []
     bound: dict[str, Text] = {}
@@ -124,10 +136,17 @@ def _parts(
             bound[node.value.field] = node
         elif node.value.literal == title:
             headings.append(node)
-    if len(headings) != 1 or set(bound) != set(fields):
+        else:
+            return None
+    if set(bound) != set(fields):
         return None
-    main, focus, detail = fields
-    return root, headings[0], bound[main], bound[focus], bound[detail]
+    if len(headings) == 1:
+        heading = headings[0]
+    elif missing_heading is not None and len(root.children) == len(fields):
+        heading = _caption(f"visual_heading_{variant.size}", missing_heading)
+    else:
+        return None
+    return root, heading, bound
 
 
 def _caption(node_id: str, value: str) -> Text:
@@ -214,6 +233,18 @@ def select_presentation(
     if semantic_fields is None or check_layout_coverage(baseline, card):
         return selection
     fields, scenario = semantic_fields
+    main_field, focus_field, detail_field, *extra_fields = fields
+    missing_heading = None
+    if scenario == "travel":
+        missing_heading = card.title
+    if scenario == "course":
+        course_name = str(card.data.sample[fields[0]]).strip()
+        missing_heading = card.title
+        if card.title not in description and card.title in (
+            f"{course_name}作业",
+            f"{course_name}课程作业",
+        ):
+            missing_heading = "课程作业"
     progress_field = (
         fields[1]
         if (
@@ -227,7 +258,7 @@ def select_presentation(
     targets = targets or DEFAULT_SMALL_TARGET
     for index, original in enumerate(baseline.variants):
         size = original.size
-        if size == "4x4" and scenario == "meeting":
+        if (size == "4x4" and scenario == "meeting") or (size != "4x4" and scenario == "travel"):
             continue
         trials: list[tuple[Mode, Role, str | None]]
         if size == "2x2":
@@ -248,12 +279,25 @@ def select_presentation(
         for mode, role, bar in trials:
             candidate = selection.layout.model_copy(deep=True)
             variant = candidate.variants[index]
-            parts = _parts(variant, card.title, fields)
+            parts = _parts(variant, card.title, fields, missing_heading)
             if parts is None:
                 break
-            _style(variant, parts, scenario, role)
-            if scenario == "course" and mode == "paired":
-                parts[3].style = NodeStyle(role="title", color="accent")
+            root, heading, bound = parts
+            focus = bound[focus_field]
+            _style(
+                variant,
+                (root, heading, bound[main_field], focus, bound[detail_field]),
+                scenario,
+                role,
+            )
+            if scenario == "travel":
+                header = root.children[0]
+                assert isinstance(header, Column)
+                train = bound[extra_fields[0]]
+                train.style = NodeStyle(role="body", color="secondary_text")
+                header.children.append(train)
+            if scenario in ("course", "travel") and mode == "paired":
+                focus.style = NodeStyle(role="title", color="accent")
             if check_layout_coverage(candidate, card):
                 break
             fit = propose_text_repair(
@@ -269,8 +313,7 @@ def select_presentation(
                 paired_reading=mode in ("paired", "paired_progress"),
             )
             if fit.issues or (
-                size != "4x4"
-                and parts[3].id not in _single_line_focus_ids(fit.layout.variants[index])
+                size != "4x4" and focus.id not in _single_line_focus_ids(fit.layout.variants[index])
             ):
                 continue
             selection.layout = fit.layout.model_copy(update={"revision": baseline.revision + 1})
