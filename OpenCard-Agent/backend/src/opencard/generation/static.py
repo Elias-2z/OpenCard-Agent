@@ -15,6 +15,7 @@ from opencard.contracts.internal import PortError, WorkspaceSnapshot
 from opencard.contracts.layout import Column, FieldText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
+from .reading_progress import TRACK_HEIGHT, reading_ratio
 from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, empty_data, font_size, root_alignment
 from .typography import GAPS as GAPS
@@ -211,13 +212,22 @@ def _emit(
     *,
     compact_focus: bool,
     weighted: bool = False,
+    reading_progress_bar: bool = False,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
         lines = [indent + f"Row({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
             lines.extend(
-                _emit(child, card, size, level + 1, compact_focus=compact_focus, weighted=True)
+                _emit(
+                    child,
+                    card,
+                    size,
+                    level + 1,
+                    compact_focus=compact_focus,
+                    weighted=True,
+                    reading_progress_bar=reading_progress_bar and size == "2x4",
+                )
             )
         return lines + [
             indent + "}",
@@ -228,6 +238,20 @@ def _emit(
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
             lines.extend(_emit(child, card, size, level + 1, compact_focus=compact_focus))
+            if reading_progress_bar and isinstance(child, Text):
+                ratio = reading_ratio(card, child)
+                if ratio:
+                    current, total = ratio
+                    inner = indent + "  "
+                    lines += [
+                        inner
+                        + f"Progress({{ value: {current}, total: {total}, "
+                        "type: ProgressType.Linear })",
+                        inner + ".width('100%')",
+                        inner + f".height({TRACK_HEIGHT})",
+                        inner + f".style({{ strokeWidth: {TRACK_HEIGHT} }})",
+                        inner + ".color($r('app.color.card_accent'))",
+                    ]
         align = (node.style.align if node.style and node.style.align else "start").title()
         lines += [
             indent + "}",
@@ -275,6 +299,7 @@ def generate_project(
     *,
     compact_focus: bool = False,
     two_zone: bool = False,
+    reading_progress_bar: bool = False,
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -340,7 +365,14 @@ def generate_project(
                 ]
             lines += [indent + "}", indent + ".width('100%')"]
         else:
-            lines += _emit(variant.root, card, variant.size, level, compact_focus=compact_focus)
+            lines += _emit(
+                variant.root,
+                card,
+                variant.size,
+                level,
+                compact_focus=compact_focus,
+                reading_progress_bar=reading_progress_bar and isinstance(variant.root, Row),
+            )
         lines += [
             indent + ".height('100%')",
             indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",

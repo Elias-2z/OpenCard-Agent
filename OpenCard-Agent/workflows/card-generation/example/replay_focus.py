@@ -53,7 +53,9 @@ def focus_layout(card, baseline, targets, field):
     return baseline, "baseline"
 
 
-def write_snapshot(folder, card_path, layout, *, compact_focus=False, two_zone=False):
+def write_snapshot(
+    folder, card_path, layout, *, compact_focus=False, two_zone=False, reading_progress_bar=False
+):
     folder.mkdir()
     path = folder / "layout-spec.json"
     path.write_bytes(serialize_contract(layout))
@@ -65,6 +67,7 @@ def write_snapshot(folder, card_path, layout, *, compact_focus=False, two_zone=F
         folder / "source",
         compact_focus=compact_focus,
         two_zone=two_zone,
+        reading_progress_bar=reading_progress_bar,
     )
     (folder / "source-manifest.json").write_bytes(serialize_contract(snapshot.manifest))
     return snapshot

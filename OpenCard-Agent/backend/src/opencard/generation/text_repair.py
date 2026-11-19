@@ -10,6 +10,7 @@ from opencard.contracts.internal import make_issue
 from opencard.contracts.layout import Column, FieldText, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
+from .reading_progress import TRACK_HEIGHT, reading_ratio
 from .static import validate_static_card
 from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, GAPS, PADDING, empty_data, font_size
@@ -50,6 +51,7 @@ def propose_text_repair(
     *,
     compact_focus: bool = False,
     two_zone: bool = False,
+    reading_progress_bar: bool = False,
 ) -> TextRepairProposal:
     validate_static_card(card)
     if check_layout_coverage(layout, card) or set(card.sizes) != set(targets.sizes):
@@ -125,6 +127,12 @@ def propose_text_repair(
                             node.max_lines = max(node.max_lines, needed)
                             node.overflow = "wrap"
                         column_height += min(needed, node.max_lines) * font * 1.2
+                        if (
+                            reading_progress_bar
+                            and isinstance(root_node, Row)
+                            and reading_ratio(card, node)
+                        ):
+                            column_height += GAPS[column.gap] + TRACK_HEIGHT
                     tallest = max(tallest, column_height)
                 used += tallest
             return f"预计需要 {used:g} vp 高度，可用 {height:g} vp" if used > height else None

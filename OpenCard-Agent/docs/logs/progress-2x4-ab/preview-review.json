@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-19",
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "status": "PASS",
+  "realDevice": "NOT_RUN",
+  "modelCalls": 0,
+  "sourceManifestSha256": "7a41187637225f42c19449055e18b893145bac376ab84e227405354561fc1569",
+  "screenshot": "docs/images/progress-2x4-ab/reading-after.jpg",
+  "screenshotSha256": "acb09b22f4d4e7dcae512fe64d8960022a66b90c6f9d5661cf9a377df87fb5f1",
+  "requiredValues": ["人月神话", "80/200页", "今晚读20页"],
+  "targets": [
+    {"vp": [285, 132], "requiredFieldsVisible": true, "progressVisible": true, "clippingOrOverlap": false},
+    {"vp": [300, 140], "requiredFieldsVisible": true, "progressVisible": true, "clippingOrOverlap": false},
+    {"vp": [324, 152], "requiredFieldsVisible": true, "progressVisible": true, "clippingOrOverlap": false}
+  ]
+}

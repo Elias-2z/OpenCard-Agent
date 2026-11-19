@@ -1,7 +1,9 @@
 from pathlib import Path
 
+import pytest
+
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
-from opencard.contracts.display import DisplayTargets
+from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
 from opencard.contracts.layout import Column, Row
 from opencard.generation.text_repair import propose_text_repair
 
@@ -36,6 +38,42 @@ def test_two_zone_checks_each_column_at_its_own_width():
     issue = next(i for i in experimental.issues if i.location == "variants/1")
     assert issue.code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
     assert experimental.layout.variants[1] == variant
+
+
+@pytest.mark.parametrize(
+    ("value", "fits_with_bar_enabled"),
+    [("80/200页", False), ("80/0页", True), ("已读80页", True)],
+)
+def test_reading_bar_reserves_space_only_for_a_valid_ratio(value, fits_with_bar_enabled):
+    archive = ROOT / "docs/logs/two-zone-2x4-ab"
+    card = parse_contract("card-spec", (archive / "reading/card-spec.json").read_bytes())
+    layout = parse_contract(
+        "layout-spec", (archive / "reading/after/layout-spec.json").read_bytes()
+    )
+    assert isinstance(card, CardSpec) and isinstance(layout, LayoutSpec)
+    card.data.sample["reading_progress"] = value
+    targets = DisplayTargets(
+        sizes=("2x4",),
+        profiles=(
+            TargetDisplayProfile(
+                profile_id="short-test",
+                revision=1,
+                runtime_os="OpenHarmony",
+                api_version=20,
+                host="test",
+                size="2x4",
+                width_vp=285.0,
+                height_vp=118.0,
+                provenance="synthetic",
+                evidence="Only the text layout fits",
+            ),
+        ),
+        data_case_ids=("normal",),
+    )
+    options = {"compact_focus": True, "two_zone": True}
+    assert not propose_text_repair(card, layout, targets, **options).issues
+    candidate = propose_text_repair(card, layout, targets, **options, reading_progress_bar=True)
+    assert (not candidate.issues) == fits_with_bar_enabled
 
 
 def test_bounded_repair_keeps_content_and_flags_impossible_small_target():

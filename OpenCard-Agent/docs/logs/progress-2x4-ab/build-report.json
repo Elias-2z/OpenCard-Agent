@@ -1,0 +1,42 @@
+{
+  "run_id": "reading_progress",
+  "status": "PASS",
+  "compiler_executed": true,
+  "toolchain_versions": {
+    "ets": "6.0.0.47",
+    "js": "6.0.0.47",
+    "native": "6.0.0.47",
+    "previewer": "6.0.0.47",
+    "toolchains": "6.0.0.47",
+    "node": "v18.20.1",
+    "java": "21.0.8",
+    "hvigor": "6.23.7"
+  },
+  "execution_kind": "tool",
+  "exit_code": 0,
+  "source_manifest_sha256": "7a41187637225f42c19449055e18b893145bac376ab84e227405354561fc1569",
+  "started_at": "2026-11-19T02:19:10.745266+00:00",
+  "finished_at": "2026-11-19T02:20:36.317759+00:00",
+  "duration_ms": 85572,
+  "command": [
+    "/Applications/DevEco-Studio.app/Contents/tools/node/bin/node",
+    "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw.js",
+    "--mode",
+    "module",
+    "-p",
+    "product=default",
+    "-p",
+    "module=entry@default",
+    "-p",
+    "buildMode=debug",
+    "--no-daemon",
+    "--no-incremental",
+    "assembleHap"
+  ],
+  "log_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/progress-2x4-ab/reading/after/build/build.log",
+  "log_sha256": "3fbc615081c3e25551626cbb2e4a8f08ec01b63b19d08d0907734ffabe3242d6",
+  "workspace": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/progress-2x4-ab/reading/after/build/workspace",
+  "hap_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/progress-2x4-ab/reading/after/build/workspace/entry/build/default/outputs/default/entry-default-unsigned.hap",
+  "hap_sha256": "18dbdea64e0f29e503f5d776b890562412859b5d3fe16f325396d2b788550d6e",
+  "issues": []
+}
