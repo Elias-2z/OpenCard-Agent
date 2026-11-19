@@ -19,6 +19,15 @@ from opencard.generation.reading_progress import page_ratio
 from opencard.generation.text_repair import propose_text_repair
 
 FIELD = "reading_progress"
+LONG_BOOK = "深入理解计算机系统与程序设计实践"
+LONG_GOAL = "今晚读完第三章并整理读书笔记，再复习上周划线的段落"
+SAMPLES = {
+    "normal": {},
+    "long-book": {"book_title": LONG_BOOK},
+    "long-goal": {"session_goal": LONG_GOAL},
+    "long-both": {"book_title": LONG_BOOK, "session_goal": LONG_GOAL},
+    "invalid-pages": {FIELD: "80/0页"},
+}
 
 
 def group_reading(baseline: LayoutSpec, card: CardSpec) -> LayoutSpec:
@@ -57,13 +66,36 @@ def group_reading(baseline: LayoutSpec, card: CardSpec) -> LayoutSpec:
     return result
 
 
-async def run(out: Path, config: ToolchainConfig) -> int:
+def select_grouping(
+    baseline: LayoutSpec, card: CardSpec, targets: DisplayTargets
+) -> tuple[LayoutSpec, str | None, bool]:
+    grouped = group_reading(baseline, card)
+    fields = (FIELD, None) if page_ratio(card.data.sample.get(FIELD)) is not None else (None,)
+    for field in fields:
+        fitted = propose_text_repair(
+            card,
+            grouped,
+            targets,
+            preserve_all_text=True,
+            reading_progress_field=field,
+            grouped_reading=True,
+        )
+        if not fitted.issues:
+            return fitted.layout, field, True
+    fallback = propose_text_repair(card, baseline, targets, preserve_all_text=True)
+    if fallback.issues:
+        raise ValueError(fallback.issues[0].message)
+    return fallback.layout, None, False
+
+
+def read_inputs(sample: str) -> tuple[CardSpec, LayoutSpec, DisplayTargets]:
     archive = ROOT / "docs/logs/deepseek-varied-cards-20261117/reading"
     card = parse_contract("card-spec", (archive / "card-spec.json").read_bytes())
     baseline = parse_contract("layout-spec", (archive / "layout-spec.json").read_bytes())
     assert isinstance(card, CardSpec) and isinstance(baseline, LayoutSpec)
     card.sizes = ["4x4"]
     card.intent = "展示书名、静态阅读进度和本次阅读目标"
+    card.data.sample.update(SAMPLES[sample])
     for information in card.information:
         information.required_in = [size for size in information.required_in if size == "4x4"]
     baseline.variants = [variant for variant in baseline.variants if variant.size == "4x4"]
@@ -76,29 +108,32 @@ async def run(out: Path, config: ToolchainConfig) -> int:
     )
     raw_targets["sizes"] = ["4x4"]
     raw_targets["profiles"] = [p for p in raw_targets["profiles"] if p["size"] == "4x4"]
-    targets = DisplayTargets.model_validate_json(json.dumps(raw_targets))
-    progress_field = FIELD if page_ratio(card.data.sample.get(FIELD)) is not None else None
-    proposal = propose_text_repair(
-        card,
-        group_reading(baseline, card),
-        targets,
-        preserve_all_text=True,
-        reading_progress_field=progress_field,
-        grouped_reading=True,
-    )
-    if proposal.issues:
-        raise ValueError(proposal.issues[0].message)
+    return card, baseline, DisplayTargets.model_validate_json(json.dumps(raw_targets))
+
+
+async def run(out: Path, config: ToolchainConfig, sample: str = "normal") -> int:
+    card, baseline, targets = read_inputs(sample)
+    control = propose_text_repair(card, baseline, targets, preserve_all_text=True)
+    if control.issues:
+        raise ValueError(control.issues[0].message)
+    candidate, progress_field, grouped = select_grouping(baseline, card, targets)
     out.mkdir()
     card_path = out / "card-spec.json"
-    card_path.write_bytes(raw_card)
+    card_path.write_bytes(serialize_contract(card))
     (out / "targets.json").write_text(targets.model_dump_json(by_alias=True, indent=2))
+    (out / "presentation.json").write_text(
+        json.dumps(
+            {"sample": sample, "grouped": grouped, "progressField": progress_field}, indent=2
+        )
+        + "\n"
+    )
     snapshots = {
-        "before": write_snapshot(out / "before", card_path, baseline),
+        "before": write_snapshot(out / "before", card_path, control.layout),
         "after": write_snapshot(
             out / "after",
             card_path,
-            proposal.layout,
-            grouped_reading=True,
+            candidate,
+            grouped_reading=grouped,
             reading_progress_field=progress_field,
         ),
     }
@@ -118,7 +153,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("output", "deveco-contents", "sdk-root"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--sample", choices=tuple(SAMPLES), default="normal")
     args = parser.parse_args()
     raise SystemExit(
-        asyncio.run(run(args.output, ToolchainConfig(args.deveco_contents, args.sdk_root)))
+        asyncio.run(
+            run(args.output, ToolchainConfig(args.deveco_contents, args.sdk_root), args.sample)
+        )
     )
