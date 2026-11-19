@@ -57,3 +57,23 @@ def test_preview_never_overwrites_output(tmp_path):
     with pytest.raises(ValueError):
         seed_preview_snapshot(original, "4x4", output)
     assert (output / "user.txt").read_text() == "keep"
+
+
+@pytest.mark.parametrize("size,dimension", [("2x2", 2), ("2x4", 3), ("4x4", 4)])
+def test_locked_preview_exposes_only_the_tab_for_the_seeded_branch(tmp_path, size, dimension):
+    original = source(tmp_path)
+    preview = seed_preview_snapshot(original, size, tmp_path / "preview", lock_size=True)
+    verify_snapshot(preview)
+    verify_snapshot(original)
+    ui = "entry/src/main/ets/widget/pages/WidgetCard.ets"
+    profile = "entry/src/main/resources/base/profile/form_config.json"
+    assert f"dimension: number = {dimension};" in (preview.path / ui).read_text()
+    form = json.loads((preview.path / profile).read_text())["forms"][0]
+    expected = size.replace("x", "*")
+    assert form["defaultDimension"] == expected
+    assert form["supportDimensions"] == [expected]
+    for item in preview.manifest.files:
+        if item.path not in (ui, profile):
+            assert (original.path / item.path).read_bytes() == (
+                preview.path / item.path
+            ).read_bytes()

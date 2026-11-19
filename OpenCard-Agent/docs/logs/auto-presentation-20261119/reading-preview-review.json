@@ -56,6 +56,16 @@
       "screenshotSha256": "e3b4e013cb42dfb5167a1d30e458a2cc55e51618fcbc7d43e9d793053d05f7fb"
     }
   ],
+  "lockedRetest": {
+    "status": "PASS",
+    "size": "2x2",
+    "vp": [[132, 132], [140, 140], [152, 152]],
+    "requiredValuesVisible": true,
+    "progressBarVisible": false,
+    "previewSourceManifestSha256": "8aa82d2a1b849a14afce448a903de16dfbe59c606f30b6d250585106a998ffc5",
+    "screenshot": "docs/images/auto-presentation-20261119/reading-2x2-locked.jpg",
+    "screenshotSha256": "fa77040e3f230d36758b0b8ead651f1fd5f0024807c5e34468d3c88be46f5236"
+  },
   "unobservedTaskTargets": {
     "reading4x4": "NOT_RUN",
     "meetingAllSizes": "NOT_RUN"

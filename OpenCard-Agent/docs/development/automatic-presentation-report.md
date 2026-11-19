@@ -18,3 +18,11 @@
 - 回归覆盖正式入口识别不同的页数字段 ID、缺少显式目标的 2×2、无效分母、显式关闭进度条、窄视口回到单列、矮视口移除条形，以及 4×4 沿用既有容量结果。432 项测试、Ruff 和 Mypy 通过。
 
 离线复测可在 `backend` 下运行 `uv run --locked pytest -q tests/orchestration/test_multisize_flow.py`。以上三规格构建的本机交接包保存在 `runs/auto-presentation-20261119`，包含生产源码与 HAP。
+
+## 2×2 裁切复查
+
+先前的操作过程出现过一次错配。Previewer 的标签切换会改变画板大小，当前副本的布局分支仍由 `LocalStorage` 的预设值决定。2×4 双栏出现在 132×132 vp 画板时，书名被截成「人月」，页数被截成「80/」，阅读目标也只显示一部分。这个画面不能用于判断 2×2 单列布局。
+
+人工验收可使用 `seed_preview_snapshot(snapshot, "2x2", output, lock_size=True)`。该选项让预览副本只提供与预置布局相符的尺寸标签。副本的源码清单包含配置变化，生产源码与 HAP 仍按原流程发布。现有交接包预览关联继续使用原有副本格式。
+
+锁定副本的 DevEco `PreviewBuild` 成功。132×132、140×140、152×152 vp 三档都完整显示「阅读计划」「80/200页」「人月神话」「今晚读20页」，均为单列文字。本次复测范围为这份固定数据及默认字体下的 SDK Previewer。[锁定 2×2 复测截图](../images/auto-presentation-20261119/reading-2x2-locked.jpg)
