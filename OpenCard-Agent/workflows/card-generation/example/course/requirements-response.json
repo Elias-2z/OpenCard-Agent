@@ -1,0 +1,123 @@
+{
+  "payload": {
+    "acceptance": [
+      {
+        "check": "field_present",
+        "description": "显示课程字段",
+        "id": "show_course",
+        "required": true,
+        "targetId": "course_text"
+      },
+      {
+        "check": "field_present",
+        "description": "显示作业字段",
+        "id": "show_assignment",
+        "required": true,
+        "targetId": "assignment_text"
+      },
+      {
+        "check": "field_present",
+        "description": "显示截止时间字段",
+        "id": "show_deadline",
+        "required": true,
+        "targetId": "deadline_text"
+      }
+    ],
+    "actions": [],
+    "assumptions": [
+      {
+        "basis": "user_explicit",
+        "id": "static_sample",
+        "requiresConfirmation": false,
+        "text": "使用需求中给出的测试数据作为静态展示内容"
+      },
+      {
+        "basis": "user_explicit",
+        "id": "no_interaction",
+        "requiresConfirmation": false,
+        "text": "不提供刷新、跳转或任何交互能力"
+      }
+    ],
+    "data": {
+      "entries": [
+        {
+          "id": "course",
+          "label": "课程",
+          "value": "软件工程"
+        },
+        {
+          "id": "assignment",
+          "label": "作业",
+          "value": "课程设计报告"
+        },
+        {
+          "id": "deadline",
+          "label": "截止时间",
+          "value": "周五18:00"
+        }
+      ],
+      "source": {
+        "freshnessLabel": "示例静态数据，非实时课程数据",
+        "mode": "sample",
+        "refresh": "none"
+      }
+    },
+    "information": [
+      {
+        "fieldIds": [
+          "course"
+        ],
+        "id": "course_text",
+        "kind": "text",
+        "label": "课程",
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "assignment"
+        ],
+        "id": "assignment_text",
+        "kind": "text",
+        "label": "作业",
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "deadline"
+        ],
+        "id": "deadline_text",
+        "kind": "text",
+        "label": "截止时间",
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "intent": "以静态文字卡片展示课程作业信息，包含课程、作业名称与截止时间，三规格均完整保留三个字段",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "style": {
+      "accent": "#2F6FB0",
+      "density": "comfortable",
+      "theme": "cool_light"
+    },
+    "title": "课程作业"
+  },
+  "status": "candidate"
+}

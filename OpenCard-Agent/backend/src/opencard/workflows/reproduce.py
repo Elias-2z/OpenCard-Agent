@@ -8,7 +8,7 @@ import asyncio
 import hashlib
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from opencard.agents.roles import CandidatePayload
 from opencard.contracts.base import Contract
@@ -22,7 +22,7 @@ from opencard.execution.doctor import EnvironmentReport, inspect_environment
 from opencard.orchestration import LocalTaskService
 from opencard.orchestration.bundle import export_bundle
 
-Example = Literal["study", "travel"]
+Example = Literal["study", "travel", "reading", "course"]
 
 
 class ReproductionResult(Contract):
@@ -75,6 +75,8 @@ def _read(path: Path) -> bytes:
 async def reproduce(
     root: Path, output: Path, config: ToolchainConfig, *, example: Example = "study"
 ) -> ReproductionResult:
+    if example not in get_args(Example):
+        raise PortError("UNKNOWN_REPRODUCTION_EXAMPLE", "Unknown fixed-response example")
     root, output = root.resolve(), output.absolute()
     if output.exists() or output.is_symlink():
         raise PortError("OUTPUT_EXISTS", "Reproduction output must be new")
@@ -86,8 +88,8 @@ async def reproduce(
     if environment.status != "PASS":
         return ReproductionResult(status="BLOCKED", environment=environment, fixture_calls=[])
     hashes: dict[str, str] = {}
-    if example == "travel":
-        samples = samples / "travel"
+    if example != "study":
+        samples = samples / example
         description_bytes = (samples / "description.txt").read_bytes()
         description = description_bytes.decode("utf-8").strip()
         hashes["description"] = hashlib.sha256(description_bytes).hexdigest()
@@ -155,7 +157,7 @@ def main() -> int:
     )
     for name in ("project-root", "output", "deveco-contents", "sdk-root"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--example", choices=("study", "travel"), default="study")
+    parser.add_argument("--example", choices=get_args(Example), default="study")
     args = parser.parse_args()
     try:
         result = asyncio.run(

@@ -1,5 +1,23 @@
 # OpenCard Agent 演示与复现
 
+## 阅读卡和课程作业卡
+
+阅读卡展示 2×2 的页数重点、2×4 的线性进度条和 4×4 的进度与目标分区。作业卡复用同一个流程，三个规格突出截止时间，4×4 并排显示截止时间与作业。[历史实际预览与前后对照](../../docs/development/square-card-polish-report.md)
+
+在 `backend` 下执行。每个示例需一个新输出目录。
+
+```sh
+mkdir -p ../runs
+for sample in reading course; do
+  uv run --locked python -m opencard.workflows.reproduce \
+    --example "$sample" --project-root .. --output "../runs/showcase-$sample" \
+    --deveco-contents /Applications/DevEco-Studio.app/Contents \
+    --sdk-root "$HOME/Library/OpenHarmony/Sdk" || break
+done
+```
+
+成功后保存各自的 `evidence.zip`。可用 `uv run --locked python -m opencard.orchestration.bundle_cli ../runs/showcase-course/evidence.zip` 独立核验作业包，阅读包同理。两个入口都使用固定响应和真实 SDK 编译，无需 API 密钥。历史截图仅供展示，新任务的截图应从新输出重新采集。[两套离线演示的构建和包核验](../../docs/logs/replay-showcase-20261119/verification.json)
+
 ## 旅行卡 · 自然语言生成三尺寸
 
 展示「周末出行」卡片如何从自然语言生成 ArkTS 工程，再通过 OpenHarmony API20 SDK 编译并关联预览。演示时打开三尺寸各自的最小及默认画板，逐一确认「杭州、G1234、周六08:30、东站2号口」。2×4 展示自动收紧间距后的布局。

@@ -1,6 +1,6 @@
 # 卡片生成与适配工作流：CLI 交接入口 v1
 
-答辩演示和复现步骤见[旅行卡与长文本恢复](demos.md)。
+答辩演示和复现步骤见[阅读、作业、旅行与长文本演示](demos.md)。
 
 这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、固定响应的真实构建复现、交接包导出与离线核验；已提供仓库内Codex格式Skill分发包，项目级发现及元数据读取已实测通过，界面/模型触发尚未完成验收；没有自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
 
@@ -51,7 +51,7 @@ uv run --locked python -m opencard.workflows.reproduce \
 
 输出目录必须不存在，父目录需已存在。环境缺失返回BLOCKED/2并且不创建输出；成功返回PASS/0并保存environment.json、示例哈希、tasks/、final-task.json、result.json和evidence.zip。失败/等待保留新目录和诊断，不能用相同输出目录重复覆盖；没有自动重试。
 
-此命令默认生成“本周学习”三规格静态示例。传入 `--example travel` 可复现“周末出行”三规格示例，包括 2×4 的紧凑间距调整。两次固定响应标为 `test`，实际编译由已验证工具链执行。新交接包的 `previewSummaries` 在采集新预览前为空。跨电脑复现需要完整仓库和锁定工具链。
+此命令默认生成“本周学习”三规格静态示例。可用 `--example reading`、`--example course` 或 `--example travel` 分别复现阅读、作业或旅行卡。两次固定响应标为 `test`，实际编译由已验证工具链执行。新交接包的 `previewSummaries` 在采集新预览前为空。跨电脑复现需要完整仓库和锁定工具链。
 
 本轮实际干净目录构建、交接和离线核验记录见[复现报告](../../docs/development/workflow-reproduce-report.md)。若要处理自然语言需求，继续按下面步骤显式提交与执行真实模型任务。
 

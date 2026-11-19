@@ -106,7 +106,7 @@ def test_cancelled_replay_does_not_consume_response():
 
 
 @pytest.mark.parametrize("build_failure", [False, True])
-@pytest.mark.parametrize("example", ["study", "travel"])
+@pytest.mark.parametrize("example", ["study", "travel", "reading", "course"])
 def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     tmp_path, monkeypatch, build_failure, example
 ):
@@ -146,8 +146,19 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     assert service.get(result.task.request_id) == result.task
     assert result.task.preview_reports == []
     assert all(c.status == "NOT_RUN" for c in result.task.checks if c.check_id != "build")
+    flow = service.root / "requests" / result.task.request_id / "flow"
+    if example in ("reading", "course"):
+        audit = json.loads((flow / "text-capacity.json").read_text())
+        assert audit["presentation"] == (
+            {"2x2": "focus_hero", "2x4": "two_zone_progress", "4x4": "paired_progress"}
+            if example == "reading"
+            else {"2x2": "focus_hero", "2x4": "two_zone", "4x4": "paired"}
+        )
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        assert ui.count("Progress({") == (2 if example == "reading" else 0)
+        assert ('Text("40%")' in ui) == (example == "reading")
+        assert ('Text("18:00")' in ui) == (example == "course")
     if example == "travel":
-        flow = service.root / "requests" / result.task.request_id / "flow"
         card = json.loads((flow / "card-spec.json").read_text())
         expected = {"杭州", "G1234", "周六08:30", "东站2号口"}
         sample = card["data"]["sample"]

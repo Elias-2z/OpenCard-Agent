@@ -1,0 +1,123 @@
+{
+  "payload": {
+    "acceptance": [
+      {
+        "check": "field_present",
+        "description": "三个规格均显示书名",
+        "id": "show_book_title",
+        "required": true,
+        "targetId": "book_title"
+      },
+      {
+        "check": "field_present",
+        "description": "三个规格均显示静态阅读进度文字",
+        "id": "show_reading_progress",
+        "required": true,
+        "targetId": "reading_progress"
+      },
+      {
+        "check": "field_present",
+        "description": "三个规格均显示本次目标",
+        "id": "show_session_goal",
+        "required": true,
+        "targetId": "session_goal"
+      }
+    ],
+    "actions": [],
+    "assumptions": [
+      {
+        "basis": "user_explicit",
+        "id": "static_progress_text",
+        "requiresConfirmation": false,
+        "text": "阅读进度仅按给定文字“80/200页”原样展示，不计算百分比、不绘制进度条"
+      },
+      {
+        "basis": "user_explicit",
+        "id": "sample_data",
+        "requiresConfirmation": false,
+        "text": "使用需求中给出的静态示例内容，不连接接口或实时数据"
+      }
+    ],
+    "data": {
+      "entries": [
+        {
+          "id": "book_title",
+          "label": "书名",
+          "value": "人月神话"
+        },
+        {
+          "id": "reading_progress",
+          "label": "阅读进度",
+          "value": "80/200页"
+        },
+        {
+          "id": "session_goal",
+          "label": "本次目标",
+          "value": "今晚读20页"
+        }
+      ],
+      "source": {
+        "freshnessLabel": "示例数据，非实时同步",
+        "mode": "sample",
+        "refresh": "none"
+      }
+    },
+    "information": [
+      {
+        "fieldIds": [
+          "book_title"
+        ],
+        "id": "book_title",
+        "kind": "text",
+        "label": "书名",
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "reading_progress"
+        ],
+        "id": "reading_progress",
+        "kind": "text",
+        "label": "阅读进度",
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "session_goal"
+        ],
+        "id": "session_goal",
+        "kind": "text",
+        "label": "本次目标",
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "intent": "在三个规格中展示书名、静态阅读进度和本次阅读目标",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "style": {
+      "accent": "#8A5A2B",
+      "density": "comfortable",
+      "theme": "warm_light"
+    },
+    "title": "阅读计划"
+  },
+  "status": "candidate"
+}
