@@ -7,15 +7,14 @@ import json
 from pathlib import Path
 
 from replay_focus import ROOT, write_snapshot
-from replay_two_zone import caption
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import RunContext, ToolchainConfig
-from opencard.contracts.layout import Column, FieldText, LiteralText, NodeStyle, Text
+from opencard.contracts.layout import Column, FieldText, LiteralText, Text
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import verify_snapshot
-from opencard.generation.reading_progress import page_ratio
+from opencard.generation.reading_progress import group_reading_sections, page_ratio
 from opencard.generation.text_repair import propose_text_repair
 
 FIELD = "reading_progress"
@@ -42,26 +41,7 @@ def group_reading(baseline: LayoutSpec, card: CardSpec) -> LayoutSpec:
     )
     fields = {node.value.field: node for node in all_text if isinstance(node.value, FieldText)}
     title, progress, goal = (fields["book_title"], fields[FIELD], fields["session_goal"])
-    heading.style = NodeStyle(role="caption", color="secondary_text")
-    title.style = NodeStyle(role="title")
-    progress.style = NodeStyle(role="hero", color="accent")
-    goal.style = NodeStyle(role="body")
-    root.gap = "lg"
-    root.children = [
-        Column(id="reading_header_4x4", type="column", gap="sm", children=[heading, title]),
-        Column(
-            id="reading_progress_4x4",
-            type="column",
-            gap="md",
-            children=[caption("reading_progress_label_4x4", "阅读进度"), progress],
-        ),
-        Column(
-            id="reading_goal_4x4",
-            type="column",
-            gap="sm",
-            children=[caption("reading_goal_label_4x4", "本次目标"), goal],
-        ),
-    ]
+    group_reading_sections(root, heading, title, progress, goal)
     result.revision += 1
     return result
 

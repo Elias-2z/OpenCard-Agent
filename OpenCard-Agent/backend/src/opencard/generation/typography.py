@@ -5,6 +5,8 @@ from types import MappingProxyType
 
 from opencard.contracts.base import Size
 
+from .reading_progress import PAIR_FOCUS_FONT
+
 POLICY_ID = "static_type_v1"
 FONTS = MappingProxyType(
     {
@@ -35,13 +37,18 @@ def empty_data(sample: Mapping[str, object]) -> bool:
 
 
 def type_context(
-    sizes: tuple[Size, ...], *, compact_focus_sizes: Collection[Size] = ()
+    sizes: tuple[Size, ...],
+    *,
+    compact_focus_sizes: Collection[Size] = (),
+    paired_reading: bool = False,
 ) -> dict[str, object]:
     return {
         "policyId": POLICY_ID,
         "fontsFp": {
             size: {
-                role: font_size(size, role, compact_focus=size in compact_focus_sizes)
+                role: PAIR_FOCUS_FONT
+                if paired_reading and size == "4x4" and role == "hero"
+                else font_size(size, role, compact_focus=size in compact_focus_sizes)
                 for role in FONTS[size]
             }
             for size in sizes

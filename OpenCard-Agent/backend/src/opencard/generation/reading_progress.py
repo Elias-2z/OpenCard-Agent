@@ -3,7 +3,7 @@
 import re
 
 from opencard.contracts.card import CardSpec
-from opencard.contracts.layout import Column, FieldText, Text
+from opencard.contracts.layout import Column, FieldText, LiteralText, NodeStyle, Text
 
 TRACK_HEIGHT = 6
 PANEL_PADDING = 12
@@ -16,6 +16,41 @@ PANEL_COLORS = {
     "neutral_light": "#EDF2F8",
     "neutral_dark": "#243247",
 }
+
+
+def group_reading_sections(
+    root: Column, heading: Text, title: Text, progress: Text, goal: Text
+) -> None:
+    def label(node_id: str, value: str) -> Text:
+        return Text(
+            id=node_id,
+            type="text",
+            value=LiteralText(literal=value),
+            max_lines=1,
+            overflow="wrap",
+            style=NodeStyle(role="caption", color="secondary_text"),
+        )
+
+    heading.style = NodeStyle(role="caption", color="secondary_text")
+    title.style = NodeStyle(role="title")
+    progress.style = NodeStyle(role="hero", color="accent")
+    goal.style = NodeStyle(role="body")
+    root.gap = "lg"
+    root.children = [
+        Column(id="reading_header_4x4", type="column", gap="sm", children=[heading, title]),
+        Column(
+            id="reading_progress_4x4",
+            type="column",
+            gap="md",
+            children=[label("reading_progress_label_4x4", "阅读进度"), progress],
+        ),
+        Column(
+            id="reading_goal_4x4",
+            type="column",
+            gap="sm",
+            children=[label("reading_goal_label_4x4", "本次目标"), goal],
+        ),
+    ]
 
 
 def reading_sections(root: Column) -> tuple[Column, Column, Column] | None:

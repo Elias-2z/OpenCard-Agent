@@ -10,11 +10,20 @@ from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
 from opencard.contracts.layout import Column, FieldText, LiteralText, NodeStyle, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
-from .reading_progress import page_ratio
+from .reading_progress import group_reading_sections, page_ratio
 from .text_repair import propose_text_repair
 
 Role = Literal["hero", "title"]
-Mode = Literal["focus_hero", "focus_title", "two_zone", "two_zone_progress"]
+Mode = Literal[
+    "focus_hero",
+    "focus_title",
+    "two_zone",
+    "two_zone_progress",
+    "paired",
+    "paired_progress",
+    "grouped",
+    "grouped_progress",
+]
 RECIPES = (
     (
         ("book_title", ("书名",)),
@@ -55,6 +64,14 @@ class Presentation:
     layout: LayoutSpec
     modes: dict[Size, Mode] = field(default_factory=dict)
     reading_progress_field: str | None = None
+
+    @property
+    def reading_progress_sizes(self) -> tuple[Size, ...]:
+        return tuple(size for size, mode in self.modes.items() if mode.endswith("_progress"))
+
+    @property
+    def paired_reading(self) -> bool:
+        return self.modes.get("4x4") in ("paired", "paired_progress")
 
 
 def _fields(card: CardSpec) -> tuple[tuple[str, str, str], bool] | None:
@@ -111,6 +128,9 @@ def _style(
     role: Role,
 ) -> None:
     root, heading, main, focus, detail = parts
+    if variant.size == "4x4":
+        group_reading_sections(root, heading, main, focus, detail)
+        return
     for node in (heading, main, focus, detail):
         node.max_lines = 1
     focus.style = NodeStyle(role=role, color="accent")
@@ -168,15 +188,24 @@ def select_presentation(
     targets = targets or DEFAULT_SMALL_TARGET
     for index, original in enumerate(baseline.variants):
         size = original.size
-        if size not in ("2x2", "2x4"):
+        if size == "4x4" and not reading:
             continue
-        trials: list[tuple[Mode, Role, str | None]] = (
-            [("focus_hero", "hero", None), ("focus_title", "title", None)]
-            if size == "2x2"
-            else [("two_zone", "hero", None)]
-        )
-        if size == "2x4" and progress_field:
-            trials.insert(0, ("two_zone_progress", "hero", progress_field))
+        trials: list[tuple[Mode, Role, str | None]]
+        if size == "2x2":
+            trials = [("focus_hero", "hero", None), ("focus_title", "title", None)]
+        elif size == "2x4":
+            trials = [("two_zone", "hero", None)]
+            if progress_field:
+                trials.insert(0, ("two_zone_progress", "hero", progress_field))
+        else:
+            trials = [("grouped", "hero", None)]
+            if progress_field:
+                trials[:0] = [
+                    ("paired_progress", "hero", progress_field),
+                    ("grouped_progress", "hero", progress_field),
+                ]
+            else:
+                trials.insert(0, ("paired", "hero", None))
         for mode, role, bar in trials:
             candidate = selection.layout.model_copy(deep=True)
             variant = candidate.variants[index]
@@ -195,8 +224,13 @@ def select_presentation(
                 only_size=size,
                 preserve_all_text=True,
                 reading_progress_field=bar,
+                grouped_reading=size == "4x4",
+                paired_reading=mode in ("paired", "paired_progress"),
             )
-            if fit.issues or parts[3].id not in _single_line_focus_ids(fit.layout.variants[index]):
+            if fit.issues or (
+                size != "4x4"
+                and parts[3].id not in _single_line_focus_ids(fit.layout.variants[index])
+            ):
                 continue
             selection.layout = fit.layout.model_copy(update={"revision": baseline.revision + 1})
             selection.modes[size] = mode

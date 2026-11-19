@@ -198,7 +198,9 @@ async def run_model_flow(
                         "method": "bounded_character_width_estimate",
                         "visualVerified": False,
                         "typography": type_context(
-                            requested_sizes, compact_focus_sizes=presentation.modes
+                            requested_sizes,
+                            compact_focus_sizes=presentation.modes,
+                            paired_reading=presentation.paired_reading,
                         ),
                         "inputLayoutSha256": hashlib.sha256(serialize_contract(layout)).hexdigest(),
                         "proposedLayoutSha256": hashlib.sha256(
@@ -214,6 +216,7 @@ async def run_model_flow(
                         ],
                         "presentation": presentation.modes,
                         "readingProgressField": presentation.reading_progress_field,
+                        "readingProgressSizes": presentation.reading_progress_sizes,
                         "issues": [issue.model_dump(by_alias=True) for issue in proposal.issues],
                     }
                     log_bytes = (json.dumps(log, ensure_ascii=False, indent=2) + "\n").encode()
@@ -287,6 +290,9 @@ async def run_model_flow(
                         compact_focus_sizes=presentation.modes,
                         two_zone="2x4" in presentation.modes,
                         reading_progress_field=presentation.reading_progress_field,
+                        reading_progress_sizes=presentation.reading_progress_sizes,
+                        grouped_reading="4x4" in presentation.modes,
+                        paired_reading=presentation.paired_reading,
                     )
                     (root / "source-manifest.json").write_bytes(
                         serialize_contract(snapshot.manifest)

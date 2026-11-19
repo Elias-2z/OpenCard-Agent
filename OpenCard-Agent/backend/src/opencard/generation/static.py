@@ -395,6 +395,7 @@ def generate_project(
     compact_focus_sizes: Collection[Size] = (),
     two_zone: bool = False,
     reading_progress_field: str | None = None,
+    reading_progress_sizes: Collection[Size] = ("2x4", "4x4"),
     grouped_reading: bool = False,
     paired_reading: bool = False,
 ) -> WorkspaceSnapshot:
@@ -439,6 +440,7 @@ def generate_project(
         lines += [f"  @LocalStorageProp('dimension') dimension: number = {default_dimension};"]
     lines += ["  build() {"]
     for index, variant in enumerate(layout.variants):
+        progress_field = reading_progress_field if variant.size in reading_progress_sizes else None
         grouped = (
             grouped_reading
             and variant.size == "4x4"
@@ -469,7 +471,7 @@ def generate_project(
                 ]
             lines += [indent + "}", indent + ".width('100%')"]
         elif grouped and paired_reading and isinstance(variant.root, Column):
-            lines += _emit_reading_pair(variant.root, card, level, reading_progress_field)
+            lines += _emit_reading_pair(variant.root, card, level, progress_field)
         else:
             lines += _emit(
                 variant.root,
@@ -478,7 +480,7 @@ def generate_project(
                 level,
                 compact_focus=compact_focus or variant.size in compact_focus_sizes,
                 reading_progress_field=(
-                    reading_progress_field if grouped or isinstance(variant.root, Row) else None
+                    progress_field if grouped or isinstance(variant.root, Row) else None
                 ),
                 grouped_reading=grouped,
             )

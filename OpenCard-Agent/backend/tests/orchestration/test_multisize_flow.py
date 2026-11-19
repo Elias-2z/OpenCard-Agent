@@ -147,18 +147,38 @@ def visual_candidates(scenario):
 
 
 @pytest.mark.parametrize(
-    ("scenario", "width", "height", "value", "description", "expected"),
+    (
+        "scenario",
+        "width",
+        "height",
+        "value",
+        "description",
+        "expected",
+        "height_4x4",
+        "expected_4x4",
+    ),
     [
-        ("meeting", 285.0, 132.0, None, "今日会议", "two_zone"),
-        ("reading", 285.0, 132.0, "80/200页", "阅读计划", "two_zone_progress"),
-        ("reading", 285.0, 118.0, "80/200页", "阅读计划", "two_zone"),
-        ("reading", 285.0, 132.0, "80/0页", "阅读计划", "two_zone"),
-        ("reading", 285.0, 132.0, "80/200页", "阅读计划，不加进度条", "two_zone"),
-        ("reading", 148.0, 132.0, "80/200页", "阅读计划", None),
+        ("meeting", 285.0, 132.0, None, "今日会议", "two_zone", None, None),
+        (
+            "reading",
+            285.0,
+            132.0,
+            "80/200页",
+            "阅读计划",
+            "two_zone_progress",
+            None,
+            "paired_progress",
+        ),
+        ("reading", 285.0, 118.0, "80/200页", "阅读计划", "two_zone", None, "paired_progress"),
+        ("reading", 285.0, 132.0, "80/0页", "阅读计划", "two_zone", None, "paired"),
+        ("reading", 285.0, 132.0, "80/200页", "阅读计划，不加进度条", "two_zone", None, "paired"),
+        ("reading", 148.0, 132.0, "80/200页", "阅读计划", None, None, "paired_progress"),
+        ("reading", 285.0, 132.0, "80/200页", "阅读计划", "two_zone_progress", 252.0, "grouped"),
+        ("reading", 285.0, 132.0, "80/200页", "阅读计划", "two_zone_progress", 220.0, None),
     ],
 )
 def test_flow_selects_visual_components_and_preserves_fallback(
-    tmp_path, scenario, width, height, value, description, expected
+    tmp_path, scenario, width, height, value, description, expected, height_4x4, expected_4x4
 ):
     data, bodies = visual_candidates(scenario)
     if value is not None:
@@ -176,10 +196,10 @@ def test_flow_selects_visual_components_and_preserves_fallback(
             variant["root"]["children"][2]["value"]["field"] = "pages_read"
     service, calls = service_at(tmp_path / "tasks", bodies=bodies)
     raw_targets = targets()
-    profiles = tuple(
-        p.model_copy(update={"width_vp": width, "height_vp": height}) if p.size == "2x4" else p
-        for p in raw_targets.profiles
-    )
+    overrides = {"2x4": {"width_vp": width, "height_vp": height}}
+    if height_4x4 is not None:
+        overrides["4x4"] = {"height_vp": height_4x4}
+    profiles = tuple(p.model_copy(update=overrides.get(p.size, {})) for p in raw_targets.profiles)
     first = service.submit(
         command(
             description=description,
@@ -196,8 +216,14 @@ def test_flow_selects_visual_components_and_preserves_fallback(
     assert not audit["visualVerified"]
     assert audit["presentation"]["2x2"].startswith("focus_")
     assert audit["presentation"].get("2x4") == expected
-    has_bar = expected == "two_zone_progress"
-    assert audit["readingProgressField"] == ("pages_read" if has_bar else None)
+    assert audit["presentation"].get("4x4") == expected_4x4
+    progress_sizes = [
+        size
+        for size, mode in (("2x4", expected), ("4x4", expected_4x4))
+        if mode and mode.endswith("_progress")
+    ]
+    assert audit["readingProgressSizes"] == progress_sizes
+    assert audit["readingProgressField"] == ("pages_read" if progress_sizes else None)
     card = parse_contract("card-spec", (flow / "card-spec.json").read_bytes())
     original = parse_contract("layout-spec", (flow / "layout-agent-candidate.json").read_bytes())
     accepted = parse_contract("layout-spec", (flow / "layout-spec.json").read_bytes())
@@ -206,12 +232,47 @@ def test_flow_selects_visual_components_and_preserves_fallback(
     baseline = propose_text_repair(
         card, original, raw_targets.model_copy(update={"profiles": profiles})
     )
-    assert accepted.variants[2] == baseline.layout.variants[2]
+    if expected_4x4 is None:
+        assert accepted.variants[2] == baseline.layout.variants[2]
     assert accepted.variants[1].root.type == ("row" if expected else "column")
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
-    assert ui.count("Progress({ value: 80, total: 200") == int(has_bar)
-    if has_bar:
-        assert "this.dimension === 3" in ui[: ui.index("Progress({")]
+    compact, rest = ui.split("} else if (this.dimension === 3) {")
+    wide, square = rest.split("} else {")
+    assert "Progress({" not in compact
+    assert ("Progress({ value: 80, total: 200" in wide) == ("2x4" in progress_sizes)
+    assert ("Progress({ value: 80, total: 200" in square) == ("4x4" in progress_sizes)
+    assert ("Row({" in square) == (expected_4x4 in ("paired", "paired_progress"))
+
+
+@pytest.mark.parametrize("long_book", [False, True])
+def test_square_reading_falls_back_without_losing_a_long_goal(tmp_path, long_book):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["intent"] = "展示书名、阅读进度和本次阅读目标"
+    card["sizes"] = ["4x4"]
+    goal = "今晚读完第三章并整理读书笔记，再复习上周划线的段落"
+    for info in card["information"]:
+        info["requiredIn"] = ["4x4"]
+    for entry in card["data"]["entries"]:
+        if entry["id"] == "session_goal":
+            entry["value"] = goal
+        if long_book and entry["id"] == "book_title":
+            entry["value"] = "深入理解计算机系统与程序设计实践"
+    bodies[1]["payload"]["variants"] = bodies[1]["payload"]["variants"][2:]
+    square = targets()
+    square = square.model_copy(
+        update={"sizes": ("4x4",), "profiles": tuple(p for p in square.profiles if p.size == "4x4")}
+    )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description="阅读计划", sizes=["4x4"], display_targets=square))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == ({} if long_book else {"4x4": "grouped_progress"})
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert "Row({" not in ui and ("Progress({" in ui) == (not long_book)
+    assert json.dumps(goal, ensure_ascii=True) in ui
 
 
 def test_default_single_size_can_highlight_reading_without_a_bar(tmp_path):
