@@ -232,6 +232,73 @@ def test_default_single_size_can_highlight_reading_without_a_bar(tmp_path):
     assert ".fontSize(22)" in ui and "Progress({" not in ui
 
 
+@pytest.mark.parametrize(
+    ("scenario", "field", "value", "mode", "lines", "focus_font"),
+    [
+        ("reading", "book_title", "深入理解计算机系统与程序设计实践", "focus_hero", 2, 22),
+        (
+            "meeting",
+            "meeting_topic",
+            "跨部门项目阶段验收与下一季度交付计划评审会议",
+            "focus_title",
+            3,
+            16,
+        ),
+        (
+            "reading",
+            "book_title",
+            "深入理解计算机系统与程序设计实践及面向复杂场景的软件工程架构与测试方法研究扩展版",
+            None,
+            0,
+            0,
+        ),
+    ],
+)
+def test_small_card_long_required_text_wraps_or_stops_generation(
+    tmp_path, scenario, field, value, mode, lines, focus_font
+):
+    _, bodies = visual_candidates(scenario)
+    requirements = bodies[0]["payload"]
+    requirements["sizes"] = ["2x2"]
+    for info in requirements["information"]:
+        info["requiredIn"] = ["2x2"]
+    for entry in requirements["data"]["entries"]:
+        if entry["id"] == field:
+            entry["value"] = value
+    bodies[1]["payload"]["variants"] = bodies[1]["payload"]["variants"][:1]
+    small = targets()
+    small = small.model_copy(
+        update={"sizes": ("2x2",), "profiles": tuple(p for p in small.profiles if p.size == "2x2")}
+    )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(
+        command(
+            description=f"做张 2×2 卡片，必需信息包含{value}。",
+            sizes=["2x2"],
+            display_targets=small,
+        )
+    )
+    final = asyncio.run(service.advance(request.request_id))
+    assert len(calls) == final.model_calls_reserved == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    if mode is None:
+        assert final.state == "WAITING_INPUT" and audit["status"] == "NEEDS_INPUT"
+        assert "需要 6 行" in audit["issues"][0]["message"]
+        assert not (flow / "source").exists() and not (flow / "layout-spec.json").exists()
+        return
+    assert final.state == "BLOCKED_ENVIRONMENT"  # Source succeeds without an SDK configuration.
+    assert audit["presentation"] == {"2x2": mode}
+    layout = json.loads((flow / "layout-spec.json").read_text())
+    nodes = layout["variants"][0]["root"]["children"]
+    wrapped = next(node for node in nodes if node["value"].get("field") == field)
+    assert wrapped["maxLines"] == lines and wrapped["overflow"] == "wrap"
+    assert nodes[1]["maxLines"] == 1 and nodes[1]["style"]["color"] == "accent"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert f".fontSize({focus_font})" in ui and "Progress({" not in ui
+    assert json.dumps(value, ensure_ascii=True) in ui
+
+
 def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):
     logs = ROOT / "docs/logs/travel-single-entry-20261118"
     card = json.loads((logs / "card-spec.json").read_text())
