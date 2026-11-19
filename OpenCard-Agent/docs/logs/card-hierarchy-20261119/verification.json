@@ -1,0 +1,100 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "paidModelCalls": 0,
+  "cases": {
+    "course": {
+      "id": "req_a7040aa9f92c485dab2f52a2f38f401d",
+      "presentation": {
+        "2x2": "focus_hero",
+        "2x4": "two_zone",
+        "4x4": "paired"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "c0aed12f49590daefdceadc6ce51fd9046e322598868d475d1da23a154f6b886",
+        "hap_sha256": "ace4e0924003138e2c8f310cde8e10179a3d67ef1fc144f899de003df4365e29"
+      },
+      "bundleIntegrity": "PASS",
+      "bundleSha256": "506092b18dcff5ab43028315e51e98dae98574706b28600d6169560996815dad",
+      "preview": {
+        "status": "PASS",
+        "viewportsVp": [
+          [
+            285,
+            293
+          ],
+          [
+            300,
+            312
+          ],
+          [
+            324,
+            340
+          ]
+        ],
+        "screenshot": "docs/images/card-hierarchy-20261119/course-after.jpg",
+        "screenshotSha256": "bfe97fbd38919b8e05418cb27bb61d2ae4283790c23e2a4afab4b2a30f4d2e02",
+        "previewManifestSha256": "13c1abb3022cff7a019ee7cfee4acb84f3b842156ffd0757c54ac31a3ea76299"
+      },
+      "device": "NOT_RUN"
+    },
+    "reading": {
+      "id": "req_67de203cc7094e8ea58d578dbf3e0a30",
+      "presentation": {
+        "2x2": "focus_hero",
+        "2x4": "two_zone_progress",
+        "4x4": "paired_progress"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "79f40ed2878f350cc89254bb222eeb79b3a13345daf46da7eddf34b0c5d1b549",
+        "hap_sha256": "ca858cf66c5e1b806ddc9b6849fb114f1beccf9edb1418e998d6cbb80ddc7d58"
+      },
+      "bundleIntegrity": "PASS",
+      "bundleSha256": "782e67f3353fb405ffa60369e99c26175ef40b0c0b3cb6f924601850ce38eab6",
+      "preview": {
+        "status": "PASS",
+        "viewportsVp": [
+          [
+            285,
+            293
+          ],
+          [
+            300,
+            312
+          ],
+          [
+            324,
+            340
+          ]
+        ],
+        "screenshot": "docs/images/card-hierarchy-20261119/reading-after.jpg",
+        "screenshotSha256": "51d0e79d4ded6f8b987a86313d36795723bd2401f8d93cb4abdf94d0e07fc0b8",
+        "previewManifestSha256": "16aa13d1411aa8f1cf8983b265ed40317c6082f8134962a03d2fad0d46ec4405"
+      },
+      "device": "NOT_RUN"
+    },
+    "long-course": {
+      "id": "req_4536637567c24af89c2ed66c403f01a5",
+      "presentation": {
+        "2x2": "focus_title",
+        "4x4": "grouped"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "df57d5eb7b301dfab1d0c4c6ca4c609cba0ba8c0ee6d5493d80fe1bbd084d0c4",
+        "hap_sha256": "18b24be474ce97293aab841e58b23b522d4f10fb0b7f284ae12409316429c0bf"
+      },
+      "bundleIntegrity": "PASS",
+      "bundleSha256": "5e8b63491556eaa3754e8e0aea29a43925f8b4dc8d546960d7b21de39ebf63bd",
+      "preview": "NOT_RUN",
+      "device": "NOT_RUN"
+    }
+  }
+}

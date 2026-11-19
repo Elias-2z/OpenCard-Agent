@@ -27,6 +27,7 @@ from .reading_progress import (
     PANEL_COLORS,
     PANEL_PADDING,
     TRACK_HEIGHT,
+    paired_value_lines,
     reading_ratio,
     reading_sections,
 )
@@ -230,6 +231,7 @@ def _emit(
     grouped_reading: bool = False,
     reading_panel: bool = False,
     paired_reading: bool = False,
+    value_line: tuple[str, int, bool] | None = None,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
@@ -255,18 +257,28 @@ def _emit(
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for index, child in enumerate(node.children):
             panel = grouped_reading and index == 1
-            lines.extend(
-                _emit(
-                    child,
-                    card,
-                    size,
-                    level + 1,
-                    compact_focus=compact_focus,
-                    reading_progress_field=reading_progress_field if panel else None,
-                    reading_panel=panel,
-                    paired_reading=paired_reading,
-                )
+            display = (
+                paired_value_lines(card, node, child, reading_progress_field)
+                if paired_reading and isinstance(child, Text)
+                else ()
             )
+            for value_line_override in display or (None,):
+                render_node = (
+                    child.model_copy(update={"max_lines": 1}) if len(display) > 1 else child
+                )
+                lines.extend(
+                    _emit(
+                        render_node,
+                        card,
+                        size,
+                        level + 1,
+                        compact_focus=compact_focus,
+                        reading_progress_field=reading_progress_field if panel else None,
+                        reading_panel=panel,
+                        paired_reading=paired_reading,
+                        value_line=value_line_override,
+                    )
+                )
             if reading_progress_field and isinstance(child, Text):
                 ratio = reading_ratio(card, child, reading_progress_field)
                 if ratio:
@@ -303,6 +315,9 @@ def _emit(
     font = font_size(size, role, compact_focus=compact_focus)
     if paired_reading:
         font = PAIR_VALUE_FONTS.get(role, font)
+    bold = role in ("title", "hero")
+    if value_line is not None:
+        value, font, bold = value_line
     color = node.style.color if node.style and node.style.color else "primary_text"
     resource = {
         "primary_text": "card_title",
@@ -320,7 +335,7 @@ def _emit(
         indent + f".maxLines({node.max_lines})",
         indent + ".width('100%')",
     ]
-    if role in ("title", "hero"):
+    if bold:
         lines.append(indent + ".fontWeight(FontWeight.Bold)")
     if node.overflow == "ellipsis":
         lines.append(indent + ".textOverflow({ overflow: TextOverflow.Ellipsis })")

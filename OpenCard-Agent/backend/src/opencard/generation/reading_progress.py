@@ -8,12 +8,14 @@ from opencard.contracts.layout import Column, FieldText, LiteralText, NodeStyle,
 TRACK_HEIGHT = 6
 PANEL_PADDING = 12
 PAIR_PADDING = 8
-PAIR_TOP_PADDING = 24
+PAIR_TOP_PADDING = 16
 PAIR_HORIZONTAL_MARGIN = 12
 PAIR_COLUMN_GAP = "md"
 PAIR_CONTENT_GAP = "md"
-PAIR_HEIGHT = 128
+PAIR_HEIGHT = 144
 PAIR_FOCUS_FONT = 22
+PAIR_KEY_FONT = 34
+PAIR_DETAIL_FONT = 16
 PAIR_VALUE_FONTS = {"hero": PAIR_FOCUS_FONT, "title": 20}
 PANEL_COLORS = {
     "warm_light": "#F4E8DC",
@@ -84,6 +86,41 @@ def reading_ratio(card: CardSpec, node: Text, field: str) -> tuple[int, int] | N
     if not isinstance(node.value, FieldText) or node.value.field != field:
         return None
     return page_ratio(card.data.sample.get(field))
+
+
+DEADLINE = re.compile(
+    r"((?:周|星期)[一二三四五六日天]|今天|明天|后天|[0-9]{1,2}月[0-9]{1,2}日)"
+    r"\s*((?:[01]?[0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
+def paired_value_lines(
+    card: CardSpec,
+    column: Column,
+    node: Text,
+    progress_field: str | None,
+) -> tuple[tuple[str, int, bool], ...]:
+    """Return explicit font and emphasis for supported paired value treatments."""
+    if not isinstance(node.value, FieldText):
+        return ()
+    value = card.data.sample.get(node.value.field)
+    if not isinstance(value, str):
+        return ()
+    if progress_field and (ratio := reading_ratio(card, node, progress_field)):
+        current, total = ratio
+        return (
+            (f"{100 * current // total}%", PAIR_KEY_FONT, True),
+            (value, PAIR_DETAIL_FONT, False),
+        )
+    label = column.children[0]
+    if not isinstance(label, Text) or not isinstance(label.value, LiteralText):
+        return ()
+    if label.value.literal == "截止时间" and (deadline := DEADLINE.fullmatch(value.strip())):
+        date, time = deadline.groups()
+        return ((date, PAIR_DETAIL_FONT, False), (time, PAIR_KEY_FONT, True))
+    if label.value.literal == "本次目标":
+        return ((value, 20, True),)
+    return ()
 
 
 def page_ratio(value: object) -> tuple[int, int] | None:

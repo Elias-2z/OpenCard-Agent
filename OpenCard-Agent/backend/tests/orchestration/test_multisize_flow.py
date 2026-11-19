@@ -184,7 +184,7 @@ def visual_candidates(scenario):
             "80/200页",
             "阅读计划",
             "two_zone_progress",
-            (240.0, 252.0),
+            (208.0, 302.0),
             "grouped",
         ),
         (
@@ -264,6 +264,9 @@ def test_flow_selects_visual_components_and_preserves_fallback(
     assert ("Progress({ value: 80, total: 200" in wide) == ("2x4" in progress_sizes)
     assert ("Progress({ value: 80, total: 200" in square) == ("4x4" in progress_sizes)
     assert ("Row({" in square) == (expected_4x4 in ("paired", "paired_progress"))
+    assert ('Text("40%")' in square) == (expected_4x4 == "paired_progress")
+    if expected_4x4 == "paired_progress":
+        assert json.dumps(value, ensure_ascii=True) in square
 
 
 @pytest.mark.parametrize("long_book", [False, True])
@@ -319,7 +322,10 @@ def test_course_reuses_text_components_across_sizes_without_progress(tmp_path, l
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert "Progress({" not in ui
     assert ui.count(json.dumps(assignment, ensure_ascii=True)) == 3
-    assert ui.count(json.dumps("周五18:00", ensure_ascii=True)) == 3
+    assert ui.count(json.dumps("周五18:00", ensure_ascii=True)) == (3 if long_title else 2)
+    if not long_title:
+        assert f"Text({json.dumps('周五', ensure_ascii=True)})" in ui
+        assert 'Text("18:00")' in ui and ".fontSize(34)" in ui
 
 
 def test_default_single_size_can_highlight_reading_without_a_bar(tmp_path):

@@ -20,6 +20,7 @@ from .reading_progress import (
     PAIR_VALUE_FONTS,
     PANEL_PADDING,
     TRACK_HEIGHT,
+    paired_value_lines,
     reading_ratio,
     reading_sections,
 )
@@ -169,7 +170,22 @@ def propose_text_repair(
                         font = font_size(variant.size, role, compact_focus=compact_focus)
                         if in_pair:
                             font = PAIR_VALUE_FONTS.get(role, font)
-                        needed = _lines(value, font, column_width)
+                        display = (
+                            paired_value_lines(card, column, node, reading_progress_field)
+                            if in_pair
+                            else ()
+                        )
+                        if len(display) > 1:
+                            if any(_lines(text, fp, column_width) != 1 for text, fp, _ in display):
+                                return "分层重点的单行文字超出并排区域宽度"
+                            needed = 1
+                            text_height = sum(fp * 1.2 for _, fp, _ in display)
+                            text_height += (len(display) - 1) * GAPS[PAIR_CONTENT_GAP]
+                        else:
+                            if display:
+                                value, font, _ = display[0]
+                            needed = _lines(value, font, column_width)
+                            text_height = 0.0
                         if needed is None:
                             return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
                         if in_pair and needed > (1 if role in PAIR_VALUE_FONTS else 2):
@@ -180,7 +196,11 @@ def propose_text_repair(
                                 return f"第 {node_index} 项文字预计需要 {needed} 行，最多允许 4 行"
                             node.max_lines = max(node.max_lines, needed)
                             node.overflow = "wrap"
-                        column_height += min(needed, node.max_lines) * font * 1.2
+                        column_height += (
+                            text_height
+                            if len(display) > 1
+                            else min(needed, node.max_lines) * font * 1.2
+                        )
                         if (
                             reading_progress_field
                             and (isinstance(root_node, Row) or panel)
