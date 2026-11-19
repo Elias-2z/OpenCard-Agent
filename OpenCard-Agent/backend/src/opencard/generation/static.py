@@ -17,6 +17,9 @@ from opencard.contracts.layout import Column, FieldText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
 from .reading_progress import (
+    PAIR_FOCUS_FONT,
+    PAIR_HEIGHT,
+    PAIR_PADDING,
     PANEL_COLORS,
     PANEL_PADDING,
     TRACK_HEIGHT,
@@ -222,6 +225,7 @@ def _emit(
     reading_progress_field: str | None = None,
     grouped_reading: bool = False,
     reading_panel: bool = False,
+    paired_reading: bool = False,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
@@ -256,6 +260,7 @@ def _emit(
                     compact_focus=compact_focus,
                     reading_progress_field=reading_progress_field if panel else None,
                     reading_panel=panel,
+                    paired_reading=paired_reading,
                 )
             )
             if reading_progress_field and isinstance(child, Text):
@@ -291,6 +296,11 @@ def _emit(
         else node.value.literal
     )
     role = node.style.role if node.style and node.style.role else "body"
+    font = (
+        PAIR_FOCUS_FONT
+        if paired_reading and role == "hero"
+        else font_size(size, role, compact_focus=compact_focus)
+    )
     color = node.style.color if node.style and node.style.color else "primary_text"
     resource = {
         "primary_text": "card_title",
@@ -300,7 +310,7 @@ def _emit(
     align = (node.style.align if node.style and node.style.align else "start").title()
     lines = [
         indent + "Text(" + json.dumps(value, ensure_ascii=True) + ")",
-        indent + f".fontSize({font_size(size, role, compact_focus=compact_focus)})",
+        indent + f".fontSize({font})",
     ]
     lines += [
         indent + f".fontColor($r('app.color.{resource}'))",
@@ -312,6 +322,65 @@ def _emit(
         lines.append(indent + ".fontWeight(FontWeight.Bold)")
     if node.overflow == "ellipsis":
         lines.append(indent + ".textOverflow({ overflow: TextOverflow.Ellipsis })")
+    return lines
+
+
+def _emit_label_value_panel(
+    section: Column,
+    card: CardSpec,
+    level: int,
+    *,
+    highlighted: bool,
+    progress_field: str | None = None,
+) -> list[str]:
+    indent = "  " * level
+    surface = PANEL_COLORS[card.style.theme]
+    return _emit(
+        section,
+        card,
+        "4x4",
+        level,
+        compact_focus=False,
+        weighted=True,
+        reading_progress_field=progress_field,
+        paired_reading=True,
+    ) + [
+        indent + ".height('100%')",
+        indent + f".padding({PAIR_PADDING})",
+        indent + ".borderRadius(18)",
+        indent + ".justifyContent(FlexAlign.Center)",
+        indent
+        + (
+            f".backgroundColor('{surface}')"
+            if highlighted
+            else f".border({{ width: 1, color: '{surface}' }})"
+        ),
+    ]
+
+
+def _emit_reading_pair(
+    root: Column, card: CardSpec, level: int, progress_field: str | None
+) -> list[str]:
+    sections = reading_sections(root)
+    assert sections is not None
+    heading, progress, goal = sections
+    indent = "  " * level
+    inner = indent + "  "
+    gap = GAPS[root.gap]
+    lines = [indent + f"Column({{ space: {gap} }}) {{"]
+    lines += _emit(heading, card, "4x4", level + 1, compact_focus=False)
+    lines.append(inner + f"Row({{ space: {gap} }}) {{")
+    lines += _emit_label_value_panel(
+        progress, card, level + 2, highlighted=True, progress_field=progress_field
+    )
+    lines += _emit_label_value_panel(goal, card, level + 2, highlighted=False)
+    lines += [
+        inner + "}",
+        inner + ".width('100%')",
+        inner + f".height({PAIR_HEIGHT})",
+        indent + "}",
+        indent + ".width('100%')",
+    ]
     return lines
 
 
@@ -327,6 +396,7 @@ def generate_project(
     two_zone: bool = False,
     reading_progress_field: str | None = None,
     grouped_reading: bool = False,
+    paired_reading: bool = False,
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -398,6 +468,8 @@ def generate_project(
                     indent + "    .width('100%')",
                 ]
             lines += [indent + "}", indent + ".width('100%')"]
+        elif grouped and paired_reading and isinstance(variant.root, Column):
+            lines += _emit_reading_pair(variant.root, card, level, reading_progress_field)
         else:
             lines += _emit(
                 variant.root,

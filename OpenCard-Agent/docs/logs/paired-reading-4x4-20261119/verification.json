@@ -1,0 +1,87 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "observedViewportVp": [
+    [
+      285,
+      293
+    ],
+    [
+      300,
+      312
+    ],
+    [
+      324,
+      340
+    ]
+  ],
+  "deviceRuntime": "NOT_RUN",
+  "modelCalls": 0,
+  "samples": {
+    "normal": {
+      "selection": {
+        "sample": "normal",
+        "grouped": true,
+        "paired": true,
+        "progressField": "reading_progress"
+      },
+      "data": {
+        "book_title": "人月神话",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读20页"
+      },
+      "build": {
+        "before": {
+          "status": "PASS",
+          "exit_code": 0,
+          "source_manifest_sha256": "38e0c2c447bb5b3cdbdfd784f191776e39627dda1eed9041f96087262fb61fb1",
+          "hap_sha256": "a21ee120a8c2a571c5292cc824e96b8f88bda23158e25ef26c07c9fa91d996ef"
+        },
+        "after": {
+          "status": "PASS",
+          "exit_code": 0,
+          "source_manifest_sha256": "3915df89b863ccf852ea8cb17e8204a9b0e5e088a8e44576376ce7c1e37f15c1",
+          "hap_sha256": "5a354aa56405afa017131554b25c48060ba0ff9c913dd802a4695681fc027ec3"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "screenshot": "docs/images/paired-reading-4x4-20261119/paired.jpg",
+        "sha256": "59dc702b10c33333c6f62bebb3416f6d2c90bc3f09b054d3a929ae94fda3ccf9"
+      }
+    },
+    "long-goal": {
+      "selection": {
+        "sample": "long-goal",
+        "grouped": true,
+        "paired": false,
+        "progressField": "reading_progress"
+      },
+      "data": {
+        "book_title": "人月神话",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读完第三章并整理读书笔记，再复习上周划线的段落"
+      },
+      "build": {
+        "before": {
+          "status": "PASS",
+          "exit_code": 0,
+          "source_manifest_sha256": "b5177c60c018c81e4e92df194576c59026c22b3657fa8facefb073b6dc0abf97",
+          "hap_sha256": "604f7d584f4c21982793a27f56d479367e4af4817c02b1dba4a5b94b68682fc1"
+        },
+        "after": {
+          "status": "PASS",
+          "exit_code": 0,
+          "source_manifest_sha256": "b5177c60c018c81e4e92df194576c59026c22b3657fa8facefb073b6dc0abf97",
+          "hap_sha256": "55d2213d9c0bd968cd8caf2433a7540c535d24cc8639075903d1a94386f092db"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "screenshot": "docs/images/paired-reading-4x4-20261119/long-goal.jpg",
+        "sha256": "60d36bab192fd90501dc8e0a7506dc7cd41d17245cbcdb90e03e770c1d7ea9fa"
+      }
+    }
+  }
+}

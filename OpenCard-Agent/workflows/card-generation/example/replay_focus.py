@@ -62,6 +62,7 @@ def write_snapshot(
     two_zone=False,
     reading_progress_field=None,
     grouped_reading=False,
+    paired_reading=False,
 ):
     folder.mkdir()
     path = folder / "layout-spec.json"
@@ -76,6 +77,7 @@ def write_snapshot(
         two_zone=two_zone,
         reading_progress_field=reading_progress_field,
         grouped_reading=grouped_reading,
+        paired_reading=paired_reading,
     )
     (folder / "source-manifest.json").write_bytes(serialize_contract(snapshot.manifest))
     return snapshot

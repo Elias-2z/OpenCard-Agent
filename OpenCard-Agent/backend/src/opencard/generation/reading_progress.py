@@ -7,6 +7,9 @@ from opencard.contracts.layout import Column, FieldText, Text
 
 TRACK_HEIGHT = 6
 PANEL_PADDING = 12
+PAIR_PADDING = 8
+PAIR_HEIGHT = 168
+PAIR_FOCUS_FONT = 22
 PANEL_COLORS = {
     "warm_light": "#F4E8DC",
     "cool_light": "#E5EEF9",

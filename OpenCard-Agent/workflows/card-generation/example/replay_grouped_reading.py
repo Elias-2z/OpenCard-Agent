@@ -88,6 +88,25 @@ def select_grouping(
     return fallback.layout, None, False
 
 
+def select_pair(
+    baseline: LayoutSpec, card: CardSpec, targets: DisplayTargets
+) -> tuple[LayoutSpec, str | None, bool, bool]:
+    field = FIELD if page_ratio(card.data.sample.get(FIELD)) is not None else None
+    trial = propose_text_repair(
+        card,
+        group_reading(baseline, card),
+        targets,
+        preserve_all_text=True,
+        reading_progress_field=field,
+        grouped_reading=True,
+        paired_reading=True,
+    )
+    if not trial.issues:
+        return trial.layout, field, True, True
+    layout, field, grouped = select_grouping(baseline, card, targets)
+    return layout, field, grouped, False
+
+
 def read_inputs(sample: str) -> tuple[CardSpec, LayoutSpec, DisplayTargets]:
     archive = ROOT / "docs/logs/deepseek-varied-cards-20261117/reading"
     card = parse_contract("card-spec", (archive / "card-spec.json").read_bytes())
@@ -111,29 +130,50 @@ def read_inputs(sample: str) -> tuple[CardSpec, LayoutSpec, DisplayTargets]:
     return card, baseline, DisplayTargets.model_validate_json(json.dumps(raw_targets))
 
 
-async def run(out: Path, config: ToolchainConfig, sample: str = "normal") -> int:
+async def run(
+    out: Path, config: ToolchainConfig, sample: str = "normal", *, paired: bool = False
+) -> int:
     card, baseline, targets = read_inputs(sample)
     control = propose_text_repair(card, baseline, targets, preserve_all_text=True)
     if control.issues:
         raise ValueError(control.issues[0].message)
     candidate, progress_field, grouped = select_grouping(baseline, card, targets)
+    control_snapshot = (
+        (candidate, progress_field, grouped) if paired else (control.layout, None, False)
+    )
+    selected_pair = False
+    if paired:
+        candidate, progress_field, grouped, selected_pair = select_pair(baseline, card, targets)
     out.mkdir()
     card_path = out / "card-spec.json"
     card_path.write_bytes(serialize_contract(card))
     (out / "targets.json").write_text(targets.model_dump_json(by_alias=True, indent=2))
     (out / "presentation.json").write_text(
         json.dumps(
-            {"sample": sample, "grouped": grouped, "progressField": progress_field}, indent=2
+            {
+                "sample": sample,
+                "grouped": grouped,
+                "paired": selected_pair,
+                "progressField": progress_field,
+            },
+            indent=2,
         )
         + "\n"
     )
     snapshots = {
-        "before": write_snapshot(out / "before", card_path, control.layout),
+        "before": write_snapshot(
+            out / "before",
+            card_path,
+            control_snapshot[0],
+            reading_progress_field=control_snapshot[1],
+            grouped_reading=control_snapshot[2],
+        ),
         "after": write_snapshot(
             out / "after",
             card_path,
             candidate,
             grouped_reading=grouped,
+            paired_reading=selected_pair,
             reading_progress_field=progress_field,
         ),
     }
@@ -154,9 +194,15 @@ if __name__ == "__main__":
     for name in ("output", "deveco-contents", "sdk-root"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--sample", choices=tuple(SAMPLES), default="normal")
+    parser.add_argument("--paired", action="store_true")
     args = parser.parse_args()
     raise SystemExit(
         asyncio.run(
-            run(args.output, ToolchainConfig(args.deveco_contents, args.sdk_root), args.sample)
+            run(
+                args.output,
+                ToolchainConfig(args.deveco_contents, args.sdk_root),
+                args.sample,
+                paired=args.paired,
+            )
         )
     )

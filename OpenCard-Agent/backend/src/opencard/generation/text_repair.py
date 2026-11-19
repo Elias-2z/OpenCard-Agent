@@ -10,7 +10,15 @@ from opencard.contracts.internal import make_issue
 from opencard.contracts.layout import Column, FieldText, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
-from .reading_progress import PANEL_PADDING, TRACK_HEIGHT, reading_ratio, reading_sections
+from .reading_progress import (
+    PAIR_FOCUS_FONT,
+    PAIR_HEIGHT,
+    PAIR_PADDING,
+    PANEL_PADDING,
+    TRACK_HEIGHT,
+    reading_ratio,
+    reading_sections,
+)
 from .static import validate_static_card
 from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, GAPS, PADDING, empty_data, font_size
@@ -53,6 +61,7 @@ def propose_text_repair(
     two_zone: bool = False,
     reading_progress_field: str | None = None,
     grouped_reading: bool = False,
+    paired_reading: bool = False,
     only_size: Size | None = None,
     preserve_all_text: bool = False,
 ) -> TextRepairProposal:
@@ -123,12 +132,18 @@ def propose_text_repair(
                         return "可用宽度不足以显示单个字符"
                     used += needed * font * 1.2
             else:
+                paired = grouped and paired_reading
                 heights = []
                 for column_index, column in enumerate(columns):
                     panel = grouped and column_index == 1
                     column_height = float(max(0, len(column.children) - 1) * GAPS[column.gap])
                     column_width = available
-                    if panel:
+                    in_pair = paired and column_index > 0
+                    if in_pair:
+                        inset = PAIR_PADDING + (0 if panel else 1)
+                        column_width = (available - GAPS[root_node.gap]) / 2 - 2 * inset
+                        column_height += 2 * inset
+                    elif panel:
                         column_width -= 2 * PANEL_PADDING
                         column_height += 2 * PANEL_PADDING
                     for node_index, node in enumerate(column.children, start=1):
@@ -140,9 +155,13 @@ def propose_text_repair(
                         )
                         role = node.style.role if node.style and node.style.role else "body"
                         font = font_size(variant.size, role, compact_focus=compact_focus)
+                        if in_pair and role == "hero":
+                            font = PAIR_FOCUS_FONT
                         needed = _lines(value, font, column_width)
                         if needed is None:
                             return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
+                        if in_pair and needed > (1 if role == "hero" else 2):
+                            return "并排区域的文字需要更多行"
                         item = information.get(node.information_id or "")
                         if preserve_all_text or (item and variant.size in item.required_in):
                             if needed > 4:  # Current Schema bound.
@@ -157,7 +176,11 @@ def propose_text_repair(
                         ):
                             column_height += GAPS[column.gap] + TRACK_HEIGHT
                     heights.append(column_height)
-                if grouped:
+                if paired:
+                    if max(heights[1:]) > PAIR_HEIGHT:
+                        return "并排区域高度不足"
+                    used += heights[0] + GAPS[root_node.gap] + PAIR_HEIGHT
+                elif grouped:
                     used += sum(heights) + (len(columns) - 1) * GAPS[root_node.gap]
                 else:
                     used += max(heights)
