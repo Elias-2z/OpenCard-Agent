@@ -1,0 +1,105 @@
+{
+  "cardId": "card_357d0bb9a1f51c1f",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "0473ecb84bf6a5703014a2f0c441d6625cf72b20522f696560775925d35a2a58"
+  },
+  "rationale": [
+    {
+      "decision": "作为主信息使用title层级，小规格允许换行保证书名完整可读",
+      "informationId": "book_title"
+    },
+    {
+      "decision": "以accent色强调静态进度文字“80/200页”，仅原样展示，不计算百分比、不画进度条",
+      "informationId": "reading_progress"
+    },
+    {
+      "decision": "置于进度下方，2x2用caption控制密度，大规格用body呈现",
+      "informationId": "session_goal"
+    },
+    {
+      "decision": "标题“阅读计划”为literal小字副标，避免挤占三项必需信息",
+      "informationId": "book_title"
+    }
+  ],
+  "revision": 2,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无阅读计划",
+      "omittedInformation": [],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "literal": "阅读计划"
+            }
+          },
+          {
+            "id": "v2x2_book_title",
+            "informationId": "book_title",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "field": "book_title",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_reading_progress",
+            "informationId": "reading_progress",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "reading_progress",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_session_goal",
+            "informationId": "session_goal",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "session_goal",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    }
+  ]
+}

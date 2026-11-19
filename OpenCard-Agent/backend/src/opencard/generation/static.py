@@ -194,12 +194,12 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
             raise PortError("UNSUPPORTED_ACCEPTANCE", "Required acceptance rule cannot be verified")
 
 
-def _emit(node: Node, card: CardSpec, size: Size, level: int = 2) -> list[str]:
+def _emit(node: Node, card: CardSpec, size: Size, level: int, *, compact_focus: bool) -> list[str]:
     indent = "  " * level
     if isinstance(node, Column):
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
-            lines.extend(_emit(child, card, size, level + 1))
+            lines.extend(_emit(child, card, size, level + 1, compact_focus=compact_focus))
         align = (node.style.align if node.style and node.style.align else "start").title()
         lines += [
             indent + "}",
@@ -223,7 +223,7 @@ def _emit(node: Node, card: CardSpec, size: Size, level: int = 2) -> list[str]:
     align = (node.style.align if node.style and node.style.align else "start").title()
     lines = [
         indent + "Text(" + json.dumps(value, ensure_ascii=True) + ")",
-        indent + f".fontSize({font_size(size, role)})",
+        indent + f".fontSize({font_size(size, role, compact_focus=compact_focus)})",
     ]
     lines += [
         indent + f".fontColor($r('app.color.{resource}'))",
@@ -239,7 +239,13 @@ def _emit(node: Node, card: CardSpec, size: Size, level: int = 2) -> list[str]:
 
 
 def generate_project(
-    card_path: Path, layout_path: Path, template: Path, template_manifest_path: Path, output: Path
+    card_path: Path,
+    layout_path: Path,
+    template: Path,
+    template_manifest_path: Path,
+    output: Path,
+    *,
+    compact_focus: bool = False,
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -305,7 +311,7 @@ def generate_project(
                 ]
             lines += [indent + "}", indent + ".width('100%')"]
         else:
-            lines += _emit(variant.root, card, variant.size, level)
+            lines += _emit(variant.root, card, variant.size, level, compact_focus=compact_focus)
         lines += [
             indent + ".height('100%')",
             indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",

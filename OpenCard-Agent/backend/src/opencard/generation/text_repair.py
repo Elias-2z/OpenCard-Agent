@@ -21,10 +21,6 @@ class TextRepairProposal:
     issues: tuple[Issue, ...]
 
 
-def _font(node: Text, size: Size) -> int:
-    return font_size(size, node.style.role if node.style and node.style.role else "body")
-
-
 def _lines(value: str, font: int, width: float) -> int | None:
     # Count whole characters per line. Summing all widths first can incorrectly
     # reuse the leftover width at the end of each line.
@@ -50,6 +46,8 @@ def propose_text_repair(
     card: CardSpec,
     layout: LayoutSpec,
     targets: DisplayTargets,
+    *,
+    compact_focus: bool = False,
 ) -> TextRepairProposal:
     validate_static_card(card)
     if check_layout_coverage(layout, card) or set(card.sizes) != set(targets.sizes):
@@ -97,7 +95,9 @@ def propose_text_repair(
                         if isinstance(node.value, FieldText)
                         else node.value.literal
                     )
-                    needed = _lines(value, _font(node, variant.size), available)
+                    role = node.style.role if node.style and node.style.role else "body"
+                    font = font_size(variant.size, role, compact_focus=compact_focus)
+                    needed = _lines(value, font, available)
                     if needed is None:
                         return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
                     item = information.get(node.information_id or "")
@@ -106,7 +106,7 @@ def propose_text_repair(
                             return f"第 {node_index} 项文字预计需要 {needed} 行，最多允许 4 行"
                         node.max_lines = max(node.max_lines, needed)
                         node.overflow = "wrap"
-                    used += min(needed, node.max_lines) * _font(node, variant.size) * 1.2
+                    used += min(needed, node.max_lines) * font * 1.2
             return f"预计需要 {used:g} vp 高度，可用 {height:g} vp" if used > height else None
 
         problem = adjust(candidate)

@@ -1,5 +1,17 @@
 # 当前进度与续接入口
 
+## 当前优先级
+
+Windows 一键复现移到后续。根据同门的试跑记录，Windows 11 Intel x64 上用 OpenHarmony SDK 6.0.0.47（API 20）分步生成和编译了固定响应旅行卡，并在 HarmonyOS 6.0 模拟器桌面验证 2×2、2×4、4×4。四项必需信息均完整显示。Windows 一键流程在该次测试中未产出交接包。
+
+| 待办 | 同门实际遇到的问题 | 后续验收 |
+| --- | --- | --- |
+| 模板换行 | Windows 检出的模板被转为 CRLF，生成报 `TEMPLATE_HASH_MISMATCH`。通过 Git 归档取得原始模板后继续。 | 干净检出的模板直接通过既有哈希校验。 |
+| 文件锁 | 一键工作流导入 `fcntl` 时在 Windows 报 `ModuleNotFoundError`。 | Windows 上任务锁、并发和重提语义通过回归。 |
+| 工具链探测 | Windows 被报告为 `UNSUPPORTED_PLATFORM`，路径也按 macOS 布局配置。 | 识别 Windows DevEco 与独立 SDK，从同一入口编译并导出可核验的交接包。 |
+
+当前主线转向卡片视觉设计。2026-11-19 完成 2×2 重点值试验。会议卡突出「今天15:00」，阅读卡突出「80/200页」。两组使用同一冷白蓝色主题和同一份业务数据，候选仅改文字层级、位置、字重和间距。两张候选真实 HAP 编译 PASS，前后在 132×132 和 140×140 vp 的 DevEco 画板都完整可读。重点值 22 fp 并保持单行。当前通过独立复现脚本启用，默认工作流继续采用原规则。423 项测试、Ruff 和 Mypy 通过。[复现和前后截图](development/focus-2x2-report.md)。下一项验证 2×4 双区与标签值组件，同步核对更窄视口的可读性。
+
 更新：三尺寸旅行卡新增固定响应入口 `opencard.workflows.reproduce --example travel`。在未提供模型密钥的进程完成真实 OpenHarmony API20 编译和交接包独立核验。两份固定响应标为 test，实际模型调用 0 次。界面源码与历史旅行卡逐字节一致，新任务的 Previewer 与真机状态为 NOT_RUN。[复现命令](../workflows/card-generation/demos.md)、[复现核验](logs/travel-offline-replay/verification.json)。
 
 更新：长文本两条恢复路径已完成固定响应复现。44 字原文本在 2×2 保留 WAITING_INPUT，独立重提 2×4 完整显示 44 字正文，`retry-capacity` 的 2×2 子任务完整显示预先准备的 31 字测试文案。两份真实编译 PASS，四个最小及默认画板均通过可读性检查，关联预览的两份交接包均核验通过。原任务状态和历史保留。实际模型调用 0 次。本轮增加演示脚本和复现说明。[旅行卡与长文本演示](../workflows/card-generation/demos.md)。

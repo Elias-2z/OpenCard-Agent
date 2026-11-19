@@ -18,7 +18,9 @@ PADDING = MappingProxyType({"sm": 8, "md": 12, "lg": 16})
 EMPTY_GAP = 12
 
 
-def font_size(size: Size, role: str) -> int:
+def font_size(size: Size, role: str, *, compact_focus: bool = False) -> int:
+    if compact_focus and size == "2x2" and role == "hero":
+        return 22
     return FONTS[size][role]
 
 
