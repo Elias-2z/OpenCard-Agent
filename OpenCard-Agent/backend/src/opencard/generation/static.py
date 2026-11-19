@@ -16,7 +16,13 @@ from opencard.contracts.internal import PortError, WorkspaceSnapshot
 from opencard.contracts.layout import Column, FieldText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
-from .reading_progress import TRACK_HEIGHT, reading_ratio
+from .reading_progress import (
+    PANEL_COLORS,
+    PANEL_PADDING,
+    TRACK_HEIGHT,
+    reading_ratio,
+    reading_sections,
+)
 from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, empty_data, font_size, root_alignment
 from .typography import GAPS as GAPS
@@ -214,6 +220,8 @@ def _emit(
     compact_focus: bool,
     weighted: bool = False,
     reading_progress_field: str | None = None,
+    grouped_reading: bool = False,
+    reading_panel: bool = False,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
@@ -237,8 +245,19 @@ def _emit(
         ]
     if isinstance(node, Column):
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
-        for child in node.children:
-            lines.extend(_emit(child, card, size, level + 1, compact_focus=compact_focus))
+        for index, child in enumerate(node.children):
+            panel = grouped_reading and index == 1
+            lines.extend(
+                _emit(
+                    child,
+                    card,
+                    size,
+                    level + 1,
+                    compact_focus=compact_focus,
+                    reading_progress_field=reading_progress_field if panel else None,
+                    reading_panel=panel,
+                )
+            )
             if reading_progress_field and isinstance(child, Text):
                 ratio = reading_ratio(card, child, reading_progress_field)
                 if ratio:
@@ -258,6 +277,12 @@ def _emit(
             indent + f".alignItems(HorizontalAlign.{align})",
             indent + (".layoutWeight(1)" if weighted else ".width('100%')"),
         ]
+        if reading_panel:
+            lines += [
+                indent + f".padding({PANEL_PADDING})",
+                indent + ".borderRadius(18)",
+                indent + f".backgroundColor('{PANEL_COLORS[card.style.theme]}')",
+            ]
         return lines
     assert isinstance(node, Text)
     value = (
@@ -301,6 +326,7 @@ def generate_project(
     compact_focus_sizes: Collection[Size] = (),
     two_zone: bool = False,
     reading_progress_field: str | None = None,
+    grouped_reading: bool = False,
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -343,6 +369,13 @@ def generate_project(
         lines += [f"  @LocalStorageProp('dimension') dimension: number = {default_dimension};"]
     lines += ["  build() {"]
     for index, variant in enumerate(layout.variants):
+        grouped = (
+            grouped_reading
+            and variant.size == "4x4"
+            and isinstance(variant.root, Column)
+            and reading_sections(variant.root) is not None
+            and not empty_data(card.data.sample)
+        )
         if multi:
             if index == len(layout.variants) - 1:
                 lines += ["    } else {"]
@@ -373,12 +406,14 @@ def generate_project(
                 level,
                 compact_focus=compact_focus or variant.size in compact_focus_sizes,
                 reading_progress_field=(
-                    reading_progress_field if isinstance(variant.root, Row) else None
+                    reading_progress_field if grouped or isinstance(variant.root, Row) else None
                 ),
+                grouped_reading=grouped,
             )
+        alignment = "SpaceBetween" if grouped else root_alignment(variant.size)
         lines += [
             indent + ".height('100%')",
-            indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",
+            indent + f".justifyContent(FlexAlign.{alignment})",
             indent + f".padding({PADDING[variant.padding]})",
             indent + ".backgroundColor($r('app.color.card_background'))",
         ]

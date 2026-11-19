@@ -1,10 +1,13 @@
+import hashlib
 from pathlib import Path
 
 import pytest
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
-from opencard.contracts.layout import Column, Row
+from opencard.contracts.layout import Column, NodeStyle, Row, Text
+from opencard.generation import generate_project
+from opencard.generation.static import UI
 from opencard.generation.text_repair import propose_text_repair
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -76,6 +79,83 @@ def test_reading_bar_reserves_space_only_for_a_valid_ratio(value, fits_with_bar_
         card, layout, targets, **options, reading_progress_field="reading_progress"
     )
     assert (not candidate.issues) == fits_with_bar_enabled
+
+
+def test_grouped_reading_accounts_for_stacked_sections_and_requires_opt_in(tmp_path):
+    archive = ROOT / "docs/logs/deepseek-varied-cards-20261117/reading"
+    card = parse_contract("card-spec", (archive / "card-spec.json").read_bytes())
+    layout = parse_contract("layout-spec", (archive / "layout-spec.json").read_bytes())
+    assert isinstance(card, CardSpec) and isinstance(layout, LayoutSpec)
+    card.sizes = ["4x4"]
+    for info in card.information:
+        info.required_in = ["4x4"]
+    layout.variants = [v for v in layout.variants if v.size == "4x4"]
+    root = layout.variants[0].root
+    assert isinstance(root, Column)
+    heading, title, progress, goal = root.children
+    assert isinstance(heading, Text) and isinstance(progress, Text)
+    progress.style = NodeStyle(role="hero")
+    root.gap = "lg"
+    root.children = [
+        Column(id="test_heading", type="column", gap="sm", children=[heading, title]),
+        Column(
+            id="test_progress",
+            type="column",
+            gap="md",
+            children=[heading.model_copy(update={"id": "test_progress_label"}), progress],
+        ),
+        Column(
+            id="test_goal",
+            type="column",
+            gap="sm",
+            children=[heading.model_copy(update={"id": "test_goal_label"}), goal],
+        ),
+    ]
+    targets = DisplayTargets(
+        sizes=("4x4",),
+        profiles=(
+            TargetDisplayProfile(
+                profile_id="short-test",
+                revision=1,
+                runtime_os="OpenHarmony",
+                api_version=20,
+                host="test",
+                size="4x4",
+                width_vp=285.0,
+                height_vp=252.0,
+                provenance="synthetic",
+                evidence="The groups fit only without the track",
+            ),
+        ),
+        data_case_ids=("normal",),
+    )
+    assert not propose_text_repair(card, layout, targets, grouped_reading=True).issues
+    with_bar = propose_text_repair(
+        card, layout, targets, grouped_reading=True, reading_progress_field="reading_progress"
+    )
+    assert len(with_bar.issues) == 1 and "高度" in with_bar.issues[0].message
+
+    card_path = tmp_path / "card.json"
+    raw_card = serialize_contract(card)
+    card_path.write_bytes(raw_card)
+    layout.card_spec_ref = layout.card_spec_ref.model_copy(
+        update={"sha256": hashlib.sha256(raw_card).hexdigest()}
+    )
+    layout_path = tmp_path / "layout.json"
+    layout_path.write_bytes(serialize_contract(layout))
+    for grouped in (False, True):
+        snapshot = generate_project(
+            card_path,
+            layout_path,
+            ROOT / "examples/baseline-card",
+            ROOT / "schemas/examples/v0.1/source-manifest.json",
+            tmp_path / str(grouped),
+            grouped_reading=grouped,
+            reading_progress_field="reading_progress",
+        )
+        ui = (snapshot.path / UI).read_text()
+        assert ("Progress({ value: 80, total: 200" in ui) == grouped
+        assert ("FlexAlign.SpaceBetween" in ui) == grouped
 
 
 def test_bounded_repair_keeps_content_and_flags_impossible_small_target():

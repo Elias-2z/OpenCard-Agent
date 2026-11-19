@@ -10,7 +10,7 @@ from opencard.contracts.internal import make_issue
 from opencard.contracts.layout import Column, FieldText, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
-from .reading_progress import TRACK_HEIGHT, reading_ratio
+from .reading_progress import PANEL_PADDING, TRACK_HEIGHT, reading_ratio, reading_sections
 from .static import validate_static_card
 from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, GAPS, PADDING, empty_data, font_size
@@ -52,6 +52,7 @@ def propose_text_repair(
     compact_focus: bool = False,
     two_zone: bool = False,
     reading_progress_field: str | None = None,
+    grouped_reading: bool = False,
     only_size: Size | None = None,
     preserve_all_text: bool = False,
 ) -> TextRepairProposal:
@@ -75,7 +76,13 @@ def propose_text_repair(
             and two_zone_columns(root) is not None
         )
         flat_column = isinstance(root, Column) and all(isinstance(n, Text) for n in root.children)
-        if not flat_column and not valid_row:
+        grouped = (
+            grouped_reading
+            and original.size == "4x4"
+            and isinstance(root, Column)
+            and reading_sections(root) is not None
+        )
+        if not (flat_column or valid_row or grouped):
             issues.append(
                 make_issue(
                     "TEXT_REPAIR_UNSUPPORTED",
@@ -88,11 +95,18 @@ def propose_text_repair(
         width = min(p.width_vp for p in profiles)
         height = min(p.height_vp for p in profiles)
 
-        def adjust(variant: Variant, width: float = width, height: float = height) -> str | None:
+        def adjust(
+            variant: Variant, width: float = width, height: float = height, grouped: bool = grouped
+        ) -> str | None:
             root_node = variant.root
             assert isinstance(root_node, (Column, Row))
             available = width - 2 * PADDING[variant.padding]
-            columns = (root_node,) if isinstance(root_node, Column) else two_zone_columns(root_node)
+            columns: tuple[Column, ...] | None = (
+                (root_node,) if isinstance(root_node, Column) else two_zone_columns(root_node)
+            )
+            if grouped:
+                assert isinstance(root_node, Column)
+                columns = reading_sections(root_node)
             assert columns is not None
             empty = empty_data(card.data.sample)
             if isinstance(root_node, Row) and not empty:
@@ -109,9 +123,14 @@ def propose_text_repair(
                         return "可用宽度不足以显示单个字符"
                     used += needed * font * 1.2
             else:
-                tallest = 0.0
-                for column in columns:
+                heights = []
+                for column_index, column in enumerate(columns):
+                    panel = grouped and column_index == 1
                     column_height = float(max(0, len(column.children) - 1) * GAPS[column.gap])
+                    column_width = available
+                    if panel:
+                        column_width -= 2 * PANEL_PADDING
+                        column_height += 2 * PANEL_PADDING
                     for node_index, node in enumerate(column.children, start=1):
                         assert isinstance(node, Text)
                         value = (
@@ -121,7 +140,7 @@ def propose_text_repair(
                         )
                         role = node.style.role if node.style and node.style.role else "body"
                         font = font_size(variant.size, role, compact_focus=compact_focus)
-                        needed = _lines(value, font, available)
+                        needed = _lines(value, font, column_width)
                         if needed is None:
                             return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
                         item = information.get(node.information_id or "")
@@ -133,16 +152,19 @@ def propose_text_repair(
                         column_height += min(needed, node.max_lines) * font * 1.2
                         if (
                             reading_progress_field
-                            and isinstance(root_node, Row)
+                            and (isinstance(root_node, Row) or panel)
                             and reading_ratio(card, node, reading_progress_field)
                         ):
                             column_height += GAPS[column.gap] + TRACK_HEIGHT
-                    tallest = max(tallest, column_height)
-                used += tallest
+                    heights.append(column_height)
+                if grouped:
+                    used += sum(heights) + (len(columns) - 1) * GAPS[root_node.gap]
+                else:
+                    used += max(heights)
             return f"预计需要 {used:g} vp 高度，可用 {height:g} vp" if used > height else None
 
         problem = adjust(candidate)
-        if problem and not is_row:
+        if problem and not is_row and not grouped:
             candidate = original.model_copy(deep=True)
             assert isinstance(candidate.root, Column)
             candidate.root.gap = "sm"

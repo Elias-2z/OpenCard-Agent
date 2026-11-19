@@ -1,11 +1,33 @@
-"""Presentation for an explicit page count in the 2x4 reading pilot."""
+"""Shared reading progress and the bounded 4x4 reading sections."""
 
 import re
 
 from opencard.contracts.card import CardSpec
-from opencard.contracts.layout import FieldText, Text
+from opencard.contracts.layout import Column, FieldText, Text
 
 TRACK_HEIGHT = 6
+PANEL_PADDING = 12
+PANEL_COLORS = {
+    "warm_light": "#F4E8DC",
+    "cool_light": "#E5EEF9",
+    "neutral_light": "#EDF2F8",
+    "neutral_dark": "#243247",
+}
+
+
+def reading_sections(root: Column) -> tuple[Column, Column, Column] | None:
+    if len(root.children) != 3:
+        return None
+    header, progress, goal = root.children
+    if not all(isinstance(section, Column) for section in (header, progress, goal)):
+        return None
+    assert isinstance(header, Column) and isinstance(progress, Column) and isinstance(goal, Column)
+    if any(
+        len(section.children) != 2 or not all(isinstance(node, Text) for node in section.children)
+        for section in (header, progress, goal)
+    ):
+        return None
+    return header, progress, goal
 
 
 def reading_ratio(card: CardSpec, node: Text, field: str) -> tuple[int, int] | None:
