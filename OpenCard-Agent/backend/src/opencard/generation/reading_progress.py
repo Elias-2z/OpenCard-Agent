@@ -8,10 +8,13 @@ from opencard.contracts.layout import FieldText, Text
 TRACK_HEIGHT = 6
 
 
-def reading_ratio(card: CardSpec, node: Text) -> tuple[int, int] | None:
-    if not isinstance(node.value, FieldText) or node.value.field != "reading_progress":
+def reading_ratio(card: CardSpec, node: Text, field: str) -> tuple[int, int] | None:
+    if not isinstance(node.value, FieldText) or node.value.field != field:
         return None
-    value = card.data.sample.get(node.value.field)
+    return page_ratio(card.data.sample.get(field))
+
+
+def page_ratio(value: object) -> tuple[int, int] | None:
     if not isinstance(value, str):
         return None
     match = re.fullmatch(r"([0-9]{1,9})\s*/\s*([0-9]{1,9})\s*页", value.strip())

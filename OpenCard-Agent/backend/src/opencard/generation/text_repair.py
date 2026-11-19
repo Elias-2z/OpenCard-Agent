@@ -51,7 +51,9 @@ def propose_text_repair(
     *,
     compact_focus: bool = False,
     two_zone: bool = False,
-    reading_progress_bar: bool = False,
+    reading_progress_field: str | None = None,
+    only_size: Size | None = None,
+    preserve_all_text: bool = False,
 ) -> TextRepairProposal:
     validate_static_card(card)
     if check_layout_coverage(layout, card) or set(card.sizes) != set(targets.sizes):
@@ -61,6 +63,8 @@ def propose_text_repair(
     issues: list[Issue] = []
     information = {item.id: item for item in card.information}
     for index, original in enumerate(layout.variants):
+        if only_size is not None and original.size != only_size:
+            continue
         candidate = original.model_copy(deep=True)
         root = candidate.root
         is_row = isinstance(root, Row)
@@ -121,16 +125,16 @@ def propose_text_repair(
                         if needed is None:
                             return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
                         item = information.get(node.information_id or "")
-                        if item and variant.size in item.required_in:
+                        if preserve_all_text or (item and variant.size in item.required_in):
                             if needed > 4:  # Current Schema bound.
                                 return f"第 {node_index} 项文字预计需要 {needed} 行，最多允许 4 行"
                             node.max_lines = max(node.max_lines, needed)
                             node.overflow = "wrap"
                         column_height += min(needed, node.max_lines) * font * 1.2
                         if (
-                            reading_progress_bar
+                            reading_progress_field
                             and isinstance(root_node, Row)
-                            and reading_ratio(card, node)
+                            and reading_ratio(card, node, reading_progress_field)
                         ):
                             column_height += GAPS[column.gap] + TRACK_HEIGHT
                     tallest = max(tallest, column_height)

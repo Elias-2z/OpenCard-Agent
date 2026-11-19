@@ -16,6 +16,8 @@ Windows 一键复现移到后续。根据同门的试跑记录，Windows 11 Inte
 
 2026-11-19 完成 2×4 阅读进度条试验。使用同一页数数据生成 40% 原生线性进度条，带高度预检和纯文字回退。OpenHarmony API 20 HAP 构建 PASS，285×132、300×140、324×152 vp 的 Previewer 均完整显示书名、页数和阅读目标。组件仍通过独立复现入口启用。后续把验证过的重点值、双区和进度条接入主工作流的组件选择，并沿用各规格的容量约束。[真实预览与复现](development/reading-progress-2x4-report.md)。
 
+2026-11-19 将重点值、双区和进度条接入默认工作流。程序根据阅读或会议字段、尺寸和容量估算选择组件，空间不足时保留文字并回退。两个固定响应任务经正式入口完成三规格实编及交接包核验；从编译源码创建的阅读卡 2×2 和 2×4 预览副本各三档可读。4×4 使用原有布局规则，视觉与真机仍待验证。432 项测试、Ruff 与 Mypy 通过。[规则、截图与验证](development/automatic-presentation-report.md)。
+
 更新：三尺寸旅行卡新增固定响应入口 `opencard.workflows.reproduce --example travel`。在未提供模型密钥的进程完成真实 OpenHarmony API20 编译和交接包独立核验。两份固定响应标为 test，实际模型调用 0 次。界面源码与历史旅行卡逐字节一致，新任务的 Previewer 与真机状态为 NOT_RUN。[复现命令](../workflows/card-generation/demos.md)、[复现核验](logs/travel-offline-replay/verification.json)。
 
 更新：长文本两条恢复路径已完成固定响应复现。44 字原文本在 2×2 保留 WAITING_INPUT，独立重提 2×4 完整显示 44 字正文，`retry-capacity` 的 2×2 子任务完整显示预先准备的 31 字测试文案。两份真实编译 PASS，四个最小及默认画板均通过可读性检查，关联预览的两份交接包均核验通过。原任务状态和历史保留。实际模型调用 0 次。本轮增加演示脚本和复现说明。[旅行卡与长文本演示](../workflows/card-generation/demos.md)。

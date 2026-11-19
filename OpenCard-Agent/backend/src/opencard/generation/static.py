@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import tempfile
+from collections.abc import Collection
 from pathlib import Path
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract
@@ -212,7 +213,7 @@ def _emit(
     *,
     compact_focus: bool,
     weighted: bool = False,
-    reading_progress_bar: bool = False,
+    reading_progress_field: str | None = None,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
@@ -226,7 +227,7 @@ def _emit(
                     level + 1,
                     compact_focus=compact_focus,
                     weighted=True,
-                    reading_progress_bar=reading_progress_bar and size == "2x4",
+                    reading_progress_field=reading_progress_field if size == "2x4" else None,
                 )
             )
         return lines + [
@@ -238,14 +239,13 @@ def _emit(
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
             lines.extend(_emit(child, card, size, level + 1, compact_focus=compact_focus))
-            if reading_progress_bar and isinstance(child, Text):
-                ratio = reading_ratio(card, child)
+            if reading_progress_field and isinstance(child, Text):
+                ratio = reading_ratio(card, child, reading_progress_field)
                 if ratio:
                     current, total = ratio
                     inner = indent + "  "
                     lines += [
-                        inner
-                        + f"Progress({{ value: {current}, total: {total}, "
+                        inner + f"Progress({{ value: {current}, total: {total}, "
                         "type: ProgressType.Linear })",
                         inner + ".width('100%')",
                         inner + f".height({TRACK_HEIGHT})",
@@ -298,8 +298,9 @@ def generate_project(
     output: Path,
     *,
     compact_focus: bool = False,
+    compact_focus_sizes: Collection[Size] = (),
     two_zone: bool = False,
-    reading_progress_bar: bool = False,
+    reading_progress_field: str | None = None,
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -370,8 +371,10 @@ def generate_project(
                 card,
                 variant.size,
                 level,
-                compact_focus=compact_focus,
-                reading_progress_bar=reading_progress_bar and isinstance(variant.root, Row),
+                compact_focus=compact_focus or variant.size in compact_focus_sizes,
+                reading_progress_field=(
+                    reading_progress_field if isinstance(variant.root, Row) else None
+                ),
             )
         lines += [
             indent + ".height('100%')",

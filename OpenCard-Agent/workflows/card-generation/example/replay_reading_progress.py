@@ -31,7 +31,12 @@ async def run(out: Path, config: ToolchainConfig) -> int:
     raw_targets["profiles"] = [p for p in raw_targets["profiles"] if p["size"] == "2x4"]
     targets = DisplayTargets.model_validate_json(json.dumps(raw_targets))
     proposal = propose_text_repair(
-        card, baseline, targets, compact_focus=True, two_zone=True, reading_progress_bar=True
+        card,
+        baseline,
+        targets,
+        compact_focus=True,
+        two_zone=True,
+        reading_progress_field="reading_progress",
     )
     out.mkdir()
     (out / "targets.json").write_text(targets.model_dump_json(by_alias=True, indent=2))
@@ -46,7 +51,7 @@ async def run(out: Path, config: ToolchainConfig) -> int:
         proposal.layout if not proposal.issues else baseline,
         compact_focus=True,
         two_zone=True,
-        reading_progress_bar=not proposal.issues,
+        reading_progress_field="reading_progress" if not proposal.issues else None,
     )
     bar_emitted = "Progress({" in (reading / "after/source" / UI).read_text()
     if not bar_emitted:

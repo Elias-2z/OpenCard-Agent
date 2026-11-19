@@ -72,7 +72,9 @@ def test_reading_bar_reserves_space_only_for_a_valid_ratio(value, fits_with_bar_
     )
     options = {"compact_focus": True, "two_zone": True}
     assert not propose_text_repair(card, layout, targets, **options).issues
-    candidate = propose_text_repair(card, layout, targets, **options, reading_progress_bar=True)
+    candidate = propose_text_repair(
+        card, layout, targets, **options, reading_progress_field="reading_progress"
+    )
     assert (not candidate.issues) == fits_with_bar_enabled
 
 

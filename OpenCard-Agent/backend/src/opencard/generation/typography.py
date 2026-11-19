@@ -1,6 +1,6 @@
 """Program-owned type policy shared by ArkTS emission and capacity estimates."""
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from types import MappingProxyType
 
 from opencard.contracts.base import Size
@@ -34,10 +34,18 @@ def empty_data(sample: Mapping[str, object]) -> bool:
     return bool(sample) and all(not str(value).strip() for value in sample.values())
 
 
-def type_context(sizes: tuple[Size, ...]) -> dict[str, object]:
+def type_context(
+    sizes: tuple[Size, ...], *, compact_focus_sizes: Collection[Size] = ()
+) -> dict[str, object]:
     return {
         "policyId": POLICY_ID,
-        "fontsFp": {size: dict(FONTS[size]) for size in sizes},
+        "fontsFp": {
+            size: {
+                role: font_size(size, role, compact_focus=size in compact_focus_sizes)
+                for role in FONTS[size]
+            }
+            for size in sizes
+        },
         "gapsVp": dict(GAPS),
         "paddingVp": dict(PADDING),
         "rootAlignment": {size: root_alignment(size) for size in sizes},

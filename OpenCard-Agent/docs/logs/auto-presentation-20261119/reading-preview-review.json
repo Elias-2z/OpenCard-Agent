@@ -1,0 +1,65 @@
+{
+  "requestId": "req_f49526184b094142805f70e522146d40",
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "productionSourceManifestSha256": "ec7eb8628e8d96dabbd1bb3c79e9adb95e191641f3fa6f37aacb3672f34efe53",
+  "dataCase": "normal",
+  "requiredValues": [
+    "人月神话",
+    "80/200页",
+    "今晚读20页"
+  ],
+  "captures": [
+    {
+      "size": "2x2",
+      "vp": [
+        [
+          132,
+          132
+        ],
+        [
+          140,
+          140
+        ],
+        [
+          152,
+          152
+        ]
+      ],
+      "status": "PASS",
+      "requiredValuesVisible": true,
+      "progressBarVisible": false,
+      "previewSourceManifestSha256": "2f6fd3f5762b65959e9a5f0e9c32dc77e14649f9ffcc0e8a1492c30236d150d0",
+      "screenshot": "docs/images/auto-presentation-20261119/reading-2x2.jpg",
+      "screenshotSha256": "155b42c54c0b418603c279796858563a616b2c0b593586c6077c34b8e0329e92"
+    },
+    {
+      "size": "2x4",
+      "vp": [
+        [
+          285,
+          132
+        ],
+        [
+          300,
+          140
+        ],
+        [
+          324,
+          152
+        ]
+      ],
+      "status": "PASS",
+      "requiredValuesVisible": true,
+      "progressBarVisible": true,
+      "previewSourceManifestSha256": "e668cdfbca39f47fecbe2b67faa0e4f84c01ef117e2ed1236a9c7fefec9d8293",
+      "screenshot": "docs/images/auto-presentation-20261119/reading-2x4.jpg",
+      "screenshotSha256": "e3b4e013cb42dfb5167a1d30e458a2cc55e51618fcbc7d43e9d793053d05f7fb"
+    }
+  ],
+  "unobservedTaskTargets": {
+    "reading4x4": "NOT_RUN",
+    "meetingAllSizes": "NOT_RUN"
+  },
+  "taskBundlePreviewAssociation": "NOT_RUN",
+  "deviceRuntime": "NOT_RUN"
+}

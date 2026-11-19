@@ -1,0 +1,100 @@
+{
+  "meeting": {
+    "requestId": "req_c9616edcd3d342aea28c91f264f931f2",
+    "taskState": "COMPLETED",
+    "taskChecks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "fixtureResponses": 2,
+    "paidModelCalls": 0,
+    "selection": {
+      "2x2": "focus_hero",
+      "2x4": "two_zone"
+    },
+    "readingProgressField": null,
+    "build": {
+      "status": "PASS",
+      "compiler_executed": true,
+      "toolchain_versions": {
+        "ets": "6.0.0.47",
+        "js": "6.0.0.47",
+        "native": "6.0.0.47",
+        "previewer": "6.0.0.47",
+        "toolchains": "6.0.0.47",
+        "node": "v18.20.1",
+        "java": "21.0.8",
+        "hvigor": "6.23.7"
+      },
+      "exit_code": 0,
+      "source_manifest_sha256": "0dd740f7fae517985812f4977bb9cb6c7c2c6f7064f51acc769f8bb5031b7ff6",
+      "hap_sha256": "a86d4488efb64bb9ce43b06f8a324b78418993b201e95cf1a31e0c0f7f868307",
+      "log_sha256": "6dc5a904ef1c111170d5ce869deb52a43655ebc4bfb4104a1f734cdd1475c67d"
+    },
+    "bundleSha256": "281b3a9c5dacd45531fc3c8bb984851290d987b8257ceef5413a9c29dcf157bb",
+    "bundleIntegrity": "PASS",
+    "bundlePreviewSummaries": []
+  },
+  "reading": {
+    "requestId": "req_f49526184b094142805f70e522146d40",
+    "taskState": "COMPLETED",
+    "taskChecks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "fixtureResponses": 2,
+    "paidModelCalls": 0,
+    "selection": {
+      "2x2": "focus_hero",
+      "2x4": "two_zone_progress"
+    },
+    "readingProgressField": "reading_progress",
+    "build": {
+      "status": "PASS",
+      "compiler_executed": true,
+      "toolchain_versions": {
+        "ets": "6.0.0.47",
+        "js": "6.0.0.47",
+        "native": "6.0.0.47",
+        "previewer": "6.0.0.47",
+        "toolchains": "6.0.0.47",
+        "node": "v18.20.1",
+        "java": "21.0.8",
+        "hvigor": "6.23.7"
+      },
+      "exit_code": 0,
+      "source_manifest_sha256": "ec7eb8628e8d96dabbd1bb3c79e9adb95e191641f3fa6f37aacb3672f34efe53",
+      "hap_sha256": "1b89f68728b60f83af9ff00205fe2cc4294f25630ecf0111658fa7347ab132ab",
+      "log_sha256": "6a8f3c4d9857cdf88cf60ff41c6b02280249f0a11854008161918a8e75c09114"
+    },
+    "bundleSha256": "77b0d97f9704ea2d521a120f148a3bbfddc7bf7dca628c92a22c12d8ce1e5e12",
+    "bundleIntegrity": "PASS",
+    "bundlePreviewSummaries": []
+  }
+}

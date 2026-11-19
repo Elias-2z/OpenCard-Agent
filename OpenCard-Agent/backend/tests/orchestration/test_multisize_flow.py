@@ -13,9 +13,11 @@ import pytest
 
 from opencard.agents import DeepSeekClient
 from opencard.agents.roles import OWNED
+from opencard.contracts import CardSpec, LayoutSpec, parse_contract
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
 from opencard.contracts.tasks import SubmitCommand
+from opencard.generation.text_repair import propose_text_repair
 from opencard.orchestration import LocalTaskService
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -122,8 +124,7 @@ def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source
     assert len(calls) == 2
 
 
-@pytest.mark.parametrize("scenario", ["meeting", "reading"])
-def test_single_entry_requirements_preserve_existing_card_data_and_generate(tmp_path, scenario):
+def visual_candidates(scenario):
     logs = ROOT / "docs/logs/deepseek-varied-cards-20261117" / scenario
     card = json.loads((logs / "card-spec.json").read_text())
     layout = json.loads((logs / "layout-agent-candidate.json").read_text())
@@ -136,21 +137,99 @@ def test_single_entry_requirements_preserve_existing_card_data_and_generate(tmp_
             for f in data["fields"]
         ],
     }
-    bodies = [
+    return data, [
         {"status": "candidate", "payload": requirements},
         {
             "status": "candidate",
             "payload": {k: v for k, v in layout.items() if k not in OWNED["layout"]},
         },
     ]
+
+
+@pytest.mark.parametrize(
+    ("scenario", "width", "height", "value", "description", "expected"),
+    [
+        ("meeting", 285.0, 132.0, None, "今日会议", "two_zone"),
+        ("reading", 285.0, 132.0, "80/200页", "阅读计划", "two_zone_progress"),
+        ("reading", 285.0, 118.0, "80/200页", "阅读计划", "two_zone"),
+        ("reading", 285.0, 132.0, "80/0页", "阅读计划", "two_zone"),
+        ("reading", 285.0, 132.0, "80/200页", "阅读计划，不加进度条", "two_zone"),
+        ("reading", 148.0, 132.0, "80/200页", "阅读计划", None),
+    ],
+)
+def test_flow_selects_visual_components_and_preserves_fallback(
+    tmp_path, scenario, width, height, value, description, expected
+):
+    data, bodies = visual_candidates(scenario)
+    if value is not None:
+        requirements = bodies[0]["payload"]
+        requirements["intent"] = "展示书名、阅读进度和本次阅读目标"
+        # The field label carries the semantics even if the Agent chooses a different ID.
+        for entry in requirements["data"]["entries"]:
+            if entry["id"] == "reading_progress":
+                entry.update(id="pages_read", value=value)
+        requirements["information"][1]["fieldIds"] = ["pages_read"]
+        data["fields"][1]["id"] = "pages_read"
+        data["sample"].pop("reading_progress")
+        data["sample"]["pages_read"] = value
+        for variant in bodies[1]["payload"]["variants"]:
+            variant["root"]["children"][2]["value"]["field"] = "pages_read"
     service, calls = service_at(tmp_path / "tasks", bodies=bodies)
-    first = service.submit(command())
+    raw_targets = targets()
+    profiles = tuple(
+        p.model_copy(update={"width_vp": width, "height_vp": height}) if p.size == "2x4" else p
+        for p in raw_targets.profiles
+    )
+    first = service.submit(
+        command(
+            description=description,
+            display_targets=raw_targets.model_copy(update={"profiles": profiles}),
+        )
+    )
     final = asyncio.run(service.advance(first.request_id))
     assert len(calls) == final.model_calls_reserved == 2
     flow = service.root / "requests" / first.request_id / "flow"
     assert json.loads((flow / "card-spec.json").read_text())["data"] == data
     assert json.loads(calls[1]["messages"][1]["content"])["cardSpec"]["data"] == data
-    assert (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").is_file()
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert not audit["visualVerified"]
+    assert audit["presentation"]["2x2"].startswith("focus_")
+    assert audit["presentation"].get("2x4") == expected
+    has_bar = expected == "two_zone_progress"
+    assert audit["readingProgressField"] == ("pages_read" if has_bar else None)
+    card = parse_contract("card-spec", (flow / "card-spec.json").read_bytes())
+    original = parse_contract("layout-spec", (flow / "layout-agent-candidate.json").read_bytes())
+    accepted = parse_contract("layout-spec", (flow / "layout-spec.json").read_bytes())
+    assert isinstance(card, CardSpec)
+    assert isinstance(original, LayoutSpec) and isinstance(accepted, LayoutSpec)
+    baseline = propose_text_repair(
+        card, original, raw_targets.model_copy(update={"profiles": profiles})
+    )
+    assert accepted.variants[2] == baseline.layout.variants[2]
+    assert accepted.variants[1].root.type == ("row" if expected else "column")
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count("Progress({ value: 80, total: 200") == int(has_bar)
+    if has_bar:
+        assert "this.dimension === 3" in ui[: ui.index("Progress({")]
+
+
+def test_default_single_size_can_highlight_reading_without_a_bar(tmp_path):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["sizes"] = ["2x2"]
+    for info in card["information"]:
+        info["requiredIn"] = ["2x2"]
+    bodies[1]["payload"]["variants"] = bodies[1]["payload"]["variants"][:1]
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command(description="阅读计划", sizes=["2x2"], display_targets=None))
+    final = asyncio.run(service.advance(first.request_id))
+    flow = service.root / "requests" / first.request_id / "flow"
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    log = json.loads((flow / "presentation.json").read_text())
+    assert log["presentation"] == {"2x2": "focus_hero"}
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ".fontSize(22)" in ui and "Progress({" not in ui
 
 
 def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):

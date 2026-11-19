@@ -24,6 +24,7 @@ from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
+from opencard.generation.presentation import Presentation, select_presentation
 from opencard.generation.text_repair import propose_text_repair
 from opencard.generation.typography import type_context
 from opencard.validation.display_targets import require_model_scope
@@ -176,6 +177,7 @@ async def run_model_flow(
             else:
                 layout = layout_outcome.candidate
                 assert isinstance(layout, LayoutSpec)
+                presentation = Presentation(layout)
                 capacity_questions: list[Question] = []
                 capacity_code = "TEXT_LAYOUT_NEEDS_CLARIFICATION"
                 if display_targets is not None:
@@ -186,17 +188,32 @@ async def run_model_flow(
                         raise PortError(
                             "INVALID_LAYOUT", "Inconsistent layout capacity inputs"
                         ) from exc
+                    if not proposal.issues:
+                        presentation = select_presentation(
+                            card, proposal.layout, display_targets, description
+                        )
+                    accepted = proposal.layout if proposal.issues else presentation.layout
                     log = {
                         "kind": "text_capacity_estimate",
                         "method": "bounded_character_width_estimate",
                         "visualVerified": False,
-                        "typography": type_context(requested_sizes),
+                        "typography": type_context(
+                            requested_sizes, compact_focus_sizes=presentation.modes
+                        ),
                         "inputLayoutSha256": hashlib.sha256(serialize_contract(layout)).hexdigest(),
                         "proposedLayoutSha256": hashlib.sha256(
-                            serialize_contract(proposal.layout)
+                            serialize_contract(accepted)
                         ).hexdigest(),
                         "status": "NEEDS_INPUT" if proposal.issues else "WITHIN_ESTIMATE",
-                        "changedSizes": proposal.changed_sizes,
+                        "changedSizes": [
+                            before.size
+                            for before, after in zip(
+                                layout.variants, accepted.variants, strict=True
+                            )
+                            if before != after
+                        ],
+                        "presentation": presentation.modes,
+                        "readingProgressField": presentation.reading_progress_field,
                         "issues": [issue.model_dump(by_alias=True) for issue in proposal.issues],
                     }
                     log_bytes = (json.dumps(log, ensure_ascii=False, indent=2) + "\n").encode()
@@ -227,7 +244,30 @@ async def run_model_flow(
                             )
                         ]
                     else:
-                        layout = proposal.layout
+                        layout = accepted
+                else:
+                    presentation = select_presentation(card, layout, None, description)
+                    layout = presentation.layout
+                    if presentation.modes:
+                        log_bytes = (
+                            json.dumps(
+                                {
+                                    "kind": "presentation_selection",
+                                    "targetVp": [132, 132],
+                                    "presentation": presentation.modes,
+                                    "readingProgressField": presentation.reading_progress_field,
+                                    "typography": type_context(
+                                        requested_sizes, compact_focus_sizes=presentation.modes
+                                    ),
+                                    "visualVerified": False,
+                                },
+                                indent=2,
+                            )
+                            + "\n"
+                        ).encode()
+                        (root / "presentation.json").write_bytes(log_bytes)
+                        if on_artifact:
+                            on_artifact("raw_log", log_bytes)
                 if capacity_questions:
                     result = FlowResult(
                         status="WAITING_INPUT",
@@ -239,7 +279,14 @@ async def run_model_flow(
                     layout_path.write_bytes(serialize_contract(layout))
                     stage("codegen")
                     snapshot = generate_project(
-                        card_path, layout_path, template, template_manifest, root / "source"
+                        card_path,
+                        layout_path,
+                        template,
+                        template_manifest,
+                        root / "source",
+                        compact_focus_sizes=presentation.modes,
+                        two_zone="2x4" in presentation.modes,
+                        reading_progress_field=presentation.reading_progress_field,
                     )
                     (root / "source-manifest.json").write_bytes(
                         serialize_contract(snapshot.manifest)
