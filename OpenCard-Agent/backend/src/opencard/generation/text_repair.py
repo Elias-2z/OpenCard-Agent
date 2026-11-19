@@ -7,10 +7,11 @@ from opencard.contracts import CardSpec, LayoutSpec
 from opencard.contracts.base import Issue, Size
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import make_issue
-from opencard.contracts.layout import Column, FieldText, Text, Variant
+from opencard.contracts.layout import Column, FieldText, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
 from .static import validate_static_card
+from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, GAPS, PADDING, empty_data, font_size
 
 
@@ -48,6 +49,7 @@ def propose_text_repair(
     targets: DisplayTargets,
     *,
     compact_focus: bool = False,
+    two_zone: bool = False,
 ) -> TextRepairProposal:
     validate_static_card(card)
     if check_layout_coverage(layout, card) or set(card.sizes) != set(targets.sizes):
@@ -59,7 +61,15 @@ def propose_text_repair(
     for index, original in enumerate(layout.variants):
         candidate = original.model_copy(deep=True)
         root = candidate.root
-        if not isinstance(root, Column) or not all(isinstance(n, Text) for n in root.children):
+        is_row = isinstance(root, Row)
+        valid_row = (
+            two_zone
+            and original.size == "2x4"
+            and isinstance(root, Row)
+            and two_zone_columns(root) is not None
+        )
+        flat_column = isinstance(root, Column) and all(isinstance(n, Text) for n in root.children)
+        if not flat_column and not valid_row:
             issues.append(
                 make_issue(
                     "TEXT_REPAIR_UNSUPPORTED",
@@ -73,12 +83,18 @@ def propose_text_repair(
         height = min(p.height_vp for p in profiles)
 
         def adjust(variant: Variant, width: float = width, height: float = height) -> str | None:
-            assert isinstance(variant.root, Column)
+            root_node = variant.root
+            assert isinstance(root_node, (Column, Row))
             available = width - 2 * PADDING[variant.padding]
+            columns = (root_node,) if isinstance(root_node, Column) else two_zone_columns(root_node)
+            assert columns is not None
+            empty = empty_data(card.data.sample)
+            if isinstance(root_node, Row) and not empty:
+                available = (available - GAPS[root_node.gap]) / 2
             if available <= 0:
                 return "内边距已占满可用宽度"
             used = 2.0 * PADDING[variant.padding]
-            if empty_data(card.data.sample):
+            if empty:
                 used += EMPTY_GAP
                 for value, role in ((card.title, "title"), (variant.empty_state, "body")):
                     font = font_size(variant.size, role)
@@ -87,30 +103,34 @@ def propose_text_repair(
                         return "可用宽度不足以显示单个字符"
                     used += needed * font * 1.2
             else:
-                used += max(0, len(variant.root.children) - 1) * GAPS[variant.root.gap]
-                for node_index, node in enumerate(variant.root.children, start=1):
-                    assert isinstance(node, Text)
-                    value = (
-                        str(card.data.sample[node.value.field])
-                        if isinstance(node.value, FieldText)
-                        else node.value.literal
-                    )
-                    role = node.style.role if node.style and node.style.role else "body"
-                    font = font_size(variant.size, role, compact_focus=compact_focus)
-                    needed = _lines(value, font, available)
-                    if needed is None:
-                        return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
-                    item = information.get(node.information_id or "")
-                    if item and variant.size in item.required_in:
-                        if needed > 4:  # Current Schema bound.
-                            return f"第 {node_index} 项文字预计需要 {needed} 行，最多允许 4 行"
-                        node.max_lines = max(node.max_lines, needed)
-                        node.overflow = "wrap"
-                    used += min(needed, node.max_lines) * font * 1.2
+                tallest = 0.0
+                for column in columns:
+                    column_height = float(max(0, len(column.children) - 1) * GAPS[column.gap])
+                    for node_index, node in enumerate(column.children, start=1):
+                        assert isinstance(node, Text)
+                        value = (
+                            str(card.data.sample[node.value.field])
+                            if isinstance(node.value, FieldText)
+                            else node.value.literal
+                        )
+                        role = node.style.role if node.style and node.style.role else "body"
+                        font = font_size(variant.size, role, compact_focus=compact_focus)
+                        needed = _lines(value, font, available)
+                        if needed is None:
+                            return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
+                        item = information.get(node.information_id or "")
+                        if item and variant.size in item.required_in:
+                            if needed > 4:  # Current Schema bound.
+                                return f"第 {node_index} 项文字预计需要 {needed} 行，最多允许 4 行"
+                            node.max_lines = max(node.max_lines, needed)
+                            node.overflow = "wrap"
+                        column_height += min(needed, node.max_lines) * font * 1.2
+                    tallest = max(tallest, column_height)
+                used += tallest
             return f"预计需要 {used:g} vp 高度，可用 {height:g} vp" if used > height else None
 
         problem = adjust(candidate)
-        if problem:
+        if problem and not is_row:
             candidate = original.model_copy(deep=True)
             assert isinstance(candidate.root, Column)
             candidate.root.gap = "sm"
@@ -123,15 +143,15 @@ def propose_text_repair(
                 candidate.root.gap = "sm"
                 candidate.padding = "sm"
                 problem = adjust(candidate)
-            if problem:
-                issues.append(
-                    make_issue(
-                        "TEXT_LAYOUT_NEEDS_CLARIFICATION",
-                        f"variants/{index}",
-                        f"{original.size}（{width:g}×{height:g} vp）：{problem}。",
-                    )
+        if problem:
+            issues.append(
+                make_issue(
+                    "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+                    f"variants/{index}",
+                    f"{original.size}（{width:g}×{height:g} vp）：{problem}。",
                 )
-                continue
+            )
+            continue
         if candidate != original:
             result.variants[index] = candidate
             changed.append(original.size)

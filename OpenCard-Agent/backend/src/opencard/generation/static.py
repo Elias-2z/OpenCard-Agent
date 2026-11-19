@@ -12,9 +12,10 @@ from opencard.contracts.artifacts import SourceFile, SourceManifest
 from opencard.contracts.base import Size
 from opencard.contracts.diagnostics import ContractDiagnostic
 from opencard.contracts.internal import PortError, WorkspaceSnapshot
-from opencard.contracts.layout import Column, FieldText, Node, Text
+from opencard.contracts.layout import Column, FieldText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
+from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, empty_data, font_size, root_alignment
 from .typography import GAPS as GAPS
 from .typography import PADDING as PADDING
@@ -146,7 +147,7 @@ def validate_static_card(card: CardSpec) -> None:
         )
 
 
-def _validate(card: CardSpec, layout: LayoutSpec) -> None:
+def _validate(card: CardSpec, layout: LayoutSpec, *, two_zone: bool = False) -> None:
     validate_static_card(card)
     if card.card_id != layout.card_id or card.style.theme != layout.theme:
         raise PortError("SPEC_MISMATCH", "Card identity/theme differs from layout")
@@ -171,6 +172,9 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
                 raise PortError("INVALID_LAYOUT", "Container cannot have text styling")
             for child in node.children:
                 visit(child, depth + 1)
+        elif isinstance(node, Row) and depth == 1:
+            for child in node.children:
+                visit(child, depth + 1)
         elif isinstance(node, Text):
             if node.information_id:
                 covered.add(node.information_id)
@@ -183,8 +187,13 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
 
     for variant in layout.variants:
         variant_count = 0
-        if not isinstance(variant.root, Column):
-            raise PortError("UNSUPPORTED_CAPABILITY", "Root must be a column")
+        if not isinstance(variant.root, Column) and not (
+            two_zone
+            and variant.size == "2x4"
+            and isinstance(variant.root, Row)
+            and two_zone_columns(variant.root) is not None
+        ):
+            raise PortError("UNSUPPORTED_CAPABILITY", "Unsupported root layout")
         visit(variant.root, 1)
     for rule in card.acceptance:
         if rule.required and not (
@@ -194,8 +203,27 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
             raise PortError("UNSUPPORTED_ACCEPTANCE", "Required acceptance rule cannot be verified")
 
 
-def _emit(node: Node, card: CardSpec, size: Size, level: int, *, compact_focus: bool) -> list[str]:
+def _emit(
+    node: Node,
+    card: CardSpec,
+    size: Size,
+    level: int,
+    *,
+    compact_focus: bool,
+    weighted: bool = False,
+) -> list[str]:
     indent = "  " * level
+    if isinstance(node, Row):
+        lines = [indent + f"Row({{ space: {GAPS[node.gap]} }}) {{"]
+        for child in node.children:
+            lines.extend(
+                _emit(child, card, size, level + 1, compact_focus=compact_focus, weighted=True)
+            )
+        return lines + [
+            indent + "}",
+            indent + ".width('100%')",
+            indent + ".alignItems(VerticalAlign.Center)",
+        ]
     if isinstance(node, Column):
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
@@ -204,7 +232,7 @@ def _emit(node: Node, card: CardSpec, size: Size, level: int, *, compact_focus: 
         lines += [
             indent + "}",
             indent + f".alignItems(HorizontalAlign.{align})",
-            indent + ".width('100%')",
+            indent + (".layoutWeight(1)" if weighted else ".width('100%')"),
         ]
         return lines
     assert isinstance(node, Text)
@@ -246,6 +274,7 @@ def generate_project(
     output: Path,
     *,
     compact_focus: bool = False,
+    two_zone: bool = False,
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -259,7 +288,7 @@ def generate_project(
         or layout.card_spec_ref.sha256 != hashlib.sha256(raw_card).hexdigest()
     ):
         raise PortError("SPEC_REFERENCE_MISMATCH", "Layout references a different CardSpec")
-    _validate(card, layout)
+    _validate(card, layout, two_zone=two_zone)
     template = template.resolve()
     output = output.absolute()
     if output.exists() or output.is_symlink():

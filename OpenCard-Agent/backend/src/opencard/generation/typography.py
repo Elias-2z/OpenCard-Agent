@@ -21,6 +21,8 @@ EMPTY_GAP = 12
 def font_size(size: Size, role: str, *, compact_focus: bool = False) -> int:
     if compact_focus and size == "2x2" and role == "hero":
         return 22
+    if compact_focus and size == "2x4" and role == "hero":
+        return 24
     return FONTS[size][role]
 
 

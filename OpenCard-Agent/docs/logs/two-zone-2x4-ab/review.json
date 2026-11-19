@@ -1,0 +1,100 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "scope": "2x4 default font; same data and theme within both pairs",
+  "modelCalls": 0,
+  "realDevice": "NOT_RUN",
+  "captures": [
+    {
+      "scenario": "meeting",
+      "variant": "before",
+      "sourceManifestSha256": "04f1a24f09e9abe11e120ec7e05df4929245a17fa2102c2f918184a6a71933eb",
+      "screenshot": "docs/images/two-zone-2x4-ab/meeting-before.jpg",
+      "screenshotSha256": "e5040e6fdb502f1e3f16460c2c079c895079856932fe450ed175ddc6c4852444",
+      "targets": [
+        {
+          "vp": [
+            285,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            300,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    },
+    {
+      "scenario": "meeting",
+      "variant": "after",
+      "sourceManifestSha256": "502ca79c17e5f677481b046042bf69cbf24149aa733116791ca2496d5bc5f522",
+      "screenshot": "docs/images/two-zone-2x4-ab/meeting-after.jpg",
+      "screenshotSha256": "99f5b263fc0a24a52c2cbc27f573be162446dc6435e2521b9c914d7cfdce0124",
+      "targets": [
+        {
+          "vp": [
+            285,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            300,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    },
+    {
+      "scenario": "reading",
+      "variant": "before",
+      "sourceManifestSha256": "3f47cfde5b5d4d9193e0cc103b08b94c10575b19faff6754c0500c0cb08d22ae",
+      "screenshot": "docs/images/two-zone-2x4-ab/reading-before.jpg",
+      "screenshotSha256": "ee92c8163f20518db28deb793de180e39caa3d04d8e0dd732f381c90fb4daac0",
+      "targets": [
+        {
+          "vp": [
+            285,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            300,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    },
+    {
+      "scenario": "reading",
+      "variant": "after",
+      "sourceManifestSha256": "efe15af7216831ee99f05fed6b127e4a337b7544f0aae98df97aa6f1c3c9d11f",
+      "screenshot": "docs/images/two-zone-2x4-ab/reading-after.jpg",
+      "screenshotSha256": "bfa310a0d440327d7006fa907b6dd9bad3ad507bfaaabb18ecd5710ebc83b71f",
+      "targets": [
+        {
+          "vp": [
+            285,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            300,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    }
+  ]
+}

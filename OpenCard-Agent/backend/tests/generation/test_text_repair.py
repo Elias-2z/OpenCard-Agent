@@ -2,10 +2,40 @@ from pathlib import Path
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.display import DisplayTargets
+from opencard.contracts.layout import Column, Row
 from opencard.generation.text_repair import propose_text_repair
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/adaptation_scenarios"
+
+
+def test_two_zone_checks_each_column_at_its_own_width():
+    card = parse_contract("card-spec", (FIXTURE / "long-card.json").read_bytes())
+    layout = parse_contract("layout-spec", (FIXTURE / "long-layout.json").read_bytes())
+    assert isinstance(card, CardSpec) and isinstance(layout, LayoutSpec)
+    targets = DisplayTargets.model_validate_json(
+        (ROOT / "docs/logs/preview-20261116/target-plan.json").read_bytes()
+    )
+    variant = next(v for v in layout.variants if v.size == "2x4")
+    assert isinstance(variant.root, Column)
+    children = variant.root.children
+    variant.root = Row(
+        id="zones",
+        type="row",
+        gap="lg",
+        children=[
+            Column(id="zone_left", type="column", gap="sm", children=children[:2]),
+            Column(id="zone_right", type="column", gap="sm", children=children[2:]),
+        ],
+    )
+    default = propose_text_repair(card, layout, targets)
+    assert any(
+        i.location == "variants/1" and i.code == "TEXT_REPAIR_UNSUPPORTED" for i in default.issues
+    )
+    experimental = propose_text_repair(card, layout, targets, two_zone=True)
+    issue = next(i for i in experimental.issues if i.location == "variants/1")
+    assert issue.code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+    assert experimental.layout.variants[1] == variant
 
 
 def test_bounded_repair_keeps_content_and_flags_impossible_small_target():
