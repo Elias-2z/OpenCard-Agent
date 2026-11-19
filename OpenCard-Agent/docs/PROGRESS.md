@@ -20,6 +20,8 @@ Windows 一键复现移到后续。根据同门的试跑记录，Windows 11 Inte
 
 2026-11-19 复测 2×2 长文字。16 字书名和 22 字会议主题分别保留两行和三行，重点值仍单行。两张重点卡 OpenHarmony API 20 实编 PASS，DevEco 三档画板的对照与重点布局均完整显示必需文字。40 字书名触发待澄清，未生成源码。保留原有布局规则并增加三项回归，全量 438 项通过。[前后截图与编译记录](development/long-focus-2x2-report.md)。
 
+2026-11-19 复测 2×4 双栏边界。13 字地点保留双栏，14 字阅读目标让出进度条空间，24 字地点自动回退单列。三个工程均实编通过，DevEco 三档画板的必需文字均完整。新增四项回归，全量 442 项通过。[截图与核验](development/long-wide-2x4-report.md)。
+
 更新：三尺寸旅行卡新增固定响应入口 `opencard.workflows.reproduce --example travel`。在未提供模型密钥的进程完成真实 OpenHarmony API20 编译和交接包独立核验。两份固定响应标为 test，实际模型调用 0 次。界面源码与历史旅行卡逐字节一致，新任务的 Previewer 与真机状态为 NOT_RUN。[复现命令](../workflows/card-generation/demos.md)、[复现核验](logs/travel-offline-replay/verification.json)。
 
 更新：长文本两条恢复路径已完成固定响应复现。44 字原文本在 2×2 保留 WAITING_INPUT，独立重提 2×4 完整显示 44 字正文，`retry-capacity` 的 2×2 子任务完整显示预先准备的 31 字测试文案。两份真实编译 PASS，四个最小及默认画板均通过可读性检查，关联预览的两份交接包均核验通过。原任务状态和历史保留。实际模型调用 0 次。本轮增加演示脚本和复现说明。[旅行卡与长文本演示](../workflows/card-generation/demos.md)。

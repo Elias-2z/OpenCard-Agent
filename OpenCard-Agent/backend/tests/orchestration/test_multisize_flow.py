@@ -299,6 +299,67 @@ def test_small_card_long_required_text_wraps_or_stops_generation(
     assert json.dumps(value, ensure_ascii=True) in ui
 
 
+@pytest.mark.parametrize(
+    ("scenario", "field", "value", "mode", "root_type", "lines"),
+    [
+        ("reading", "session_goal", "今晚读20页", "two_zone_progress", "row", 1),
+        ("reading", "session_goal", "今晚读完第三章并整理读书笔记", "two_zone", "row", 2),
+        ("meeting", "meeting_location", "上海总部研发中心三楼会议室", "two_zone", "row", 2),
+        (
+            "meeting",
+            "meeting_location",
+            "上海总部研发中心三楼东侧跨部门联合评审视频会议室",
+            None,
+            "column",
+            2,
+        ),
+    ],
+)
+def test_wide_cards_prioritize_complete_detail_when_space_is_tight(
+    tmp_path, scenario, field, value, mode, root_type, lines
+):
+    _, bodies = visual_candidates(scenario)
+    card = bodies[0]["payload"]
+    card["sizes"] = ["2x4"]
+    if scenario == "reading":
+        card["intent"] = "展示书名、阅读进度和本次阅读目标"
+    for info in card["information"]:
+        info["requiredIn"] = ["2x4"]
+    for entry in card["data"]["entries"]:
+        if entry["id"] == field:
+            entry["value"] = value
+    bodies[1]["payload"]["variants"] = bodies[1]["payload"]["variants"][1:2]
+    wide = targets()
+    wide = wide.model_copy(
+        update={"sizes": ("2x4",), "profiles": tuple(p for p in wide.profiles if p.size == "2x4")}
+    )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(
+        command(
+            description=f"制作静态卡片，必需信息包含{value}。",
+            sizes=["2x4"],
+            display_targets=wide,
+        )
+    )
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["status"] == "WITHIN_ESTIMATE" and not audit["issues"]
+    assert audit["presentation"] == ({"2x4": mode} if mode else {})
+    accepted = json.loads((flow / "layout-spec.json").read_text())
+    root = accepted["variants"][0]["root"]
+    assert root["type"] == root_type
+    nodes = root["children"][1]["children"] if root_type == "row" else root["children"]
+    detail = next(node for node in nodes if node["value"].get("field") == field)
+    assert detail["maxLines"] == lines and detail["overflow"] == "wrap"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ("Progress({" in ui) == (mode == "two_zone_progress")
+    assert json.dumps(value, ensure_ascii=True) in ui
+    if scenario == "reading":
+        assert json.dumps("80/200页", ensure_ascii=True) in ui
+
+
 def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):
     logs = ROOT / "docs/logs/travel-single-entry-20261118"
     card = json.loads((logs / "card-spec.json").read_text())
