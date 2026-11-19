@@ -410,10 +410,9 @@ def generate_project(
                 ),
                 grouped_reading=grouped,
             )
-        alignment = "SpaceBetween" if grouped else root_alignment(variant.size)
         lines += [
             indent + ".height('100%')",
-            indent + f".justifyContent(FlexAlign.{alignment})",
+            indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",
             indent + f".padding({PADDING[variant.padding]})",
             indent + ".backgroundColor($r('app.color.card_background'))",
         ]

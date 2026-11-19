@@ -155,7 +155,8 @@ def test_grouped_reading_accounts_for_stacked_sections_and_requires_opt_in(tmp_p
         )
         ui = (snapshot.path / UI).read_text()
         assert ("Progress({ value: 80, total: 200" in ui) == grouped
-        assert ("FlexAlign.SpaceBetween" in ui) == grouped
+        assert ".justifyContent(FlexAlign.Start)" in ui
+        assert ("Column({ space: 12 })" in ui and ".borderRadius(18)" in ui) == grouped
 
 
 def test_bounded_repair_keeps_content_and_flags_impossible_small_target():

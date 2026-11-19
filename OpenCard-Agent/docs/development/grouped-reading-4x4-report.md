@@ -23,3 +23,9 @@ uv run --locked python ../workflows/card-generation/example/replay_grouped_readi
 脚本保留两个布局、源码和构建报告。模型调用次数为零。443 项测试通过，并通过 Ruff 和 Mypy 检查。
 
 285×293、300×312 和 324×340 vp 三档 DevEco 画板均完整显示三个必需值。对照版的信息集中在左上角，分组版在中部突出进度，并把阅读目标独立放在下方。两组使用已编译的同源文件采集。视觉验收范围为暖色主题和当前默认字体，真机尚未验证。[旧版预览](../images/grouped-reading-4x4-20261119/before.jpg) · [分组版预览](../images/grouped-reading-4x4-20261119/after.jpg) · [构建与截图校验](../logs/grouped-reading-4x4-20261119/verification.json)
+
+## 分组间距微调
+
+按设计反馈改为从顶部依次排布，使用原本的 12 vp 组间距，让「本次目标」紧跟进度区。剩余空间留在卡片下方。重跑同一个标准样例产生的 ArkTS 只有纵向对齐属性变化。
+
+调整后通过 OpenHarmony API 20 实编，三档 DevEco 画板的书名、页数和目标均完整可读，448 项测试通过。[微调后的实际预览](../images/grouped-reading-compact-20261119/after.jpg)
