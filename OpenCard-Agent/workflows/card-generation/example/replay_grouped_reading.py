@@ -14,7 +14,7 @@ from opencard.contracts.internal import RunContext, ToolchainConfig
 from opencard.contracts.layout import Column, FieldText, LiteralText, Text
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import verify_snapshot
-from opencard.generation.reading_progress import group_reading_sections, page_ratio
+from opencard.generation.reading_progress import group_label_value_sections, page_ratio
 from opencard.generation.text_repair import propose_text_repair
 
 FIELD = "reading_progress"
@@ -41,7 +41,9 @@ def group_reading(baseline: LayoutSpec, card: CardSpec) -> LayoutSpec:
     )
     fields = {node.value.field: node for node in all_text if isinstance(node.value, FieldText)}
     title, progress, goal = (fields["book_title"], fields[FIELD], fields["session_goal"])
-    group_reading_sections(root, heading, title, progress, goal)
+    group_label_value_sections(
+        root, heading, title, progress, goal, focus_label="阅读进度", detail_label="本次目标"
+    )
     result.revision += 1
     return result
 

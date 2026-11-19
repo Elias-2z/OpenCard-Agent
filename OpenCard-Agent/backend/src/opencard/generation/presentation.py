@@ -7,10 +7,19 @@ from typing import Literal
 from opencard.contracts import CardSpec, LayoutSpec
 from opencard.contracts.base import Size
 from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
-from opencard.contracts.layout import Column, FieldText, LiteralText, NodeStyle, Row, Text, Variant
+from opencard.contracts.layout import (
+    Column,
+    FieldText,
+    LiteralText,
+    Node,
+    NodeStyle,
+    Row,
+    Text,
+    Variant,
+)
 from opencard.validation import check_layout_coverage
 
-from .reading_progress import group_reading_sections, page_ratio
+from .reading_progress import group_label_value_sections, page_ratio
 from .text_repair import propose_text_repair
 
 Role = Literal["hero", "title"]
@@ -24,18 +33,29 @@ Mode = Literal[
     "grouped",
     "grouped_progress",
 ]
-RECIPES = (
-    (
+Scenario = Literal["reading", "meeting", "course"]
+RECIPES: dict[Scenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
+    "reading": (
         ("book_title", ("书名",)),
         ("reading_progress", ("阅读进度", "已读页数")),
         ("session_goal", ("本次目标", "阅读目标", "本次阅读目标")),
     ),
-    (
+    "meeting": (
         ("meeting_topic", ("会议主题",)),
         ("meeting_time", ("会议时间", "开始时间")),
         ("meeting_location", ("会议地点",)),
     ),
-)
+    "course": (
+        ("course", ("课程", "课程名称")),
+        ("deadline", ("截止时间", "作业截止时间")),
+        ("assignment", ("作业", "作业名称")),
+    ),
+}
+LABELS = {
+    "reading": ("阅读进度", "本次目标"),
+    "meeting": ("开始时间", "地点"),
+    "course": ("截止时间", "作业"),
+}
 NO_PROGRESS = re.compile(
     r"纯文字|(?:不用|不要|不加|不做|无需|不需要|不显示|不使用)[^，。；;\n]{0,12}进度条"
 )
@@ -74,8 +94,8 @@ class Presentation:
         return self.modes.get("4x4") in ("paired", "paired_progress")
 
 
-def _fields(card: CardSpec) -> tuple[tuple[str, str, str], bool] | None:
-    for recipe in RECIPES:
+def _fields(card: CardSpec) -> tuple[tuple[str, str, str], Scenario] | None:
+    for scenario, recipe in RECIPES.items():
         matched = []
         for key, labels in recipe:
             candidates = [
@@ -85,7 +105,7 @@ def _fields(card: CardSpec) -> tuple[tuple[str, str, str], bool] | None:
                 break
             matched.append(candidates[0])
         if len(matched) == 3 and len(set(matched)) == 3:
-            return (matched[0], matched[1], matched[2]), recipe == RECIPES[0]
+            return (matched[0], matched[1], matched[2]), scenario
     return None
 
 
@@ -124,12 +144,21 @@ def _caption(node_id: str, value: str) -> Text:
 def _style(
     variant: Variant,
     parts: tuple[Column, Text, Text, Text, Text],
-    reading: bool,
+    scenario: Scenario,
     role: Role,
 ) -> None:
     root, heading, main, focus, detail = parts
+    focus_label, detail_label = LABELS[scenario]
     if variant.size == "4x4":
-        group_reading_sections(root, heading, main, focus, detail)
+        group_label_value_sections(
+            root,
+            heading,
+            main,
+            focus,
+            detail,
+            focus_label=focus_label,
+            detail_label=detail_label,
+        )
         return
     for node in (heading, main, focus, detail):
         node.max_lines = 1
@@ -138,30 +167,40 @@ def _style(
         heading.style = NodeStyle(role="title", color="secondary_text")
         main.style = NodeStyle(role="body")
         detail.style = NodeStyle(role="caption", color="secondary_text")
-        root.children = [heading, focus, main, detail]
+        if scenario == "course":
+            main.style, detail.style = detail.style, main.style
+            root.children = [heading, focus, detail, main]
+        else:
+            root.children = [heading, focus, main, detail]
         root.gap, variant.padding = "md", "sm"
         return
     heading.style = NodeStyle(role="caption", color="secondary_text")
     main.style = NodeStyle(role="title")
     detail.style = NodeStyle(role="body")
-    focus_label, detail_label = ("阅读进度", "本次目标") if reading else ("开始时间", "地点")
+    left: list[Node] = [heading, main]
+    right: list[Node] = [_caption("visual_2x4_focus_label", focus_label), focus]
+    details = [_caption("visual_2x4_detail_label", detail_label), detail]
+    if scenario == "course":
+        left.extend(details)
+    else:
+        right.extend(details)
     variant.padding = "md"
     variant.root = Row(
         id=root.id,
         type="row",
         gap="lg",
         children=[
-            Column(id="visual_2x4_left", type="column", gap="md", children=[heading, main]),
+            Column(
+                id="visual_2x4_left",
+                type="column",
+                gap="sm" if scenario == "course" else "md",
+                children=left,
+            ),
             Column(
                 id="visual_2x4_right",
                 type="column",
                 gap="sm",
-                children=[
-                    _caption("visual_2x4_focus_label", focus_label),
-                    focus,
-                    _caption("visual_2x4_detail_label", detail_label),
-                    detail,
-                ],
+                children=right,
             ),
         ],
     )
@@ -174,11 +213,11 @@ def select_presentation(
     semantic_fields = _fields(card)
     if semantic_fields is None or check_layout_coverage(baseline, card):
         return selection
-    fields, reading = semantic_fields
+    fields, scenario = semantic_fields
     progress_field = (
         fields[1]
         if (
-            reading
+            scenario == "reading"
             and page_ratio(card.data.sample[fields[1]])
             and not NO_PROGRESS.search(description)
             and not NO_PROGRESS.search(card.intent)
@@ -188,7 +227,7 @@ def select_presentation(
     targets = targets or DEFAULT_SMALL_TARGET
     for index, original in enumerate(baseline.variants):
         size = original.size
-        if size == "4x4" and not reading:
+        if size == "4x4" and scenario == "meeting":
             continue
         trials: list[tuple[Mode, Role, str | None]]
         if size == "2x2":
@@ -212,7 +251,9 @@ def select_presentation(
             parts = _parts(variant, card.title, fields)
             if parts is None:
                 break
-            _style(variant, parts, reading, role)
+            _style(variant, parts, scenario, role)
+            if scenario == "course" and mode == "paired":
+                parts[3].style = NodeStyle(role="title", color="accent")
             if check_layout_coverage(candidate, card):
                 break
             fit = propose_text_repair(

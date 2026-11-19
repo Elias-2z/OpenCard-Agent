@@ -125,7 +125,11 @@ def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source
 
 
 def visual_candidates(scenario):
-    logs = ROOT / "docs/logs/deepseek-varied-cards-20261117" / scenario
+    logs = (
+        ROOT / "docs/logs/deepseek-course-live-r2-20261117"
+        if scenario == "course"
+        else ROOT / "docs/logs/deepseek-varied-cards-20261117" / scenario
+    )
     card = json.loads((logs / "card-spec.json").read_text())
     layout = json.loads((logs / "layout-agent-candidate.json").read_text())
     data = card["data"]
@@ -273,6 +277,31 @@ def test_square_reading_falls_back_without_losing_a_long_goal(tmp_path, long_boo
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert "Row({" not in ui and ("Progress({" in ui) == (not long_book)
     assert json.dumps(goal, ensure_ascii=True) in ui
+
+
+@pytest.mark.parametrize("long_title", [False, True])
+def test_course_reuses_text_components_across_sizes_without_progress(tmp_path, long_title):
+    _, bodies = visual_candidates("course")
+    assignment = "软件架构设计与数据库迁移方案综合课程报告" if long_title else "课程设计报告"
+    for entry in bodies[0]["payload"]["data"]["entries"]:
+        if entry["id"] == "assignment":
+            entry["value"] = assignment
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=f"课程作业卡，作业是{assignment}，周五18:00截止"))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == (
+        {"2x2": "focus_title", "4x4": "grouped"}
+        if long_title
+        else {"2x2": "focus_hero", "2x4": "two_zone", "4x4": "paired"}
+    )
+    assert audit["readingProgressSizes"] == []
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert "Progress({" not in ui
+    assert ui.count(json.dumps(assignment, ensure_ascii=True)) == 3
+    assert ui.count(json.dumps("周五18:00", ensure_ascii=True)) == 3
 
 
 def test_default_single_size_can_highlight_reading_without_a_bar(tmp_path):

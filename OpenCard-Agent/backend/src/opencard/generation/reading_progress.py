@@ -10,6 +10,7 @@ PANEL_PADDING = 12
 PAIR_PADDING = 8
 PAIR_HEIGHT = 168
 PAIR_FOCUS_FONT = 22
+PAIR_VALUE_FONTS = {"hero": PAIR_FOCUS_FONT, "title": 20}
 PANEL_COLORS = {
     "warm_light": "#F4E8DC",
     "cool_light": "#E5EEF9",
@@ -18,8 +19,15 @@ PANEL_COLORS = {
 }
 
 
-def group_reading_sections(
-    root: Column, heading: Text, title: Text, progress: Text, goal: Text
+def group_label_value_sections(
+    root: Column,
+    heading: Text,
+    title: Text,
+    focus: Text,
+    detail: Text,
+    *,
+    focus_label: str,
+    detail_label: str,
 ) -> None:
     def label(node_id: str, value: str) -> Text:
         return Text(
@@ -33,22 +41,22 @@ def group_reading_sections(
 
     heading.style = NodeStyle(role="caption", color="secondary_text")
     title.style = NodeStyle(role="title")
-    progress.style = NodeStyle(role="hero", color="accent")
-    goal.style = NodeStyle(role="body")
+    focus.style = NodeStyle(role="hero", color="accent")
+    detail.style = NodeStyle(role="body")
     root.gap = "lg"
     root.children = [
-        Column(id="reading_header_4x4", type="column", gap="sm", children=[heading, title]),
+        Column(id="visual_header_4x4", type="column", gap="sm", children=[heading, title]),
         Column(
-            id="reading_progress_4x4",
+            id="visual_focus_4x4",
             type="column",
             gap="md",
-            children=[label("reading_progress_label_4x4", "阅读进度"), progress],
+            children=[label("visual_focus_label_4x4", focus_label), focus],
         ),
         Column(
-            id="reading_goal_4x4",
+            id="visual_detail_4x4",
             type="column",
             gap="sm",
-            children=[label("reading_goal_label_4x4", "本次目标"), goal],
+            children=[label("visual_detail_label_4x4", detail_label), detail],
         ),
     ]
 

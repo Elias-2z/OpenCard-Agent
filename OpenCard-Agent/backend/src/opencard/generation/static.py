@@ -17,9 +17,9 @@ from opencard.contracts.layout import Column, FieldText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
 from .reading_progress import (
-    PAIR_FOCUS_FONT,
     PAIR_HEIGHT,
     PAIR_PADDING,
+    PAIR_VALUE_FONTS,
     PANEL_COLORS,
     PANEL_PADDING,
     TRACK_HEIGHT,
@@ -296,11 +296,9 @@ def _emit(
         else node.value.literal
     )
     role = node.style.role if node.style and node.style.role else "body"
-    font = (
-        PAIR_FOCUS_FONT
-        if paired_reading and role == "hero"
-        else font_size(size, role, compact_focus=compact_focus)
-    )
+    font = font_size(size, role, compact_focus=compact_focus)
+    if paired_reading:
+        font = PAIR_VALUE_FONTS.get(role, font)
     color = node.style.color if node.style and node.style.color else "primary_text"
     resource = {
         "primary_text": "card_title",

@@ -11,9 +11,9 @@ from opencard.contracts.layout import Column, FieldText, Row, Text, Variant
 from opencard.validation import check_layout_coverage
 
 from .reading_progress import (
-    PAIR_FOCUS_FONT,
     PAIR_HEIGHT,
     PAIR_PADDING,
+    PAIR_VALUE_FONTS,
     PANEL_PADDING,
     TRACK_HEIGHT,
     reading_ratio,
@@ -155,12 +155,12 @@ def propose_text_repair(
                         )
                         role = node.style.role if node.style and node.style.role else "body"
                         font = font_size(variant.size, role, compact_focus=compact_focus)
-                        if in_pair and role == "hero":
-                            font = PAIR_FOCUS_FONT
+                        if in_pair:
+                            font = PAIR_VALUE_FONTS.get(role, font)
                         needed = _lines(value, font, column_width)
                         if needed is None:
                             return f"第 {node_index} 项文字的可用宽度不足以显示单个字符"
-                        if in_pair and needed > (1 if role == "hero" else 2):
+                        if in_pair and needed > (1 if role in PAIR_VALUE_FONTS else 2):
                             return "并排区域的文字需要更多行"
                         item = information.get(node.information_id or "")
                         if preserve_all_text or (item and variant.size in item.required_in):
