@@ -33,8 +33,9 @@ Mode = Literal[
     "grouped",
     "grouped_progress",
 ]
-Scenario = Literal["reading", "meeting", "course", "travel"]
-RECIPES: dict[Scenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
+NamedScenario = Literal["reading", "meeting", "course", "travel"]
+Scenario = NamedScenario | Literal["generic"]
+RECIPES: dict[NamedScenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "reading": (
         ("book_title", ("书名",)),
         ("reading_progress", ("阅读进度", "已读页数")),
@@ -57,7 +58,7 @@ RECIPES: dict[Scenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
         ("train_no", ("车次",)),
     ),
 }
-LABELS = {
+LABELS: dict[NamedScenario, tuple[str, str]] = {
     "reading": ("阅读进度", "本次目标"),
     "meeting": ("开始时间", "地点"),
     "course": ("截止时间", "作业"),
@@ -113,7 +114,31 @@ def _fields(card: CardSpec) -> tuple[tuple[str, ...], Scenario] | None:
             matched.append(candidates[0])
         if len(matched) == len(recipe) and len(set(matched)) == len(recipe):
             return tuple(matched), scenario
-    return None
+    fields = {field.id: field for field in card.data.fields}
+    if len(fields) != 3 or len(card.information) != 3 or card.actions:
+        return None
+    sizes = set(card.sizes)
+    if any(
+        item.kind != "text" or len(item.field_ids) != 1 or not sizes <= set(item.required_in)
+        for item in card.information
+    ):
+        return None
+    if {item.field_ids[0] for item in card.information} != fields.keys():
+        return None
+    if any(
+        field.type != "string"
+        or not isinstance(value := card.data.sample.get(field.id), str)
+        or not value.strip()
+        for field in fields.values()
+    ):
+        return None
+    by_priority = sorted(
+        card.information, key=lambda item: ("primary", "secondary", "tertiary").index(item.priority)
+    )
+    focus, main, detail = by_priority
+    if focus.priority != "primary" or main.priority == "primary":
+        return None
+    return (main.field_ids[0], focus.field_ids[0], detail.field_ids[0]), "generic"
 
 
 def _parts(
@@ -165,9 +190,10 @@ def _style(
     parts: tuple[Column, Text, Text, Text, Text],
     scenario: Scenario,
     role: Role,
+    labels: tuple[str, str],
 ) -> None:
     root, heading, main, focus, detail = parts
-    focus_label, detail_label = LABELS[scenario]
+    focus_label, detail_label = labels
     if variant.size == "4x4":
         group_label_value_sections(
             root,
@@ -192,6 +218,9 @@ def _style(
         else:
             root.children = [heading, focus, main, detail]
         root.gap, variant.padding = "md", "sm"
+        if scenario == "generic":
+            root.children.insert(1, _caption("visual_2x2_focus_label", focus_label))
+            root.gap = "sm"
         return
     heading.style = NodeStyle(role="caption", color="secondary_text")
     main.style = NodeStyle(role="title")
@@ -212,7 +241,7 @@ def _style(
             Column(
                 id="visual_2x4_left",
                 type="column",
-                gap="sm" if scenario == "course" else "md",
+                gap="sm" if scenario in ("course", "travel") else "md",
                 children=left,
             ),
             Column(
@@ -235,6 +264,18 @@ def select_presentation(
     fields, scenario = semantic_fields
     main_field, focus_field, detail_field, *extra_fields = fields
     missing_heading = None
+    if scenario == "generic":
+        field_labels = {field.id: field.label.strip() for field in card.data.fields}
+        labels_by_field = {
+            item.field_ids[0]: item.label.strip() or field_labels[item.field_ids[0]]
+            for item in card.information
+        }
+        labels = labels_by_field[focus_field], labels_by_field[detail_field]
+        if not all(labels):
+            return selection
+        missing_heading = card.title
+    else:
+        labels = LABELS[scenario]
     if scenario == "travel":
         missing_heading = card.title
     if scenario == "course":
@@ -258,13 +299,15 @@ def select_presentation(
     targets = targets or DEFAULT_SMALL_TARGET
     for index, original in enumerate(baseline.variants):
         size = original.size
-        if (size == "4x4" and scenario == "meeting") or (size != "4x4" and scenario == "travel"):
+        if size == "2x2" and scenario == "travel":
             continue
         trials: list[tuple[Mode, Role, str | None]]
         if size == "2x2":
             trials = [("focus_hero", "hero", None), ("focus_title", "title", None)]
         elif size == "2x4":
             trials = [("two_zone", "hero", None)]
+            if scenario == "generic":
+                trials.append(("two_zone", "title", None))
             if progress_field:
                 trials.insert(0, ("two_zone_progress", "hero", progress_field))
         else:
@@ -289,14 +332,16 @@ def select_presentation(
                 (root, heading, bound[main_field], focus, bound[detail_field]),
                 scenario,
                 role,
+                labels,
             )
             if scenario == "travel":
-                header = root.children[0]
+                assert isinstance(variant.root, (Column, Row))
+                header = variant.root.children[0]
                 assert isinstance(header, Column)
                 train = bound[extra_fields[0]]
                 train.style = NodeStyle(role="body", color="secondary_text")
                 header.children.append(train)
-            if scenario in ("course", "travel") and mode == "paired":
+            if scenario != "reading" and mode == "paired":
                 focus.style = NodeStyle(role="title", color="accent")
             if check_layout_coverage(candidate, card):
                 break

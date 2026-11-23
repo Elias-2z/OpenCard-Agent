@@ -114,6 +114,10 @@ def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
         rules += "你负责理解需求；sizes与requestedSizes集合相等，information.kind=text。\n"
         rules += "requiredIn按信息必要性和请求规格声明；核心任务和截止信息不可为适配而改成可选。\n"
         rules += (
+            "用户需求有一个明确的视觉重点时，将对应信息标为唯一primary，"
+            "其余按重要性标为secondary或tertiary。没有唯一重点时保留并列优先级。\n"
+        )
+        rules += (
             "actions为空。每项静态数据只在data.entries中写一次，包含id、label和字符串value。"
             "不要在data中输出fields、sample、derived或assets。information.fieldIds引用entries的id。\n"
         )

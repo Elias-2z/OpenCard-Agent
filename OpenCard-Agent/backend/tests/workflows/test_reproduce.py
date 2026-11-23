@@ -106,7 +106,7 @@ def test_cancelled_replay_does_not_consume_response():
 
 
 @pytest.mark.parametrize("build_failure", [False, True])
-@pytest.mark.parametrize("example", ["study", "travel", "reading", "course"])
+@pytest.mark.parametrize("example", ["study", "travel", "reading", "course", "meeting", "pickup"])
 def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     tmp_path, monkeypatch, build_failure, example
 ):
@@ -147,7 +147,7 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     assert result.task.preview_reports == []
     assert all(c.status == "NOT_RUN" for c in result.task.checks if c.check_id != "build")
     flow = service.root / "requests" / result.task.request_id / "flow"
-    if example in ("reading", "course"):
+    if example in ("reading", "course", "meeting", "pickup"):
         audit = json.loads((flow / "text-capacity.json").read_text())
         assert audit["presentation"] == (
             {"2x2": "focus_hero", "2x4": "two_zone_progress", "4x4": "paired_progress"}
@@ -158,6 +158,7 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
         assert ui.count("Progress({") == (2 if example == "reading" else 0)
         assert ('Text("40%")' in ui) == (example == "reading")
         assert ('Text("18:00")' in ui) == (example == "course")
+        assert ('Text("15:00")' in ui) == (example == "meeting")
     if example == "travel":
         card = json.loads((flow / "card-spec.json").read_text())
         expected = {"杭州", "G1234", "周六08:30", "东站2号口"}
@@ -170,12 +171,21 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
             if variant["size"] == "4x4":
                 assert [len(section["children"]) for section in nodes] == [3, 2, 2]
                 nodes = [node for section in nodes for node in section["children"]]
+            elif variant["size"] == "2x4":
+                assert variant["root"]["type"] == "row"
+                assert [
+                    [
+                        node["value"]["field"]
+                        for node in section["children"]
+                        if "field" in node["value"]
+                    ]
+                    for section in nodes
+                ] == [["destination", "train_no"], ["depart_time", "meeting_point"]]
+                nodes = [node for section in nodes for node in section["children"]]
             values = {sample.get(node["value"].get("field")) for node in nodes}
             assert expected <= values
-            if variant["size"] == "2x4":
-                assert variant["padding"] == variant["root"]["gap"] == "sm"
         audit = json.loads((flow / "text-capacity.json").read_text())
-        assert audit["presentation"] == {"4x4": "paired"}
+        assert audit["presentation"] == {"2x4": "two_zone", "4x4": "paired"}
         ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
         assert 'Text("08:30")' in ui and "Progress({" not in ui
 

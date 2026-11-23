@@ -121,7 +121,7 @@ def paired_value_lines(
     label = column.children[0]
     if not isinstance(label, Text) or not isinstance(label.value, LiteralText):
         return ()
-    if label.value.literal in ("截止时间", "出发时间") and (
+    if label.value.literal in ("截止时间", "出发时间", "开始时间") and (
         deadline := DEADLINE.fullmatch(value.strip())
     ):
         date, time = deadline.groups()

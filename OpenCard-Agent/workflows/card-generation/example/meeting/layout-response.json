@@ -1,0 +1,235 @@
+{
+  "status": "candidate",
+  "payload": {
+    "rationale": [
+      {
+        "decision": "作为主要信息，2x2 与 4x4 允许换行完整展示，2x4 用一层标题字号突出主题",
+        "informationId": "topic_info"
+      },
+      {
+        "decision": "用强调色正文展示开始时间，仅次于主题的视觉层级",
+        "informationId": "time_info"
+      },
+      {
+        "decision": "用辅助色说明文字展示地点，保持安静层级但三个尺寸均完整保留",
+        "informationId": "location_info"
+      }
+    ],
+    "theme": "cool_light",
+    "variants": [
+      {
+        "emptyState": "暂无会议安排",
+        "omittedInformation": [],
+        "padding": "md",
+        "root": {
+          "children": [
+            {
+              "id": "v2x2_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "今日会议"
+              }
+            },
+            {
+              "id": "v2x2_topic",
+              "informationId": "topic_info",
+              "maxLines": 2,
+              "overflow": "wrap",
+              "style": {
+                "color": "primary_text",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_topic",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x2_time",
+              "informationId": "time_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_time",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x2_location",
+              "informationId": "location_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_location",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "sm",
+          "id": "v2x2_root",
+          "type": "column"
+        },
+        "size": "2x2"
+      },
+      {
+        "emptyState": "暂无会议安排",
+        "omittedInformation": [],
+        "padding": "md",
+        "root": {
+          "children": [
+            {
+              "id": "v2x4_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "今日会议"
+              }
+            },
+            {
+              "id": "v2x4_topic",
+              "informationId": "topic_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "primary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_topic",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x4_time",
+              "informationId": "time_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_time",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x4_location",
+              "informationId": "location_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_location",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "sm",
+          "id": "v2x4_root",
+          "type": "column"
+        },
+        "size": "2x4"
+      },
+      {
+        "emptyState": "暂无会议安排",
+        "omittedInformation": [],
+        "padding": "lg",
+        "root": {
+          "children": [
+            {
+              "id": "v4x4_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "今日会议"
+              }
+            },
+            {
+              "id": "v4x4_topic",
+              "informationId": "topic_info",
+              "maxLines": 2,
+              "overflow": "wrap",
+              "style": {
+                "color": "primary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_topic",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v4x4_time",
+              "informationId": "time_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_time",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v4x4_location",
+              "informationId": "location_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "meeting_location",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "md",
+          "id": "v4x4_root",
+          "type": "column"
+        },
+        "size": "4x4"
+      }
+    ]
+  }
+}

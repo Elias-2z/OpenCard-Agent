@@ -162,7 +162,7 @@ def visual_candidates(scenario, *, logs=None):
         "expected_4x4",
     ),
     [
-        ("meeting", 285.0, 132.0, None, "今日会议", "two_zone", None, None),
+        ("meeting", 285.0, 132.0, None, "今日会议", "two_zone", None, "paired"),
         (
             "reading",
             285.0,
@@ -267,6 +267,57 @@ def test_flow_selects_visual_components_and_preserves_fallback(
     assert ('Text("40%")' in square) == (expected_4x4 == "paired_progress")
     if expected_4x4 == "paired_progress":
         assert json.dumps(value, ensure_ascii=True) in square
+    if scenario == "meeting":
+        assert 'Text("15:00")' in square
+        assert json.dumps("线上会议", ensure_ascii=True) in square
+
+
+def test_square_meeting_gives_a_long_location_full_width(tmp_path):
+    _, bodies = visual_candidates("meeting")
+    location = "上海总部研发中心三楼东侧会议室"
+    for entry in bodies[0]["payload"]["data"]["entries"]:
+        if entry["id"] == "meeting_location":
+            entry["value"] = location
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=f"项目评审，今天15:00，地点{location}。"))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"]["4x4"] == "grouped"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    square = ui.rsplit("} else {", 1)[1]
+    assert "Row({" not in square
+    assert json.dumps(location, ensure_ascii=True) in square.replace(r"\u2060", "")
+
+
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_generic_three_size_adaptation_preserves_values_and_priority(tmp_path, ambiguous):
+    fixtures = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixtures / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    card = bodies[0]["payload"]
+    location = "学校创新实践中心西侧二楼自助取件区"
+    card["data"]["entries"][2]["value"] = location
+    if ambiguous:
+        card["information"][0]["priority"] = "primary"
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(
+        command(description=f"取件提醒：校园快递，取件码681930，取件点{location}。")
+    )
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    expected = {} if ambiguous else {"2x2": "focus_title", "4x4": "grouped"}
+    assert audit["presentation"] == expected
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count('Text("681930")') == 3
+    assert ui.replace(r"\u2060", "").count(json.dumps(location, ensure_ascii=True)) == 3
+    assert ui.count(json.dumps("取件码", ensure_ascii=True)) == (0 if ambiguous else 2)
+    assert "Progress({" not in ui
 
 
 @pytest.mark.parametrize("long_book", [False, True])
@@ -527,7 +578,7 @@ def test_wide_cards_prioritize_complete_detail_when_space_is_tight(
         assert json.dumps("80/200页", ensure_ascii=True) in ui
 
 
-def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):
+def test_travel_candidate_uses_two_zone_2x4_and_reaches_codegen(tmp_path):
     logs = ROOT / "docs/logs/travel-single-entry-20261118"
     card = json.loads((logs / "card-spec.json").read_text())
     layout = json.loads((logs / "layout-agent-candidate.json").read_text())
@@ -544,13 +595,9 @@ def test_travel_candidate_uses_compact_2x4_and_reaches_codegen(tmp_path):
     capacity = json.loads((flow / "text-capacity.json").read_text())
     assert capacity["status"] == "WITHIN_ESTIMATE" and capacity["issues"] == []
     accepted = json.loads((flow / "layout-spec.json").read_text())
-    original = next(v for v in layout["variants"] if v["size"] == "2x4")
-    compact = next(v for v in accepted["variants"] if v["size"] == "2x4")
-    assert compact["padding"] == compact["root"]["gap"] == "sm"
-    for before, after in zip(
-        original["root"]["children"], compact["root"]["children"], strict=True
-    ):
-        assert before["value"] == after["value"] and before["style"] == after["style"]
+    wide = next(v for v in accepted["variants"] if v["size"] == "2x4")
+    assert capacity["presentation"]["2x4"] == "two_zone"
+    assert wide["root"]["type"] == "row"
     assert (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").is_file()
 
 
@@ -568,6 +615,10 @@ def test_travel_square_stacks_long_meeting_point_and_keeps_its_ending_together(t
     flow = service.root / "requests" / first.request_id / "flow"
     audit = json.loads((flow / "text-capacity.json").read_text())
     assert audit["presentation"] == {"4x4": "grouped"} and audit["issues"] == []
+    accepted = json.loads((flow / "layout-spec.json").read_text())
+    wide = next(v for v in accepted["variants"] if v["size"] == "2x4")
+    assert wide["root"]["type"] == "column"
+    assert wide["padding"] == wide["root"]["gap"] == "sm"
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert ui.count(json.dumps(point, ensure_ascii=True)) == 2
     assert json.dumps(point[:-1] + "\u2060" + point[-1], ensure_ascii=True) in ui

@@ -1,6 +1,6 @@
 # 卡片生成与适配工作流：CLI 交接入口 v1
 
-答辩演示和复现步骤见[阅读、作业、旅行与长文本演示](demos.md)。
+答辩演示和复现步骤见[卡片及长文本适配演示](demos.md)。
 
 这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、固定响应的真实构建复现、交接包导出与离线核验；已提供仓库内Codex格式Skill分发包，项目级发现及元数据读取已实测通过，界面/模型触发尚未完成验收；没有自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
 
@@ -9,6 +9,8 @@
 适合将一个静态任务卡需求生成为 OpenHarmony API20 ArkTS 服务卡片，选择 2×2、2×4、4×4 的唯一子集，并将实际构建与人工预览证据交接给他人。当前生成范围为 Column/Text、固定数据、分规格排版，不包含 API 数据接入、任意交互组件或所有华为设备兼容。
 
 输入包括需求文字、规格集合、已确认视口的 displayTargets、相应 capability profile、只读模板、调用次数及执行时间上限。非默认规格必须提供匹配的能力配置与目标；不要只修改规格枚举或将一个输入映射为多个数据案例。源码身份、目标、输入和截图的对应关系由现有模块核对。
+
+在现有场景规则之外，工作流支持按信息优先级适配三项静态文本。三项均须在请求规格中完整展示，并有唯一的 `primary`。2×2 尝试突出重点值，2×4 尝试双区，4×4 按文字容量尝试并排或上下分区。某个规格的新排法超出容量时，保留该规格已通过容量检查的布局。
 
 ## 环境与调用边界
 
@@ -51,7 +53,7 @@ uv run --locked python -m opencard.workflows.reproduce \
 
 输出目录必须不存在，父目录需已存在。环境缺失返回BLOCKED/2并且不创建输出；成功返回PASS/0并保存environment.json、示例哈希、tasks/、final-task.json、result.json和evidence.zip。失败/等待保留新目录和诊断，不能用相同输出目录重复覆盖；没有自动重试。
 
-此命令默认生成“本周学习”三规格静态示例。可用 `--example reading`、`--example course` 或 `--example travel` 分别复现阅读、作业或旅行卡。两次固定响应标为 `test`，实际编译由已验证工具链执行。新交接包的 `previewSummaries` 在采集新预览前为空。跨电脑复现需要完整仓库和锁定工具链。
+此命令默认生成“本周学习”三规格静态示例。可用 `--example reading`、`--example course`、`--example meeting`、`--example travel` 或 `--example pickup` 分别复现阅读、作业、会议、旅行或取件提醒卡。两次固定响应标为 `test`，实际编译由已验证工具链执行。新交接包的 `previewSummaries` 在采集新预览前为空。跨电脑复现需要完整仓库和锁定工具链。
 
 本轮实际干净目录构建、交接和离线核验记录见[复现报告](../../docs/development/workflow-reproduce-report.md)。若要处理自然语言需求，继续按下面步骤显式提交与执行真实模型任务。
 

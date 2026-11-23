@@ -5,11 +5,12 @@ decision receipts. A process-wide OS lock permits one worker per task root.
 """
 
 import asyncio
-import fcntl
+import errno
 import hashlib
 import json
 import re
 import sqlite3
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
@@ -38,6 +39,11 @@ from opencard.validation.display_targets import require_model_scope, require_sta
 
 from .preview_link import attach_preview, attachment_refs, read_attachment
 from .publication import RequestArtifacts
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 _PHASES: dict[str, TaskState] = {
     "requirements": "SPECIFYING",
@@ -162,13 +168,26 @@ class LocalTaskService:
     def _worker(self) -> Iterator[None]:
         with (self.root / ".worker.lock").open("a+b") as lock:
             try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise PortError("TASK_WORKER_BUSY", "Single task worker is occupied") from None
+                if sys.platform == "win32":
+                    # Lock byte zero even for an empty lock file created by an older version.
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                if isinstance(exc, BlockingIOError) or (
+                    sys.platform == "win32" and exc.errno == errno.EACCES
+                ):
+                    raise PortError("TASK_WORKER_BUSY", "Single task worker is occupied") from None
+                raise
             try:
                 yield
             finally:
-                fcntl.flock(lock, fcntl.LOCK_UN)
+                if sys.platform == "win32":
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
 
     @staticmethod
     def _get(db: sqlite3.Connection, request_id: str) -> TaskView:

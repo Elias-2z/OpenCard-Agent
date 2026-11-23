@@ -1,13 +1,16 @@
 import asyncio
+import errno
 import hashlib
 import io
 import json
+import os
 import sqlite3
 import subprocess
 import sys
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -18,6 +21,7 @@ from opencard.contracts.internal import BuildObservation, PortError, ToolchainCo
 from opencard.contracts.tasks import SubmitCommand
 from opencard.model_flow import FlowResult
 from opencard.orchestration import LocalTaskService
+from opencard.orchestration import service as service_module
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/smoke_static_2x2"
@@ -319,6 +323,42 @@ def test_running_cancel_is_terminal_only_after_cleanup_and_worker_is_exclusive(t
         assert final.model_calls_reserved == 1
 
     asyncio.run(scenario())
+
+
+def test_windows_worker_locks_byte_zero_and_distinguishes_contention(tmp_path, monkeypatch):
+    service, _ = make_service(tmp_path)
+    lock_path = service.root / ".worker.lock"
+    lock_path.write_bytes(b"existing file")
+    calls = []
+    error = None
+
+    def locking(fd, mode, count):
+        calls.append((mode, os.lseek(fd, 0, os.SEEK_CUR), count))
+        if error is not None:
+            raise OSError(error, "locking error")
+
+    monkeypatch.setattr(service_module, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(
+        service_module,
+        "msvcrt",
+        SimpleNamespace(locking=locking, LK_NBLCK=2, LK_UNLCK=0),
+        raising=False,
+    )
+    with pytest.raises(RuntimeError, match="worker interrupted"), service._worker():
+        raise RuntimeError("worker interrupted")
+    assert calls == [(2, 0, 1), (0, 0, 1)]
+    assert lock_path.read_bytes() == b"existing file"
+
+    error = errno.EACCES
+    with pytest.raises(PortError) as busy, service._worker():
+        pytest.fail("Contended lock was acquired")
+    assert busy.value.code == "TASK_WORKER_BUSY"
+
+    error = errno.EINVAL
+    with pytest.raises(OSError) as invalid, service._worker():
+        pytest.fail("Invalid lock was acquired")
+    assert invalid.value.errno == errno.EINVAL
+    assert calls[2:] == [(2, 0, 1), (2, 0, 1)]
 
 
 def test_deadline_cancels_inflight_client_without_resetting_reservation(tmp_path):

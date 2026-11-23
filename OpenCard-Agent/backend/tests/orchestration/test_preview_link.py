@@ -4,6 +4,7 @@ import hashlib
 import json
 import shutil
 import struct
+import subprocess
 import sys
 import zlib
 from pathlib import Path
@@ -430,9 +431,7 @@ def test_bundle_detects_corrupt_bytes_missing_members_and_report_mismatch(tmp_pa
     assert not (tmp_path.parent / "escape.txt").exists()
 
 
-def test_bundle_cli_export_then_offline_verify_without_credentials(tmp_path, monkeypatch, capsys):
-    from opencard.orchestration.bundle_cli import main as verify_main
-
+def test_bundle_cli_export_then_offline_verify_without_posix_lock(tmp_path, monkeypatch, capsys):
     service, request, source, _, selection = bundle_fixture(tmp_path)
     service.attach_preview(request, source.root, selection)
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
@@ -459,16 +458,26 @@ def test_bundle_cli_export_then_offline_verify_without_credentials(tmp_path, mon
     assert main() == 0
     assert json.loads(capsys.readouterr().out)["previewSummaries"][0]["notRun"] == 1
     shutil.rmtree(service.root)
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(sys, "argv", ["verify-bundle", str(output)])
-    assert verify_main() == 0
-    result = json.loads(capsys.readouterr().out)
+    script = """
+import runpy
+import sys
+
+sys.modules["fcntl"] = None
+try:
+    runpy.run_module("opencard.orchestration.bundle_cli", run_name="__main__")
+finally:
+    assert "opencard.orchestration.service" not in sys.modules
+"""
+    args = [sys.executable, "-c", script, str(output)]
+    run = subprocess.run(args, cwd=tmp_path, capture_output=True, text=True, timeout=10)
+    assert run.returncode == 0, run.stderr
+    result = json.loads(run.stdout)
     assert result["integrity"] == "PASS"
     assert result["previewSummaries"][0]["status"] == "NOT_RUN"
     output.write_bytes(b"invalid archive with secret provider detail")
-    assert verify_main() == 1
-    result = json.loads(capsys.readouterr().out)
-    assert result == {"integrity": "FAIL", "error": {"code": "BUNDLE_INVALID"}}
+    run = subprocess.run(args, cwd=tmp_path, capture_output=True, text=True, timeout=10)
+    assert run.returncode == 1, run.stderr
+    assert json.loads(run.stdout) == {"integrity": "FAIL", "error": {"code": "BUNDLE_INVALID"}}
 
 
 @pytest.mark.parametrize(

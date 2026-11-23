@@ -208,9 +208,15 @@ def test_probe_accepts_only_pinned_versions(tmp_path, monkeypatch):
     monkeypatch.setattr(
         "opencard.execution.hvigor.subprocess.run",
         lambda *a, **k: CompletedProcess(
-            [], 0, "v18.20.1" if str(a[0][0]).endswith("node") else 'openjdk version "21.0.8"', ""
+            [],
+            0,
+            "v18.20.1"
+            if Path(a[0][0]).name in ("node", "node.exe")
+            else 'openjdk version "21.0.8"',
+            "",
         ),
     )
+    monkeypatch.setattr("opencard.execution.hvigor.windows_job_available", lambda env: True)
     runner = HvigorBuildRunner(verify_snapshot)
     assert runner.probe(ToolchainConfig(contents, sdk)).available
     (sdk / "20/ets/oh-uni-package.json").write_text('{"apiVersion":23,"version":"other"}')

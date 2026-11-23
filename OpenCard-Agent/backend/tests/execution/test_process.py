@@ -1,12 +1,17 @@
 import asyncio
 import os
 import sys
+from types import SimpleNamespace
 
 import pytest
 
+from opencard.execution import process as process_module
+from opencard.execution import windows_job
 from opencard.execution.process import LocalProcessRunner
 
-pytestmark = pytest.mark.skipif(os.name != "posix", reason="POSIX process groups required")
+pytestmark = pytest.mark.skipif(
+    os.name != "posix" and sys.platform != "win32", reason="No process tree adapter"
+)
 
 
 def test_real_subprocess_output_and_exit(tmp_path):
@@ -33,7 +38,7 @@ def test_real_timeout_stops_child(tmp_path):
             tmp_path,
             dict(os.environ),
             log,
-            0.2,
+            1,
             None,
         )
     )
@@ -50,17 +55,21 @@ def test_token_cancellation_stops_running_child(tmp_path):
 
     async def scenario():
         token = Token()
+        log = tmp_path / "cancel.log"
         task = asyncio.create_task(
             LocalProcessRunner().run(
-                [sys.executable, "-c", "import time; time.sleep(10)"],
+                [sys.executable, "-c", 'import time; print("started", flush=True); time.sleep(10)'],
                 tmp_path,
                 dict(os.environ),
-                tmp_path / "cancel.log",
+                log,
                 5,
                 token,
             )
         )
-        await asyncio.sleep(0.1)
+        deadline = asyncio.get_running_loop().time() + 4
+        while not log.is_file() or "started" not in log.read_text():
+            assert not task.done() and asyncio.get_running_loop().time() < deadline
+            await asyncio.sleep(0.02)
         token.cancelled = True
         return await task
 
@@ -84,16 +93,15 @@ def test_start_failure_is_not_execution(tmp_path):
 
 
 def test_timeout_stops_descendant_process(tmp_path):
-    marker = tmp_path / "should-not-exist"
+    started = tmp_path / "grandchild-started"
+    leaked = tmp_path / "should-not-exist"
     child = (
-        "import time; from pathlib import Path; time.sleep(0.7); Path("
-        + repr(str(marker))
-        + ').write_text("leaked")'
+        f"import time; from pathlib import Path; Path({str(started)!r}).touch();"
+        f"time.sleep(1.5); Path({str(leaked)!r}).touch()"
     )
     parent = (
-        'import subprocess,sys,time; subprocess.Popen([sys.executable,"-c",'
-        + repr(child)
-        + "]); time.sleep(10)"
+        f"import subprocess,sys,time; subprocess.Popen([sys.executable,'-c',{child!r}]);"
+        "time.sleep(10)"
     )
 
     async def scenario():
@@ -102,11 +110,60 @@ def test_timeout_stops_descendant_process(tmp_path):
             tmp_path,
             dict(os.environ),
             tmp_path / "group.log",
-            0.2,
+            1,
             None,
         )
-        await asyncio.sleep(0.8)
+        await asyncio.sleep(1.6)
         return result
 
     result = asyncio.run(scenario())
-    assert result.stop_reason == "BUILD_TIMEOUT" and not marker.exists()
+    assert result.stop_reason == "BUILD_TIMEOUT" and result.executed
+    assert started.is_file() and not leaked.exists()
+
+
+def test_windows_launcher_records_start_only_after_job_and_child_start(tmp_path, monkeypatch):
+    def unavailable():
+        raise OSError("Cannot create job")
+
+    marker = tmp_path / "started"
+    tool_output = tmp_path / "tool-output"
+    command = [sys.executable, "-c", f"open({str(tool_output)!r},'w').close(); raise SystemExit(7)"]
+
+    monkeypatch.setattr(windows_job, "_join_job", unavailable)
+    assert windows_job.main([str(marker), *command]) == 1
+    assert not marker.exists() and not tool_output.exists()
+
+    monkeypatch.setattr(windows_job, "_join_job", lambda: None)
+    assert windows_job.main(["--probe"]) == 0
+    assert windows_job.main([str(marker), str(tmp_path / "missing.exe")]) == 1
+    assert not marker.exists()
+    assert windows_job.main([str(marker), *command]) == 7
+    assert marker.is_file() and tool_output.is_file()
+
+
+@pytest.mark.parametrize("starts_tool", [False, True])
+def test_windows_runner_uses_start_receipt(tmp_path, monkeypatch, starts_tool):
+    launcher = tmp_path / "launcher.py"
+    launcher.write_text(
+        "import sys\nfrom pathlib import Path\n"
+        + ("Path(sys.argv[1]).touch()\n" if starts_tool else "")
+        + "raise SystemExit(7)\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        process_module, "sys", SimpleNamespace(platform="win32", executable=sys.executable)
+    )
+    monkeypatch.setattr(process_module, "_WINDOWS_LAUNCHER", launcher)
+    result = asyncio.run(
+        LocalProcessRunner().run(
+            [sys.executable],
+            tmp_path,
+            dict(os.environ),
+            tmp_path / "launch-receipt.log",
+            5,
+            None,
+        )
+    )
+    assert result.executed == starts_tool
+    assert result.exit_code == (7 if starts_tool else None)
+    assert result.stop_reason == (None if starts_tool else "TOOL_START_FAILED")

@@ -22,7 +22,7 @@ from opencard.execution.doctor import EnvironmentReport, inspect_environment
 from opencard.orchestration import LocalTaskService
 from opencard.orchestration.bundle import export_bundle
 
-Example = Literal["study", "travel", "reading", "course"]
+Example = Literal["study", "travel", "reading", "course", "meeting", "pickup"]
 
 
 class ReproductionResult(Contract):

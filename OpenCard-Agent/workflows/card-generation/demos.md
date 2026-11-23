@@ -1,14 +1,18 @@
 # OpenCard Agent 演示与复现
 
-## 阅读卡和课程作业卡
+## 阅读卡、课程作业卡、会议卡与取件提醒卡
 
 阅读卡展示 2×2 的页数重点、2×4 的线性进度条和 4×4 的进度与目标分区。作业卡复用同一个流程，三个规格突出截止时间，4×4 并排显示截止时间与作业。[历史实际预览与前后对照](../../docs/development/square-card-polish-report.md)
+
+会议卡展示「项目评审」「今天15:00」和「线上会议」。4×4 把开始时间和地点并排，并单独放大时刻。
+
+取件提醒卡演示按信息优先级适配。把「取件码 681930」标为唯一重点后，生成流程会在 2×2 突出取件码，在 2×4 将包裹与取件信息分区，在 4×4 并排显示取件码和取件点。较长取件点可触发单列或上下分区。
 
 在 `backend` 下执行。每个示例需一个新输出目录。
 
 ```sh
 mkdir -p ../runs
-for sample in reading course; do
+for sample in reading course meeting pickup; do
   uv run --locked python -m opencard.workflows.reproduce \
     --example "$sample" --project-root .. --output "../runs/showcase-$sample" \
     --deveco-contents /Applications/DevEco-Studio.app/Contents \
@@ -16,7 +20,7 @@ for sample in reading course; do
 done
 ```
 
-成功后保存各自的 `evidence.zip`。可用 `uv run --locked python -m opencard.orchestration.bundle_cli ../runs/showcase-course/evidence.zip` 独立核验作业包，阅读包同理。两个入口都使用固定响应和真实 SDK 编译，无需 API 密钥。历史截图仅供展示，新任务的截图应从新输出重新采集。[两套离线演示的构建和包核验](../../docs/logs/replay-showcase-20261119/verification.json)
+成功后保存各自的 `evidence.zip`。可用 `uv run --locked python -m opencard.orchestration.bundle_cli ../runs/showcase-pickup/evidence.zip` 独立核验取件卡交接包。这些入口都使用固定响应和真实 SDK 编译，无需 API 密钥。新任务的截图应从新输出重新采集。[阅读和作业卡构建记录](../../docs/logs/replay-showcase-20261119/verification.json)
 
 ## 旅行卡 · 自然语言生成三尺寸
 

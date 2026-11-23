@@ -37,7 +37,7 @@ uv run --locked python -m opencard.workflows.reproduce \
 
 Set these task-local path variables from the user's actual checkout, chosen output and installed toolchain before running. The command performs doctor → two fixed responses → persistent task → real SDK build → accepted evidence bundle. No model key is required. Responses are `execution_kind=test`; their two budget reservations are not paid API calls. The build must still satisfy the real `tool` gate.
 
-Use `--example reading` to demonstrate three-size reading progress or `--example course` to demonstrate three-size assignment and deadline layout. The default is `study`; `travel` is also available. Use a new output directory for each run.
+Use `--example reading` to demonstrate three-size reading progress or `--example course` to demonstrate three-size assignment and deadline layout. Use `--example meeting` to demonstrate three-size meeting time and location. The available examples also include `travel` and the default `study`. Use a new output directory for each run.
 
 On success, inspect `result.json` and `final-task.json`; verify `evidence.zip` using:
 

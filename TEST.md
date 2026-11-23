@@ -6,7 +6,7 @@
 
 验证同一个需求在 2×2、2×4、4×4 下能否生成、编译，并完整地展示关键数据。先跑一个固定样例作为对照，再跑测试者提供的普通需求和长文字需求。使用以下步骤和反馈模板。
 
-1. **记录环境。** 记录 Git 提交号、系统版本、CPU 架构、Python 版本、DevEco 与 OpenHarmony SDK API 版本。用 `uv sync --locked --python 3.11 --group dev` 准备仓库依赖，运行 `uv run --locked pytest -q`。按照[试跑指南](OpenCard-Agent/docs/collaborator-quickstart.md)探测本机 SDK。环境受阻时，记录首条错误和已完成检查。使用本机已安装工具，不自动安装 SDK 或更换系统配置。
+1. **记录环境。** 记录 Git 提交号、系统版本、CPU 架构、Python 版本、DevEco 与 OpenHarmony SDK API 版本。按[试跑指南](OpenCard-Agent/docs/collaborator-quickstart.md)安装依赖、运行测试并探测本机 SDK。Windows 上使用指南中的[非可编辑安装和原生验收命令](OpenCard-Agent/docs/collaborator-quickstart.md#windows-本机验收)。环境受阻时，记录首条错误和已完成检查。使用本机已安装工具，不自动安装 SDK 或更换系统配置。
 2. **离线对照。** 按[固定样例复现](OpenCard-Agent/workflows/card-generation/demos.md)运行 `reproduce --example travel`，重点看 4×4 的出发时间和集合点。也可运行 `--example reading` 检查阅读进度组件。给每个任务新建独立输出目录。保存请求 ID、真实编译结果和 `bundle_cli` 完整性结果。固定响应无需 API 密钥。
 3. **自定义需求。** 请测试者分别给一条普通的静态卡片需求和一条含长书名、地点或任务说明的需求，明确哪些字段必须在三种规格都显示。原样记录输入，使用[自然语言任务入口](OpenCard-Agent/workflows/card-generation/README.md#1-定义并提交任务)。仅在测试者授权本次调用并自行配置凭据后执行 `advance`，默认预算为需求和布局各一次。没有授权或凭据时，把该项写为 `NOT_RUN` 并说明原因。固定样例和人工修改源码产生的结果不能记为自定义自然语言生成成功。
 4. **看实际画板。** 优先检查三种规格的最小画板，有条件再看默认和最大画板。使用该任务的源码准备预览副本，核对实际选择的布局分支和画板规格。若助手无法操作 DevEco，请测试者提供截图与第一眼感受，并标明观察者。截图命名可用 `case-01-4x4-min.jpg`。每个规格记录实际视口、首要信息、必需字段是否完整，以及是否有截断、孤字换行或大片留白。长文本触发 `WAITING_INPUT` 时保留原文和容量诊断。

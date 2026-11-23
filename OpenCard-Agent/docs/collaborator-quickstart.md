@@ -44,6 +44,32 @@ uv run --locked python -m opencard.orchestration.bundle_cli ../runs/peer-travel-
 
 环境检查通过后再运行构建。预期 `result.json` 的状态是 `PASS`，交接包核验返回 `integrity: PASS`。环境缺工具记 `BLOCKED`，编译失败保留 `tasks/requests/<请求ID>/flow/build/build.log`。初次安装依赖需要网络，固定响应运行无需模型服务。
 
+## Windows 本机验收
+
+在 PowerShell 中进入仓库的 `OpenCard-Agent/backend`。使用非可编辑安装，把包直接装入虚拟环境，避开部分 Python 3.11 环境读取中文源码路径时遇到的 editable 导入问题。
+
+```powershell
+uv sync --locked --no-editable --python 3.11 --group dev
+uv run --locked --no-editable pytest -q tests/execution/test_process.py
+uv run --locked --no-editable pytest -q tests/orchestration/test_service.py -k "worker or interrupted"
+
+$devEco = Read-Host 'DevEco Studio 安装根目录'
+$sdk = Read-Host '独立 OpenHarmony SDK 根目录（包含 20 子目录）'
+uv run --locked --no-editable python -m opencard.execution.doctor --deveco-contents "$devEco" --sdk-root "$sdk"
+```
+
+环境检查通过后执行实际构建。Hvigor 会拒绝含中文的构建工作区。仓库目录可以包含中文，构建输出请选择不含中文的可写绝对路径。重跑时使用新的输出目录。
+
+```powershell
+$buildRoot = Read-Host '构建输出父目录的绝对路径（不含中文）'
+New-Item -ItemType Directory -Force $buildRoot | Out-Null
+$output = Join-Path $buildRoot 'peer-windows-travel-01'
+uv run --locked --no-editable python -m opencard.workflows.reproduce --example travel --project-root .. --output "$output" --deveco-contents "$devEco" --sdk-root "$sdk"
+uv run --locked --no-editable python -m opencard.orchestration.bundle_cli (Join-Path $output 'evidence.zip')
+```
+
+已有交接包时，直接在最后一条命令中填入该 ZIP 的实际路径。原生 Windows 端到端构建待实测。请分别记录进程与任务锁测试、doctor、实际编译和交接包核验的结果。
+
 ## 4. 看适配并反馈
 
 - 旅行卡预览时检查 2×2、2×4、4×4 的最小和默认画板，逐一看杭州、G1234、周六08:30、东站2号口是否完整。可以让 Codex 使用仓库的 `seed_preview_snapshot` 为各规格准备独立预览副本，再用 DevEco 打开该副本的 `entry/src/main/ets/widget/pages/WidgetCard.ets`。预览器切换画板与源码选中布局分支是两件事，二者都要对应目标。只做了编译时填「预览未运行」。[预览操作及采集说明](development/task-preview-review-report.md)
