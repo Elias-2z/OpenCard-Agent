@@ -79,6 +79,23 @@ python -m opencard.orchestration.cli ... compare <父请求ID> <新请求ID>
 2. **`hvigor PreviewBuild`（无 IDE 会话）**：在 v2 源码副本上执行，`PreviewArkTS` 已产出 `loader_out`/`res`，但任务以 `COMPILE RESULT: FAIL` 和 `Please restart previewer` 收尾；无 IDE 预览器连接时该任务无法完成。
 3. **模拟器**：按 IDE 日志的命令启动 `Emulator.exe -hvd OpenCardApi20 -path ... -imageRoot ...`，进程与虚拟化加速正常，但 `hdc list targets` 连续 6 分钟以上为 `[Empty]`，模拟器日志停在全镜像校验完成、且启动时 hdc server 尚未就绪导致连接被断开。已终止进程，避免占用本机资源。
 
-因此真实渲染需要在 DevEco Studio 中由人完成（打开预览器会话采集三种画板，或由 IDE 启动模拟器后安装 HAP 加卡）。当前 `preview` 与 `device_runtime` 检查保持 `NOT_RUN`，不得用编译成功或历史截图替代。
+因此真实渲染需要在 DevEco Studio 中由人完成（打开预览器会话采集三种画板，或由 IDE 启动模拟器后安装 HAP 加卡）。
+
+### 6.4 真实预览采集（DevEco Previewer 会话，已取得截图）
+
+2026-12-10 20:26–20:31，由项目成员在 DevEco Studio 6.1.0.860 中打开 v2 生产源码副本（`D:\Doc\OpenCard-Toolchain\acceptance\preview-v2`），IDE 内 `PreviewBuild` 成功（`BUILD SUCCESSFUL`），在预览器的 `2*2` / `2*4` / `4*4` 标签下分别取得三档画板：
+
+| 规格 | 实际视口（vp） | 结论 |
+|---|---|---|
+| 2×2 | 132×132 / 140×140 / 152×152 | 五项信息完整，无截断、无重叠 |
+| 2×4 | 285×132 / 300×140 / 324×152 | 五项信息完整，宽卡排版正常 |
+| 4×4 | 285×293 / 300×312 / 324×340 | 五项信息完整、无截断；留白较多、字号偏小，观感待优化 |
+
+五项必需信息为「周末出行 / 杭州 / G1234 / 周六08:30 / 东站2号口」。截图：[2×2](../images/preview-travel-v2-20261210/travel-v2-2x2.png) · [2×4](../images/preview-travel-v2-20261210/travel-v2-2x4.png) · [4×4](../images/preview-travel-v2-20261210/travel-v2-4x4.png)。
+
+证据登记：用 `register_manual_preview` 把三张 PNG 与三条 `PreviewObservation` 写入 v2 请求（默认视口 `oh20-2x2-default` 140×140、`oh20-2x4-default` 300×140、`oh20-4x4-default` 300×312 vp），case 绑定生产源码 manifest 哈希与 CardSpec 哈希。v2 交接包重新导出为 `evidence-v3.zip`，`bundle_cli` 核验 `integrity: PASS`，产物 17 个（含 3 张截图与 3 条观察记录）。
+
+**为什么没有走 `attach_preview`**：该路径要求证据来源是尺寸锁定副本（`seed_preview_snapshot`）的 manifest 哈希，而实际渲染的是生产源码；把生产源码的截图登记成锁定副本来源属于伪造来源绑定。因此 `preview_reports` 与 `preview` 检查保持 `NOT_RUN`，本轮不宣称"适配 PASS"，只声明"已取得真实渲染截图并登记为任务证据"。
+
 
 
