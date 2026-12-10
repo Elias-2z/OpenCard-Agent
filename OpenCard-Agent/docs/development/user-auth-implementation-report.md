@@ -19,7 +19,7 @@
 - 旧 `opencard.mobile_preview` 启动命令转交统一服务，兼容 `--task-root` 参数别名；匿名 `/v1/reading-preview` 返回 410，不执行模型。
 - 在现有 `examples/native-card-app` 增加 Login、Register、MySpace；复用原 Index 创作、阅读预览、PNG 和桌面卡片。
 - App token 只在内存保存，重启需要登录；退出/401 清理会话，网络退出失败提供“仅退出本机”并说明服务端未撤销。
-- `authEpoch` 拒绝旧响应并清理未完成请求上下文；桌面操作串行化，退出等待在途刷新后写中性快照、刷新实例。旧 PNG 不删除。
+- `authEpoch` 拒绝旧响应并清理未完成请求上下文；桌面操作串行化，中性化队列等待在途刷新后写快照、刷新实例。账号退出/登录不等待该队列，创作和桌面应用保留清理屏障。旧 PNG 不删除。
 
 ## 3. 启动账号服务
 
@@ -73,7 +73,7 @@ node tests/native_auth_logic.cjs
 
 - 新增后端：32 passed、1 skipped。覆盖真实哈希、过期/撤销、持久限流、双用户 SQLite/产物隔离、幂等竞争、认领前重复运行及慢执行期间的身份查询和退出。
 - 其中三个独立子进程测试覆盖新入口、旧 mobile_preview 命令及不完整 SDK 目录，在没有有效生成环境的进程内以实际 HTTP 完成注册、登录、身份查询、生成拒绝和退出。
-- 客户端逻辑：11 passed。执行实际 `.ets` 服务源码，覆盖迟到 401、桌面刷新排序、旧排队写入、刷新失败计数、内存会话、网络失败复用任务及 release 地址校验函数。
+- 客户端逻辑：11 passed。执行实际 `.ets` 服务及非渲染页面控制器源码，覆盖迟到 401、桌面刷新排序、旧排队写入、刷新失败计数、内存会话、网络失败复用任务、release 地址校验、缓存页面换号及持续未完成的清理。
 - 一次现有任务服务和新 API 定向回归：80 passed、2 deselected；此后新增的两个并发用例及不完整 SDK 用例已包含在上述 32 项中。
 - Ruff、Mypy（89 个源文件）通过；wheel 构建成功，安装到独立测试目录后新模块导入和包内 Schema 校验通过。
 
@@ -81,14 +81,14 @@ node tests/native_auth_logic.cjs
 
 Windows 初始回归受 GBK 默认编码和自动 CRLF 转换影响，固定输入的字节/hash 引用失配。已使用 UTF-8 进程并恢复 Git 中原始字节，增加 `.gitattributes` 对固定文件的字节保留规则；基准源码和历史证据没有内容变更。恢复后构建/归档/预览关联定向回归为 47 passed、2 failed，两个失败均为无符号链接权限；失败集复验为 65 passed、1 failed，剩下的历史字号案例引用字节也已恢复。
 
-最终筛选回归命令：
+原生控制器修复前执行的筛选回归命令：
 
 ```powershell
 $env:PYTHONUTF8 = '1'
 uv run --locked pytest -q --tb=short -k 'not symlink and not test_bundle_refuses_overwrite_and_missing_hap'
 ```
 
-结果为 **647 passed、1 skipped、12 deselected**（470.71 秒），无失败。筛选排除了符号链接相关测试及其同名参数化分支；这不是未筛选全量通过。此轮收集后新增的不完整 SDK 启动用例已由上述 32 项认证测试单独验证。最终 wheel 也重新构建、安装并验证通过。
+结果为 **647 passed、1 skipped、12 deselected**（470.71 秒），无失败。筛选排除了符号链接相关测试及其同名参数化分支；这不是未筛选全量通过。该回归早于第 8 节的修复和补测，修复后重新执行认证/API、客户端逻辑、Ruff/Mypy 和 wheel 检查，结果见第 8 节。最终 wheel 也重新构建、安装并验证通过。
 
 本机创建符号链接报 WinError 1314，没有提权或开启系统开发者模式；相关检查需在有权限环境复验，不宣称未过滤全量通过。TestClient 当前依赖有 httpx 弃用提示，不影响上述结果。
 

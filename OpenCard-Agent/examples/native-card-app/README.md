@@ -39,7 +39,7 @@ uv run --offline --locked python -m opencard.mobile_preview \
   --project-root .. --task-root ../runs/mobile-preview-tasks
 ```
 
-服务监听 Mac 的 `127.0.0.1:8812`，DeepSeek 密钥由服务进程从环境读取，缺少时在终端隐藏输入。使用已经启用 HDC 调试的目标设备时，可用 `hdc rport tcp:8812 tcp:8812` 把设备的本地端口转到 Mac，随后在已安装的 App 里点击「联网生成」。[OpenHarmony HDC 反向转发说明](https://github.com/openharmony/docs/blob/OpenHarmony-6.0-Release/zh-cn/application-dev/dfx/hdc.md#创建反向端口转发任务)
+当前命令转交认证服务，监听运行电脑的 `127.0.0.1:8812`。DeepSeek 密钥只从服务进程环境读取；缺少密钥或 SDK 时仍可注册登录，生成返回 503，不交互输入密钥。使用已经启用 HDC 调试的目标设备时，可用 `hdc rport tcp:8812 tcp:8812` 把设备的本地端口转到该电脑，在本分支 App 中注册登录后点击「联网生成」。[OpenHarmony HDC 反向转发说明](https://github.com/openharmony/docs/blob/OpenHarmony-6.0-Release/zh-cn/application-dev/dfx/hdc.md#创建反向端口转发任务)
 
 本机验证原话为「我正在看《机械宇宙》，这本一共有 240 页，我刚看到第 68 页。帮我做一张只看书名、已读和总页数的阅读进度卡。」。Mac 端 HTTP 返回「机械宇宙，68/240 页」，真实 DeepSeek 的需求与布局调用各一次，OpenHarmony API 20 实编通过。记录保存在本机 `runs/native-app-live-20261127`。此请求从 Mac 端发起，App 客户端使用该真实返回重放校验。
 
