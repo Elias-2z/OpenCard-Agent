@@ -157,6 +157,10 @@ class LocalTaskService:
             db.execute("""CREATE TABLE IF NOT EXISTS model_calls (
                 request_id TEXT NOT NULL, ordinal INTEGER NOT NULL,
                 state TEXT NOT NULL, summary TEXT, PRIMARY KEY(request_id, ordinal))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS request_inputs (
+                request_id TEXT PRIMARY KEY REFERENCES tasks(request_id),
+                original_description TEXT NOT NULL, captured_at TEXT NOT NULL,
+                capture_version INTEGER NOT NULL)""")
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -209,13 +213,25 @@ class LocalTaskService:
         with self._db() as db:
             return self._submit(db, command)
 
-    def submit_with_status(self, command: SubmitCommand) -> tuple[TaskView, bool]:
+    def submit_with_status(
+        self, command: SubmitCommand, *, original_description: str | None = None
+    ) -> tuple[TaskView, bool]:
         """Atomically distinguish a new submission from an idempotent replay."""
         with self._db() as db:
             exists = db.execute(
                 "SELECT 1 FROM tasks WHERE idem=?", (command.idempotency_key,)
             ).fetchone()
-            return self._submit(db, command), exists is None
+            if original_description is not None and (
+                not isinstance(original_description, str)
+                or not original_description.strip() or len(original_description) > 8000
+            ):
+                raise ValueError("Invalid original description")
+            view = self._submit(db, command)
+            if exists is None and original_description is not None:
+                db.execute("INSERT INTO request_inputs VALUES (?,?,?,1)", (
+                    view.request_id, original_description, _now(),
+                ))
+            return view, exists is None
 
     def retry_capacity(
         self, request_id: str, *, description: str, idempotency_key: str

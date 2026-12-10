@@ -15,6 +15,8 @@ from opencard.auth import AuthError, AuthService, User
 from opencard.auth.types import Credentials
 from opencard.contracts.internal import PortError
 from opencard.contracts.io import parse_json
+from opencard.library.routes import register_routes
+from opencard.library.types import LibraryError
 
 from .gateway import UserTaskGateway
 from .locking import exclusive
@@ -31,6 +33,11 @@ def failure(code: str, status: int, retry: int | None = None) -> JSONResponse:
         "TASK_NOT_FOUND": "任务不存在。",
         "INVALID_INPUT": "请求格式或字段不正确。",
         "IDEMPOTENCY_CONFLICT": "该提交标识已用于其他输入。",
+        "WORK_NOT_FOUND": "作品不存在。",
+        "WORK_RESOURCE_UNAVAILABLE": "作品资源暂不可用，请稍后重试。",
+        "LIBRARY_UNAVAILABLE": "作品库暂不可用，请稍后重试。",
+        "RESOURCE_TOO_LARGE": "资源超过当前下载大小限制。",
+        "PREVIEW_NOT_FOUND": "预览不存在。",
     }
     headers = {"Cache-Control": "no-store"}
     if status == 401:
@@ -112,6 +119,10 @@ def create_app(auth: AuthService, gateway: UserTaskGateway) -> FastAPI:
     @app.exception_handler(AuthError)
     async def auth_error(request: Request, exc: AuthError) -> JSONResponse:
         return failure(exc.code, exc.status, exc.retry_after)
+
+    @app.exception_handler(LibraryError)
+    async def library_error(request: Request, exc: LibraryError) -> JSONResponse:
+        return failure(exc.code, exc.status)
 
     @app.exception_handler(ValidationError)
     @app.exception_handler(RequestValidationError)
@@ -251,4 +262,5 @@ def create_app(auth: AuthService, gateway: UserTaskGateway) -> FastAPI:
         kind = "application/zip" if artifact_id == "source_archive" else "application/octet-stream"
         return Response(content=raw, media_type=kind, headers={"X-Content-Type-Options": "nosniff"})
 
+    register_routes(app, current, gateway.library)
     return app

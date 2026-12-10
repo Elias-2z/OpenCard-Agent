@@ -118,6 +118,8 @@ struct MySpace {
       Column({ space: 18 }) {
         Text('我的空间').fontSize(30).fontWeight(FontWeight.Bold).fontColor('#241B3E')
         Text(this.username).fontSize(20).fontColor('#5127D9')
+        Button('我的作品').width('100%').enabled(!this.busy)
+          .onClick(() => { if (session() !== null) { router.pushUrl({ url: 'pages/WorksList' }); } })
         Button('继续创作').width('100%').backgroundColor('#5127D9').enabled(!this.busy && this.creatorReady)
           .onClick(() => { router.pushUrl({ url: 'pages/Index' }); })
         if (this.cleanupStatus.length > 0) { Text(this.cleanupStatus).fontSize(14).fontColor('#625976') }
