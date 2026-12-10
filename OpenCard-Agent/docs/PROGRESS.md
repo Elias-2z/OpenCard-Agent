@@ -4,7 +4,7 @@
 
 用户已 review TRD 并授权实施。`feat/user-auth` 基于包含原生 App 的 62a273c，新增账号、
 可撤销会话、认证 HTTP API、每用户任务隔离，接入 native-card-app 的登录/注册/空间。
-新增后端 27 项通过、1 项因符号链接权限跳过，客户端服务逻辑 8 项通过；Ruff/Mypy 和
+新增后端 32 项通过、1 项因符号链接权限跳过，客户端逻辑 11 项通过；Ruff/Mypy 和
 wheel 安装/Schema 检查通过。UTF-8/固定字节恢复后筛选回归 647 passed、1 skipped、
 12 deselected，不代表未筛选全量通过。原生新增页面和换号桌面行为尚未 SDK 编译/设备验收；未调用
 真实模型或部署。完整验证范围及运行方式见[实现说明](development/user-auth-implementation-report.md)。

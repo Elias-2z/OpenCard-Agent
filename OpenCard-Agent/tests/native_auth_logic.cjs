@@ -73,7 +73,8 @@ test('neutral snapshot persists and failed desktop refreshes are counted', async
 
 function sessions() {
   const api = load('services/AuthSession.ets', { clearReadingWidgets: async () => 0 },
-    ['bindAuthContext','session','sessionEpoch','invalidateSession','acceptSession','cleanupMessage']);
+    ['bindAuthContext','session','sessionEpoch','invalidateSession','acceptSession','cleanupMessage',
+      'cleanupReady','cleanupPending','onSessionInvalidated']);
   api.bindAuthContext(context);
   return api;
 }
@@ -155,4 +156,92 @@ test('release transport rejects loopback and cleartext', () => {
   const sandbox = vm.createContext({});
   vm.runInContext(js + '\nglobalThis.check = checkedApiBase;', sandbox);
   assert.throws(() => sandbox.check(), /HTTPS/);
+});
+
+test('stuck desktop cleanup preserves the barrier without blocking login or logout', async () => {
+  const auth = load('services/AuthSession.ets', { clearReadingWidgets: () => new Promise(() => {}) },
+    ['bindAuthContext','session','sessionEpoch','invalidateSession','acceptSession','cleanupReady',
+      'cleanupPending','cleanupMessage']);
+  auth.bindAuthContext(context);
+  await auth.acceptSession(login('Alice'));
+  assert.equal(auth.session().user.username, 'Alice');
+  assert.equal(auth.cleanupReady(), false);
+  assert.equal(auth.cleanupPending(), true);
+  assert.match(auth.cleanupMessage(), /正在清理/);
+  await auth.invalidateSession();
+  assert.equal(auth.session(), null);
+  await auth.acceptSession(login('Bobby'));
+  assert.equal(auth.session().user.username, 'Bobby');
+  assert.equal(auth.cleanupReady(), false);
+});
+
+function pageController(file, injected, name) {
+  // Execute actual non-rendering page lifecycle/actions; ArkUI build DSL needs SDK.
+  let source = readFileSync(join(root, file), 'utf8').replace(/^\uFEFF/, '')
+    .replace(/^import[\s\S]*?;\s*/gm, '');
+  const end = source.includes('  @Builder') ? source.indexOf('  @Builder') : source.indexOf('  build()');
+  source = source.slice(0, end) + '\n}';
+  source = source.replace(/^@Entry.*$/gm, '').replace(/^@Component.*$/gm, '')
+    .replace(/@State\s+/g, '').replace(`struct ${name}`, `class ${name}`);
+  const js = stripTypeScriptTypes(source).replace(/\bexport\s+/g, '');
+  const sandbox = vm.createContext({ ...injected });
+  vm.runInContext(js + `\nglobalThis.Page = ${name};`, sandbox);
+  const page = new sandbox.Page();
+  page.getUIContext = () => ({ getHostContext: () => context });
+  return page;
+}
+
+test('cached creator clears A immediately on invalidation and checks every page show/action', async () => {
+  const auth = sessions();
+  await auth.acceptSession(login('Alice'));
+  await Promise.resolve();
+  const routes = [], applied = [];
+  const model = load('model/ReadingCard.ets', {}, ['NEUTRAL_READING_CARD','READING_EXAMPLE',
+    'formatReadingCard','parseReadingCard']);
+  const page = pageController('pages/Index.ets', {
+    ...auth, ...model, router: { replaceUrl: async route => { routes.push(route.url); } },
+    loadReadingWidget: () => model.NEUTRAL_READING_CARD,
+    applyReadingWidget: async (context, card) => { applied.push(card.title); return 0; }
+  }, 'Index');
+  page.aboutToAppear(); page.onPageShow();
+  page.description = 'Alice private draft'; page.card = card('Alice private book');
+  await auth.invalidateSession();
+  assert.equal(page.card, null);
+  assert.equal(page.description, '');
+  page.onPageShow();
+  assert.equal(routes.at(-1), 'pages/Login');
+  await page.applyToDesktop();
+  assert.equal(applied.length, 0);
+  await auth.acceptSession(login('Bobby'));
+  await Promise.resolve();
+  // Back reuses the same instance; it does not call aboutToAppear again.
+  page.onPageShow();
+  assert.notEqual(page.description, 'Alice private draft');
+  assert.notEqual(page.card?.title, 'Alice private book');
+  page.aboutToBeDeleted();
+});
+
+test('cached my-space clears A and revalidates on page show while cleanup is pending', async () => {
+  const auth = sessions();
+  await auth.acceptSession(login('Alice')); await Promise.resolve();
+  const routes = [];
+  const page = pageController('pages/MySpace.ets', {
+    ...auth, retryWidgetCleanup() {},
+    router: { replaceUrl: async route => { routes.push(route.url); } },
+    http: { RequestMethod: { GET: 'GET' } },
+    apiRequest: async () => '{"items":[],"nextCursor":null}',
+    clearTimeout() {}, setTimeout: () => 1
+  }, 'MySpace');
+  page.aboutToAppear(); page.onPageShow(); await Promise.resolve();
+  page.tasks = [{ requestId: 'Alice-private-task', state: 'COMPLETED' }];
+  await auth.invalidateSession();
+  assert.equal(page.tasks.length, 0);
+  assert.equal(page.username, '');
+  page.onPageShow();
+  assert.equal(routes.at(-1), 'pages/Login');
+  await auth.acceptSession(login('Bobby')); await Promise.resolve();
+  page.onPageShow(); await Promise.resolve();
+  assert.equal(page.username, 'Bobby');
+  assert.equal(page.tasks.length, 0);
+  page.aboutToBeDeleted();
 });

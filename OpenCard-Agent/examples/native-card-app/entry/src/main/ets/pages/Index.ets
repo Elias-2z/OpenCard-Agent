@@ -1,6 +1,6 @@
 import common from '@ohos.app.ability.common';
 import router from '@ohos.router';
-import { session, sessionEpoch } from '../services/AuthSession';
+import { cleanupReady, onSessionInvalidated, session, sessionEpoch } from '../services/AuthSession';
 import { CardSize, NEUTRAL_READING_CARD, formatReadingCard, parseReadingCard,
   READING_EXAMPLE, ReadingCard } from '../model/ReadingCard';
 import { ReadingPreview } from '../components/ReadingPreview';
@@ -28,13 +28,36 @@ struct Index {
   @State private generating: boolean = false;
   private readonly sizes: CardSize[] = ['2×2', '2×4', '4×4'];
   private pageEpoch: number = -1;
+  private releaseInvalidation: (() => void) | null = null;
 
   aboutToAppear(): void {
+    this.releaseInvalidation = onSessionInvalidated(() => this.clearPrivateState());
+    this.ensureCurrentSession();
+  }
+
+  onPageShow(): void { this.ensureCurrentSession(); }
+
+  aboutToBeDeleted(): void {
+    if (this.releaseInvalidation !== null) { this.releaseInvalidation(); }
+  }
+
+  private clearPrivateState(): void {
+    this.card = null; this.description = ''; this.problem = ''; this.result = '';
+    this.busy = false; this.generating = false; this.pageEpoch = -1;
+  }
+
+  private ensureCurrentSession(): boolean {
     if (session() === null) {
-      this.card = null; this.description = '';
+      this.clearPrivateState();
       router.replaceUrl({ url: 'pages/Login' });
-      return;
+      return false;
     }
+    if (!cleanupReady()) {
+      this.clearPrivateState();
+      router.replaceUrl({ url: 'pages/MySpace' });
+      return false;
+    }
+    if (this.pageEpoch === sessionEpoch()) { return true; }
     if (this.pageEpoch !== sessionEpoch()) {
       this.description = READING_EXAMPLE; this.card = parseReadingCard(READING_EXAMPLE);
       this.problem = ''; this.result = ''; this.busy = false; this.generating = false;
@@ -48,9 +71,11 @@ struct Index {
         this.card = saved;
       }
     }
+    return true;
   }
 
   private preparePreview(): void {
+    if (!this.ensureCurrentSession()) { return; }
     const parsed = parseReadingCard(this.description);
     this.card = parsed;
     this.result = '';
@@ -60,6 +85,7 @@ struct Index {
   }
 
   private async generateOnline(): Promise<void> {
+    if (!this.ensureCurrentSession()) { return; }
     if (this.busy || this.description.trim().length === 0) {
       return;
     }
@@ -85,6 +111,7 @@ struct Index {
   }
 
   private async applyToDesktop(): Promise<void> {
+    if (!this.ensureCurrentSession()) { return; }
     const card = this.card;
     if (this.busy || card === null) {
       return;
@@ -109,6 +136,7 @@ struct Index {
   }
 
   private async exportPng(): Promise<void> {
+    if (!this.ensureCurrentSession()) { return; }
     if (this.busy || this.card === null) {
       return;
     }

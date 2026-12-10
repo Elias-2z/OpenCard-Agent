@@ -18,6 +18,7 @@ struct Login {
   }
 
   onPageShow(): void {
+    if (session() !== null) { router.replaceUrl({ url: 'pages/MySpace' }); return; }
     const params = router.getParams() as LoginParams;
     if (params && typeof params.registeredUsername === 'string') {
       this.username = params.registeredUsername;
@@ -36,6 +37,7 @@ struct Login {
       await acceptSession(JSON.parse(raw) as LoginReply);
       this.password = '';
       await router.replaceUrl({ url: 'pages/MySpace' });
+      router.clear();
     } catch (error) {
       this.problem = error instanceof Error ? error.message : '登录未完成，请检查服务连接。';
       this.password = '';

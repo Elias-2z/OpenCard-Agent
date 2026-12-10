@@ -1,7 +1,8 @@
 import http from '@ohos.net.http';
 import router from '@ohos.router';
 import { apiRequest } from '../services/ApiClient';
-import { cleanupMessage, invalidateSession, session, sessionEpoch } from '../services/AuthSession';
+import { cleanupMessage, cleanupPending, cleanupReady, invalidateSession, onSessionInvalidated,
+  retryWidgetCleanup, session, sessionEpoch } from '../services/AuthSession';
 
 interface TaskSummary { requestId: string; state: string; updatedAt: string; }
 interface TaskPage { items: TaskSummary[]; nextCursor: number | null; }
@@ -14,8 +15,40 @@ struct MySpace {
   @State private problem: string = '';
   @State private busy: boolean = false;
   @State private offlineLogout: boolean = false;
+  @State private cleanupStatus: string = '';
+  @State private creatorReady: boolean = false;
+  private pageEpoch: number = -1;
+  private releaseInvalidation: (() => void) | null = null;
+  private cleanupTimer: number = -1;
 
-  aboutToAppear(): void { this.refresh(); }
+  aboutToAppear(): void {
+    this.releaseInvalidation = onSessionInvalidated(() => this.clearPrivateState());
+  }
+
+  onPageShow(): void { this.refresh(); this.refreshCleanup(); }
+  onPageHide(): void { this.stopCleanupTimer(); }
+  aboutToBeDeleted(): void {
+    this.stopCleanupTimer();
+    if (this.releaseInvalidation !== null) { this.releaseInvalidation(); }
+  }
+
+  private clearPrivateState(): void {
+    this.stopCleanupTimer();
+    this.tasks = []; this.username = ''; this.problem = ''; this.pageEpoch = -1;
+    this.creatorReady = false;
+  }
+
+  private stopCleanupTimer(): void {
+    if (this.cleanupTimer >= 0) { clearTimeout(this.cleanupTimer); this.cleanupTimer = -1; }
+  }
+
+  private refreshCleanup(): void {
+    this.stopCleanupTimer();
+    this.cleanupStatus = cleanupMessage(); this.creatorReady = cleanupReady();
+    if (cleanupPending() && session() !== null) {
+      this.cleanupTimer = setTimeout(() => this.refreshCleanup(), 500);
+    }
+  }
 
   private stateLabel(state: string): string {
     switch (state) {
@@ -36,8 +69,9 @@ struct MySpace {
 
   private async refresh(): Promise<void> {
     const account = session();
-    if (account === null) { router.replaceUrl({ url: 'pages/Login' }); return; }
+    if (account === null) { this.clearPrivateState(); router.replaceUrl({ url: 'pages/Login' }); return; }
     const epoch = sessionEpoch();
+    if (this.pageEpoch !== epoch) { this.clearPrivateState(); this.pageEpoch = epoch; }
     this.username = account.user.username;
     this.problem = '';
     try {
@@ -72,6 +106,7 @@ struct MySpace {
       const warning = cleanupMessage();
       if (warning.length > 0) { this.getUIContext().getPromptAction().showToast({ message: warning }); }
       await router.replaceUrl({ url: 'pages/Login' });
+      router.clear();
     } catch {
       this.problem = '本机已退出，但桌面清理尚未完成，请重试清理。';
       this.offlineLogout = true;
@@ -83,8 +118,12 @@ struct MySpace {
       Column({ space: 18 }) {
         Text('我的空间').fontSize(30).fontWeight(FontWeight.Bold).fontColor('#241B3E')
         Text(this.username).fontSize(20).fontColor('#5127D9')
-        Button('继续创作').width('100%').backgroundColor('#5127D9').enabled(!this.busy)
+        Button('继续创作').width('100%').backgroundColor('#5127D9').enabled(!this.busy && this.creatorReady)
           .onClick(() => { router.pushUrl({ url: 'pages/Index' }); })
+        if (this.cleanupStatus.length > 0) { Text(this.cleanupStatus).fontSize(14).fontColor('#625976') }
+        if (!this.creatorReady) {
+          Button('重试桌面清理').enabled(!this.busy).onClick(() => { retryWidgetCleanup(); this.refreshCleanup(); })
+        }
         Text('最近生成任务').fontSize(18).fontWeight(FontWeight.Medium)
         if (this.tasks.length === 0) { Text('暂无任务，开始创作第一张卡片。').fontColor('#625976') }
         ForEach(this.tasks, (item: TaskSummary) => {
