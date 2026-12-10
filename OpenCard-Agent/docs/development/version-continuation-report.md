@@ -71,9 +71,14 @@ python -m opencard.orchestration.cli ... compare <父请求ID> <新请求ID>
 5. `lineage` → `v1 root COMPLETED` / `v2 modify COMPLETED`；`compare` → `card_spec`、`layout_spec`、`hap` 等 `changed`，`capability_profile` `same`。
 6. v2 `export_bundle` → `bundle_cli` 核验 `integrity: PASS`，10 个产物。
 
-### 6.3 仍未验证
+### 6.3 仍未验证：真实渲染与设备（本轮尝试记录）
 
-- **真实 Previewer 渲染/画板预览**：`preview` 与 `device_runtime` 检查均为 `NOT_RUN`；当前仓库没有稳定的自动预览采集，需在 DevEco 中人工采集并登记截图。
-- 真机/模拟器运行与 CA1 开发板仍未验证。
-- 网页层调用未实现。
+以下三项都已实际尝试，均未取得可登记的渲染证据，结论为 `BLOCKED`：
+
+1. **独立 Previewer**：从 DevEco `idea.log` 的 `launchJsEngine` 记录还原参数（`-url ./ets/widget/pages/WidgetCard.ets`、`-arp .../res/default`、`-pm Stage`、`-pages form_config`、`-staticCard true`、`-or/-cr 132 132`、`-sm static`、`-lws 40123`），对 v2 的 `loader_out/default` 启动 `Previewer.exe`。进程存活但无窗口，stderr 报 `[JsEngine Crash] ErrorCode: 0xc0000005`，与 11-18 的 `preview-standalone.err` 完全一致。说明该 Previewer 需要 DevEco 的预览会话协议，不能只靠命令行独立渲染。
+2. **`hvigor PreviewBuild`（无 IDE 会话）**：在 v2 源码副本上执行，`PreviewArkTS` 已产出 `loader_out`/`res`，但任务以 `COMPILE RESULT: FAIL` 和 `Please restart previewer` 收尾；无 IDE 预览器连接时该任务无法完成。
+3. **模拟器**：按 IDE 日志的命令启动 `Emulator.exe -hvd OpenCardApi20 -path ... -imageRoot ...`，进程与虚拟化加速正常，但 `hdc list targets` 连续 6 分钟以上为 `[Empty]`，模拟器日志停在全镜像校验完成、且启动时 hdc server 尚未就绪导致连接被断开。已终止进程，避免占用本机资源。
+
+因此真实渲染需要在 DevEco Studio 中由人完成（打开预览器会话采集三种画板，或由 IDE 启动模拟器后安装 HAP 加卡）。当前 `preview` 与 `device_runtime` 检查保持 `NOT_RUN`，不得用编译成功或历史截图替代。
+
 

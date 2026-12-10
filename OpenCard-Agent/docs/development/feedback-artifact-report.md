@@ -64,7 +64,8 @@ python -m opencard.orchestration.cli ... feedback-list <请求ID>
 
 - 网页表单与真实用户批量反馈。
 - 按版本/尺寸的统计汇总与可视化。
-- 反馈在 Previewer/真机上的实际展示与截图登记。
+- 反馈在 Previewer/真机上的实际展示与截图登记：本轮已尝试独立 Previewer（`JsEngine 0xc0000005` 崩溃）、无 IDE 的 `PreviewBuild`（`Please restart previewer` 失败）与模拟器（hdc 未连接），均需 DevEco 图形会话，详见[版本记录报告](version-continuation-report.md#63-仍未验证真实渲染与本轮尝试记录)。
+
 
 
 ## 7. 后续建议
