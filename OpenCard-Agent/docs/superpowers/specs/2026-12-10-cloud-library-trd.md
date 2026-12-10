@@ -2,12 +2,12 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 版本/日期 | 0.1，2026-12-10；技术设计待用户 review，不表示功能已实现 |
+| 版本/日期 | 0.1，2026-12-10；用户已确认并授权实施，SDK/设备验收尚待完成 |
 | 范围 | 待做概览第二项：历史作品、原始需求、尺寸、预览和工程下载 |
 | 开发分支 | `feat/cloud-library` |
 | 基线 | `feat/user-auth`，`557f1ab0880da5dd553e5d64cc9cb637824acf4c` |
 | 分支关系 | 创建文档时注册登录 PR #40 仍 OPEN；本分支叠加该成果，不提前合并 master |
-| 本轮产物 | 本 TRD；没有实现作品库业务代码、调用模型或运行 SDK |
+| 本轮产物 | 作品库源码、离线测试和[实现记录](../../development/cloud-library-implementation-report.md)；未调用模型或运行 SDK |
 
 ## 1. 已确认的产品规则
 
@@ -228,7 +228,7 @@ App 新增二进制下载能力，不能复用当前只解析 JSON、限制 256 
 
 ## 15. review 要点与源码依据
 
-优先确认：自动入库门禁、历史需求标识、多类型入库/暂无预览、列表搜索分页、固定源码下载，以及稳定 workId 与第三项的边界。上述细节确认后进入实现；本文件当前不代表已新增表或接口。
+已确认：自动入库门禁、历史需求标识、多类型入库/暂无预览、列表搜索分页、固定源码下载，以及稳定 workId 与第三项的边界。已按此实施；实际验证范围以[实现记录](../../development/cloud-library-implementation-report.md)为准，后文源码链接可直接跟踪实现。
 
 - [注册登录 TRD](2026-12-10-user-auth-trd.md)、[已实现范围](../../development/user-auth-implementation-report.md)。
 - [认证任务网关](../../../backend/src/opencard/api/gateway.py)、[HTTP 入口](../../../backend/src/opencard/api/app.py)。

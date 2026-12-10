@@ -121,13 +121,18 @@ class FileArtifactStore:
             )
         return cast(tuple[object, ...], row)
 
-    def _read(self, root: Path, ref: ArtifactRef) -> bytes:
+    def _read(self, root: Path, ref: ArtifactRef, max_bytes: int | None = None) -> bytes:
+        if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
+            raise ValueError("Invalid read limit")
+        limit = self.max_bytes if max_bytes is None else min(self.max_bytes, max_bytes)
         target = self._safe(root, ref.path)
-        if target.stat().st_size > self.max_bytes:
+        if target.stat().st_size > limit:
             raise PortError("ARTIFACT_TOO_LARGE", "Stored payload exceeds configured limit")
         with target.open("rb") as stream:
-            content = stream.read(self.max_bytes + 1)
-        if len(content) > self.max_bytes or hashlib.sha256(content).hexdigest() != ref.sha256:
+            content = stream.read(limit + 1)
+        if len(content) > limit:
+            raise PortError("ARTIFACT_TOO_LARGE", "Stored payload exceeds configured limit")
+        if hashlib.sha256(content).hexdigest() != ref.sha256:
             raise PortError(
                 "ARTIFACT_HASH_MISMATCH", "Artifact payload does not match recorded hash"
             )
@@ -201,12 +206,14 @@ class FileArtifactStore:
             ).fetchone()
             return self._stored(row)
 
-    def read_verified(self, context: RuntimeContext, ref: ArtifactRef) -> bytes:
+    def read_verified(
+        self, context: RuntimeContext, ref: ArtifactRef, *, max_bytes: int | None = None
+    ) -> bytes:
         # Validate even forged paths before looking at the registry.
         with self._transaction(context) as (root, db):
             self._safe(root, ref.path)
             self._lookup(db, ref)
-            return self._read(root, ref)
+            return self._read(root, ref, max_bytes)
 
     def list_accepted(self, context: RuntimeContext) -> list[StoredArtifact]:
         """List metadata for this input revision; read_verified checks payload bytes."""

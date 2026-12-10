@@ -1,8 +1,10 @@
 # OpenCard Agent 工作流执行基础
 
-## 当前分支：用户注册与登录
+## 当前分支：账号与云端作品库
 
-`feat/user-auth` 新增原生 App 账号服务与用户任务隔离，详见
+`feat/cloud-library` 基于 `feat/user-auth`，新增已完成任务的作品索引、补偿、认证查询、预览和源码下载。
+作品接口及备份方式见[作品库实现说明](../docs/development/cloud-library-implementation-report.md)。
+原生 App 账号服务与用户任务隔离详见
 [实现与验收说明](../docs/development/user-auth-implementation-report.md)和
 [TRD](../docs/superpowers/specs/2026-12-10-user-auth-trd.md)。
 

@@ -12,6 +12,7 @@ OpenCard Agent 将自然语言需求生成可实际编译的 OpenHarmony API 20 
 - [工作流用法](workflows/card-generation/README.md)包含输入、运行、交付与核验入口。[同门试跑指南](docs/collaborator-quickstart.md)适用于其他电脑复现。
 - [组件图册](docs/development/component-catalog.md)展示组件及尺寸选择。[真实输入验收](docs/development/final-workflow-acceptance-report.md)记录逐条结果。
 - [原生 App 注册登录](docs/development/user-auth-implementation-report.md)已提供账号服务、个人空间和每用户任务隔离源码；运行方式及验证范围见实现说明，本轮新增 App 页面和换号桌面行为仍待 SDK 编译及设备验收。
+- [云端作品库](docs/development/cloud-library-implementation-report.md)提供当前账号的自动入库、搜索分页、详情、已有预览及源码 ZIP 下载；新增原生页面仍待 SDK/设备验收。
 
 冻结的 24 条自然语言案例均已使用真实 DeepSeek API 生成，并通过内容与三尺寸适配验收、OpenHarmony API 20 实编和 SDK 预览，共 144 张截图。验收由一轮全量测试和最后一次对照组定向复测组成，设备运行尚未验证。[最终验收与逐案例记录](docs/development/final-workflow-acceptance-report.md#24-条真实-api-验收收口)
 

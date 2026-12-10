@@ -13,6 +13,7 @@ from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import ToolchainConfig
 from opencard.contracts.model import ModelClient
 from opencard.contracts.tasks import SubmitCommand, TaskView
+from opencard.library.service import LibraryService
 from opencard.mobile_preview import READING_HINT, reading_preview
 from opencard.orchestration.service import LocalTaskService
 
@@ -66,7 +67,8 @@ class UserTaskGateway:
                 display_targets=targets,
                 max_model_calls=2,
                 max_active_seconds=150,
-            )
+            ),
+            original_description=description,
         )
         return view, created
 
@@ -74,6 +76,7 @@ class UserTaskGateway:
         service = self.service(user)
         view = service.get(request_id)
         if service.is_claimed(request_id) or view.state != "RECEIVED":
+            self.sync_work(user, view)
             return view
         if not self.enabled:
             raise AuthError("GENERATION_UNAVAILABLE", 503)
@@ -86,7 +89,9 @@ class UserTaskGateway:
             self._active = identity
         try:
             with exclusive(self.root / ".api-generation.lock"):
-                return asyncio.run(service.advance(request_id))
+                result = asyncio.run(service.advance(request_id))
+                self.sync_work(user, result)
+                return result
         except AuthError:
             # A competing execution of this same request may now own the lock.
             if service.is_claimed(request_id):
@@ -95,6 +100,17 @@ class UserTaskGateway:
         finally:
             with self._admission:
                 self._active = None
+
+    def library(self, user: User) -> LibraryService:
+        return LibraryService(self.service(user), user.id)
+
+    def sync_work(self, user: User, view: TaskView) -> None:
+        if view.state == "COMPLETED":
+            try:
+                self.library(user).try_index(view.request_id)
+            except Exception:
+                # A later library read repairs missing projections. Never rerun paid work.
+                pass
 
     def preview(self, user: User, request_id: str) -> dict[str, str | int]:
         service = self.service(user)
