@@ -65,8 +65,8 @@ def capture(system, monkeypatch, *, provenance="sdk_previewer", execution="manua
         production_card=work.refs["layout_spec"] if wrong else work.refs["card_spec"],
         observations=[observed],
     )
-    monkeypatch.setattr(previews, "attachment_refs", lambda *args: [attachment_ref])
-    monkeypatch.setattr(previews, "read_attachment", lambda *args: attachment)
+    monkeypatch.setattr(previews, "attachment_refs", lambda *args, **kwargs: [attachment_ref])
+    monkeypatch.setattr(previews, "read_attachment", lambda *args, **kwargs: attachment)
     return library, work, shot
 
 

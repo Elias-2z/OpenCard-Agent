@@ -1,7 +1,7 @@
 import http from '@ohos.net.http';
 import cryptoFramework from '@ohos.security.cryptoFramework';
 import { checkedApiBase } from './ApiConfig';
-import { invalidateSession, session, sessionEpoch } from './AuthSession';
+import { invalidateSession, onSessionInvalidated, session, sessionEpoch } from './AuthSession';
 
 export interface BinaryReply { data: ArrayBuffer; sha256: string; }
 export async function sha256(data: ArrayBuffer): Promise<string> {
@@ -17,6 +17,11 @@ export async function binaryRequest(path: string, png: boolean, valid: () => boo
   const account = session();
   if (account === null || !valid()) { throw new Error('请重新打开作品。'); }
   const client = http.createHttp();
+  let destroyed: boolean = false;
+  const destroy = (): void => {
+    if (!destroyed) { destroyed = true; client.destroy(); }
+  };
+  const unsubscribe = onSessionInvalidated(destroy);
   const limit = (png ? 5 : 10) * 1024 * 1024;
   try {
     const response = await client.request(checkedApiBase() + path, {
@@ -43,5 +48,5 @@ export async function binaryRequest(path: string, png: boolean, valid: () => boo
     if (hash !== normalized['x-content-sha256']) { throw new Error('文件完整性校验失败。'); }
     if (epoch !== sessionEpoch() || !valid()) { throw new Error('登录或页面已变化，已丢弃下载。'); }
     return { data: raw, sha256: hash };
-  } finally { client.destroy(); }
+  } finally { unsubscribe(); destroy(); }
 }

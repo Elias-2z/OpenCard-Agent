@@ -15,18 +15,29 @@ from .evidence import read_ref
 from .service import LibraryService
 from .types import METADATA_LIMIT, PNG_LIMIT, LibraryError, Work
 
+READ_LIMITS = {
+    "raw_log": METADATA_LIMIT,
+    "source_manifest": METADATA_LIMIT,
+    "card_spec": METADATA_LIMIT,
+    "user_input": METADATA_LIMIT,
+    "screenshot": PNG_LIMIT,
+}
 
-def captures(library: LibraryService, work: Work, size: str) -> tuple[list[dict[str, Any]], bool]:
+
+def captures(
+    library: LibraryService, work: Work, size: str
+) -> tuple[list[dict[str, Any]], bool, bool]:
     pub, ctx = library.tasks.publications, library.context(work)
     result: list[dict[str, Any]] = []
     damaged = False
+    oversized = False
     try:
-        attachments = attachment_refs(pub, ctx)
-    except (ValueError, OSError, PortError):
-        return [], True
+        attachments = attachment_refs(pub, ctx, read_limits=READ_LIMITS)
+    except (ValueError, OSError, PortError) as exc:
+        return [], True, isinstance(exc, PortError) and exc.code == "ARTIFACT_TOO_LARGE"
     for ref in attachments:
         try:
-            attachment = read_attachment(pub, ctx, ref)
+            attachment = read_attachment(pub, ctx, ref, read_limits=READ_LIMITS)
             if (
                 attachment.production_source != work.refs["source_manifest"]
                 or attachment.production_card != work.refs["card_spec"]
@@ -60,15 +71,18 @@ def captures(library: LibraryService, work: Work, size: str) -> tuple[list[dict[
                         "ref": screenshot,
                     }
                 )
-        except (ValueError, OSError, KeyError, PortError, LibraryError):
+        except (ValueError, OSError, KeyError, PortError, LibraryError) as exc:
+            oversized = oversized or (
+                isinstance(exc, PortError) and exc.code == "ARTIFACT_TOO_LARGE"
+            )
             damaged = True
-    return result, damaged
+    return result, damaged, oversized
 
 
 def preview(library: LibraryService, work: Work, size: str) -> dict[str, object]:
     if size not in work.sizes:
         raise LibraryError("INVALID_INPUT", 422)
-    items, damaged = captures(library, work, size)
+    items, damaged, _ = captures(library, work, size)
     if items:
         return {
             "kind": "SDK_CAPTURE",
@@ -102,8 +116,10 @@ def preview(library: LibraryService, work: Work, size: str) -> dict[str, object]
 
 
 def image(library: LibraryService, work: Work, preview_id: str) -> bytes:
+    oversized = False
     for size in work.sizes:
-        items, _ = captures(library, work, size)
+        items, _, over_limit = captures(library, work, size)
+        oversized = oversized or over_limit
         for item in items:
             if item["previewId"] != preview_id:
                 continue
@@ -121,4 +137,6 @@ def image(library: LibraryService, work: Work, preview_id: str) -> bytes:
                 ) from None
             except (ValueError, OSError):
                 raise LibraryError("WORK_RESOURCE_UNAVAILABLE") from None
+    if oversized:
+        raise LibraryError("RESOURCE_TOO_LARGE", 413)
     raise LibraryError("PREVIEW_NOT_FOUND", 404)
