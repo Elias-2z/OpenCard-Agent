@@ -209,6 +209,14 @@ class LocalTaskService:
         with self._db() as db:
             return self._submit(db, command)
 
+    def submit_with_status(self, command: SubmitCommand) -> tuple[TaskView, bool]:
+        """Atomically distinguish a new submission from an idempotent replay."""
+        with self._db() as db:
+            exists = db.execute(
+                "SELECT 1 FROM tasks WHERE idem=?", (command.idempotency_key,)
+            ).fetchone()
+            return self._submit(db, command), exists is None
+
     def retry_capacity(
         self, request_id: str, *, description: str, idempotency_key: str
     ) -> TaskView:
@@ -296,6 +304,38 @@ class LocalTaskService:
         with self._db() as db:
             view = self._get(db, request_id)
         return self._project_artifacts(view)
+
+    def find_submission(self, idempotency_key: str) -> str | None:
+        """Trusted gateway lookup inside this service's already isolated root."""
+        with self._db() as db:
+            row = db.execute(
+                "SELECT request_id FROM tasks WHERE idem=?", (idempotency_key,)
+            ).fetchone()
+        return str(row[0]) if row else None
+
+    def is_claimed(self, request_id: str) -> bool:
+        with self._db() as db:
+            self._get(db, request_id)
+            row = db.execute(
+                "SELECT claimed FROM tasks WHERE request_id=?", (request_id,)
+            ).fetchone()
+        return bool(row[0])
+
+    def recent(
+        self, limit: int = 20, before: int | None = None
+    ) -> tuple[list[TaskView], int | None]:
+        if not 1 <= limit <= 50 or (before is not None and before < 1):
+            raise ValueError("Invalid task page")
+        with self._db() as db:
+            rows = db.execute(
+                "SELECT rowid,view FROM tasks WHERE rowid < ? ORDER BY rowid DESC LIMIT ?",
+                (before if before is not None else 9223372036854775807, limit + 1),
+            ).fetchall()
+        page = rows[:limit]
+        return (
+            [TaskView.model_validate_json(row[1]) for row in page],
+            int(page[-1][0]) if len(rows) > limit else None,
+        )
 
     def _context(self, view: TaskView) -> RuntimeContext:
         return self.publications.context(view.task_id, view.request_id, view.input_revision)

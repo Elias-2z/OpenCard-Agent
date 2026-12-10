@@ -1,5 +1,5 @@
 import { ReadingPreview } from '../../components/ReadingPreview';
-import { CardSize, DEFAULT_READING_CARD } from '../../model/ReadingCard';
+import { CardSize, NEUTRAL_READING_CARD } from '../../model/ReadingCard';
 
 const storage: LocalStorage = new LocalStorage();
 
@@ -7,9 +7,9 @@ const storage: LocalStorage = new LocalStorage();
 @Component
 struct ReadingWidgetPage {
   @LocalStorageProp('dimension') private dimension: number = 2;
-  @LocalStorageProp('bookTitle') private bookTitle: string = DEFAULT_READING_CARD.title;
-  @LocalStorageProp('completedPages') private completedPages: number = DEFAULT_READING_CARD.completed;
-  @LocalStorageProp('totalPages') private totalPages: number = DEFAULT_READING_CARD.total;
+  @LocalStorageProp('bookTitle') private bookTitle: string = NEUTRAL_READING_CARD.title;
+  @LocalStorageProp('completedPages') private completedPages: number = NEUTRAL_READING_CARD.completed;
+  @LocalStorageProp('totalPages') private totalPages: number = NEUTRAL_READING_CARD.total;
 
   private cardSize(): CardSize {
     if (this.dimension === 3) {
