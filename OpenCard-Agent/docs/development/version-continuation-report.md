@@ -1,4 +1,4 @@
-# 作品继续编辑与版本记录：实现报告
+﻿# 作品继续编辑与版本记录：实现报告
 
 日期：2026-12-10。分支：`codex/peer-windows`。状态：**仅后端契约与 CLI 层实现并离线验收**；不含账号、云服务、HTTP 或网页。
 
@@ -124,6 +124,27 @@ status=PASS  planned=6  rendered=6  passed=6  failed=0  blocked=0  not_run=0  ra
 需要保留的边界：
 - 按仓库既有设计，`attach_preview` 只挂接证据、不改写任务 `checks`，所以 `checks` 里的 `preview` 仍显示 `NOT_RUN`；预览结论以 `preview_reports.summary` 与交接包 `previewSummaries` 为准。
 - 该 6/6 是本卡（三规格 × 最小/默认两档视口）的适配结论，不等于全项目适配里程碑，也不覆盖最大档视口、长文本/空数据与设备运行。
+
+### 6.6 真实大模型版本链（DeepSeek API，2+2 次调用）
+
+2026-12-10 21:35–21:36，用真实 DeepSeek API 跑通「提交 → 修改」全链，默认 2×2 规格，真实 hvigor 构建：
+
+| 阶段 | 结果 |
+|---|---|
+| v1 `submit` + `advance` | `COMPLETED`，模型预留 `2/2`，产物 8 类（含 `hap`） |
+| `modify` v2 + `advance` | `COMPLETED`，`version=2`、父链正确，模型预留 `2/2`（独立预算，未重置 v1） |
+| `lineage` | `v1 root COMPLETED → v2 modify COMPLETED` |
+| `compare` | `capability_profile: same`；`card_spec`/`layout_spec`/`hap`/`source_*` 均 `changed` |
+| 对照细节 | 真实差异包含 `~ /data/fields/0/id`、`~ /style/theme: warm_light -> neutral_light`、`+ /data/fields/2`、`~ /variants/0/root/children/2/style/role` 等 30 余处字段级变化 |
+| 反馈 | v2 写入 `feedback r1`，任务状态仍 `COMPLETED` |
+| 交接包 | `evidence.zip` 25,907 B，9 个产物，`bundle_cli` 核验 `integrity: PASS` |
+| 模型调用 | 4 次，全部 `SUCCEEDED`（每任务 2 次，不重试） |
+
+报告与产物：`D:\Doc\OpenCard-Toolchain\acceptance\runs\real-model-chain-01\`（`real-model-version-chain.json`、`evidence.zip`、`tasks/`）。
+
+这条证据补齐了「版本链只有固定响应」的缺口，但仍是**单规格 2×2**；三规格真实模型下的 `modify` 尚未验证。
+
+
 
 
 
