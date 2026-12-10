@@ -9,6 +9,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -19,6 +20,7 @@ from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
 from opencard.contracts.tasks import ModifyCommand, SubmitCommand
 from opencard.orchestration import LocalTaskService
+from opencard.orchestration import service as service_module
 from opencard.orchestration.versions import diff_json
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -77,7 +79,7 @@ def baseline(tmp_path, bodies=None):
     service, calls = make_service(tmp_path, bodies)
     request = service.submit(command())
     final = asyncio.run(service.advance(request.request_id))
-    assert final.state == "BLOCKED_ENVIRONMENT"  # No SDK configured in this offline test.
+    assert final.state == "BLOCKED_ENVIRONMENT", final.error_code  # No SDK in this offline test.
     assert {"card_spec", "layout_spec", "source_manifest"} <= {
         ref.kind for ref in final.latest_artifacts
     }
@@ -269,6 +271,64 @@ def test_lineage_follows_retry_relation(tmp_path):
     assert [node.relation for node in chain.nodes] == ["root", "retry"]
 
 
+def test_lineage_reports_depth_separately_from_cycle(tmp_path, monkeypatch):
+    service, parent, _ = baseline(tmp_path)
+    child = service.modify(
+        parent.request_id, ModifyCommand(description="两周计划", idempotency_key="v2")
+    )
+    # A one-node budget makes the second node overflow without a longer chain.
+    monkeypatch.setattr(service_module, "MAX_VERSION_NODES", 1)
+    with pytest.raises(PortError) as error:
+        service.lineage(child.request_id)
+    assert error.value.code == "VERSION_CHAIN_TOO_DEEP"
+
+    monkeypatch.setattr(service_module, "MAX_VERSION_NODES", 100)
+    with service._db() as db:
+        view = service._get(db, parent.request_id)
+        view.modify_of_request_id = child.request_id
+        service._save(db, view)
+    with pytest.raises(PortError) as error:
+        service.lineage(child.request_id)
+    assert error.value.code == "VERSION_CHAIN_CYCLE"
+
+
+def test_concurrent_modify_same_key_creates_one_version(tmp_path):
+    service, parent, _ = baseline(tmp_path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        children = list(
+            pool.map(
+                lambda _: service.modify(
+                    parent.request_id,
+                    ModifyCommand(description="并发同一修改", idempotency_key="same-key"),
+                ),
+                range(12),
+            )
+        )
+    assert len({child.request_id for child in children}) == 1
+    with service._db() as db:
+        assert db.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 2
+    assert service.get(parent.request_id) == parent
+
+
+def test_concurrent_modify_distinct_keys_creates_one_version_each(tmp_path):
+    service, parent, _ = baseline(tmp_path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        children = list(
+            pool.map(
+                lambda index: service.modify(
+                    parent.request_id,
+                    ModifyCommand(description=f"并发修改 {index}", idempotency_key=f"key-{index}"),
+                ),
+                range(8),
+            )
+        )
+    assert len({child.request_id for child in children}) == 8
+    assert {child.version for child in children} == {2}
+    with service._db() as db:
+        assert db.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 9
+    assert service.get(parent.request_id) == parent
+
+
 def test_compare_reports_same_changed_and_missing_kinds(tmp_path):
     service, parent, _ = baseline(tmp_path)
     same = service.compare_versions(parent.request_id, parent.request_id)
@@ -376,3 +436,4 @@ def test_cli_modify_lineage_and_compare(tmp_path, monkeypatch):
     )
     assert comparison.returncode == 0
     assert json.loads(comparison.stdout)["leftRequestId"] == parent.request_id
+

@@ -1,8 +1,8 @@
-# 当前进度与续接入口
+﻿# 当前进度与续接入口
 
 ## 2026-12-10 · 作品版本记录与关联反馈（后端/CLI）
 
-新增 `modify`：以新需求创建下一版请求，尺寸与显示目标强制继承父作品，父请求目录、产物登记与已接受载荷一律不写；`lineage` 输出根作品到当前版本的链条，`compare` 对两版已接受产物做有界结构对照。新增 `feedback` 产物：锚定到该请求已接受的产物、尺寸、视口与节点，发布前经 JSON Schema 与 pydantic 双重校验，写入不改变任务状态、检查项或 HAP 门禁。两者都只有 CLI/契约入口，未引入账号、云服务或网页；`cardId` 仍随需求文本变化，作品身份以版本链根请求为准。[版本记录报告](development/version-continuation-report.md) · [反馈报告](development/feedback-artifact-report.md)。离线新增 21 项测试，全量 645 通过、10 失败、1 跳过，失败均为本机 Windows 平台原因；ruff 与 mypy 通过。真实工具链已验收：DevEco 6.1.0.860 便携版 + OpenHarmony SDK 6.0.0.47，`doctor` 与固定响应旅行卡三规格实编 PASS，以该 COMPLETED 作品继续编辑得到的 v2 真实构建 COMPLETED（`build: PASS`，含 HAP），v2 交接包 `integrity: PASS`。真实渲染已取得并挂接：用 `seed_preview_snapshot` 从 v2 派生三份尺寸锁定副本，DevEco Previewer 采集三规格截图后按画板裁剪，`attach_preview` 通过来源/输入/目标校验，v2 预览汇总为 `PASS`、planned 6 / rendered 6 / passed 6（2×2 132/140、2×4 285/300、4×4 285/300 vp）；交接包 `evidence-v4.zip` 核验 `integrity: PASS`，34 个产物、`previewSummaries` 含该 6/6 汇总。按既有设计 `checks.preview` 仍显示 `NOT_RUN`（挂接证据不改写任务门禁），最大档视口、长文本/空数据、模拟器与真机运行仍未验证；该结果只代表本卡在本矩阵上的适配，不等于全项目适配里程碑。真实大模型链已补：DeepSeek 实际调用 4 次（每任务 2 次、全部 SUCCEEDED），v1 与修改后的 v2 均为 `COMPLETED`（真实构建含 HAP），版本链/字段级对照/反馈/交接包（9 产物、`integrity: PASS`）全部通过；该轮为默认 2×2 规格。[版本记录报告](development/version-continuation-report.md#66-真实大模型版本链deepseek-api22-次调用)。
+新增 `modify`：以新需求创建下一版请求，尺寸与显示目标强制继承父作品，父请求目录、产物登记与已接受载荷一律不写；`lineage` 输出根作品到当前版本的链条，`compare` 对两版已接受产物做有界结构对照。新增 `feedback` 产物：锚定到该请求已接受的产物、尺寸、视口与节点，发布前经 JSON Schema 与 pydantic 双重校验，写入不改变任务状态、检查项或 HAP 门禁。两者都只有 CLI/契约入口，未引入账号、云服务或网页；`cardId` 仍随需求文本变化，作品身份以版本链根请求为准。[版本记录报告](development/version-continuation-report.md) · [反馈报告](development/feedback-artifact-report.md)。离线新增 31 项测试（含并发与错误码区分），全量 655 通过、10 失败、1 跳过，失败均为本机 Windows 平台原因；ruff 与 mypy 通过。真实工具链已验收：DevEco 6.1.0.860 便携版 + OpenHarmony SDK 6.0.0.47，`doctor` 与固定响应旅行卡三规格实编 PASS，以该 COMPLETED 作品继续编辑得到的 v2 真实构建 COMPLETED（`build: PASS`，含 HAP），v2 交接包 `integrity: PASS`。真实渲染已取得并挂接：用 `seed_preview_snapshot` 从 v2 派生三份尺寸锁定副本，DevEco Previewer 采集三规格截图后按画板裁剪，`attach_preview` 通过来源/输入/目标校验，v2 预览汇总为 `PASS`、planned 6 / rendered 6 / passed 6（2×2 132/140、2×4 285/300、4×4 285/300 vp）；交接包 `evidence-v4.zip` 核验 `integrity: PASS`，34 个产物、`previewSummaries` 含该 6/6 汇总。按既有设计 `checks.preview` 仍显示 `NOT_RUN`（挂接证据不改写任务门禁），最大档视口、长文本/空数据、模拟器与真机运行仍未验证；该结果只代表本卡在本矩阵上的适配，不等于全项目适配里程碑。真实大模型链已补：DeepSeek 实际调用 4 次（每任务 2 次、全部 SUCCEEDED），v1 与修改后的 v2 均为 `COMPLETED`（真实构建含 HAP），版本链/字段级对照/反馈/交接包（9 产物、`integrity: PASS`）全部通过；该轮为默认 2×2 规格。[版本记录报告](development/version-continuation-report.md#66-真实大模型版本链deepseek-api22-次调用)。
 
 ## 2026-11-27 · App 接入阅读卡生成工作流
 
@@ -460,3 +460,4 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 ## M07正式登记与导出
 
 正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。当时建议下一步为澄清恢复，现已被2026-11-12适配优先计划替代；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。
+

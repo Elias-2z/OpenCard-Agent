@@ -1,4 +1,4 @@
-﻿# 作品继续编辑与版本记录：实现报告
+# 作品继续编辑与版本记录：实现报告
 
 日期：2026-12-10。分支：`codex/peer-windows`。状态：**仅后端契约与 CLI 层实现并离线验收**；不含账号、云服务、HTTP 或网页。
 
@@ -26,6 +26,8 @@
 - **不重放付费工作**：`modify` 只登记任务，`advance` 才执行；预算按新任务预留，不继承、不重置父任务已用额度。
 - **只有可继续的作品能改**：父请求须为终端且未取消（`COMPLETED` 或 `BLOCKED_ENVIRONMENT`），并且已有被接受的 `card_spec`、`layout_spec`、`source_manifest`；否则拒绝为 `MODIFY_PARENT_NOT_EDITABLE` / `MODIFY_BASELINE_MISSING`。
 - **不推翻历史结论**：版本链只读取既有 acceptance 记录，不把旧 `BLOCKED` 追认为新 PASS。
+- **错误码不混用**：父链成环报 `VERSION_CHAIN_CYCLE`，超过 `MAX_VERSION_NODES` 报 `VERSION_CHAIN_TOO_DEEP`；两者都在遍历时检测，不合并成一个错误。
+- **并发幂等**：`modify` 依赖任务库的 `idem` 唯一约束与 `BEGIN IMMEDIATE`，同一幂等键并发只会产生一个版本；不同键各自产生版本，父作品始终不变。
 
 ## 4. CLI
 
@@ -56,8 +58,8 @@ python -m opencard.orchestration.cli ... compare <父请求ID> <新请求ID>
 
 ### 6.1 离线
 
-- `backend/tests/orchestration/test_versions.py`：10 项通过（父作品字节不变、幂等与冲突、拒绝不可编辑/无基线父作品、版本链顺序与 retry 关系、对照的 same/changed、diff 有界、CLI 全链路）。
-- 全量离线测试：**645 通过、10 失败、1 跳过**；10 个失败与实现前基线一致，均为本机 Windows 平台原因（9 个符号链接权限 `WinError 1314`、1 个 `test_doctor` 子进程次数），无新增回归。
+- `backend/tests/orchestration/test_versions.py`：15 项通过（父作品字节不变、幂等与跨父冲突、拒绝不可编辑/无基线父、`COMPLETED` 父可继续编辑、三规格继承、并发同键/异键、版本链顺序与 retry 关系、链深与成环错误码区分、对照 same/changed、diff 有界、CLI 全链路）。
+- 全量离线测试：**655 通过、10 失败、1 跳过**；10 个失败与实现前基线一致，均为本机 Windows 平台原因（9 个符号链接权限 `WinError 1314`、1 个 `test_doctor` 子进程次数），无新增回归。
 - `ruff check src tests` 与 `mypy`（strict，83 个源文件）通过。
 
 ### 6.2 真实工具链（DevEco + OpenHarmony SDK API 20）

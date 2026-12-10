@@ -11,6 +11,7 @@ import json
 import re
 import sqlite3
 import sys
+import time
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
@@ -206,6 +207,44 @@ class LocalTaskService:
                 ):
                     raise PortError("TASK_WORKER_BUSY", "Single task worker is occupied") from None
                 raise
+            try:
+                yield
+            finally:
+                if sys.platform == "win32":
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
+
+    @contextmanager
+    def _feedback_lock(self, request_id: str) -> Iterator[None]:
+        """Serialize feedback writes per request without touching the worker lock.
+
+        A build may hold the worker lock for minutes; feedback must stay cheap, so
+        it uses its own lock file and waits briefly instead of failing a build.
+        """
+        directory = self.root / "requests" / request_id
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / ".feedback.lock"
+        deadline = time.monotonic() + 10
+        with path.open("a+b") as lock:
+            while True:
+                try:
+                    if sys.platform == "win32":
+                        lock.seek(0)
+                        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError as exc:
+                    busy = isinstance(exc, BlockingIOError) or (
+                        sys.platform == "win32" and exc.errno == errno.EACCES
+                    )
+                    if not busy or time.monotonic() >= deadline:
+                        raise PortError(
+                            "FEEDBACK_BUSY", "Feedback write is busy", retryable=True
+                        ) from None
+                    time.sleep(0.02)
             try:
                 yield
             finally:
@@ -465,49 +504,69 @@ class LocalTaskService:
         return self.publications.read(self._context(view), artifact_id, revision)
 
     def add_feedback(self, request_id: str, draft: FeedbackDraft) -> ArtifactRef:
-        """Publish immutable feedback; it never changes task state or verdicts."""
-        view = self.get(request_id)
-        accepted = {(ref.kind, ref.revision, ref.sha256, ref.path) for ref in view.latest_artifacts}
-        for ref in draft.artifact_refs:
-            if (ref.kind, ref.revision, ref.sha256, ref.path) not in accepted:
-                raise PortError(
-                    "FEEDBACK_UNKNOWN_ANCHOR",
-                    "Feedback anchor is not an accepted artifact of this request",
-                )
-        identity = hashlib.sha256(
-            json.dumps(
-                {
-                    "taskId": view.task_id,
-                    "requestId": view.request_id,
-                    "draft": draft.model_dump(mode="json", by_alias=True),
-                },
-                ensure_ascii=False,
-                sort_keys=True,
-            ).encode()
-        ).hexdigest()[:24]
-        feedback = CardFeedback(
-            feedback_id="fb_" + identity,
-            task_id=view.task_id,
-            request_id=view.request_id,
-            created_at=_now().replace("+00:00", "Z"),
-            **draft.model_dump(),
-        )
-        for ref in view.latest_artifacts:
-            if ref.kind != "feedback":
-                continue
-            existing = CardFeedback.model_validate_json(self._payload(view, ref))
-            if existing.feedback_id == feedback.feedback_id:
-                return ref
-        content = (
-            json.dumps(
-                feedback.model_dump(mode="json", by_alias=True, exclude_none=True),
-                ensure_ascii=False,
-                sort_keys=True,
-                indent=2,
+        """Publish immutable feedback; it never changes task state or verdicts.
+
+        A per-request feedback lock keeps the "same draft = same record" rule
+        true under concurrent writers; the artifact store alone cannot dedupe
+        because each record carries its own creation time.
+        """
+        # Refuse a baseless request before creating any lock directory, so a
+        # rejected attempt cannot block a later first advance with OUTPUT_EXISTS.
+        if not self.get(request_id).latest_artifacts:
+            raise PortError(
+                "FEEDBACK_WITHOUT_BASELINE",
+                "Feedback requires at least one accepted artifact of this request",
             )
-            + "\n"
-        ).encode("utf-8")
-        return self.publications.publish(self._context(view), "feedback", content)
+        with self._feedback_lock(request_id):
+            view = self.get(request_id)
+            if not view.latest_artifacts:
+                raise PortError(
+                    "FEEDBACK_WITHOUT_BASELINE",
+                    "Feedback requires at least one accepted artifact of this request",
+                )
+            accepted = {
+                (ref.kind, ref.revision, ref.sha256, ref.path) for ref in view.latest_artifacts
+            }
+            for ref in draft.artifact_refs:
+                if (ref.kind, ref.revision, ref.sha256, ref.path) not in accepted:
+                    raise PortError(
+                        "FEEDBACK_UNKNOWN_ANCHOR",
+                        "Feedback anchor is not an accepted artifact of this request",
+                    )
+            identity = hashlib.sha256(
+                json.dumps(
+                    {
+                        "taskId": view.task_id,
+                        "requestId": view.request_id,
+                        "draft": draft.model_dump(mode="json", by_alias=True),
+                    },
+                    ensure_ascii=False,
+                    sort_keys=True,
+                ).encode()
+            ).hexdigest()[:24]
+            feedback = CardFeedback(
+                feedback_id="fb_" + identity,
+                task_id=view.task_id,
+                request_id=view.request_id,
+                created_at=_now().replace("+00:00", "Z"),
+                **draft.model_dump(),
+            )
+            for ref in view.latest_artifacts:
+                if ref.kind != "feedback":
+                    continue
+                existing = CardFeedback.model_validate_json(self._payload(view, ref))
+                if existing.feedback_id == feedback.feedback_id:
+                    return ref
+            content = (
+                json.dumps(
+                    feedback.model_dump(mode="json", by_alias=True, exclude_none=True),
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    indent=2,
+                )
+                + "\n"
+            ).encode("utf-8")
+            return self.publications.publish(self._context(view), "feedback", content)
 
     def feedback(self, request_id: str) -> list[CardFeedback]:
         view = self.get(request_id)
@@ -580,8 +639,10 @@ class LocalTaskService:
             )
             if parent is None:
                 break
-            if parent in seen or len(nodes) >= MAX_VERSION_NODES:
-                raise PortError("VERSION_CHAIN_CYCLE", "Version chain is cyclic or too deep")
+            if parent in seen:
+                raise PortError("VERSION_CHAIN_CYCLE", "Version chain is cyclic")
+            if len(nodes) >= MAX_VERSION_NODES:
+                raise PortError("VERSION_CHAIN_TOO_DEEP", "Version chain is too deep")
             seen.add(current)
             current = parent
         nodes.reverse()

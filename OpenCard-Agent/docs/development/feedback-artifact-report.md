@@ -29,6 +29,9 @@
 - **只能锚定已接受产物**：`artifactRefs` 与当前请求的 acceptance 集合逐字段比对，不匹配即 `FEEDBACK_UNKNOWN_ANCHOR`。
 - **不可变**：重复写入不覆盖历史；新内容产生新修订号，旧修订仍可读。
 - **schema 校验**：发布前经过 `feedback.schema.json` 与 pydantic 双重校验；越界视口等结构错误被拒绝。
+- **必须有可反馈的作品**：请求至少要有一个已接受产物，否则报 `FEEDBACK_WITHOUT_BASELINE`；空任务上写反馈没有定位意义。
+- **并发幂等**：同一草稿并发写入由请求级锁（`requests/<id>/.feedback.lock`，最多等待 10 秒）串行化，保证只产生一条记录；取锁超时报 `FEEDBACK_BUSY`（可重试）。不同草稿并发写入得到连续修订号。
+- **不占构建锁**：反馈使用独立锁，不会因为一次真实构建正在进行而失败或阻塞构建。
 
 ## 4. 兼容性说明
 
@@ -51,9 +54,9 @@ python -m opencard.orchestration.cli ... feedback-list <请求ID>
 
 ### 6.1 离线
 
-- `backend/tests/orchestration/test_feedback.py`：11 项通过（幂等写入、请求级反馈、伪造/跨请求锚点拒绝、未知请求、草稿校验、发布期的 schema 拒绝、反馈不影响任务判定与 HAP 门禁、CLI 全链路）。
+- `backend/tests/orchestration/test_feedback.py`：16 项通过（幂等写入、请求级反馈、必须存在已接受产物、伪造/跨请求/跨版本锚点拒绝、未知请求、草稿校验、发布期 schema 拒绝、同草稿并发只产生一条、不同草稿并发修订号连续、反馈进入交接包、反馈不影响任务判定与 HAP 门禁、CLI 全链路）。
 - `schemas/examples/v0.1/feedback.json` 纳入 `index.json` 正例，由既有 `test_every_positive_is_typed` 覆盖 schema + pydantic 双重校验。
-- 全量离线测试：**645 通过、10 失败、1 跳过**；失败项与实现前基线一致，均为本机 Windows 平台原因，无新增回归。
+- 全量离线测试：**655 通过、10 失败、1 跳过**；失败项与实现前基线一致，均为本机 Windows 平台原因，无新增回归。
 - `ruff check src tests` 与 `mypy`（strict）通过。
 
 ### 6.2 真实工具链（DevEco + OpenHarmony SDK API 20）

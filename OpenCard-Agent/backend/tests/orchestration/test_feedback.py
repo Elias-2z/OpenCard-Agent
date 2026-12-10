@@ -1,4 +1,4 @@
-"""Offline acceptance for feedback anchored to accepted artifacts of one work.
+﻿"""Offline acceptance for feedback anchored to accepted artifacts of one work.
 
 Feedback is evidence, not a verdict: these tests also pin that publishing it
 never touches task state, checks or the HAP delivery gate.
@@ -8,6 +8,7 @@ import asyncio
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -70,19 +71,22 @@ def baseline(tmp_path):
     service, _ = make_service(tmp_path)
     request = service.submit(command())
     final = asyncio.run(service.advance(request.request_id))
-    assert final.state == "BLOCKED_ENVIRONMENT"  # No SDK configured in this offline test.
+    assert final.state == "BLOCKED_ENVIRONMENT", final.error_code  # No SDK in this offline test.
     return service, final
 
 
 def draft(**changes):
-    return FeedbackDraft(
-        category="text_truncated",
-        description="2x2 下书名被截断，作者消失",
-        expected="书名与作者完整显示",
-        actual="显示为「数据库系统概…」",
-        size="2x2",
-        **changes,
+    values = (
+        {
+            "category": "text_truncated",
+            "description": "2x2 下书名被截断，作者消失",
+            "expected": "书名与作者完整显示",
+            "actual": "显示为「数据库系统概…」",
+            "size": "2x2",
+        }
+        | changes
     )
+    return FeedbackDraft(**values)
 
 
 def accepted(parent, kind):
@@ -225,6 +229,50 @@ def test_feedback_rejects_anchor_from_previous_version(tmp_path):
     assert error.value.code == "FEEDBACK_UNKNOWN_ANCHOR"
 
 
+def test_feedback_requires_an_accepted_artifact(tmp_path):
+    service, _ = make_service(tmp_path)
+    fresh = service.submit(command())  # RECEIVED, nothing generated yet
+    with pytest.raises(PortError) as error:
+        service.add_feedback(fresh.request_id, draft())
+    assert error.value.code == "FEEDBACK_WITHOUT_BASELINE"
+    assert service.feedback(fresh.request_id) == []
+
+
+def test_concurrent_same_draft_creates_one_record(tmp_path):
+    service, parent = baseline(tmp_path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        refs = list(
+            pool.map(
+                lambda _: service.add_feedback(
+                    parent.request_id, draft(artifact_refs=[accepted(parent, "card_spec")])
+                ),
+                range(12),
+            )
+        )
+    assert len({(ref.artifact_id, ref.revision) for ref in refs}) == 1
+    assert len(service.feedback(parent.request_id)) == 1
+
+
+def test_concurrent_distinct_drafts_keep_contiguous_revisions(tmp_path):
+    service, parent = baseline(tmp_path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        refs = list(
+            pool.map(
+                lambda index: service.add_feedback(
+                    parent.request_id,
+                    draft(
+                        description=f"并发反馈 {index}",
+                        artifact_refs=[accepted(parent, "card_spec")],
+                    ),
+                ),
+                range(8),
+            )
+        )
+    assert {ref.revision for ref in refs} == set(range(1, 9))
+    records = service.feedback(parent.request_id)
+    assert len(records) == 8 and len({record.feedback_id for record in records}) == 8
+
+
 def test_cli_feedback_add_and_list(tmp_path, monkeypatch):
     service, parent = baseline(tmp_path)
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
@@ -273,3 +321,4 @@ def test_cli_feedback_add_and_list(tmp_path, monkeypatch):
     items = json.loads(listed.stdout)
     assert [item["category"] for item in items] == ["wrong_component"]
     assert items[0]["size"] == "2x4"
+
