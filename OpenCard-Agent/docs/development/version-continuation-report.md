@@ -93,9 +93,38 @@ python -m opencard.orchestration.cli ... compare <父请求ID> <新请求ID>
 
 五项必需信息为「周末出行 / 杭州 / G1234 / 周六08:30 / 东站2号口」。截图：[2×2](../images/preview-travel-v2-20261210/travel-v2-2x2.png) · [2×4](../images/preview-travel-v2-20261210/travel-v2-2x4.png) · [4×4](../images/preview-travel-v2-20261210/travel-v2-4x4.png)。
 
-证据登记：用 `register_manual_preview` 把三张 PNG 与三条 `PreviewObservation` 写入 v2 请求（默认视口 `oh20-2x2-default` 140×140、`oh20-2x4-default` 300×140、`oh20-4x4-default` 300×312 vp），case 绑定生产源码 manifest 哈希与 CardSpec 哈希。v2 交接包重新导出为 `evidence-v3.zip`，`bundle_cli` 核验 `integrity: PASS`，产物 17 个（含 3 张截图与 3 条观察记录）。
+证据登记（第一轮，生产源码截图）：用 `register_manual_preview` 把三张 PNG 与三条 `PreviewObservation` 写入 v2 请求（默认视口），case 绑定生产源码 manifest 哈希与 CardSpec 哈希。这一轮只作为渲染记录留存，不构成预览结论，因为 `attach_preview` 要求来源是尺寸锁定副本。
 
-**为什么没有走 `attach_preview`**：该路径要求证据来源是尺寸锁定副本（`seed_preview_snapshot`）的 manifest 哈希，而实际渲染的是生产源码；把生产源码的截图登记成锁定副本来源属于伪造来源绑定。因此 `preview_reports` 与 `preview` 检查保持 `NOT_RUN`，本轮不宣称"适配 PASS"，只声明"已取得真实渲染截图并登记为任务证据"。
+### 6.5 尺寸锁定副本与正式预览挂接（summary PASS 6/6）
+
+第一轮的截图来源是生产源码，不能通过 `attach_preview` 的来源校验。因此用 `seed_preview_snapshot` 从 v2 生产快照派生了三份**尺寸锁定副本**（仅改 UI 的 `LocalStorage` 默认 dimension），并逐个校验其文件与 `attach_preview` 内部重新派生的结果逐字节一致：
+
+| 副本 | UI 默认 | 期望 manifest 哈希（前 16 位） |
+|---|---|---|
+| `preview-locked-2x2` | `dimension = 2` | `5001c9c9d74d9c24` |
+| `preview-locked-2x4` | `dimension = 3` | `2fa167aa707d001b` |
+| `preview-locked-4x4` | `dimension = 4` | `997cf5d568cd5f73` |
+
+成员在 DevEco Previewer 中分别打开三份副本采集截图；随后把每张三档画板图按画板裁成独立 PNG（`attach` 拒绝同一截图复用于多个 case），登记 6 个 case：
+
+| 规格 | Minimum | Default |
+|---|---|---|
+| 2×2 | 132×132 vp | 140×140 vp |
+| 2×4 | 285×132 vp | 300×140 vp |
+| 4×4 | 285×293 vp | 300×312 vp |
+
+`attach_preview` 通过来源/输入/目标三重校验后，v2 得到 1 条 `TaskPreviewAttachment`，汇总为：
+
+```
+status=PASS  planned=6  rendered=6  passed=6  failed=0  blocked=0  not_run=0  rate=1.0
+```
+
+交接包重导出为 `evidence-v4.zip`：`bundle_cli` 核验 `integrity: PASS`，产物 34 个，`previewSummaries` 含上述 6/6 汇总。逐 case 截图见 `docs/images/preview-travel-v2-20261210/`。
+
+需要保留的边界：
+- 按仓库既有设计，`attach_preview` 只挂接证据、不改写任务 `checks`，所以 `checks` 里的 `preview` 仍显示 `NOT_RUN`；预览结论以 `preview_reports.summary` 与交接包 `previewSummaries` 为准。
+- 该 6/6 是本卡（三规格 × 最小/默认两档视口）的适配结论，不等于全项目适配里程碑，也不覆盖最大档视口、长文本/空数据与设备运行。
+
 
 
 

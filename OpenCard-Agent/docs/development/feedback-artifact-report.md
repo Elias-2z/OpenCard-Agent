@@ -64,7 +64,7 @@ python -m opencard.orchestration.cli ... feedback-list <请求ID>
 
 - 网页表单与真实用户批量反馈。
 - 按版本/尺寸的统计汇总与可视化。
-- 反馈在 Previewer/真机上的实际展示与截图登记：真实渲染截图已由 DevEco Previewer 会话取得并登记为 v2 的任务证据（见[版本记录报告](version-continuation-report.md#64-真实预览采集deveco-previewer-会话已取得截图)），但反馈内容本身没有在画面上标注或验证；`preview` 检查仍为 `NOT_RUN`。
+- 反馈在 Previewer/真机上的实际展示与截图登记：v2 已完成三规格 × 最小/默认两档视口的真实预览挂接（summary PASS 6/6，见[版本记录报告](version-continuation-report.md#65-尺寸锁定副本与正式预览挂接summary-pass-66)），但反馈内容本身没有在画面上标注或验证。真机运行仍未验证。
 
 
 
