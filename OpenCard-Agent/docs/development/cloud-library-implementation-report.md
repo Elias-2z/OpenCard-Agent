@@ -84,25 +84,26 @@ App 的 `ApiConfig.ets` 指向同一后端。真机地址转发、HTTPS、签名
 
 ```sh
 # Windows PowerShell 先设置 $env:PYTHONUTF8='1'
-uv run --locked pytest tests/api/test_library.py tests/api/test_library_previews.py -q
+uv run --locked pytest tests/api/test_library.py tests/api/test_library_previews.py tests/api/test_library_real_preview.py -q
 uv run --locked ruff check src tests
 uv run --locked mypy src
 uv build --wheel
 # 以下从项目根目录执行
 node tests/native_library_logic.cjs
+node tests/native_library_cancel.cjs
 node tests/native_auth_logic.cjs
 ```
 
 - 作品库 API/索引/预览及产物读取定向回归：39 passed、3 deselected；排除的是本机
   无法创建符号链接的既有测试。随后新增阅读 App 预览分支并明确 NONE 分支，相关 7 项通过。
-- 客户端新增逻辑 10 项通过，原账号逻辑 11 项通过。测试执行实际 `.ets` 服务与去掉
+- 客户端作品库逻辑 10 项、取消逻辑 5 项、原账号逻辑 11 项，合计 26 项通过。测试执行实际 `.ets` 服务与去掉
   ArkUI build DSL 的控制器，平台 API 用替身；不是 ArkTS 编译或 UI 截图验收。
 - Ruff 全部源码/测试、Mypy 95 个源文件通过；wheel 构建、独立目录安装、新模块导入及
   wheel 内 Schema 校验通过。
 - 首次直接跑既有产物测试遇到 3 个 WinError 1314 符号链接权限失败，筛选后通过；
   未修改系统权限。
 - 大范围筛选回归：**671 passed、1 skipped、12 deselected**，耗时 549.45 秒；命令如下。
-  该运行在最后的索引异常保护和补测前启动，最终改动由上述定向测试、客户端测试及静态检查
+  该运行早于推送前的最终修复，最终改动由下一节定向测试、客户端测试及静态检查
   覆盖；未将它标为最终 checkout 的未筛选全量通过。
 
 ```sh
@@ -125,7 +126,8 @@ uv run --locked pytest -q --tb=short -k 'not symlink and not test_bundle_refuses
 新增真实附件/固定引用/构建门禁集成测试 10 项（仍使用明确的离线构建与截图 fixture），
 覆盖两个视口后补截图、服务重建后引用不漂移、超限及损坏附件共存和六个构建拒绝分支。
 修复后，真实附件/预览接口/适配校验合计 **27 项通过**；客户端取消 5 项、作品库 10 项、
-账号 11 项合计 **26 项通过**。Ruff、Mypy 95 个源文件通过，wheel 重新构建通过。
+账号 11 项合计 **26 项通过**。Ruff、Mypy 95 个源文件通过；最终 wheel 重新构建、
+独立目录安装、新模块导入及包内 Schema 校验通过。
 推送阶段另跑 API、产物读取、既有附件及人工登记兼容回归：124 passed、5 deselected，
 耗时 178.73 秒；其运行期间完成了最后的混合附件修复，最终该分支另由上述 27 项覆盖。
 覆盖审查未发现剩余源码阻塞；逻辑覆盖估计不是工具测得的行/分支覆盖率。SDK/设备项仍
@@ -140,7 +142,7 @@ uv run --locked pytest -q --tb=short -k 'not symlink and not test_bundle_refuses
 5. 在搜索、分页、截图解码和文件选择器期间退出/换号；缓存页面不残留 A 的内容或导出 A 文件。
 6. 桌面清理挂起时 B 可查看自己的作品，而创作/桌面保护仍保持。
 
-没有在本机安装 SDK、调用付费模型、连接设备、执行公网部署或提交新的 PR。
+本次开发与本机验证未安装 SDK、调用付费模型、连接设备或执行公网部署。
 这份记录只描述本次可验证的源码和离线行为；旧原型的 SDK 截图不能代替新增页面验收。
 
 API 选型参考锁定版本 [OpenHarmony 6.0 HTTP API](https://raw.githubusercontent.com/openharmony/docs/OpenHarmony-6.0-Release/en/application-dev/reference/apis-network-kit/js-apis-http.md)

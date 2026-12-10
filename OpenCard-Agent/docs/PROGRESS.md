@@ -5,8 +5,8 @@
 `feat/cloud-library` 叠加注册登录，新增原话同事务保存、真实完成门禁、固定产物引用、
 唯一作品索引与持久补偿，接入认证列表/搜索分页、详情、同源预览和 ZIP 下载。
 原生“我的作品”入口、列表/详情、按需预览和有界二进制保存源码已实现。
-筛选回归 671 passed、1 skipped、12 deselected，最后改动另经定向测试覆盖；客户端逻辑
-10 项新增、11 项原账号测试通过，Ruff/Mypy/wheel 检查通过。新增页面仍待 SDK/设备验收；
+此前筛选回归 671 passed、1 skipped、12 deselected；最终附件/预览/适配定向 27 项通过，
+客户端取消 5 项、作品库 10 项、原账号 11 项共 26 项通过，Ruff/Mypy/wheel 检查通过。新增页面仍待 SDK/设备验收；
 未调用模型或部署。最终检查结果见
 [实现与验收说明](development/cloud-library-implementation-report.md)。
 
