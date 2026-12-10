@@ -1,0 +1,132 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "每周学习时长",
+    "intent": "比较同口径的本周和上周学习时长：本周 4 小时 20 分，上周 3 小时 10 分，各规格均保留两值。大卡列出本周图书馆自习 2 小时 30 分、在家复习 1 小时 50 分。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "neutral_light",
+      "accent": "#17645B",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "current",
+          "label": "对照数值",
+          "value": "本周 · 4 小时 20 分"
+        },
+        {
+          "id": "prior",
+          "label": "对照数值",
+          "value": "上周 · 3 小时 10 分"
+        },
+        {
+          "id": "library",
+          "label": "对照明细",
+          "value": "本周 · 图书馆自习 · 2 小时 30 分"
+        },
+        {
+          "id": "home",
+          "label": "对照明细",
+          "value": "本周 · 在家复习 · 1 小时 50 分"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "current",
+        "kind": "text",
+        "label": "对照数值",
+        "fieldIds": [
+          "current"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "prior",
+        "kind": "text",
+        "label": "对照数值",
+        "fieldIds": [
+          "prior"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "library",
+        "kind": "text",
+        "label": "对照明细",
+        "fieldIds": [
+          "library"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "4x4"
+        ]
+      },
+      {
+        "id": "home",
+        "kind": "text",
+        "label": "对照明细",
+        "fieldIds": [
+          "home"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "4x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_current",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "current",
+        "required": true
+      },
+      {
+        "id": "show_prior",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "prior",
+        "required": true
+      },
+      {
+        "id": "show_library",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "library",
+        "required": true
+      },
+      {
+        "id": "show_home",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "home",
+        "required": true
+      }
+    ]
+  }
+}

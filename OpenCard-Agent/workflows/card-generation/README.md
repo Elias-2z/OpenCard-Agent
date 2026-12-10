@@ -81,14 +81,14 @@ task submit --description '本周学习：完成数据库实验，周五20:00截
   --idempotency-key demo-three-size-001 \
   --sizes 2x2 2x4 4x4 \
   --display-targets examples/display-targets-three-sizes.json \
-  --max-calls 2 --max-active-seconds 360
+  --max-calls 3 --max-active-seconds 360
 ```
 
 保存返回的 requestId。相同幂等键与相同输入返回原任务；改变需求需使用新键。此步骤不调用模型。已有历史请求不因更换配置而升级能力或自动执行。
 
 ## 2. 执行、查询与失败处理
 
-将下面示意 ID 换为上一步实际值。`advance` 是真实模型/构建执行边界，执行前确认本次凭据、费用预算与 SDK 路径。这里没有自动重试循环。
+将下面示意 ID 换为上一步实际值。`advance` 会调用真实模型并执行构建，需配置凭据、费用预算与 SDK 路径。正常请求调用需求和布局 Agent 各一次。`--max-calls 3` 允许其中一个 Agent 在输出未通过协议校验时额外调用一次，重试仍计入费用。希望限制为两次时，提交时使用 `--max-calls 2`。
 
 ```sh
 task advance req_REPLACE_WITH_ACTUAL_ID

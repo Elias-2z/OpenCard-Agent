@@ -1,4 +1,4 @@
-"""Build a 4x4 reading card and its ungrouped control from one static dataset."""
+"""Compare grouped and flat text layouts for one static reading card."""
 
 import argparse
 import asyncio
@@ -14,7 +14,7 @@ from opencard.contracts.internal import RunContext, ToolchainConfig
 from opencard.contracts.layout import Column, FieldText, LiteralText, Text
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import verify_snapshot
-from opencard.generation.reading_progress import group_label_value_sections, page_ratio
+from opencard.generation.reading_progress import group_label_value_sections
 from opencard.generation.text_repair import propose_text_repair
 
 FIELD = "reading_progress"
@@ -50,43 +50,33 @@ def group_reading(baseline: LayoutSpec, card: CardSpec) -> LayoutSpec:
 
 def select_grouping(
     baseline: LayoutSpec, card: CardSpec, targets: DisplayTargets
-) -> tuple[LayoutSpec, str | None, bool]:
-    grouped = group_reading(baseline, card)
-    fields = (FIELD, None) if page_ratio(card.data.sample.get(FIELD)) is not None else (None,)
-    for field in fields:
-        fitted = propose_text_repair(
-            card,
-            grouped,
-            targets,
-            preserve_all_text=True,
-            reading_progress_field=field,
-            grouped_reading=True,
-        )
-        if not fitted.issues:
-            return fitted.layout, field, True
+) -> tuple[LayoutSpec, bool]:
+    fitted = propose_text_repair(
+        card, group_reading(baseline, card), targets, preserve_all_text=True, grouped_reading=True
+    )
+    if not fitted.issues:
+        return fitted.layout, True
     fallback = propose_text_repair(card, baseline, targets, preserve_all_text=True)
     if fallback.issues:
         raise ValueError(fallback.issues[0].message)
-    return fallback.layout, None, False
+    return fallback.layout, False
 
 
 def select_pair(
     baseline: LayoutSpec, card: CardSpec, targets: DisplayTargets
-) -> tuple[LayoutSpec, str | None, bool, bool]:
-    field = FIELD if page_ratio(card.data.sample.get(FIELD)) is not None else None
+) -> tuple[LayoutSpec, bool, bool]:
     trial = propose_text_repair(
         card,
         group_reading(baseline, card),
         targets,
         preserve_all_text=True,
-        reading_progress_field=field,
         grouped_reading=True,
         paired_reading=True,
     )
     if not trial.issues:
-        return trial.layout, field, True, True
-    layout, field, grouped = select_grouping(baseline, card, targets)
-    return layout, field, grouped, False
+        return trial.layout, True, True
+    layout, grouped = select_grouping(baseline, card, targets)
+    return layout, grouped, False
 
 
 def read_inputs(sample: str) -> tuple[CardSpec, LayoutSpec, DisplayTargets]:
@@ -119,13 +109,11 @@ async def run(
     control = propose_text_repair(card, baseline, targets, preserve_all_text=True)
     if control.issues:
         raise ValueError(control.issues[0].message)
-    candidate, progress_field, grouped = select_grouping(baseline, card, targets)
-    control_snapshot = (
-        (candidate, progress_field, grouped) if paired else (control.layout, None, False)
-    )
+    candidate, grouped = select_grouping(baseline, card, targets)
+    control_snapshot = (candidate, grouped) if paired else (control.layout, False)
     selected_pair = False
     if paired:
-        candidate, progress_field, grouped, selected_pair = select_pair(baseline, card, targets)
+        candidate, grouped, selected_pair = select_pair(baseline, card, targets)
     out.mkdir()
     card_path = out / "card-spec.json"
     card_path.write_bytes(serialize_contract(card))
@@ -136,7 +124,6 @@ async def run(
                 "sample": sample,
                 "grouped": grouped,
                 "paired": selected_pair,
-                "progressField": progress_field,
             },
             indent=2,
         )
@@ -147,8 +134,7 @@ async def run(
             out / "before",
             card_path,
             control_snapshot[0],
-            reading_progress_field=control_snapshot[1],
-            grouped_reading=control_snapshot[2],
+            grouped_reading=control_snapshot[1],
         ),
         "after": write_snapshot(
             out / "after",
@@ -156,7 +142,6 @@ async def run(
             candidate,
             grouped_reading=grouped,
             paired_reading=selected_pair,
-            reading_progress_field=progress_field,
         ),
     }
     results = {}

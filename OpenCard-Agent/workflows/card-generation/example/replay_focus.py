@@ -60,7 +60,6 @@ def write_snapshot(
     *,
     compact_focus=False,
     two_zone=False,
-    reading_progress_field=None,
     grouped_reading=False,
     paired_reading=False,
 ):
@@ -75,7 +74,6 @@ def write_snapshot(
         folder / "source",
         compact_focus=compact_focus,
         two_zone=two_zone,
-        reading_progress_field=reading_progress_field,
         grouped_reading=grouped_reading,
         paired_reading=paired_reading,
     )

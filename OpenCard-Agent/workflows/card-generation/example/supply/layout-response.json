@@ -1,0 +1,235 @@
+{
+  "status": "candidate",
+  "payload": {
+    "rationale": [
+      {
+        "decision": "保留物资名称以区分物资",
+        "informationId": "supply_info"
+      },
+      {
+        "decision": "用强调色突出剩余数量",
+        "informationId": "quantity_info"
+      },
+      {
+        "decision": "各尺寸都显示领取状态",
+        "informationId": "status_info"
+      }
+    ],
+    "theme": "neutral_light",
+    "variants": [
+      {
+        "emptyState": "暂无物资信息",
+        "omittedInformation": [],
+        "padding": "md",
+        "root": {
+          "children": [
+            {
+              "id": "v2x2_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "物资领取"
+              }
+            },
+            {
+              "id": "v2x2_supply",
+              "informationId": "supply_info",
+              "maxLines": 2,
+              "overflow": "wrap",
+              "style": {
+                "color": "primary_text",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "supply_name",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x2_quantity",
+              "informationId": "quantity_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "remaining",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x2_status",
+              "informationId": "status_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "claim_status",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "sm",
+          "id": "v2x2_root",
+          "type": "column"
+        },
+        "size": "2x2"
+      },
+      {
+        "emptyState": "暂无物资信息",
+        "omittedInformation": [],
+        "padding": "md",
+        "root": {
+          "children": [
+            {
+              "id": "v2x4_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "物资领取"
+              }
+            },
+            {
+              "id": "v2x4_supply",
+              "informationId": "supply_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "primary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "field": "supply_name",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x4_quantity",
+              "informationId": "quantity_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "remaining",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x4_status",
+              "informationId": "status_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "claim_status",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "sm",
+          "id": "v2x4_root",
+          "type": "column"
+        },
+        "size": "2x4"
+      },
+      {
+        "emptyState": "暂无物资信息",
+        "omittedInformation": [],
+        "padding": "lg",
+        "root": {
+          "children": [
+            {
+              "id": "v4x4_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "物资领取"
+              }
+            },
+            {
+              "id": "v4x4_supply",
+              "informationId": "supply_info",
+              "maxLines": 2,
+              "overflow": "wrap",
+              "style": {
+                "color": "primary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "field": "supply_name",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v4x4_quantity",
+              "informationId": "quantity_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "remaining",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v4x4_status",
+              "informationId": "status_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "claim_status",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "md",
+          "id": "v4x4_root",
+          "type": "column"
+        },
+        "size": "4x4"
+      }
+    ]
+  }
+}

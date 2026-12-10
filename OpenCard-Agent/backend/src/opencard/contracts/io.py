@@ -75,11 +75,17 @@ def diagnostic_keys() -> set[str]:
     return keys
 
 
-def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+def _pairs(
+    pairs: list[tuple[str, Any]], *, allow_identical_model_keys: bool = False
+) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise ContractError("Duplicate JSON key")
+            if allow_identical_model_keys and json.dumps(value, sort_keys=True) == json.dumps(
+                result[key], sort_keys=True
+            ):
+                continue
+            raise ContractError("Duplicate JSON key", (ContractDiagnostic("DUPLICATE_JSON_KEY"),))
         result[key] = value
     return result
 
@@ -100,8 +106,8 @@ def schema_directory() -> Path:
     return bundled if bundled.exists() else Path(__file__).resolve().parents[4] / "schemas/v0.1"
 
 
-def parse_json(raw: bytes) -> JsonValue:
-    """Strict JSON transport parsing, shared by model candidates and full contracts."""
+def parse_json(raw: bytes, *, allow_identical_model_keys: bool = False) -> JsonValue:
+    """Parse bounded JSON. Model callers may normalize repeated identical members."""
     if len(raw) > 2 * 1024 * 1024:
         raise ContractError("Input exceeds 2 MiB")
     try:
@@ -125,7 +131,12 @@ def parse_json(raw: bytes) -> JsonValue:
             elif char in "]}":
                 depth -= 1
         data = json.loads(
-            text, object_pairs_hook=_pairs, parse_float=_number, parse_constant=_constant
+            text,
+            object_pairs_hook=lambda pairs: _pairs(
+                pairs, allow_identical_model_keys=allow_identical_model_keys
+            ),
+            parse_float=_number,
+            parse_constant=_constant,
         )
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ContractError("Invalid UTF-8 JSON") from exc

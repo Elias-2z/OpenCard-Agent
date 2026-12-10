@@ -102,6 +102,36 @@ def test_bad_output_fails_closed(tmp_path, body):
     assert len(calls) == 1 and not (tmp_path / "run/source").exists()
 
 
+def test_valid_json_inside_single_provider_fence_keeps_two_call_workflow(tmp_path):
+    body = json.dumps(candidate("card-spec"), ensure_ascii=False)
+    result, calls = invoke(tmp_path, [f"```json\n{body}\n```", candidate("layout-spec")])
+    assert result.status == "GENERATED" and len(calls) == 2
+
+
+def test_wrapped_duplicate_keys_are_rejected_with_safe_diagnostics(tmp_path):
+    body = '```json\n{"status":"candidate","payload":{"private-key":1,"private-key":2}}\n```'
+    result, calls = invoke(tmp_path, [body])
+    assert result.error_code == "INVALID_AGENT_OUTPUT" and len(calls) == 1
+    raw = (tmp_path / "run/agent-output-diagnostics.json").read_text()
+    assert "DUPLICATE_JSON_KEY" in raw and "private-key" not in raw
+
+
+def test_identical_model_keys_are_normalized_before_contract_validation(tmp_path):
+    body = json.dumps(candidate("card-spec"), ensure_ascii=False)
+    body = body.replace('"status": "candidate"', '"status": "candidate", "status": "candidate"')
+    result, calls = invoke(tmp_path, [body, candidate("layout-spec")])
+    assert result.status == "GENERATED" and len(calls) == 2
+
+
+def test_candidate_rationale_does_not_enter_generated_artifacts(tmp_path):
+    layout = {**candidate("layout-spec"), "rationale": "DO_NOT_RETAIN"}
+    result, calls = invoke(tmp_path, [candidate("card-spec"), layout])
+    assert result.status == "GENERATED" and len(calls) == 2
+    assert all(
+        b"DO_NOT_RETAIN" not in path.read_bytes() for path in (tmp_path / "run").rglob("*.json")
+    )
+
+
 def test_program_metadata_cannot_be_supplied_by_model(tmp_path):
     body = candidate("card-spec")
     body["payload"]["cardId"] = "model_chosen"

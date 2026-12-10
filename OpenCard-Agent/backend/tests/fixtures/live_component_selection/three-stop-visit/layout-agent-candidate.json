@@ -1,0 +1,174 @@
+{
+  "cardId": "card_41f62b0d50bda301",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "60df432e09a71706fdf7e43b83513262936bd9cf720d49254d632e541b68f904"
+  },
+  "rationale": [
+    {
+      "decision": "2x2 与 4x4 均以 hero 强调绑定第一站文本；2x4 按规格不单列，第一站信息包含在参观安排序列中",
+      "informationId": "first_stop_info"
+    },
+    {
+      "decision": "2x4 与 4x4 以 caption 样式绑定完整记录序列一次，生成端负责绘图和文字回退；2x2 按小卡要求省略",
+      "informationId": "visit_schedule_info"
+    }
+  ],
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无参观安排",
+      "omittedInformation": [
+        {
+          "informationId": "visit_schedule_info",
+          "reason": "小卡规格按要求只显示第一站，完整三站安排留给横卡与大卡"
+        }
+      ],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "明日校内参观"
+            }
+          },
+          {
+            "id": "v2x2_first_stop",
+            "informationId": "first_stop_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "first_stop",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    },
+    {
+      "emptyState": "暂无参观安排",
+      "omittedInformation": [
+        {
+          "informationId": "first_stop_info",
+          "reason": "横卡按要求按顺序列全三站，第一站已包含在参观安排序列中，不重复单列"
+        }
+      ],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v2x4_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "明日校内参观"
+            }
+          },
+          {
+            "id": "v2x4_schedule",
+            "informationId": "visit_schedule_info",
+            "maxLines": 3,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "visit_schedule",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x4_root",
+        "type": "column"
+      },
+      "size": "2x4"
+    },
+    {
+      "emptyState": "暂无参观安排",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v4x4_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "明日校内参观"
+            }
+          },
+          {
+            "id": "v4x4_first_stop",
+            "informationId": "first_stop_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "first_stop",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_schedule",
+            "informationId": "visit_schedule_info",
+            "maxLines": 3,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "visit_schedule",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "lg",
+        "id": "v4x4_root",
+        "type": "column"
+      },
+      "size": "4x4"
+    }
+  ]
+}

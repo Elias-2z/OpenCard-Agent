@@ -5,17 +5,45 @@ import json
 import re
 import shutil
 import tempfile
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from pathlib import Path
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract
 from opencard.contracts.artifacts import SourceFile, SourceManifest
 from opencard.contracts.base import Size
 from opencard.contracts.diagnostics import ContractDiagnostic
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError, WorkspaceSnapshot
-from opencard.contracts.layout import Column, FieldText, Node, Row, Text
+from opencard.contracts.layout import Column, FieldText, LiteralText, Node, Row, Text
 from opencard.validation import check_layout_coverage
 
+from .comparison import StackedComparison, comparison, comparison_layout, emit_comparison
+from .components import CHIP_X, CHIP_Y, ICON_GAP, ICON_SIZE, SYMBOLS, select_panel_face
+from .entries import ENTRY_PADDING, entry_list, entry_list_density
+from .entry_arkts import emit_entries
+from .metric import (
+    METRIC_DETAIL_GAP,
+    METRIC_DETAIL_PADDING,
+    METRIC_DETAIL_RULE_HEIGHT,
+    METRIC_DETAIL_TIME_FP,
+    METRIC_DETAIL_TIME_WIDTH,
+    METRIC_DETAIL_TITLE_FP,
+    METRIC_HEADER_FP,
+    METRIC_LARGE_DETAIL_TIME_FP,
+    METRIC_LAST_DETAIL_BOTTOM,
+    METRIC_PADDING,
+    METRIC_SECTION_SPACE,
+    METRIC_WIDE_DEADLINE_GAP,
+    METRIC_WIDE_HEADING_GAP,
+    METRIC_WIDE_RULE_HEIGHT,
+    METRIC_WIDE_WEIGHTS,
+    displayed_metric_parts,
+    metric_deadline,
+    metric_fonts,
+    metric_wide_columns,
+    single_metric_focus,
+)
+from .reading_arkts import ReadingFields, activity_progress_face, emit_reading, reading_face
 from .reading_progress import (
     PAIR_COLUMN_GAP,
     PAIR_CONTENT_GAP,
@@ -26,11 +54,17 @@ from .reading_progress import (
     PAIR_VALUE_FONTS,
     PANEL_COLORS,
     PANEL_PADDING,
-    TRACK_HEIGHT,
-    paired_value_lines,
-    reading_ratio,
     reading_sections,
 )
+from .temporal_arkts import emit_temporal, temporal_face
+from .text_fallback import emit_text_fallback, text_fallback
+from .timeline import (
+    schedule_highlight,
+    schedule_text,
+    timeline_field,
+    valid_schedule,
+)
+from .trend import chart_field, format_field, valid_series
 from .two_zone import two_zone_columns
 from .typography import EMPTY_GAP, empty_data, font_size, root_alignment
 from .typography import GAPS as GAPS
@@ -139,13 +173,23 @@ def validate_static_card(card: CardSpec) -> None:
             "Fields and snapshot values must match exactly",
             diagnostics=(ContractDiagnostic("FIELD_SAMPLE_SET", "/data"),),
         )
-    if any(f.type != "string" or f.nullable for f in card.data.fields) or any(
-        not isinstance(v, str) for v in card.data.sample.values()
+    if any(
+        not (
+            (f.type == "string" and not f.nullable and isinstance(card.data.sample[f.id], str))
+            or (
+                f.type == "record_list"
+                and (
+                    valid_series(f, card.data.sample[f.id])
+                    or valid_schedule(f, card.data.sample[f.id])
+                )
+            )
+        )
+        for f in card.data.fields
     ):
         raise PortError(
             "UNSUPPORTED_CAPABILITY",
-            "Only non-null string fields are supported",
-            diagnostics=(ContractDiagnostic("NON_NULL_STRING_DATA", "/data"),),
+            "Expected text, a numeric series, or ordered schedule events",
+            diagnostics=(ContractDiagnostic("STATIC_VALUE_SHAPE", "/data"),),
         )
     for entries in (card.information, card.acceptance, card.actions):
         names = [x.id for x in entries]
@@ -226,18 +270,108 @@ def _emit(
     level: int,
     *,
     compact_focus: bool,
-    weighted: bool = False,
-    reading_progress_field: str | None = None,
+    weight: int | None = None,
     grouped_reading: bool = False,
     reading_panel: bool = False,
     paired_reading: bool = False,
     value_line: tuple[str, int, bool] | None = None,
+    intrinsic_width: bool = False,
     keep_text_ending_together: bool = False,
+    metric_field: str | None = None,
+    metric_available: float | None = None,
+    metric_heading: bool = False,
+    metric_last_detail: bool = False,
+    centered_metric: bool = False,
+    schedule_tail: bool = False,
+    schedule_summary: bool = False,
 ) -> list[str]:
     indent = "  " * level
     if isinstance(node, Row):
-        lines = [indent + f"Row({{ space: {GAPS[node.gap]} }}) {{"]
-        for child in node.children:
+        wide = metric_wide_columns(node) if metric_field else None
+        lines: list[str] = []
+        children = node.children
+        if wide:
+            heading, left, right = wide
+            children = [left, right]
+            lines = [indent + f"Column({{ space: {METRIC_WIDE_HEADING_GAP} }}) {{"]
+            lines += _emit(
+                heading, card, size, level + 1, compact_focus=compact_focus, metric_heading=True
+            )
+        inner = indent + "  " if wide else indent
+        lines.append(inner + f"Row({{ space: {GAPS[node.gap]} }}) {{")
+        for index, child in enumerate(children):
+            if wide and index == 1:
+                lines.append(
+                    inner
+                    + f"  Divider().vertical(true).height({METRIC_WIDE_RULE_HEIGHT}).strokeWidth(1)"
+                    ".color($r('app.color.card_metric_rule'))"
+                )
+            lines.extend(
+                _emit(
+                    child,
+                    card,
+                    size,
+                    level + (2 if wide else 1),
+                    compact_focus=compact_focus,
+                    weight=METRIC_WIDE_WEIGHTS[index] if wide else 1,
+                    metric_field=metric_field,
+                    metric_available=metric_available,
+                )
+            )
+        lines += [
+            inner + "}",
+            inner + ".width('100%')",
+            inner + ".alignItems(VerticalAlign.Center)",
+        ]
+        if wide:
+            lines += [
+                inner + ".layoutWeight(1)",
+                indent + "}",
+                indent + ".width('100%').alignItems(HorizontalAlign.Start)",
+            ]
+        return lines
+    if isinstance(node, Column):
+        single = single_metric_focus(node, metric_field) if size == "4x4" and metric_field else None
+        if single:
+            heading, focus = single
+            return [
+                indent + "Column() {",
+                *_emit(
+                    heading,
+                    card,
+                    size,
+                    level + 1,
+                    compact_focus=compact_focus,
+                    metric_field=metric_field,
+                    metric_available=metric_available,
+                    metric_heading=True,
+                ),
+                indent + "  Column() {",
+                *_emit(
+                    focus,
+                    card,
+                    size,
+                    level + 2,
+                    compact_focus=compact_focus,
+                    metric_field=metric_field,
+                    metric_available=metric_available,
+                    centered_metric=True,
+                ),
+                indent + "  }",
+                indent + "  .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)",
+                indent + "}",
+                indent + ".width('100%').alignItems(HorizontalAlign.Start)",
+            ]
+        lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
+        highlight = schedule_highlight(card, node, size)
+        for index, child in enumerate(node.children):
+            tail = bool(
+                highlight
+                and isinstance(child, Text)
+                and isinstance(child.value, FieldText)
+                and child.value.field == highlight[1]
+            )
+            panel = grouped_reading and index == 1
             lines.extend(
                 _emit(
                     child,
@@ -245,64 +379,40 @@ def _emit(
                     size,
                     level + 1,
                     compact_focus=compact_focus,
-                    weighted=True,
-                    reading_progress_field=reading_progress_field if size == "2x4" else None,
+                    reading_panel=panel,
+                    metric_field=metric_field,
+                    metric_available=metric_available,
+                    metric_heading=bool(metric_field and weight is None and index == 0),
+                    metric_last_detail=index == len(node.children) - 1,
+                    schedule_tail=tail,
+                    schedule_summary=bool(highlight and child.id == highlight[0]),
+                    keep_text_ending_together=(
+                        weight is not None
+                        or keep_text_ending_together
+                        or (grouped_reading and index == 2)
+                    ),
                 )
             )
-        return lines + [
-            indent + "}",
-            indent + ".width('100%')",
-            indent + ".alignItems(VerticalAlign.Center)",
-        ]
-    if isinstance(node, Column):
-        lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
-        for index, child in enumerate(node.children):
-            panel = grouped_reading and index == 1
-            display = (
-                paired_value_lines(card, node, child, reading_progress_field)
-                if paired_reading and isinstance(child, Text)
-                else ()
-            )
-            for value_line_override in display or (None,):
-                render_node = (
-                    child.model_copy(update={"max_lines": 1}) if len(display) > 1 else child
+            if (
+                metric_field
+                and size == "4x4"
+                and any(
+                    isinstance(detail, Text) and isinstance(detail.value, FieldText)
+                    for detail in node.children[index + 1 :]
                 )
-                lines.extend(
-                    _emit(
-                        render_node,
-                        card,
-                        size,
-                        level + 1,
-                        compact_focus=compact_focus,
-                        reading_progress_field=reading_progress_field if panel else None,
-                        reading_panel=panel,
-                        paired_reading=paired_reading,
-                        value_line=value_line_override,
-                        keep_text_ending_together=(
-                            weighted
-                            or keep_text_ending_together
-                            or (grouped_reading and index == 2)
-                        ),
-                    )
+                and isinstance(child, Text)
+                and isinstance(child.value, FieldText)
+                and child.value.field == metric_field
+            ):
+                lines.append(
+                    indent + "  Blank().layoutWeight(1)"
+                    f".constraintSize({{ minHeight: {METRIC_SECTION_SPACE}, maxHeight: 72 }})"
                 )
-            if reading_progress_field and isinstance(child, Text):
-                ratio = reading_ratio(card, child, reading_progress_field)
-                if ratio:
-                    current, total = ratio
-                    inner = indent + "  "
-                    lines += [
-                        inner + f"Progress({{ value: {current}, total: {total}, "
-                        "type: ProgressType.Linear })",
-                        inner + ".width('100%')",
-                        inner + f".height({TRACK_HEIGHT})",
-                        inner + f".style({{ strokeWidth: {TRACK_HEIGHT} }})",
-                        inner + ".color($r('app.color.card_accent'))",
-                    ]
         align = (node.style.align if node.style and node.style.align else "start").title()
         lines += [
             indent + "}",
             indent + f".alignItems(HorizontalAlign.{align})",
-            indent + (".layoutWeight(1)" if weighted else ".width('100%')"),
+            indent + (f".layoutWeight({weight})" if weight is not None else ".width('100%')"),
         ]
         if reading_panel:
             lines += [
@@ -313,14 +423,88 @@ def _emit(
         return lines
     assert isinstance(node, Text)
     value = (
-        card.data.sample[node.value.field]
+        format_field(card, node.value.field, size)
         if isinstance(node.value, FieldText)
         else node.value.literal
     )
+    if schedule_tail and isinstance(node.value, FieldText):
+        field = next(f for f in card.data.fields if f.id == node.value.field)
+        value = schedule_text(field, card.data.sample[field.id], skip_first=True)
+    if (
+        metric_field
+        and isinstance(node.value, FieldText)
+        and node.value.field == metric_field
+        and (parts := displayed_metric_parts(value))
+    ):
+        numeral, unit = parts
+        number_font, unit_font = metric_fonts(parts, size, metric_available)
+        return [
+            indent + "Text() {",
+            indent + f"  Span({json.dumps(numeral, ensure_ascii=True)})",
+            indent + f"    .fontSize({number_font})",
+            indent + "    .fontWeight(600)",
+            indent + "    .fontColor($r('app.color.card_accent'))",
+            indent + f"  Span({json.dumps(unit, ensure_ascii=True)})",
+            indent + f"    .fontSize({unit_font})",
+            indent + "    .fontWeight(600)",
+            indent + "    .fontColor($r('app.color.card_metric_text'))",
+            indent + "}",
+            indent + ".width('100%')",
+            indent + ".maxLines(1)",
+            *([indent + ".textAlign(TextAlign.Center)"] if centered_metric else []),
+        ]
+    if (
+        metric_field
+        and size == "2x4"
+        and isinstance(node.value, FieldText)
+        and (deadline := metric_deadline(value))
+    ):
+        name, when = (json.dumps(part, ensure_ascii=True) for part in deadline)
+        return [
+            indent + f"Column({{ space: {METRIC_WIDE_DEADLINE_GAP} }}) {{",
+            indent + f"  Text({name}).fontSize({METRIC_DETAIL_TITLE_FP})",
+            indent + "    .fontWeight(FontWeight.Bold).width('100%')",
+            indent + f"    .maxLines({node.max_lines}).fontColor($r('app.color.card_metric_text'))",
+            indent + f"  Text({when}).fontSize({METRIC_DETAIL_TIME_FP})",
+            indent
+            + "    .maxLines(1).width('100%').fontColor($r('app.color.card_metric_secondary'))",
+            indent + "}",
+            indent + ".width('100%').alignItems(HorizontalAlign.Start)",
+        ]
+    if (
+        metric_field
+        and size == "4x4"
+        and isinstance(node.value, FieldText)
+        and (deadline := metric_deadline(value))
+    ):
+        bottom = METRIC_LAST_DETAIL_BOTTOM if metric_last_detail else METRIC_DETAIL_PADDING
+        name, when = (json.dumps(part, ensure_ascii=True) for part in deadline)
+        return [
+            indent + "Column() {",
+            indent + f"  Blank().width('100%').height({METRIC_DETAIL_RULE_HEIGHT})",
+            indent + "    .backgroundColor($r('app.color.card_metric_detail_rule'))",
+            indent + f"  Row({{ space: {METRIC_DETAIL_GAP} }}) {{",
+            indent + f"    Text({name}).fontSize({METRIC_DETAIL_TITLE_FP})",
+            indent + "      .fontWeight(FontWeight.Bold).layoutWeight(1)",
+            indent
+            + f"      .maxLines({node.max_lines}).fontColor($r('app.color.card_metric_text'))",
+            indent + f"    Text({when}).fontSize({METRIC_LARGE_DETAIL_TIME_FP})",
+            indent + f"      .width({METRIC_DETAIL_TIME_WIDTH}).textAlign(TextAlign.End)",
+            indent + "      .maxLines(1).fontColor($r('app.color.card_metric_secondary'))",
+            indent + "  }",
+            indent + "  .width('100%').alignItems(VerticalAlign.Center)",
+            indent + f"  .padding({{ top: {METRIC_DETAIL_PADDING}, bottom: {bottom} }})",
+            indent + "}",
+            indent + ".width('100%')",
+        ]
     role = node.style.role if node.style and node.style.role else "body"
+    if schedule_summary:
+        role = "title"
     font = font_size(size, role, compact_focus=compact_focus)
     if paired_reading:
         font = PAIR_VALUE_FONTS.get(role, font)
+    if metric_heading:
+        font = METRIC_HEADER_FP[size]
     bold = role in ("title", "hero")
     if value_line is not None:
         value, font, bold = value_line
@@ -339,6 +523,8 @@ def _emit(
         "secondary_text": "card_secondary",
         "accent": "card_accent",
     }[color]
+    if metric_field and color != "accent":
+        resource = "card_metric_text" if color == "primary_text" else "card_metric_secondary"
     align = (node.style.align if node.style and node.style.align else "start").title()
     lines = [
         indent + "Text(" + json.dumps(value, ensure_ascii=True) + ")",
@@ -348,9 +534,16 @@ def _emit(
         indent + f".fontColor($r('app.color.{resource}'))",
         indent + f".textAlign(TextAlign.{align})",
         indent + f".maxLines({node.max_lines})",
-        indent + ".width('100%')",
+        indent + (".constraintSize({ maxWidth: '100%' })" if intrinsic_width else ".width('100%')"),
     ]
-    if bold:
+    metric_caption = (
+        metric_field and size == "4x4" and role == "caption" and isinstance(node.value, LiteralText)
+    )
+    if metric_caption and not metric_heading:
+        lines.append(indent + ".fontWeight(FontWeight.Bold)")
+    elif metric_heading:
+        lines.append(indent + ".fontWeight(600)")
+    elif bold:
         lines.append(indent + ".fontWeight(FontWeight.Bold)")
     if node.overflow == "ellipsis":
         lines.append(indent + ".textOverflow({ overflow: TextOverflow.Ellipsis })")
@@ -363,20 +556,61 @@ def _emit_label_value_panel(
     level: int,
     *,
     highlighted: bool,
-    progress_field: str | None = None,
 ) -> list[str]:
+    label, value = section.children
+    assert isinstance(label, Text) and isinstance(value, Text)
+    face = select_panel_face(card, section)
     indent = "  " * level
+    inner = indent + "  "
+    gap = GAPS[PAIR_CONTENT_GAP]
+    lines = [indent + f"Column({{ space: {gap} }}) {{"]
+    if face.kind != "text":
+        lines += [
+            inner + f"Row({{ space: {ICON_GAP} }}) {{",
+            inner + "  Shape() {",
+            inner + f"    Path().commands('{SYMBOLS[face.kind]}')",
+            inner + "      .fill(Color.Transparent)",
+            inner + "      .stroke($r('app.color.card_secondary')).strokeWidth('1.8px')",
+            inner + "  }",
+            inner + f"  .width({ICON_SIZE}).height({ICON_SIZE})",
+            inner + "  .viewPort({ x: 0, y: 0, width: '24px', height: '24px' })",
+        ]
+        lines += _emit(label, card, "4x4", level + 2, compact_focus=False)
+        lines += [inner + "  .layoutWeight(1)", inner + "}", inner + ".width('100%')"]
+    else:
+        lines += _emit(label, card, "4x4", level + 1, compact_focus=False)
+    lines += [inner + f"Column({{ space: {gap} }}) {{"]
     surface = PANEL_COLORS[card.style.theme]
-    return _emit(
-        section.model_copy(update={"gap": PAIR_CONTENT_GAP}),
-        card,
-        "4x4",
-        level,
-        compact_focus=False,
-        weighted=True,
-        reading_progress_field=progress_field,
-        paired_reading=True,
-    ) + [
+    for line in face.lines or (None,):
+        node = value.model_copy(update={"max_lines": 1}) if len(face.lines) > 1 else value
+        lines += _emit(
+            node,
+            card,
+            "4x4",
+            level + 2,
+            compact_focus=False,
+            paired_reading=True,
+            value_line=line,
+            intrinsic_width=face.kind == "status",
+            keep_text_ending_together=True,
+        )
+        if face.kind == "code":
+            lines.append(inner + "  .fontFamily('monospace')")
+        if face.kind == "status":
+            fill = "$r('app.color.card_background')" if highlighted else f"'{surface}'"
+            lines += [
+                inner + f"  .padding({{ left: {CHIP_X}, right: {CHIP_X}, "
+                f"top: {CHIP_Y}, bottom: {CHIP_Y} }})",
+                inner + f"  .backgroundColor({fill}).borderRadius(9)",
+            ]
+    lines += [
+        inner + "}",
+        inner + ".alignItems(HorizontalAlign.Start)",
+        inner + ".width('100%')",
+        indent + "}",
+        indent + ".alignItems(HorizontalAlign.Start)",
+        indent + ".justifyContent(FlexAlign.SpaceEvenly)",
+        indent + ".layoutWeight(1)",
         indent + ".height('100%')",
         indent + f".padding({{ top: {PAIR_TOP_PADDING}, bottom: {PAIR_PADDING}, "
         f"left: {PAIR_PADDING}, right: {PAIR_PADDING} }})",
@@ -388,11 +622,10 @@ def _emit_label_value_panel(
             else f".border({{ width: 1, color: '{surface}' }})"
         ),
     ]
+    return lines
 
 
-def _emit_reading_pair(
-    root: Column, card: CardSpec, level: int, progress_field: str | None
-) -> list[str]:
+def _emit_reading_pair(root: Column, card: CardSpec, level: int) -> list[str]:
     sections = reading_sections(root)
     assert sections is not None
     heading, progress, goal = sections
@@ -402,9 +635,7 @@ def _emit_reading_pair(
     lines = [indent + f"Column({{ space: {gap} }}) {{"]
     lines += _emit(heading, card, "4x4", level + 1, compact_focus=False)
     lines.append(inner + f"Row({{ space: {GAPS[PAIR_COLUMN_GAP]} }}) {{")
-    lines += _emit_label_value_panel(
-        progress, card, level + 2, highlighted=True, progress_field=progress_field
-    )
+    lines += _emit_label_value_panel(progress, card, level + 2, highlighted=True)
     lines += _emit_label_value_panel(goal, card, level + 2, highlighted=False)
     lines += [
         inner + "}",
@@ -426,10 +657,19 @@ def generate_project(
     compact_focus: bool = False,
     compact_focus_sizes: Collection[Size] = (),
     two_zone: bool = False,
-    reading_progress_field: str | None = None,
-    reading_progress_sizes: Collection[Size] = ("2x4", "4x4"),
+    reading_design_fields: ReadingFields | None = None,
+    reading_design_sizes: Collection[Size] = (),
+    activity_progress_sizes: Collection[Size] = (),
     grouped_reading: bool = False,
     paired_reading: bool = False,
+    trend_sizes: Collection[Size] = (),
+    display_targets: DisplayTargets | None = None,
+    text_fallback_sizes: Collection[Size] = (),
+    timeline_sizes: Collection[Size] = (),
+    schedule_list_sizes: Collection[Size] = (),
+    metric_fields: Mapping[Size, str] | None = None,
+    entry_sizes: Collection[Size] = (),
+    comparison_sizes: Collection[Size] = (),
 ) -> WorkspaceSnapshot:
     raw_card = card_path.read_bytes()
     card = parse_contract("card-spec", raw_card)
@@ -471,14 +711,51 @@ def generate_project(
         default_dimension = dimension[card.sizes[0]]
         lines += [f"  @LocalStorageProp('dimension') dimension: number = {default_dimension};"]
     lines += ["  build() {"]
+    temporal_colors: dict[str, str] = {}
+    uses_reading_design = False
     for index, variant in enumerate(layout.variants):
-        progress_field = reading_progress_field if variant.size in reading_progress_sizes else None
+        metric = metric_fields.get(variant.size) if metric_fields else None
+        metric_available = None
+        if metric and display_targets:
+            widths = [p.width_vp for p in display_targets.profiles if p.size == variant.size]
+            if widths:
+                metric_available = min(widths) - 2 * METRIC_PADDING[variant.size][0]
+                if isinstance(variant.root, Row) and metric_wide_columns(variant.root):
+                    metric_available -= 2 * GAPS[variant.root.gap] + 1
+                    metric_available *= METRIC_WIDE_WEIGHTS[0] / 100
+        entries = entry_list(card, variant) if variant.size in entry_sizes else None
+        compared = comparison(card, variant) if variant.size in comparison_sizes else None
         grouped = (
             grouped_reading
             and variant.size == "4x4"
             and isinstance(variant.root, Column)
             and reading_sections(variant.root) is not None
             and not empty_data(card.data.sample)
+        )
+        trend = chart_field(card, variant) if variant.size in trend_sizes else None
+        schedule = timeline_field(card, variant) if variant.size in timeline_sizes else None
+        temporal = (
+            temporal_face(
+                card,
+                variant,
+                display_targets,
+                trend,
+                schedule,
+                compact=variant.size in compact_focus_sizes,
+                wide_list=variant.size in schedule_list_sizes,
+            )
+            if display_targets and not (metric or entries or compared or grouped)
+            else None
+        )
+        reading = (
+            reading_face(card, variant.size, display_targets, reading_design_fields)
+            if display_targets and reading_design_fields and variant.size in reading_design_sizes
+            else None
+        )
+        activity_progress = (
+            activity_progress_face(card, variant, display_targets)
+            if display_targets and variant.size in activity_progress_sizes
+            else None
         )
         if multi:
             if index == len(layout.variants) - 1:
@@ -502,8 +779,69 @@ def generate_project(
                     indent + "    .width('100%')",
                 ]
             lines += [indent + "}", indent + ".width('100%')"]
+        elif (
+            display_targets
+            and variant.size in text_fallback_sizes
+            and (fallback := text_fallback(card, variant, display_targets))
+        ):
+            lines += emit_text_fallback(fallback, variant.size, level)
+            continue
+        elif progress_face := reading or activity_progress:
+            lines += emit_reading(progress_face, variant.size, level)
+            uses_reading_design = True
+            continue
+        elif temporal:
+            lines += emit_temporal(temporal, variant.size, level)
+            inset = {"2x2": 13, "2x4": 16, "4x4": 20}[variant.size]
+            lines += [
+                indent + ".height('100%')",
+                indent + f".padding({inset}).borderRadius(18).clip(true)",
+                indent + f".backgroundColor($r('app.color.temporal_{temporal.kind}_surface'))",
+            ]
+            if card.style.theme == "neutral_light":
+                palette = (
+                    ("#F6FBF6", "#193E35", "#506B60", "#CDDED4", card.style.accent)
+                    if temporal.kind == "trend"
+                    else ("#F6F9FD", "#243C55", "#526A81", "#ADC3D8", "#355E86")
+                )
+            else:
+                bg, ink, muted = COLORS[card.style.theme]
+                palette = (bg, ink, muted, f"#55{muted[1:]}", card.style.accent)
+            temporal_colors.update(
+                zip(
+                    (
+                        f"temporal_{temporal.kind}_surface",
+                        f"temporal_{temporal.kind}_ink",
+                        f"temporal_{temporal.kind}_muted",
+                        f"temporal_{temporal.kind}_rule",
+                        f"temporal_{temporal.kind}_accent",
+                    ),
+                    palette,
+                    strict=True,
+                )
+            )
+            continue
+        elif compared:
+            style = (
+                comparison_layout(compared, variant.size, display_targets)
+                if display_targets
+                else None
+            )
+            lines += emit_comparison(
+                compared,
+                variant.size,
+                level,
+                style if isinstance(style, StackedComparison) else None,
+            )
+        elif entries:
+            compact_pickup = (
+                entry_list_density(entries, variant.size, display_targets) == "compact_pickup"
+                if display_targets
+                else False
+            )
+            lines += emit_entries(entries, variant.size, level, compact_pickup=compact_pickup)
         elif grouped and paired_reading and isinstance(variant.root, Column):
-            lines += _emit_reading_pair(variant.root, card, level, progress_field)
+            lines += _emit_reading_pair(variant.root, card, level)
         else:
             lines += _emit(
                 variant.root,
@@ -511,10 +849,9 @@ def generate_project(
                 variant.size,
                 level,
                 compact_focus=compact_focus or variant.size in compact_focus_sizes,
-                reading_progress_field=(
-                    progress_field if grouped or isinstance(variant.root, Row) else None
-                ),
                 grouped_reading=grouped,
+                metric_field=metric,
+                metric_available=metric_available,
             )
         paired = grouped and paired_reading
         padding = PADDING[variant.padding]
@@ -524,13 +861,35 @@ def generate_project(
             if paired
             else str(padding)
         )
+        if metric or entries or compared:
+            horizontal, vertical = (METRIC_PADDING if metric else ENTRY_PADDING)[variant.size]
+            insets = (
+                f"{{ top: {vertical}, bottom: {vertical}, "
+                f"left: {horizontal}, right: {horizontal} }}"
+            )
         alignment = "Center" if paired else root_alignment(variant.size)
+        if metric and variant.size == "2x2" and isinstance(variant.root, Column):
+            alignment = "SpaceBetween" if len(variant.root.children) == 3 else alignment
+        if metric and variant.size == "4x4" and isinstance(variant.root, Column):
+            has_detail = any(
+                isinstance(node, Text)
+                and isinstance(node.value, FieldText)
+                and node.value.field != metric
+                for node in variant.root.children
+            )
+            if not has_detail and single_metric_focus(variant.root, metric) is None:
+                alignment = "Center"
+        background_resource = "card_metric_background" if metric else "card_background"
+        if entries or compared:
+            background_resource = "card_entry_background"
         lines += [
             indent + ".height('100%')",
             indent + f".justifyContent(FlexAlign.{alignment})",
             indent + f".padding({insets})",
-            indent + ".backgroundColor($r('app.color.card_background'))",
+            indent + f".backgroundColor($r('app.color.{background_resource}'))",
         ]
+        if metric or entries or compared:
+            lines += [indent + ".borderRadius(18)", indent + ".clip(true)"]
     if multi:
         lines += ["    }"]
         ability = "entry/src/main/ets/entryformability/EntryFormAbility.ets"
@@ -555,6 +914,33 @@ def generate_project(
     files[index_path] = files[index_path].decode().replace(original_hint, new_hint).encode()
 
     background, primary, secondary = COLORS[card.style.theme]
+    entry_background, entry_text, entry_secondary, entry_rule = {
+        "warm_light": ("#FFF9EE", "#402F24", "#755C4D", "#E2D4C4"),
+        "neutral_light": ("#F8FCF8", "#183B33", "#506961", "#D4E3DC"),
+        "cool_light": ("#F7FAFF", "#243853", "#52667D", "#D6DFE9"),
+    }.get(card.style.theme, (background, primary, secondary, f"#38{secondary[1:]}"))
+    metric_bg, metric_text, metric_secondary, metric_rule = (
+        ("#FFF7E9", "#482D25", "#795849", "#E1C9B8")
+        if card.style.theme == "warm_light"
+        else (background, primary, secondary, f"#38{secondary[1:]}")
+    )
+    reading_colors = (
+        ("#FFF7EB", "#433128", "#775849", "#994D31", "#EDDDCA", "#E6CFBB")
+        if card.style.theme == "warm_light"
+        else (
+            background,
+            primary,
+            secondary,
+            card.style.accent,
+            f"#33{secondary[1:]}",
+            f"#44{secondary[1:]}",
+        )
+    )
+    fallback_palette = (
+        ("#FFF7EB", "#433128", "#775849", "#994D31", "#E6CFBB")
+        if card.style.theme == "warm_light"
+        else (background, primary, secondary, card.style.accent, f"#44{secondary[1:]}")
+    )
     colors = {
         "color": [
             {"name": k, "value": v}
@@ -564,6 +950,62 @@ def generate_project(
                 ("card_title", primary),
                 ("card_secondary", secondary),
                 ("card_accent", card.style.accent),
+                *(
+                    zip(
+                        (
+                            "fallback_background",
+                            "fallback_title",
+                            "fallback_secondary",
+                            "fallback_accent",
+                            "fallback_rule",
+                        ),
+                        fallback_palette,
+                        strict=True,
+                    )
+                    if text_fallback_sizes
+                    else ()
+                ),
+                *temporal_colors.items(),
+                *(
+                    zip(
+                        (
+                            "reading_surface",
+                            "reading_ink",
+                            "reading_muted",
+                            "reading_accent",
+                            "reading_track",
+                            "reading_rule",
+                        ),
+                        reading_colors,
+                        strict=True,
+                    )
+                    if uses_reading_design
+                    else ()
+                ),
+                *(
+                    (
+                        ("card_entry_rule", entry_rule),
+                        ("card_entry_background", entry_background),
+                        ("card_entry_text", entry_text),
+                        ("card_entry_secondary", entry_secondary),
+                    )
+                    if entry_sizes or comparison_sizes
+                    else ()
+                ),
+                *(
+                    (
+                        ("card_metric_rule", metric_rule),
+                        (
+                            "card_metric_detail_rule",
+                            "#E4C9B8" if card.style.theme == "warm_light" else metric_rule,
+                        ),
+                        ("card_metric_background", metric_bg),
+                        ("card_metric_text", metric_text),
+                        ("card_metric_secondary", metric_secondary),
+                    )
+                    if metric_fields
+                    else ()
+                ),
             )
         ]
     }

@@ -1,0 +1,177 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "明日课表",
+    "intent": "明日课表依次为 08:30 软件工程（博学楼 302）、10:15 数据结构（知行楼 205）、14:00 计算机网络（博学楼 401）。小卡看第一项和教室，横卡列全部时间和课程，大卡突出第一项并列全部时间、课程和教室。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "neutral_light",
+      "accent": "#166152",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "entry_1",
+          "label": "课表条目",
+          "value": "08:30 · 软件工程 · 博学楼 302"
+        },
+        {
+          "id": "entry_2",
+          "label": "课表条目",
+          "value": "10:15 · 数据结构 · 知行楼 205"
+        },
+        {
+          "id": "entry_3",
+          "label": "课表条目",
+          "value": "14:00 · 计算机网络 · 博学楼 401"
+        },
+        {
+          "id": "entry_1_compact",
+          "label": "课表条目",
+          "value": "08:30 · 软件工程"
+        },
+        {
+          "id": "entry_2_compact",
+          "label": "课表条目",
+          "value": "10:15 · 数据结构"
+        },
+        {
+          "id": "entry_3_compact",
+          "label": "课表条目",
+          "value": "14:00 · 计算机网络"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "entry_1",
+        "kind": "text",
+        "label": "课表条目",
+        "fieldIds": [
+          "entry_1"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "4x4"
+        ]
+      },
+      {
+        "id": "entry_2",
+        "kind": "text",
+        "label": "课表条目",
+        "fieldIds": [
+          "entry_2"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "4x4"
+        ]
+      },
+      {
+        "id": "entry_3",
+        "kind": "text",
+        "label": "课表条目",
+        "fieldIds": [
+          "entry_3"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "4x4"
+        ]
+      },
+      {
+        "id": "entry_1_compact",
+        "kind": "text",
+        "label": "课表条目",
+        "fieldIds": [
+          "entry_1_compact"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4"
+        ]
+      },
+      {
+        "id": "entry_2_compact",
+        "kind": "text",
+        "label": "课表条目",
+        "fieldIds": [
+          "entry_2_compact"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4"
+        ]
+      },
+      {
+        "id": "entry_3_compact",
+        "kind": "text",
+        "label": "课表条目",
+        "fieldIds": [
+          "entry_3_compact"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_entry_1",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_1",
+        "required": true
+      },
+      {
+        "id": "show_entry_2",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_2",
+        "required": true
+      },
+      {
+        "id": "show_entry_3",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_3",
+        "required": true
+      },
+      {
+        "id": "show_entry_1_compact",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_1_compact",
+        "required": true
+      },
+      {
+        "id": "show_entry_2_compact",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_2_compact",
+        "required": true
+      },
+      {
+        "id": "show_entry_3_compact",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_3_compact",
+        "required": true
+      }
+    ]
+  }
+}

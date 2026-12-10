@@ -1,0 +1,132 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "手机话费",
+    "intent": "比较 10 月和 9 月整月话费，分别为 86.40 元和 104.20 元，各规格都保留两个数的小数位和月份。大卡显示 10 月基础套餐 59.00 元、流量加购 27.40 元。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "cool_light",
+      "accent": "#365C88",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "current",
+          "label": "对照数值",
+          "value": "10 月 · 86.40 元"
+        },
+        {
+          "id": "prior",
+          "label": "对照数值",
+          "value": "9 月 · 104.20 元"
+        },
+        {
+          "id": "plan",
+          "label": "对照明细",
+          "value": "10 月 · 基础套餐 · 59.00 元"
+        },
+        {
+          "id": "data",
+          "label": "对照明细",
+          "value": "10 月 · 流量加购 · 27.40 元"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "current",
+        "kind": "text",
+        "label": "对照数值",
+        "fieldIds": [
+          "current"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "prior",
+        "kind": "text",
+        "label": "对照数值",
+        "fieldIds": [
+          "prior"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "plan",
+        "kind": "text",
+        "label": "对照明细",
+        "fieldIds": [
+          "plan"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "4x4"
+        ]
+      },
+      {
+        "id": "data",
+        "kind": "text",
+        "label": "对照明细",
+        "fieldIds": [
+          "data"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "4x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_current",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "current",
+        "required": true
+      },
+      {
+        "id": "show_prior",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "prior",
+        "required": true
+      },
+      {
+        "id": "show_plan",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "plan",
+        "required": true
+      },
+      {
+        "id": "show_data",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "data",
+        "required": true
+      }
+    ]
+  }
+}

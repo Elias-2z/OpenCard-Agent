@@ -1,6 +1,7 @@
 """Select proven static card presentations after the layout role has finished."""
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -10,6 +11,7 @@ from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
 from opencard.contracts.layout import (
     Column,
     FieldText,
+    Grid,
     LiteralText,
     Node,
     NodeStyle,
@@ -19,27 +21,42 @@ from opencard.contracts.layout import (
 )
 from opencard.validation import check_layout_coverage
 
-from .reading_progress import group_label_value_sections, page_ratio
+from .comparison import comparison, comparison_fits, comparison_focus_field
+from .entries import LABELS as ENTRY_LABELS
+from .entries import PLAIN_TEXT, entry_list, entry_list_fits
+from .metric import (
+    PERIOD_LABEL,
+    fold_metric_period,
+    metric_balance_period,
+    metric_field,
+    redundant_balance_caption,
+)
+from .reading_arkts import ReadingFields, activity_progress_face, reading_face, reading_page_counts
+from .reading_progress import group_label_value_sections
+from .text_fallback import text_fallback
 from .text_repair import propose_text_repair
 
 Role = Literal["hero", "title"]
 Mode = Literal[
+    "metric",
+    "text_fallback",
+    "entry_list",
+    "comparison",
     "focus_hero",
     "focus_title",
+    "native_reading_progress",
+    "native_activity_progress",
     "two_zone",
-    "two_zone_progress",
     "paired",
-    "paired_progress",
     "grouped",
-    "grouped_progress",
 ]
 NamedScenario = Literal["reading", "meeting", "course", "travel"]
 Scenario = NamedScenario | Literal["generic"]
 RECIPES: dict[NamedScenario, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "reading": (
         ("book_title", ("书名",)),
-        ("reading_progress", ("阅读进度", "已读页数")),
-        ("session_goal", ("本次目标", "阅读目标", "本次阅读目标")),
+        ("reading_progress", ("阅读进度", "已读页数", "已读")),
+        ("session_goal", ("本次目标", "阅读目标", "本次阅读目标", "今晚目标")),
     ),
     "meeting": (
         ("meeting_topic", ("会议主题",)),
@@ -92,14 +109,26 @@ class Presentation:
     layout: LayoutSpec
     modes: dict[Size, Mode] = field(default_factory=dict)
     reading_progress_field: str | None = None
+    reading_design_fields: ReadingFields | None = None
+    metric_fields: dict[Size, str] = field(default_factory=dict)
 
     @property
     def reading_progress_sizes(self) -> tuple[Size, ...]:
-        return tuple(size for size, mode in self.modes.items() if mode.endswith("_progress"))
+        return tuple(size for size, mode in self.modes.items() if mode == "native_reading_progress")
+
+    @property
+    def reading_design_sizes(self) -> tuple[Size, ...]:
+        if self.reading_design_fields is None:
+            return ()
+        return tuple(
+            size
+            for size, mode in self.modes.items()
+            if mode == "native_reading_progress" or (size == "2x2" and mode.startswith("focus_"))
+        )
 
     @property
     def paired_reading(self) -> bool:
-        return self.modes.get("4x4") in ("paired", "paired_progress")
+        return self.modes.get("4x4") == "paired"
 
 
 def _fields(card: CardSpec) -> tuple[tuple[str, ...], Scenario] | None:
@@ -113,6 +142,12 @@ def _fields(card: CardSpec) -> tuple[tuple[str, ...], Scenario] | None:
                 break
             matched.append(candidates[0])
         if len(matched) == len(recipe) and len(set(matched)) == len(recipe):
+            if scenario == "reading" and len(card.data.fields) == 4:
+                totals = [
+                    f.id for f in card.data.fields if f.label.strip() in ("总页数", "全书页数")
+                ]
+                if len(totals) == 1 and totals[0] not in matched:
+                    matched.extend(totals)
             return tuple(matched), scenario
     fields = {field.id: field for field in card.data.fields}
     if len(fields) != 3 or len(card.information) != 3 or card.actions:
@@ -212,7 +247,10 @@ def _style(
         heading.style = NodeStyle(role="title", color="secondary_text")
         main.style = NodeStyle(role="body")
         detail.style = NodeStyle(role="caption", color="secondary_text")
-        if scenario == "course":
+        if scenario == "reading":
+            heading.style = NodeStyle(role="caption", color="secondary_text")
+            root.children = [heading, main, focus, detail]
+        elif scenario == "course":
             main.style, detail.style = detail.style, main.style
             root.children = [heading, focus, detail, main]
         else:
@@ -254,22 +292,248 @@ def _style(
     )
 
 
+def _select_metric(
+    card: CardSpec,
+    baseline: LayoutSpec,
+    targets: DisplayTargets,
+    field_id: str,
+    *,
+    only_size: Size | None = None,
+) -> Presentation:
+    selection = Presentation(baseline)
+    label = next(field.label for field in card.data.fields if field.id == field_id)
+    value = card.data.sample.get(field_id)
+    if label == "对照数值" and isinstance(value, str):
+        period_label, separator, _ = value.partition(" · ")
+        if separator and PERIOD_LABEL.fullmatch(period_label):
+            label = period_label
+    used_ids = {node.id for variant in baseline.variants for node in _walk(variant.root)}
+
+    def unique_id(prefix: str) -> str:
+        while prefix in used_ids:
+            prefix += "_"
+        used_ids.add(prefix)
+        return prefix
+
+    for index, original in enumerate(baseline.variants):
+        if only_size is not None and original.size != only_size:
+            continue
+        root = original.root
+        if (
+            not isinstance(root, Column)
+            or root.style
+            or not all(isinstance(node, Text) for node in root.children)
+        ):
+            continue
+        candidate = selection.layout.model_copy(deep=True)
+        variant = candidate.variants[index]
+        root = variant.root
+        assert isinstance(root, Column)
+        texts = [node for node in root.children if isinstance(node, Text)]
+        focus_nodes = [
+            node
+            for node in texts
+            if isinstance(node.value, FieldText) and node.value.field == field_id
+        ]
+        if len(focus_nodes) != 1:
+            continue
+        focus = focus_nodes[0]
+        rest: list[Node] = [node for node in texts if node is not focus]
+        heading = next(
+            (
+                node
+                for node in rest
+                if isinstance(node, Text)
+                and isinstance(node.value, LiteralText)
+                and node.value.literal.endswith(card.title)
+            ),
+            None,
+        )
+        if heading is not None:
+            rest.remove(heading)
+        heading = heading or _caption(unique_id(f"metric_heading_{variant.size}"), card.title)
+        heading.style = NodeStyle(role="caption", color="secondary_text")
+        focus.style = NodeStyle(role="hero", color="accent")
+        focus.max_lines = 1
+        focus.overflow = "wrap"
+        display_title = heading.value.literal if isinstance(heading.value, LiteralText) else ""
+        period = metric_balance_period(display_title, label)
+        if period:
+            if period not in display_title:
+                heading.value = LiteralText(literal=period + display_title)
+            rest = [
+                node
+                for node in rest
+                if not isinstance(node, Text) or not redundant_balance_caption(node, period)
+            ]
+        lead: list[Node] = [heading]
+        if not period and label not in card.title:
+            existing = next(
+                (
+                    node
+                    for node in rest
+                    if isinstance(node, Text)
+                    and isinstance(node.value, LiteralText)
+                    and node.value.literal == label
+                    and node.information_id is None
+                    and node.action_id is None
+                ),
+                None,
+            )
+            if existing:
+                rest.remove(existing)
+                lead.append(existing)
+            else:
+                lead.append(_caption(unique_id(f"metric_label_{variant.size}"), label))
+        lead.append(focus)
+        root.gap = "md"
+        variant.padding = "lg" if variant.size == "4x4" else "md"
+        root.children = lead + rest
+        if variant.size == "4x4":
+            fold_metric_period(root, field_id)
+        if check_layout_coverage(candidate, card):
+            continue
+        if variant.size == "2x4" and any(
+            isinstance(node, Text) and isinstance(node.value, FieldText) for node in rest
+        ):
+            variant.root = Row(
+                id=root.id,
+                type="row",
+                gap="lg",
+                children=[
+                    Column(id=unique_id("metric_left"), type="column", gap="sm", children=lead),
+                    Column(id=unique_id("metric_right"), type="column", gap="sm", children=rest),
+                ],
+            )
+        fit = propose_text_repair(
+            card,
+            candidate,
+            targets,
+            only_size=variant.size,
+            two_zone=True,
+            preserve_all_text=True,
+            metric_field=field_id,
+        )
+        if fit.issues and isinstance(variant.root, Row):
+            variant.root = root
+            fit = propose_text_repair(
+                card,
+                candidate,
+                targets,
+                only_size=variant.size,
+                preserve_all_text=True,
+                metric_field=field_id,
+            )
+        if fit.issues:
+            continue
+        selection.layout = fit.layout.model_copy(update={"revision": baseline.revision + 1})
+        selection.metric_fields[variant.size] = field_id
+        selection.modes[variant.size] = "metric"
+    return selection
+
+
+def _walk(node: Node) -> Iterator[Node]:
+    yield node
+    if isinstance(node, (Column, Grid, Row)):
+        for child in node.children:
+            yield from _walk(child)
+
+
 def select_presentation(
     card: CardSpec, baseline: LayoutSpec, targets: DisplayTargets | None, description: str
 ) -> Presentation:
     selection = Presentation(baseline)
+    if not card.actions and not check_layout_coverage(baseline, card):
+        explicit_text = PLAIN_TEXT.search(description + "\n" + card.intent)
+        if not explicit_text:
+            display_targets = targets or DEFAULT_SMALL_TARGET
+            selection.modes = {
+                variant.size: "comparison"
+                for variant in baseline.variants
+                if (comparison_plan := comparison(card, variant))
+                and comparison_fits(comparison_plan, variant.size, display_targets)
+            }
+            if selection.modes:
+                small = next((v for v in baseline.variants if v.size == "2x2"), None)
+                if small is not None and "2x2" not in selection.modes:
+                    for variant in baseline.variants:
+                        if variant.size not in selection.modes:
+                            continue
+                        selected_comparison = comparison(card, variant)
+                        if selected_comparison and (
+                            field_id := comparison_focus_field(card, small, selected_comparison)
+                        ):
+                            compact = _select_metric(
+                                card, baseline, display_targets, field_id, only_size="2x2"
+                            )
+                            selection.layout = compact.layout
+                            selection.metric_fields.update(compact.metric_fields)
+                            selection.modes.update(compact.modes)
+                            break
+                return selection
+            selection.modes = {
+                variant.size: "entry_list"
+                for variant in baseline.variants
+                if (plan := entry_list(card, variant))
+                and entry_list_fits(plan, variant.size, display_targets)
+            }
+            if selection.modes or any(field.label in ENTRY_LABELS for field in card.data.fields):
+                for variant in baseline.variants:
+                    if variant.size not in selection.modes and text_fallback(
+                        card, variant, display_targets
+                    ):
+                        selection.modes[variant.size] = "text_fallback"
+                if selection.modes:
+                    return selection
+            if not NO_PROGRESS.search(description + "\n" + card.intent):
+                selection.modes = {
+                    variant.size: "native_activity_progress"
+                    for variant in baseline.variants
+                    if activity_progress_face(card, variant, display_targets)
+                }
+                if selection.modes:
+                    return selection
+        if explicit_text:
+            selection.modes = {
+                variant.size: "text_fallback"
+                for variant in baseline.variants
+                if text_fallback(card, variant, targets or DEFAULT_SMALL_TARGET)
+            }
+            if selection.modes:
+                return selection
+        if field_id := metric_field(card):
+            if explicit_text:
+                return selection
+            return _select_metric(card, baseline, targets or DEFAULT_SMALL_TARGET, field_id)
     semantic_fields = _fields(card)
     if semantic_fields is None or check_layout_coverage(baseline, card):
         return selection
     fields, scenario = semantic_fields
     main_field, focus_field, detail_field, *extra_fields = fields
-    missing_heading = None
+    split_reading = scenario == "reading" and bool(extra_fields)
+    if split_reading and (
+        card.actions
+        or not any(
+            field.id == focus_field and field.label.strip() in ("已读", "已读页数")
+            for field in card.data.fields
+        )
+    ):
+        return selection
+    missing_heading = card.title if split_reading else None
     if scenario == "generic":
         field_labels = {field.id: field.label.strip() for field in card.data.fields}
-        labels_by_field = {
-            item.field_ids[0]: item.label.strip() or field_labels[item.field_ids[0]]
-            for item in card.information
-        }
+        labels_by_field = {}
+        for item in card.information:
+            field_id = item.field_ids[0]
+            label = item.label.strip()
+            field_label = field_labels[field_id]
+            value = str(card.data.sample[field_id]).strip()
+            prefix = label.removesuffix(value).rstrip(" :：")
+            # Keep qualifiers unless the field name already expresses them.
+            repeats_value = label.endswith(value) and field_label.startswith(prefix)
+            if not label or (field_label and repeats_value):
+                label = field_label
+            labels_by_field[field_id] = label
         labels = labels_by_field[focus_field], labels_by_field[detail_field]
         if not all(labels):
             return selection
@@ -286,40 +550,49 @@ def select_presentation(
             f"{course_name}课程作业",
         ):
             missing_heading = "课程作业"
-    progress_field = (
-        fields[1]
-        if (
-            scenario == "reading"
-            and page_ratio(card.data.sample[fields[1]])
-            and not NO_PROGRESS.search(description)
-            and not NO_PROGRESS.search(card.intent)
-        )
-        else None
+    plain_text = bool(
+        re.search(r"纯文[字本]|只(?:用|要|显示)文字", description + "\n" + card.intent)
     )
+    omit_icons = plain_text or bool(re.search(r"不(?:要|用|显示)图标", description))
+    if (
+        scenario == "reading"
+        and not plain_text
+        and not NO_PROGRESS.search(description + "\n" + card.intent)
+    ):
+        design_fields: ReadingFields = (main_field, focus_field, detail_field)
+        if split_reading:
+            design_fields = (main_field, focus_field, detail_field, extra_fields[0])
+        if reading_page_counts(card, design_fields):
+            selection.reading_design_fields = design_fields
     targets = targets or DEFAULT_SMALL_TARGET
     for index, original in enumerate(baseline.variants):
         size = original.size
+        reading_fields = selection.reading_design_fields
+        if (
+            size != "2x2"
+            and reading_fields is not None
+            and _parts(original, card.title, fields, missing_heading) is not None
+            and reading_face(card, size, targets, reading_fields) is not None
+        ):
+            selection.modes[size] = "native_reading_progress"
+            selection.reading_progress_field = reading_fields[1]
+            continue
+        if split_reading:
+            continue
         if size == "2x2" and scenario == "travel":
             continue
-        trials: list[tuple[Mode, Role, str | None]]
+        trials: list[tuple[Mode, Role]]
         if size == "2x2":
-            trials = [("focus_hero", "hero", None), ("focus_title", "title", None)]
+            trials = [("focus_hero", "hero"), ("focus_title", "title")]
         elif size == "2x4":
-            trials = [("two_zone", "hero", None)]
+            trials = [("two_zone", "hero")]
             if scenario == "generic":
-                trials.append(("two_zone", "title", None))
-            if progress_field:
-                trials.insert(0, ("two_zone_progress", "hero", progress_field))
+                trials.append(("two_zone", "title"))
         else:
-            trials = [("grouped", "hero", None)]
-            if progress_field:
-                trials[:0] = [
-                    ("paired_progress", "hero", progress_field),
-                    ("grouped_progress", "hero", progress_field),
-                ]
-            else:
-                trials.insert(0, ("paired", "hero", None))
-        for mode, role, bar in trials:
+            trials = [("grouped", "hero")]
+            if not omit_icons:
+                trials.insert(0, ("paired", "hero"))
+        for mode, role in trials:
             candidate = selection.layout.model_copy(deep=True)
             variant = candidate.variants[index]
             parts = _parts(variant, card.title, fields, missing_heading)
@@ -353,9 +626,8 @@ def select_presentation(
                 two_zone=True,
                 only_size=size,
                 preserve_all_text=True,
-                reading_progress_field=bar,
                 grouped_reading=size == "4x4",
-                paired_reading=mode in ("paired", "paired_progress"),
+                paired_reading=mode == "paired",
             )
             if fit.issues or (
                 size != "4x4" and focus.id not in _single_line_focus_ids(fit.layout.variants[index])
@@ -363,9 +635,11 @@ def select_presentation(
                 continue
             selection.layout = fit.layout.model_copy(update={"revision": baseline.revision + 1})
             selection.modes[size] = mode
-            if bar:
-                selection.reading_progress_field = bar
             break
+    if scenario == "generic":
+        for variant in selection.layout.variants:
+            if variant.size not in selection.modes and text_fallback(card, variant, targets):
+                selection.modes[variant.size] = "text_fallback"
     return selection
 
 

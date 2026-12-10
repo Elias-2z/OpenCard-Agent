@@ -243,9 +243,14 @@ def test_actual_prompt_examples_pass_roles_and_generator_with_unique_ids(tmp_pat
 
     # Parse the actual final example supplied to the model, then exercise the real
     # candidate parser and generator rather than matching instruction wording.
-    card_body = json.loads(
-        _prompt("requirements", sizes).split("候选payload示例（仅说明格式）:\n")[1]
+    schema_text, example_text = _prompt("requirements", sizes).split(
+        "候选payload示例（仅说明格式）:\n"
     )
+    schema = json.loads(schema_text.split("payload JSON Schema:\n")[1])
+    information = schema["properties"]["information"]["items"]["properties"]
+    assert information["kind"] == {"const": "text"}
+    assert information["requiredIn"]["items"] == {"enum": list(sizes)}
+    card_body = json.loads(example_text)
     client, kwargs = invoke(
         "requirements", card_body, requested_sizes=sizes, display_targets=targets(sizes)
     )

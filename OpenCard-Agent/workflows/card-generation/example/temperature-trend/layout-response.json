@@ -1,0 +1,164 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "neutral_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无记录",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "本周气温"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "sunday_2x2",
+              "type": "text",
+              "informationId": "sunday",
+              "value": {
+                "field": "sunday",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "series",
+            "reason": "用户指定小卡只看周日"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无记录",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "本周气温"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "sunday_2x4",
+              "type": "text",
+              "informationId": "sunday",
+              "value": {
+                "field": "sunday",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "series_2x4",
+              "type": "text",
+              "informationId": "series",
+              "value": {
+                "field": "series",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无记录",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "本周气温"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "sunday_4x4",
+              "type": "text",
+              "informationId": "sunday",
+              "value": {
+                "field": "sunday",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "series_4x4",
+              "type": "text",
+              "informationId": "series",
+              "value": {
+                "field": "series",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "series",
+        "decision": "保留日期及每个数值，小卡按指定范围显示周日"
+      }
+    ]
+  }
+}

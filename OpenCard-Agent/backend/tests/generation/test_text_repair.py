@@ -7,6 +7,7 @@ from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_c
 from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
 from opencard.contracts.layout import Column, NodeStyle, Row, Text
 from opencard.generation import generate_project
+from opencard.generation.reading_arkts import reading_face
 from opencard.generation.static import UI
 from opencard.generation.text_repair import propose_text_repair
 
@@ -44,10 +45,10 @@ def test_two_zone_checks_each_column_at_its_own_width():
 
 
 @pytest.mark.parametrize(
-    ("value", "fits_with_bar_enabled"),
-    [("80/200页", False), ("80/0页", True), ("已读80页", True)],
+    ("value", "has_ratio"),
+    [("80/200页", True), ("80/0页", False), ("已读80页", False)],
 )
-def test_reading_bar_reserves_space_only_for_a_valid_ratio(value, fits_with_bar_enabled):
+def test_native_reading_bar_requires_ratio_and_enough_height(value, has_ratio):
     archive = ROOT / "docs/logs/two-zone-2x4-ab"
     card = parse_contract("card-spec", (archive / "reading/card-spec.json").read_bytes())
     layout = parse_contract(
@@ -75,10 +76,11 @@ def test_reading_bar_reserves_space_only_for_a_valid_ratio(value, fits_with_bar_
     )
     options = {"compact_focus": True, "two_zone": True}
     assert not propose_text_repair(card, layout, targets, **options).issues
-    candidate = propose_text_repair(
-        card, layout, targets, **options, reading_progress_field="reading_progress"
-    )
-    assert (not candidate.issues) == fits_with_bar_enabled
+    fields = ("book_title", "reading_progress", "session_goal")
+    assert reading_face(card, "2x4", targets, fields) is None
+    default_height = targets.profiles[0].model_copy(update={"height_vp": 132.0})
+    supported = targets.model_copy(update={"profiles": (default_height,)})
+    assert (reading_face(card, "2x4", supported, fields) is not None) == has_ratio
 
 
 def test_grouped_reading_accounts_for_stacked_sections_and_requires_opt_in(tmp_path):
@@ -124,17 +126,12 @@ def test_grouped_reading_accounts_for_stacked_sections_and_requires_opt_in(tmp_p
                 width_vp=285.0,
                 height_vp=252.0,
                 provenance="synthetic",
-                evidence="The groups fit only without the track",
+                evidence="Capacity for the text groups",
             ),
         ),
         data_case_ids=("normal",),
     )
     assert not propose_text_repair(card, layout, targets, grouped_reading=True).issues
-    with_bar = propose_text_repair(
-        card, layout, targets, grouped_reading=True, reading_progress_field="reading_progress"
-    )
-    assert len(with_bar.issues) == 1 and "高度" in with_bar.issues[0].message
-
     card_path = tmp_path / "card.json"
     raw_card = serialize_contract(card)
     card_path.write_bytes(raw_card)
@@ -151,10 +148,9 @@ def test_grouped_reading_accounts_for_stacked_sections_and_requires_opt_in(tmp_p
             ROOT / "schemas/examples/v0.1/source-manifest.json",
             tmp_path / str(grouped),
             grouped_reading=grouped,
-            reading_progress_field="reading_progress",
         )
         ui = (snapshot.path / UI).read_text()
-        assert ("Progress({ value: 80, total: 200" in ui) == grouped
+        assert "Progress({" not in ui
         assert ".justifyContent(FlexAlign.Start)" in ui
         assert ("Column({ space: 12 })" in ui and ".borderRadius(18)" in ui) == grouped
 

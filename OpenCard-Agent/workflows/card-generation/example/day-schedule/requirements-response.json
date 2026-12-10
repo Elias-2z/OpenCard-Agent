@@ -1,0 +1,94 @@
+{
+  "status": "candidate",
+  "payload": {
+    "acceptance": [
+      {
+        "id": "show_first_event",
+        "description": "展示对应日程信息",
+        "check": "field_present",
+        "targetId": "first_event",
+        "required": true
+      },
+      {
+        "id": "show_schedule",
+        "description": "展示对应日程信息",
+        "check": "field_present",
+        "targetId": "schedule",
+        "required": true
+      }
+    ],
+    "actions": [],
+    "assumptions": [],
+    "data": {
+      "source": {
+        "freshnessLabel": "静态示例数据",
+        "mode": "sample",
+        "refresh": "none"
+      },
+      "entries": [
+        {
+          "id": "schedule",
+          "label": "明天",
+          "value": [
+            {
+              "time": "09:00",
+              "event": "项目评审"
+            },
+            {
+              "time": "11:00",
+              "event": "借设备"
+            },
+            {
+              "time": "15:00",
+              "event": "答辩"
+            }
+          ]
+        },
+        {
+          "id": "first_event",
+          "label": "第一项",
+          "value": "09:00 项目评审"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "first_event",
+        "kind": "text",
+        "label": "第一项",
+        "fieldIds": [
+          "first_event"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2"
+        ]
+      },
+      {
+        "id": "schedule",
+        "kind": "text",
+        "label": "明天",
+        "fieldIds": [
+          "schedule"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "intent": "做张日程卡，明天 09:00 项目评审，11:00 借设备，15:00 答辩。小卡只看第一项，横卡和大卡列全。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "style": {
+      "accent": "#216853",
+      "density": "compact",
+      "theme": "neutral_light"
+    },
+    "title": "明天的日程"
+  }
+}

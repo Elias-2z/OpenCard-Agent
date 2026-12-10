@@ -1,0 +1,473 @@
+{
+  "description": "社团招新的报名材料有十八份，其中七份已经审完。帮我用一张「社团招新」卡记录进度，小卡显示完成了多少和总量，横卡大卡展示进展。",
+  "fixedResponses": [
+    {
+      "status": "candidate",
+      "payload": {
+        "acceptance": [
+          {
+            "check": "field_present",
+            "description": "小卡显示审核进度 7/18份",
+            "id": "show_progress",
+            "required": true,
+            "targetId": "review_progress_info"
+          },
+          {
+            "check": "field_present",
+            "description": "横卡与大卡显示报名材料总数",
+            "id": "show_total",
+            "required": true,
+            "targetId": "total_materials_info"
+          },
+          {
+            "check": "field_present",
+            "description": "横卡与大卡显示已审完份数",
+            "id": "show_reviewed",
+            "required": true,
+            "targetId": "reviewed_info"
+          },
+          {
+            "check": "field_present",
+            "description": "横卡与大卡显示未审核份数",
+            "id": "show_remaining",
+            "required": true,
+            "targetId": "remaining_info"
+          }
+        ],
+        "actions": [],
+        "assumptions": [
+          {
+            "basis": "user_explicit",
+            "id": "static_counts",
+            "requiresConfirmation": false,
+            "text": "份数按用户给出的七份已完成、十八份总量直接展示，不做实时更新"
+          }
+        ],
+        "data": {
+          "assets": [],
+          "derived": [],
+          "fields": [
+            {
+              "id": "review_progress",
+              "label": "审核进度",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "total_materials",
+              "label": "报名材料总数",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "reviewed_count",
+              "label": "已审完",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "remaining_count",
+              "label": "未审核",
+              "nullable": false,
+              "type": "string"
+            }
+          ],
+          "sample": {
+            "remaining_count": "11份",
+            "review_progress": "7/18份",
+            "reviewed_count": "7份",
+            "total_materials": "18份"
+          },
+          "source": {
+            "freshnessLabel": "用户提供的静态数据",
+            "mode": "inline",
+            "refresh": "none"
+          }
+        },
+        "information": [
+          {
+            "fieldIds": [
+              "review_progress"
+            ],
+            "id": "review_progress_info",
+            "kind": "text",
+            "label": "审核进度",
+            "priority": "primary",
+            "requiredIn": [
+              "2x2"
+            ]
+          },
+          {
+            "fieldIds": [
+              "total_materials"
+            ],
+            "id": "total_materials_info",
+            "kind": "text",
+            "label": "报名材料总数",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "reviewed_count"
+            ],
+            "id": "reviewed_info",
+            "kind": "text",
+            "label": "已审完",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "remaining_count"
+            ],
+            "id": "remaining_info",
+            "kind": "text",
+            "label": "未审核",
+            "priority": "tertiary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          }
+        ],
+        "intent": "记录社团招新报名材料审核进度：小卡突出已完成份数与总量，横卡和大卡展开进展说明",
+        "sizes": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "style": {
+          "accent": "#2F6B4F",
+          "density": "comfortable",
+          "theme": "warm_light"
+        },
+        "title": "社团招新"
+      }
+    },
+    {
+      "status": "candidate",
+      "payload": {
+        "rationale": [
+          {
+            "decision": "作为2x2小卡唯一主指标用hero字号突出显示7/18份，标题在其上",
+            "informationId": "review_progress_info"
+          },
+          {
+            "decision": "在2x4与4x4作为总量主数字用hero展示，并配“报名材料总数”说明",
+            "informationId": "total_materials_info"
+          },
+          {
+            "decision": "在横卡与大卡以body字号配合accent色展示已审份数，下方注明“已审完”",
+            "informationId": "reviewed_info"
+          },
+          {
+            "decision": "在横卡与大卡以body字号展示未审份数，备注“未审核”明确语义",
+            "informationId": "remaining_info"
+          }
+        ],
+        "theme": "warm_light",
+        "variants": [
+          {
+            "emptyState": "暂无审核进度",
+            "omittedInformation": [
+              {
+                "informationId": "total_materials_info",
+                "reason": "2x2小卡空间有限，进度7/18份已含总量语义，优先保证主指标可读"
+              },
+              {
+                "informationId": "reviewed_info",
+                "reason": "2x2小卡仅要求展示审核进度，已审份数并入7/18份表达"
+              },
+              {
+                "informationId": "remaining_info",
+                "reason": "2x2小卡空间不足，未审份数由横卡和大卡展开"
+              }
+            ],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x2_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "社团招新"
+                  }
+                },
+                {
+                  "id": "v2x2_progress",
+                  "informationId": "review_progress_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "review_progress",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x2_progress_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "审核进度"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v2x2_root",
+              "type": "column"
+            },
+            "size": "2x2"
+          },
+          {
+            "emptyState": "暂无审核进度",
+            "omittedInformation": [
+              {
+                "informationId": "review_progress_info",
+                "reason": "2x4横卡按规格展示总数、已审与未审分项，进度可用分项自行还原，避免重复"
+              }
+            ],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "社团招新"
+                  }
+                },
+                {
+                  "id": "v2x4_total",
+                  "informationId": "total_materials_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "total_materials",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_total_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "报名材料总数"
+                  }
+                },
+                {
+                  "id": "v2x4_reviewed",
+                  "informationId": "reviewed_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "accent",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "reviewed_count",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_reviewed_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "已审完"
+                  }
+                },
+                {
+                  "id": "v2x4_remaining",
+                  "informationId": "remaining_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "remaining_count",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_remaining_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "未审核"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v2x4_root",
+              "type": "column"
+            },
+            "size": "2x4"
+          },
+          {
+            "emptyState": "暂无审核进度",
+            "omittedInformation": [
+              {
+                "informationId": "review_progress_info",
+                "reason": "4x4大卡按规格展示总数、已审与未审分项，进度信息由分项承载，避免重复占位"
+              }
+            ],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v4x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "社团招新"
+                  }
+                },
+                {
+                  "id": "v4x4_total",
+                  "informationId": "total_materials_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "total_materials",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_total_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "报名材料总数"
+                  }
+                },
+                {
+                  "id": "v4x4_reviewed",
+                  "informationId": "reviewed_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "accent",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "reviewed_count",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_reviewed_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "已审完"
+                  }
+                },
+                {
+                  "id": "v4x4_remaining",
+                  "informationId": "remaining_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "remaining_count",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_remaining_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "未审核"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v4x4_root",
+              "type": "column"
+            },
+            "size": "4x4"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import asyncio
 import io
 import json
+import re
 import subprocess
 import sys
 import zipfile
@@ -104,6 +105,16 @@ def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source
         context = json.loads(call["messages"][1]["content"])
         assert context["requestedSizes"] == SIZES
         assert context["displayTargets"] == targets().model_dump(mode="json", by_alias=True)
+    layout_context = json.loads(calls[1]["messages"][1]["content"])
+    assert set(layout_context["requiredBindings"]) == set(SIZES)
+    for size, bindings in layout_context["requiredBindings"].items():
+        expected = {
+            (item["id"], field)
+            for item in layout_context["cardSpec"]["information"]
+            if size in item["requiredIn"]
+            for field in item["fieldIds"]
+        }
+        assert {(item["informationId"], item["field"]) for item in bindings["show"]} == expected
     flow = service.root / "requests" / first.request_id / "flow"
     assert json.loads((flow / "user-input.json").read_text())["sizes"] == SIZES
     card = json.loads((flow / "card-spec.json").read_text())
@@ -122,6 +133,30 @@ def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source
     assert restored.get(first.request_id) == final
     assert asyncio.run(restored.advance(first.request_id)) == final
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize(("bad_position", "bad_role"), [(0, "requirements"), (1, "layout")])
+def test_invalid_agent_output_gets_one_reserved_correction(tmp_path, bad_position, bad_role):
+    bodies = candidates()
+    bodies.insert(bad_position, "invalid response envelope")
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command(max_model_calls=3))
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"  # Local compiler is not configured.
+    assert final.model_calls_reserved == len(calls) == 3
+    assert "上次输出未通过协议校验" in calls[bad_position + 1]["messages"][0]["content"]
+    flow = service.root / "requests" / first.request_id / "flow"
+    report = json.loads((flow / "model-flow-report.json").read_text())
+    assert [item["role"] for item in report["model_calls"]].count(bad_role) == 2
+    assert (flow / "source").is_dir()
+
+
+def test_two_call_budget_does_not_retry_invalid_output(tmp_path):
+    service, calls = service_at(tmp_path / "tasks", bodies=["invalid response envelope"])
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED" and final.error_code == "INVALID_AGENT_OUTPUT"
+    assert final.model_calls_reserved == len(calls) == 1
 
 
 def visual_candidates(scenario, *, logs=None):
@@ -169,23 +204,42 @@ def visual_candidates(scenario, *, logs=None):
             132.0,
             "80/200页",
             "阅读计划",
-            "two_zone_progress",
+            "native_reading_progress",
             None,
-            "paired_progress",
+            "native_reading_progress",
         ),
-        ("reading", 285.0, 118.0, "80/200页", "阅读计划", "two_zone", None, "paired_progress"),
+        (
+            "reading",
+            285.0,
+            132.0,
+            "200/200页",
+            "阅读计划",
+            "native_reading_progress",
+            None,
+            "native_reading_progress",
+        ),
+        (
+            "reading",
+            285.0,
+            118.0,
+            "80/200页",
+            "阅读计划",
+            "two_zone",
+            None,
+            "native_reading_progress",
+        ),
         ("reading", 285.0, 132.0, "80/0页", "阅读计划", "two_zone", None, "paired"),
         ("reading", 285.0, 132.0, "80/200页", "阅读计划，不加进度条", "two_zone", None, "paired"),
-        ("reading", 148.0, 132.0, "80/200页", "阅读计划", None, None, "paired_progress"),
+        ("reading", 148.0, 132.0, "80/200页", "阅读计划", None, None, "native_reading_progress"),
         (
             "reading",
             285.0,
             132.0,
             "80/200页",
             "阅读计划",
-            "two_zone_progress",
+            "native_reading_progress",
             (208.0, 302.0),
-            "grouped",
+            "native_reading_progress",
         ),
         (
             "reading",
@@ -193,7 +247,7 @@ def visual_candidates(scenario, *, logs=None):
             132.0,
             "80/200页",
             "阅读计划",
-            "two_zone_progress",
+            "native_reading_progress",
             (285.0, 220.0),
             None,
         ),
@@ -256,17 +310,24 @@ def test_flow_selects_visual_components_and_preserves_fallback(
     )
     if expected_4x4 is None:
         assert accepted.variants[2] == baseline.layout.variants[2]
-    assert accepted.variants[1].root.type == ("row" if expected else "column")
+    assert accepted.variants[1].root.type == ("row" if expected == "two_zone" else "column")
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     compact, rest = ui.split("} else if (this.dimension === 3) {")
     wide, square = rest.split("} else {")
     assert "Progress({" not in compact
-    assert ("Progress({ value: 80, total: 200" in wide) == ("2x4" in progress_sizes)
-    assert ("Progress({ value: 80, total: 200" in square) == ("4x4" in progress_sizes)
-    assert ("Row({" in square) == (expected_4x4 in ("paired", "paired_progress"))
-    assert ('Text("40%")' in square) == (expected_4x4 == "paired_progress")
-    if expected_4x4 == "paired_progress":
-        assert json.dumps(value, ensure_ascii=True) in square
+    current = "200" if value == "200/200页" else "80"
+    assert (f"Progress({{ value: {current}, total: 200" in wide) == ("2x4" in progress_sizes)
+    assert (f"Progress({{ value: {current}, total: 200" in square) == ("4x4" in progress_sizes)
+    assert ("Row({" in square) == (expected_4x4 in ("paired", "native_reading_progress"))
+    assert ("reading_surface" in square) == (expected_4x4 == "native_reading_progress")
+    for section in (wide, square):
+        if "reading_surface" in section:
+            percent = "100" if current == "200" else "40"
+            assert f'Span("{percent}")' in section and 'Span("%")' in section
+            assert f'Span("{current}")' in section
+            assert json.dumps(" / 200 页") in section
+    if expected_4x4 == "native_reading_progress":
+        assert json.dumps("今晚目标") in square
     if scenario == "meeting":
         assert 'Text("15:00")' in square
         assert json.dumps("线上会议", ensure_ascii=True) in square
@@ -311,7 +372,7 @@ def test_generic_three_size_adaptation_preserves_values_and_priority(tmp_path, a
     assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
     flow = service.root / "requests" / request.request_id / "flow"
     audit = json.loads((flow / "text-capacity.json").read_text())
-    expected = {} if ambiguous else {"2x2": "focus_title", "4x4": "grouped"}
+    expected = {} if ambiguous else {"2x2": "focus_title", "2x4": "text_fallback", "4x4": "grouped"}
     assert audit["presentation"] == expected
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert ui.count('Text("681930")') == 3
@@ -320,8 +381,54 @@ def test_generic_three_size_adaptation_preserves_values_and_priority(tmp_path, a
     assert "Progress({" not in ui
 
 
+@pytest.mark.parametrize("focus", ["book", "deadline"])
+def test_plain_fallback_uses_the_declared_focus(tmp_path, focus):
+    fixture = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixture / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    requirements = bodies[0]["payload"]
+    requirements["title"] = "归还提醒"
+    values = {
+        "parcel_name": ("书名", "《软件测试案例集》", "book"),
+        "pickup_code": ("截止时间", "周五 16:30 前", "deadline"),
+        "pickup_station": ("归还地点", "南馆借还处", "place"),
+    }
+    for entry in requirements["data"]["entries"]:
+        label, value, _ = values[entry["id"]]
+        entry.update(label=label, value=value)
+    for item in requirements["information"]:
+        label, _, role = values[item["fieldIds"][0]]
+        item.update(label=label, priority="primary" if role == focus else "secondary")
+    for variant in bodies[1]["payload"]["variants"]:
+        variant["root"]["children"][0]["value"]["literal"] = "归还提醒"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description="只用纯文字，三个尺寸保留书名、时间和地点。"))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == dict.fromkeys(("2x2", "2x4", "4x4"), "text_fallback")
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    compact, rest = ui.split("} else if (this.dimension === 3) {")
+    wide = rest.split("} else {")[0]
+    balanced_book = json.dumps("《软件测试\n案例集》")
+    assert balanced_book in compact and balanced_book in wide
+    large = ui.split("} else {")[1]
+    book = json.dumps(values["parcel_name"][1])
+    assert book in large
+    assert json.dumps(values["pickup_station"][1]) in large
+    if focus == "deadline":
+        assert 'Span("16:30").fontSize(47)' in large
+        assert f"Span({json.dumps(' 前')})" in large
+    else:
+        assert f"Text({book}).fontSize(27).fontWeight(700)" in large
+        assert json.dumps(values["pickup_code"][1]) in large
+
+
 @pytest.mark.parametrize("long_book", [False, True])
-def test_square_reading_falls_back_without_losing_a_long_goal(tmp_path, long_book):
+def test_square_reading_preserves_a_long_goal_in_the_native_progress_layout(tmp_path, long_book):
     _, bodies = visual_candidates("reading")
     card = bodies[0]["payload"]
     card["intent"] = "展示书名、阅读进度和本次阅读目标"
@@ -345,10 +452,265 @@ def test_square_reading_falls_back_without_losing_a_long_goal(tmp_path, long_boo
     assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
     flow = service.root / "requests" / request.request_id / "flow"
     audit = json.loads((flow / "text-capacity.json").read_text())
-    assert audit["presentation"] == ({} if long_book else {"4x4": "grouped_progress"})
+    assert audit["presentation"] == {"4x4": "native_reading_progress"}
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
-    assert "Row({" not in ui and ("Progress({" in ui) == (not long_book)
+    assert "reading_surface" in ui and "Progress({" in ui
+    assert ".maxLines(2)" in ui
     assert json.dumps(goal, ensure_ascii=True) in ui
+
+
+def test_reading_keeps_long_page_counts_in_the_native_progress_layout(tmp_path):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["intent"] = "展示书名、阅读进度和本次阅读目标"
+    for entry in card["data"]["entries"]:
+        if entry["id"] == "reading_progress":
+            entry["value"] = "123456/987654页"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    task = service.submit(command(description="阅读计划，显示完整的已读页数和总页数。"))
+    final = asyncio.run(service.advance(task.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / task.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == dict.fromkeys(("2x4", "4x4"), "native_reading_progress")
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    compact, rest = ui.split("} else if (this.dimension === 3) {")
+    wide, square = rest.split("} else {")
+    assert "Progress({" not in compact
+    for section in (wide, square):
+        assert "reading_surface" in section
+        assert "Progress({ value: 123456, total: 987654" in section
+        assert 'Span("123456")' in section
+        assert json.dumps(" / 987654 页") in section
+    assert "Column({ space: 4 }) {\n            Text() {" in square
+
+
+@pytest.mark.parametrize(
+    ("current", "total", "label"),
+    [
+        (0, 200, "0"),
+        (1, 9999, "<1"),
+        (1, 100, "1"),
+        (99, 100, "99"),
+        (999, 1000, ">99"),
+        (200, 200, "100"),
+    ],
+)
+def test_reading_progress_labels_distinguish_exact_and_near_endpoints(
+    tmp_path, current, total, label
+):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["intent"] = "展示书名、阅读进度和本次阅读目标"
+    for entry in card["data"]["entries"]:
+        if entry["id"] == "reading_progress":
+            entry["value"] = f"{current}/{total}页"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    task = service.submit(command(description="阅读计划，显示进度条和已读页数。"))
+    final = asyncio.run(service.advance(task.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / task.request_id / "flow"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    compact, rest = ui.split("} else if (this.dimension === 3) {")
+    wide, square = rest.split("} else {")
+    assert "Progress({" not in compact
+    for section in (wide, square):
+        assert "reading_surface" in section
+        assert f"Progress({{ value: {current}, total: {total}" in section
+        assert f'Span("{label}").fontSize(' in section and 'Span("%")' in section
+
+
+def test_reading_normalizes_labeled_counts_for_display_and_preserves_the_source_field(tmp_path):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["intent"] = "展示书名、阅读进度和本次阅读目标"
+    value = "已读80页 / 全书200页"
+    for entry in card["data"]["entries"]:
+        if entry["id"] == "reading_progress":
+            entry["value"] = value
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    task = service.submit(command(description="阅读计划，显示进度条和已读页数。"))
+    final = asyncio.run(service.advance(task.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / task.request_id / "flow"
+    accepted_card = json.loads((flow / "card-spec.json").read_text())
+    assert accepted_card["data"]["sample"]["reading_progress"] == value
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count("Progress({ value: 80, total: 200") == 2
+    assert ui.count('Span("40").fontSize(') == 2
+
+
+@pytest.mark.parametrize(
+    ("label", "value", "expects_progress"),
+    [("已读", "80 页", True), ("当前页", "80 页", False), ("已读", "205 页", False)],
+)
+def test_reading_handles_separate_counts_without_treating_page_position_as_read(
+    tmp_path, label, value, expects_progress
+):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["intent"] = "展示书名、页数和今晚目标"
+    for entry in card["data"]["entries"]:
+        if entry["id"] == "reading_progress":
+            entry.update(label=label, value=value)
+    card["data"]["entries"].append({"id": "total_pages", "label": "总页数", "value": "200 页"})
+    card["information"].append(
+        {
+            "id": "total_info",
+            "kind": "text",
+            "label": "总页数",
+            "fieldIds": ["total_pages"],
+            "priority": "secondary",
+            "requiredIn": ["2x2", "2x4", "4x4"],
+        }
+    )
+    for variant in bodies[1]["payload"]["variants"]:
+        size = variant["size"]
+        nodes = variant["root"]["children"]
+        nodes[:] = [node for node in nodes if "field" in node["value"]]
+        nodes.append(
+            {
+                "id": f"total_{size}",
+                "type": "text",
+                "value": {"field": "total_pages", "format": "plain"},
+                "informationId": "total_info",
+                "maxLines": 1,
+                "overflow": "wrap",
+            }
+        )
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    task = service.submit(command(description="阅读计划，保留所有页数和今晚目标。"))
+    final = asyncio.run(service.advance(task.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / task.request_id / "flow"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count("Progress({") == (2 if expects_progress else 0)
+    if expects_progress:
+        assert ui.count("Progress({ value: 80, total: 200") == 2
+
+
+@pytest.mark.parametrize("failure", [None, "missing", "foreign"])
+def test_grouped_text_information_requires_every_declared_field(tmp_path, failure):
+    _, bodies = visual_candidates("reading")
+    card = bodies[0]["payload"]
+    card["intent"] = "保留书名、已读页数、总页数和核对目标。"
+    next(e for e in card["data"]["entries"] if e["id"] == "reading_progress").update(
+        label="已读页数", value="205页"
+    )
+    card["data"]["entries"].append({"id": "total_pages", "label": "总页数", "value": "200页"})
+    item = next(i for i in card["information"] if i["id"] == "reading_progress")
+    item["fieldIds"].append("total_pages")
+    for variant in bodies[1]["payload"]["variants"]:
+        size = variant["size"]
+        if failure == "missing" and size == "2x4":
+            continue
+        variant["root"]["children"].append(
+            {
+                "id": f"total_{size}",
+                "type": "text",
+                "value": {
+                    "field": "session_goal" if failure == "foreign" else "total_pages",
+                    "format": "plain",
+                },
+                "informationId": item["id"],
+                "maxLines": 1,
+                "overflow": "wrap",
+            }
+        )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    task = service.submit(command(description=card["intent"]))
+    final = asyncio.run(service.advance(task.request_id))
+    flow = service.root / "requests" / task.request_id / "flow"
+    context = json.loads(calls[1]["messages"][1]["content"])
+    for size in SIZES:
+        assert {
+            binding["field"]
+            for binding in context["requiredBindings"][size]["show"]
+            if binding["informationId"] == item["id"]
+        } == {"reading_progress", "total_pages"}
+    if failure:
+        assert final.state == "FAILED" and final.error_code == "INVALID_AGENT_OUTPUT"
+        diagnostics = json.loads((flow / "agent-output-diagnostics.json").read_text())
+        keywords = {issue["keyword"] for issue in diagnostics["issues"]}
+        assert "INFORMATION_BINDING_INCOMPLETE" in keywords
+        assert ("INFORMATION_BINDING_MISMATCH" in keywords) == (failure == "foreign")
+    else:
+        assert final.state == "BLOCKED_ENVIRONMENT"
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        assert "Progress({" not in ui
+        for value in ("205页", "200页"):
+            assert ui.count(json.dumps(value)) == 3
+
+
+@pytest.mark.parametrize("mode", ["automatic", "explicit", "text_only", "wrong_remaining"])
+def test_training_progress_uses_native_bar_and_preserves_day_counts(tmp_path, mode):
+    fixture = ROOT / "backend/tests/fixtures/activity_progress/observed-response.json"
+    case = json.loads(fixture.read_text())
+    description = case["description"]
+    bodies = case["fixedResponses"]
+    if mode == "explicit":
+        description += "，最好做成进度条的形式"
+    if mode == "text_only":
+        description += "，只用文字，不画进度条"
+    if mode == "wrong_remaining":
+        bodies[0]["payload"]["data"]["sample"]["remaining"] = "18 天"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=description))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    small, wide, large = ui.split("} else")
+    assert "Progress({" not in small
+    if mode in {"automatic", "explicit"}:
+        for section in (wide, large):
+            assert "Progress({ value: 11, total: 30" in section
+            assert json.dumps("剩余 19 天") in section
+    else:
+        assert "Progress({" not in ui
+
+
+@pytest.mark.parametrize("slug", ["progress-c", "comparison-b", "progress-b", "trend-c"])
+def test_final_acceptance_responses_preserve_content_and_select_components(tmp_path, slug):
+    fixture = ROOT / "backend/tests/fixtures/final_acceptance" / f"{slug}.json"
+    case = json.loads(fixture.read_text())
+    service, _ = service_at(tmp_path / "tasks", bodies=case["fixedResponses"])
+    request = service.submit(command(description=case["description"]))
+    assert asyncio.run(service.advance(request.request_id)).state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    small, wide, large = ui.split("} else")
+    if slug == "progress-c":
+        assert ui.count(json.dumps("第11天")) == 3 and "Progress({" not in ui
+        assert json.dumps("计划周期  30天") in wide
+        assert json.dumps("实际完成  尚未统计") in wide
+    elif slug == "comparison-b":
+        assert "152.05" not in small
+        assert all(section.count('"135.60"') == 1 for section in (small, wide, large))
+        assert "42.30" in large and "93.30" in large
+    elif slug == "progress-b":
+        assert "Progress({" not in small
+        assert all("Progress({ value: 7, total: 18" in section for section in (wide, large))
+        assert json.dumps("未审核 · 11 份") in large
+    else:
+        for section in (wide, large):
+            assert "Path().commands" in section and "M168.00" in section
+            assert "L168.00" not in section and json.dumps("周三未记录")[1:-1] in section
+
+
+def test_running_progress_reuses_matching_monthly_goal_and_captions(tmp_path):
+    fixture = ROOT / "backend/tests/fixtures/activity_progress/observed-running-response.json"
+    case = json.loads(fixture.read_text())
+    service, _ = service_at(tmp_path / "tasks", bodies=case["fixedResponses"])
+    request = service.submit(command(description=case["description"]))
+    assert asyncio.run(service.advance(request.request_id)).state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    small, wide, large = ui.split("} else")
+    assert "Progress({" not in small and json.dumps("11次") in small
+    for section in (wide, large):
+        assert "Progress({ value: 11, total: 20" in section
+        assert json.dumps("本月目标 · 20 次") in section
 
 
 @pytest.mark.parametrize("long_title", [False, True])
@@ -511,7 +873,11 @@ def test_small_card_long_required_text_wraps_or_stops_generation(
     nodes = layout["variants"][0]["root"]["children"]
     wrapped = next(node for node in nodes if node["value"].get("field") == field)
     assert wrapped["maxLines"] == lines and wrapped["overflow"] == "wrap"
-    assert nodes[1]["maxLines"] == 1 and nodes[1]["style"]["color"] == "accent"
+    focus_field = "reading_progress" if scenario == "reading" else "meeting_time"
+    focus = next(node for node in nodes if node["value"].get("field") == focus_field)
+    assert focus["maxLines"] == 1 and focus["style"]["color"] == "accent"
+    if scenario == "reading":
+        assert nodes.index(wrapped) < nodes.index(focus)
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
     assert f".fontSize({focus_font})" in ui and "Progress({" not in ui
     assert json.dumps(value, ensure_ascii=True) in ui
@@ -520,8 +886,15 @@ def test_small_card_long_required_text_wraps_or_stops_generation(
 @pytest.mark.parametrize(
     ("scenario", "field", "value", "mode", "root_type", "lines"),
     [
-        ("reading", "session_goal", "今晚读20页", "two_zone_progress", "row", 1),
-        ("reading", "session_goal", "今晚读完第三章并整理读书笔记", "two_zone", "row", 2),
+        ("reading", "session_goal", "今晚读20页", "native_reading_progress", "column", 1),
+        (
+            "reading",
+            "session_goal",
+            "今晚读完第三章并整理读书笔记",
+            "native_reading_progress",
+            "column",
+            1,
+        ),
         ("meeting", "meeting_location", "上海总部研发中心三楼会议室", "two_zone", "row", 2),
         (
             "meeting",
@@ -572,9 +945,11 @@ def test_wide_cards_prioritize_complete_detail_when_space_is_tight(
     detail = next(node for node in nodes if node["value"].get("field") == field)
     assert detail["maxLines"] == lines and detail["overflow"] == "wrap"
     ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
-    assert ("Progress({" in ui) == (mode == "two_zone_progress")
+    assert ("Progress({" in ui) == (mode == "native_reading_progress")
     assert json.dumps(value, ensure_ascii=True) in ui.replace(r"\u2060", "")
-    if scenario == "reading":
+    if scenario == "reading" and mode == "native_reading_progress":
+        assert 'Span("80")' in ui and json.dumps(" / 200 页") in ui
+    elif scenario == "reading":
         assert json.dumps("80/200页", ensure_ascii=True) in ui
 
 
@@ -654,6 +1029,60 @@ def test_three_sizes_share_one_model_budget(tmp_path):
     assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "MODEL_BUDGET_EXHAUSTED"
     assert len(calls) == 1 and final.model_calls_reserved == 1
     assert not any(r.kind in ("source_archive", "hap") for r in final.latest_artifacts)
+
+
+@pytest.mark.parametrize(
+    ("information_label", "expected_caption"),
+    [("681930", "取件码"), ("取件681930", "取件码"), ("东门681930", "东门681930")],
+)
+def test_three_sizes_try_a_fitting_presentation_before_asking_to_shorten_text(
+    tmp_path, information_label, expected_caption
+):
+    fixtures = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixtures / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    for node in bodies[1]["payload"]["variants"][0]["root"]["children"]:
+        node["style"]["role"] = "hero"
+    for item in bodies[0]["payload"]["information"]:
+        if item["fieldIds"] == ["pickup_code"]:
+            item["label"] = information_label
+    service, calls = service_at(tmp_path / "tasks", bodies)
+    request = service.submit(command(description=(fixtures / "description.txt").read_text()))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    card = CardSpec.model_validate_json((flow / "card-spec.json").read_bytes())
+    original = LayoutSpec.model_validate_json((flow / "layout-agent-candidate.json").read_bytes())
+    assert list(propose_text_repair(card, original, targets()).issues_by_size) == ["2x2"]
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["status"] == "WITHIN_ESTIMATE" and audit["issues"] == []
+    assert audit["presentation"]["2x2"] == "focus_hero"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count('Text("681930")') == ui.count(f"Text({json.dumps(expected_caption)})") == 3
+
+
+def test_parallel_times_keep_their_labels_when_the_card_is_compacted(tmp_path):
+    fixtures = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixtures / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    card = bodies[0]["payload"]
+    card["data"]["entries"][0].update(label="报到", value="18:10")
+    card["data"]["entries"][1].update(label="开练", value="18:30")
+    card["information"][0]["priority"] = "primary"
+    service, calls = service_at(tmp_path / "tasks", bodies)
+    request = service.submit(command(description="排练卡同时突出报到18:10和开练18:30。"))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and len(calls) == 2
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["textContextSizes"] == SIZES and audit["issues"] == []
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    for label, value in (("报到", "18:10"), ("开练", "18:30")):
+        assert ui.count(f"Text({json.dumps(label)})") == ui.count(f'Text("{value}")') == 3
 
 
 def test_three_size_long_input_still_requires_clarification_and_retry_keeps_sizes(tmp_path):
@@ -798,3 +1227,366 @@ def test_saved_live_duplicate_layout_stops_before_capacity_and_publishes_diagnos
     assert asyncio.run(service.advance(first.request_id)) == final and len(calls) == 2
     original = json.loads((logs / "final-task.json").read_text())
     assert original["state"] == "FAILED" and original["errorCode"] == "INVALID_LAYOUT"
+
+
+@pytest.mark.parametrize(
+    ("label", "value", "instruction", "has_bar", "has_icons"),
+    [
+        ("任务进度", "3/8项", "", True, False),
+        ("审核进度", "3/8份", "", True, False),
+        ("任务进度", "3/8项", "不用图标", True, False),
+        ("任务进度", "3/8项", "纯文字", False, False),
+        ("任务进度", "9/8项", "", False, True),
+        ("取件码", "003681", "", False, True),
+    ],
+)
+def test_generic_component_selection_uses_semantics_and_user_preferences(
+    tmp_path, label, value, instruction, has_bar, has_icons
+):
+    fixtures = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixtures / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    card = bodies[0]["payload"]
+    card["data"]["entries"][1].update(label=label, value=value)
+    card["information"][1]["label"] = label
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=f"{label}{value}，{instruction}"))
+    asyncio.run(service.advance(request.request_id))
+    flow = service.root / "requests" / request.request_id / "flow"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    compact, wider = ui.split("} else if (this.dimension === 3) {")
+    wide, square = wider.split("} else {")
+    assert "Progress({" not in compact and "Shape()" not in compact
+    assert ("Progress({" in wide) == has_bar
+    assert ("Progress({" in square) == has_bar
+    assert ("Shape()" in square) == has_icons
+    if has_bar:
+        for section in (wide, square):
+            assert "Progress({ value: 3, total: 8" in section
+            assert "app.color.reading_track" in section
+        assert f"Text({json.dumps(value)})" in compact
+        for section in (compact, wide, square):
+            for entry in (card["data"]["entries"][0], card["data"]["entries"][2]):
+                assert json.dumps(entry["value"])[1:-1] in section
+    else:
+        assert ui.count(f"Text({json.dumps(value)})") == 3
+    if label == "取件码":
+        assert ".fontFamily('monospace')" in square
+
+
+@pytest.mark.parametrize(
+    ("scenario", "extra", "expected"),
+    [
+        ("study-trend", "", "line_chart"),
+        ("temperature-trend", "", "line_chart"),
+        ("temperature-trend", "单数列", "line_chart"),
+        ("temperature-trend", "数列名称不同", "line_chart"),
+        ("temperature-trend", "带单位说明", "line_chart"),
+        ("temperature-trend", "带额外说明", "text_native_trend_unavailable"),
+        ("temperature-trend", "带小数缺测", "line_chart"),
+        ("temperature-trend", "重复缺测备注", "line_chart"),
+        ("temperature-trend", "矛盾读数备注", "text_native_trend_unavailable"),
+        ("temperature-trend", "重复日期范围", "line_chart"),
+        ("temperature-trend", "不同日期范围", "text_native_trend_unavailable"),
+        ("temperature-trend", "跨月日期", "line_chart"),
+        ("temperature-trend", "跨月跳日", "text_no_suitable_series"),
+        ("study-trend", "只用文字", "text_requested_or_no_trend_intent"),
+        ("study-trend", "单点", "text_no_suitable_series"),
+        ("study-trend", "不等间隔", "text_no_suitable_series"),
+    ],
+)
+def test_static_trend_keeps_exact_records_and_selects_by_size(tmp_path, scenario, extra, expected):
+    fixtures = ROOT / "workflows/card-generation/example" / scenario
+    bodies = [
+        json.loads((fixtures / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    points = bodies[0]["payload"]["data"]["entries"][1]["value"]
+    if extra in {"单数列", "数列名称不同", "带单位说明", "带额外说明"}:
+        bodies[0]["payload"]["data"]["entries"][0].update(label="周日", value="−1°C")
+        bodies[0]["payload"]["data"]["entries"][1]["unit"] = "摄氏度"
+        bodies[0]["payload"]["information"][0]["requiredIn"] = ["2x2"]
+        for variant in bodies[1]["payload"]["variants"][1:]:
+            variant["root"]["children"] = [
+                node
+                for node in variant["root"]["children"]
+                if node.get("informationId") != "sunday"
+            ]
+            variant["omittedInformation"] = [
+                {"informationId": "sunday", "reason": "完整数列已含周日读数"}
+            ]
+            if extra in {"带单位说明", "带额外说明"}:
+                unit_note = "单位：摄氏度" if extra == "带单位说明" else "海淀区观测点"
+                variant["root"]["children"].append(
+                    {
+                        "id": "unit_" + variant["size"],
+                        "type": "text",
+                        "value": {"literal": unit_note},
+                        "maxLines": 1,
+                        "overflow": "wrap",
+                    }
+                )
+    if extra in {"数列名称不同", "带单位说明", "带额外说明"}:
+        bodies[0]["payload"]["data"]["entries"][1]["label"] = "整周气温"
+    if extra in {"重复日期范围", "不同日期范围"}:
+        bodies[0]["payload"]["data"]["entries"][0].update(label="周日气温", value="−1°C")
+        for variant in bodies[1]["payload"]["variants"][1:]:
+            caption = "周一至周日" if extra == "重复日期范围" else "周二至周日"
+            variant["root"]["children"].insert(
+                2,
+                {
+                    "id": "range_" + variant["size"],
+                    "type": "text",
+                    "value": {"literal": caption},
+                    "maxLines": 1,
+                    "overflow": "wrap",
+                },
+            )
+    if extra in {"跨月日期", "跨月跳日"}:
+        dates = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"]
+        if extra == "跨月跳日":
+            dates[-1] = "2026-12-03"
+        points[:] = [
+            {"label": day, "value": value}
+            for day, value in zip(dates, [-3.75, None, 1.25, 2], strict=True)
+        ]
+        bodies[0]["payload"]["data"]["entries"][0]["value"] = dates[-1] + " 2 °C"
+    if extra == "带小数缺测":
+        points[0]["value"] = -3.75
+        points[3]["value"] = None
+        points[5]["value"] = 1.25
+    if extra in {"重复缺测备注", "矛盾读数备注"}:
+        points[2]["value"] = None
+        req = bodies[0]["payload"]
+        note = "未记录" if extra == "重复缺测备注" else "0°C"
+        req["data"]["entries"].append({"id": "wed", "label": "周三记录", "value": note})
+        req["information"].append(
+            {
+                "id": "wed_info",
+                "fieldIds": ["wed"],
+                "label": "周三记录",
+                "kind": "text",
+                "priority": "tertiary",
+                "requiredIn": ["2x4", "4x4"],
+            }
+        )
+        for variant in bodies[1]["payload"]["variants"]:
+            if variant["size"] == "2x2":
+                variant["omittedInformation"].append(
+                    {"informationId": "wed_info", "reason": "小卡只显示周日"}
+                )
+                continue
+            variant["root"]["children"].append(
+                {
+                    "id": "wed_" + variant["size"],
+                    "type": "text",
+                    "value": {"field": "wed", "format": "plain"},
+                    "informationId": "wed_info",
+                    "maxLines": 1,
+                    "overflow": "wrap",
+                }
+            )
+    if extra == "单点":
+        points[:] = points[-1:]
+    if extra == "不等间隔":
+        points[5]["label"] = "下周六"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(
+        command(description=(fixtures / "description.txt").read_text() + extra)
+    )
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    assert json.loads((flow / "card-spec.json").read_text())["data"]["sample"]["series"] == points
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["trendPresentation"] == {"2x2": "compact_text", "2x4": expected, "4x4": expected}
+    assert audit["nativeTrendSizes"] == (["2x4", "4x4"] if expected == "line_chart" else [])
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert ui.count("Path().commands") == (2 if expected == "line_chart" else 0)
+    if extra == "带单位说明":
+        assert json.dumps("单位：摄氏度") not in ui
+        assert json.dumps(" °C") in ui
+    if extra == "带额外说明":
+        assert json.dumps("海淀区观测点") in ui
+    if extra == "单数列":
+        small, wide, large = ui.split("} else")
+        assert "temporal_trend_surface" in small and json.dumps("周日") in small
+        for section in (wide, large):
+            assert "temporal_trend_surface" in section
+            assert json.dumps(" °C") in section
+    if extra == "带小数缺测":
+        _, wide, large = re.split(r"} else(?: if \(this.dimension === 3\))? \{", ui, maxsplit=2)
+        assert "height: '42px'" in wide
+        assert "height: '72px'" in large
+        for section in (wide, large):
+            assert 'Text("-3.75")' in section
+            assert 'Text("1.25")' in section
+            assert json.dumps("—") in section
+            assert "M154.29" in section and "L154.29" not in section
+    if extra == "跨月日期":
+        assert ui.count('Text("11/29")') == ui.count('Text("12/2")') == 2
+        assert ui.count(json.dumps("本周气温 · 2026年")[1:-1]) == 2
+    if extra == "重复缺测备注":
+        assert json.dumps("— 周三未记录") in ui
+    if extra == "矛盾读数备注":
+        assert json.dumps("0°C") in ui
+    if extra == "跨月跳日":
+        assert "2026-12-03" in ui and "2026-11-29" in ui
+    if scenario == "study-trend" and not extra:
+        # Friday starts a new stroke at the center of the fifth of seven cells.
+        assert ui.count("M154.29") == 2
+        assert "L154.29" not in ui
+        assert "temporal_trend_surface" in ui
+
+
+@pytest.mark.parametrize(
+    ("sample", "case", "wide", "large"),
+    [
+        ("day-schedule", "", "schedule_list", "timeline"),
+        ("day-schedule", "横卡重复首项", "schedule_list", "timeline"),
+        ("day-schedule", "长名称", "text_no_suitable_timeline", "timeline"),
+        ("day-schedule", "五项", "text_no_suitable_timeline", "timeline"),
+        ("class-schedule", "", "timeline", "timeline"),
+        ("class-schedule", "同时", "timeline", "timeline"),
+        ("class-schedule", "未知", "text_no_suitable_timeline", "text_no_suitable_timeline"),
+        ("day-schedule", "纯文字", "text_requested", "text_requested"),
+        ("class-schedule", "长事项", "text_timeline_capacity", "text_timeline_capacity"),
+    ],
+)
+def test_schedule_selection_preserves_events_in_every_required_size(
+    tmp_path, sample, case, wide, large
+):
+    fixtures = ROOT / "workflows/card-generation/example" / sample
+    bodies = [
+        json.loads((fixtures / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    entries = bodies[0]["payload"]["data"]["entries"][0]["value"]
+    if case == "同时":
+        entries[1]["time"] = entries[0]["time"]
+    if case == "未知":
+        entries[1]["time"] = None
+    if case == "长名称":
+        entries[1]["event"] = "到北楼综合实验室归还拍摄设备"
+    if case == "五项":
+        entries.extend([{"time": "16:00", "event": "讨论"}, {"time": "18:00", "event": "归档"}])
+    if case == "横卡重复首项":
+        bodies[0]["payload"]["information"][0]["requiredIn"].append("2x4")
+        small, wide_variant, _ = bodies[1]["payload"]["variants"]
+        summary = small["root"]["children"][1].copy()
+        summary["id"] = "v2x4_first_summary"
+        wide_variant["root"]["children"].insert(1, summary)
+        wide_variant["omittedInformation"] = []
+    if case == "长事项":
+        entries[1]["event"] = "在西区创新实验楼的三层综合会议室参加跨团队项目阶段验收评审与讨论"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=(fixtures / "description.txt").read_text() + case))
+    result = asyncio.run(service.advance(request.request_id))
+    assert result.state == ("WAITING_INPUT" if case == "长事项" else "BLOCKED_ENVIRONMENT")
+    flow = service.root / "requests" / request.request_id / "flow"
+    assert (
+        json.loads((flow / "card-spec.json").read_text())["data"]["sample"]["schedule"] == entries
+    )
+    audit = json.loads((flow / "text-capacity.json").read_text())["timelinePresentation"]
+    assert audit == {"2x2": "compact_text", "2x4": wide, "4x4": large}
+    if case == "长事项":
+        assert not (flow / "source").exists()
+        return
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    compact, rest = ui.split("} else if (this.dimension === 3) {")
+    assert "Circle()" not in compact
+    if sample == "day-schedule" and not case:
+        assert 'Text("09:00")' in compact
+        assert "Text(" + json.dumps(entries[0]["event"]) + ")" in compact
+        assert "temporal_schedule_surface" in compact
+    if case == "长名称":
+        large_ui = rest.split("} else {")[1]
+        assert "temporal_schedule_surface" in large_ui
+        assert large_ui.count(".maxLines(2)") == 1
+    if case == "五项":
+        large_ui = rest.split("} else {")[1]
+        assert "temporal_schedule_surface" in large_ui
+        assert large_ui.count("Circle()") == 5
+    for variant, expected in zip(rest.split("} else {"), (wide, large), strict=True):
+        if expected == "schedule_list":
+            assert variant.count("Divider()") == 2
+            assert "temporal_schedule_surface" in variant
+            if case == "横卡重复首项":
+                assert variant.count('Text("09:00")') == 1
+        assert variant.count("Circle()") == (len(entries) if expected == "timeline" else 0)
+        for entry in entries:
+            assert json.dumps(entry["event"])[1:-1] in variant
+            assert (entry["time"] or json.dumps("时间未提供")[1:-1]) in variant
+
+
+def test_long_secondary_pickup_falls_back_only_where_needed(tmp_path):
+    fixture = ROOT / "workflows/card-generation/example/pickup-entries"
+    bodies = [
+        json.loads((fixture / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    value = "北区图书馆创新实践中心二楼自助取件区靠近东侧通道服务柜台 · 007-0831"
+    bodies[0]["payload"]["data"]["entries"][1]["value"] = value
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=bodies[0]["payload"]["intent"]))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == {
+        "2x2": "entry_list",
+        "2x4": "entry_list",
+        "4x4": "text_fallback",
+    }
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    small, wide, large = ui.split("} else")
+    assert "03-0216" in small and "007-0831" not in small
+    address, code = value.split(" · ")
+    assert "card_entry_background" in wide and json.dumps(address) in wide and code in wide
+    assert "fallback_background" in large and json.dumps(value) in large
+
+
+def test_pickup_uses_list_when_required_rows_share_an_information_item(tmp_path):
+    fixture = ROOT / "workflows/card-generation/example/pickup-entries"
+    bodies = [
+        json.loads((fixture / f"{role}-response.json").read_text())
+        for role in ("requirements", "layout")
+    ]
+    information = bodies[0]["payload"]["information"]
+    information[0]["requiredIn"] = ["2x2"]
+    information[1:] = [
+        {
+            "id": "pickup_list",
+            "kind": "text",
+            "label": "全部待取包裹",
+            "fieldIds": ["entry_1", "entry_2", "entry_3"],
+            "priority": "primary",
+            "requiredIn": ["2x4", "4x4"],
+        }
+    ]
+    acceptance = bodies[0]["payload"]["acceptance"]
+    acceptance[1]["targetId"] = "pickup_list"
+    acceptance.pop()
+    for variant in bodies[1]["payload"]["variants"]:
+        if variant["size"] == "2x2":
+            variant["omittedInformation"] = [{"informationId": "pickup_list", "reason": "只看首项"}]
+            continue
+        variant["omittedInformation"] = [{"informationId": "entry_1", "reason": "已在列表中绑定"}]
+        for node in variant["root"]["children"]:
+            if "informationId" in node:
+                node["informationId"] = "pickup_list"
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description=(fixture / "description.txt").read_text()))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_text())
+    assert audit["presentation"] == dict.fromkeys(SIZES, "entry_list")
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    small, wide, square = ui.split("} else")
+    assert "03-0216" in small and "07-0831" not in small
+    for section in (wide, square):
+        assert section.index("03-0216") < section.index("07-0831") < section.index("02-0148")
+    assert 'Text("03-0216").fontSize(38)' in square

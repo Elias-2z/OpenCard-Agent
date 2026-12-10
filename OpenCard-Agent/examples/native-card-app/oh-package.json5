@@ -1,0 +1,8 @@
+{
+  "modelVersion": "6.1.0",
+  "name": "opencard-studio",
+  "version": "1.0.0",
+  "description": "OpenCard ArkTS app with offline reading card preview",
+  "dependencies": {},
+  "devDependencies": {}
+}

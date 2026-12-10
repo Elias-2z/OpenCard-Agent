@@ -1,5 +1,6 @@
 """Program-owned type policy shared by ArkTS emission and capacity estimates."""
 
+import unicodedata
 from collections.abc import Collection, Mapping
 from types import MappingProxyType
 
@@ -57,3 +58,24 @@ def type_context(
         "paddingVp": dict(PADDING),
         "rootAlignment": {size: root_alignment(size) for size in sizes},
     }
+
+
+def estimated_lines(value: str, font: int, width: float) -> int | None:
+    # Count whole characters per line. Summing all widths first can incorrectly
+    # reuse the leftover width at the end of each line.
+    lines = 1
+    used = 0
+    available = width * 10
+    for char in value:
+        if char == "\n":
+            lines += 1
+            used = 0
+            continue
+        advance = font * (10 if unicodedata.east_asian_width(char) in ("W", "F") else 6)
+        if advance > available:
+            return None
+        if used + advance > available:
+            lines += 1
+            used = 0
+        used += advance
+    return lines

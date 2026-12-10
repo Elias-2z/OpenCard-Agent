@@ -1,0 +1,299 @@
+{
+  "cardId": "card_e957a085514abd25",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "fac765d2a83a0ae0a2b38e8d5eee055e58f03b1852482005eedbf961af1afe55"
+  },
+  "rationale": [
+    {
+      "decision": "2x2 以正文展示缺项摘要，4x4 作辅助说明放在突出条目之后，避免与突出条目重复抢层",
+      "informationId": "missing_summary"
+    },
+    {
+      "decision": "全规格以 caption 颜色强调缺项数，放在标题下方或末尾",
+      "informationId": "missing_count"
+    },
+    {
+      "decision": "2x4 与 4x4 中作为已备妥条目，用次要文字弱化",
+      "informationId": "id_card"
+    },
+    {
+      "decision": "2x4 与 4x4 中作为已备妥条目，用次要文字弱化",
+      "informationId": "demo_laptop"
+    },
+    {
+      "decision": "2x4 中作为普通条目；4x4 中升为 hero 并使用强调色突出未准备项",
+      "informationId": "itinerary"
+    }
+  ],
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无出差准备清单",
+      "omittedInformation": [
+        {
+          "informationId": "id_card",
+          "reason": "2x2 小卡按需求仅展示缺项与缺项数"
+        },
+        {
+          "informationId": "demo_laptop",
+          "reason": "2x2 小卡按需求仅展示缺项与缺项数"
+        },
+        {
+          "informationId": "itinerary",
+          "reason": "2x2 小卡仅展示缺项摘要与缺项数，完整条目列表在横卡和大卡呈现"
+        }
+      ],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "出差准备"
+            }
+          },
+          {
+            "id": "v2x2_missing_text",
+            "informationId": "missing_summary",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "missing_summary",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_count_text",
+            "informationId": "missing_count",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "missing_count",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    },
+    {
+      "emptyState": "暂无出差准备清单",
+      "omittedInformation": [
+        {
+          "informationId": "missing_summary",
+          "reason": "横卡按需求列出三项条目状态，缺项信息已由打印行程单条目与缺项数承载"
+        }
+      ],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "v2x4_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "出差准备"
+            }
+          },
+          {
+            "id": "v2x4_count_text",
+            "informationId": "missing_count",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "missing_count",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_id_text",
+            "informationId": "id_card",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "id_card",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_laptop_text",
+            "informationId": "demo_laptop",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "demo_laptop",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_itinerary_text",
+            "informationId": "itinerary",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "itinerary",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "v2x4_root",
+        "type": "column"
+      },
+      "size": "2x4"
+    },
+    {
+      "emptyState": "暂无出差准备清单",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v4x4_heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "出差准备"
+            }
+          },
+          {
+            "id": "v4x4_count_text",
+            "informationId": "missing_count",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "missing_count",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_id_text",
+            "informationId": "id_card",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "id_card",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_laptop_text",
+            "informationId": "demo_laptop",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "demo_laptop",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_itinerary_text",
+            "informationId": "itinerary",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "itinerary",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_missing_text",
+            "informationId": "missing_summary",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "missing_summary",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v4x4_root",
+        "type": "column"
+      },
+      "size": "4x4"
+    }
+  ]
+}

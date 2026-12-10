@@ -106,7 +106,25 @@ def test_cancelled_replay_does_not_consume_response():
 
 
 @pytest.mark.parametrize("build_failure", [False, True])
-@pytest.mark.parametrize("example", ["study", "travel", "reading", "course", "meeting", "pickup"])
+@pytest.mark.parametrize(
+    "example",
+    [
+        "study",
+        "travel",
+        "reading",
+        "course",
+        "meeting",
+        "pickup",
+        "supply",
+        "assignment-metric",
+        "balance-metric",
+        "course-entries",
+        "pickup-entries",
+        "defense-checklist",
+        "study-comparison",
+        "bill-comparison",
+    ],
+)
 def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     tmp_path, monkeypatch, build_failure, example
 ):
@@ -150,15 +168,79 @@ def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
     if example in ("reading", "course", "meeting", "pickup"):
         audit = json.loads((flow / "text-capacity.json").read_text())
         assert audit["presentation"] == (
-            {"2x2": "focus_hero", "2x4": "two_zone_progress", "4x4": "paired_progress"}
+            {
+                "2x2": "focus_hero",
+                "2x4": "native_reading_progress",
+                "4x4": "native_reading_progress",
+            }
             if example == "reading"
             else {"2x2": "focus_hero", "2x4": "two_zone", "4x4": "paired"}
         )
         ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
         assert ui.count("Progress({") == (2 if example == "reading" else 0)
-        assert ('Text("40%")' in ui) == (example == "reading")
+        assert ui.count('Span("40")') == (2 if example == "reading" else 0)
+        assert ui.count('Span("%")') == (2 if example == "reading" else 0)
         assert ('Text("18:00")' in ui) == (example == "course")
         assert ('Text("15:00")' in ui) == (example == "meeting")
+    if example in ("course-entries", "pickup-entries"):
+        audit = json.loads((flow / "text-capacity.json").read_text())
+        assert audit["presentation"] == dict.fromkeys(("2x2", "2x4", "4x4"), "entry_list")
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        small, wide, large = ui.split("} else")
+        if example == "course-entries":
+            assert "08:30" in small and "302" in small and "10:15" not in small
+            assert all(time in wide and time in large for time in ("08:30", "10:15", "14:00"))
+            assert "302" not in wide and all(room in large for room in ("302", "205", "401"))
+        else:
+            codes = ("03-0216", "07-0831", "02-0148")
+            assert codes[0] in small and codes[1] not in small and codes[2] not in small
+            for source in (wide, large):
+                assert [source.index(code) for code in codes] == sorted(
+                    source.index(code) for code in codes
+                )
+    if example in ("defense-checklist", "study-comparison", "bill-comparison"):
+        audit = json.loads((flow / "text-capacity.json").read_text())
+        mode = "entry_list" if example == "defense-checklist" else "comparison"
+        assert audit["presentation"] == dict.fromkeys(("2x2", "2x4", "4x4"), mode)
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        small, wide, large = ui.split("} else")
+        if example == "defense-checklist":
+            assert "1 " in small and "1 " in large and "1 " not in wide
+            for value in ("打印讲稿", "待准备"):
+                assert json.dumps(value)[1:-1] in small
+            assert wide.count(r"\u2713") == large.count(r"\u2713") == 2
+        else:
+            assert "Span(" in small and "Span(" in wide and "Span(" in large
+            if example == "bill-comparison":
+                for source in (small, wide, large):
+                    assert "86.40" in source and "104.20" in source
+                assert "59.00" not in small and "59.00" in large and "27.40" in large
+    if example == "balance-metric":
+        audit = json.loads((flow / "text-capacity.json").read_text())
+        assert audit["presentation"] == dict.fromkeys(("2x2", "2x4", "4x4"), "metric")
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        assert ui.count('Span("125.50")') == 3
+        assert "Divider()" not in ui
+        assert "Blank()" not in ui
+        small, wide, large = ui.split("} else")
+        assert ".textAlign(TextAlign.Center)" in large
+        for block in (small, wide):
+            assert json.dumps("本月")[1:-1] in block
+        assert json.dumps("本月打印余额")[1:-1] in large
+    if example == "assignment-metric":
+        audit = json.loads((flow / "text-capacity.json").read_text())
+        assert audit["presentation"] == dict.fromkeys(("2x2", "2x4", "4x4"), "metric")
+        assert audit["metricFields"] == dict.fromkeys(("2x2", "2x4", "4x4"), "pending")
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        assert ui.count('Span("2")') == 3
+        small, wide, large = ui.split("} else")
+        assert "18:00" not in small and "20:00" not in small + wide
+        assert "18:00" in wide and "18:00" in large and "20:00" in large
+        assert "Divider().vertical(true)" in wide
+        assert large.count(".textAlign(TextAlign.End)") == 2
+        assert large.count("Blank().width('100%').height(1)") == 2
+        assert large.count(".backgroundColor($r('app.color.card_metric_detail_rule'))") == 2
+        assert '18:00").fontSize(12)' in large and '20:00").fontSize(12)' in large
     if example == "travel":
         card = json.loads((flow / "card-spec.json").read_text())
         expected = {"杭州", "G1234", "周六08:30", "东站2号口"}

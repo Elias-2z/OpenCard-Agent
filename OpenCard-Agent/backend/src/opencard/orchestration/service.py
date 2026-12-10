@@ -492,6 +492,7 @@ class LocalTaskService:
                         self.config,
                         display_targets=command.display_targets,
                         requested_sizes=tuple(command.sizes),
+                        retry_invalid_output=command.max_model_calls >= 3,
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
                         on_artifact=lambda kind, data: self._publish(

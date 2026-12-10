@@ -12,17 +12,17 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.mark.parametrize(
-    ("sample", "height", "grouped", "has_bar", "wrapped_field"),
+    ("sample", "height", "grouped", "wrapped_field"),
     [
-        ("long-book", None, True, True, "book_title"),
-        ("long-goal", None, True, True, "session_goal"),
-        ("invalid-pages", None, True, False, None),
-        ("long-book", 280.0, True, False, "book_title"),
-        ("long-both", None, False, False, "book_title"),
+        ("long-book", None, True, "book_title"),
+        ("long-goal", None, True, "session_goal"),
+        ("invalid-pages", None, True, None),
+        ("long-book", 280.0, True, "book_title"),
+        ("long-both", None, False, "book_title"),
     ],
 )
 def test_reading_groups_prioritize_complete_text(
-    monkeypatch, sample, height, grouped, has_bar, wrapped_field
+    monkeypatch, sample, height, grouped, wrapped_field
 ):
     monkeypatch.syspath_prepend(str(ROOT / "workflows/card-generation/example"))
     replay = importlib.import_module("replay_grouped_reading")
@@ -31,10 +31,9 @@ def test_reading_groups_prioritize_complete_text(
         profiles = tuple(p.model_copy(update={"height_vp": height}) for p in targets.profiles)
         targets = targets.model_copy(update={"profiles": profiles})
 
-    result, progress_field, uses_groups = replay.select_grouping(baseline, card, targets)
+    result, uses_groups = replay.select_grouping(baseline, card, targets)
 
     assert uses_groups is grouped
-    assert progress_field == ("reading_progress" if has_bar else None)
     root = result.variants[0].root
     assert isinstance(root, Column)
     nodes = (
@@ -53,16 +52,14 @@ def test_reading_groups_prioritize_complete_text(
 
 
 @pytest.mark.parametrize(
-    ("sample", "paired", "bar"),
-    [("normal", True, True), ("long-goal", False, True), ("invalid-pages", True, False)],
+    ("sample", "paired"),
+    [("normal", True), ("long-goal", False), ("invalid-pages", True)],
 )
-def test_paired_reading_preserves_goal_and_rejects_an_invalid_ratio(
-    tmp_path, monkeypatch, sample, paired, bar
-):
+def test_paired_reading_preserves_goal_in_text_layout(tmp_path, monkeypatch, sample, paired):
     monkeypatch.syspath_prepend(str(ROOT / "workflows/card-generation/example"))
     replay = importlib.import_module("replay_grouped_reading")
     card, baseline, targets = replay.read_inputs(sample)
-    layout, progress_field, grouped, selected_pair = replay.select_pair(baseline, card, targets)
+    layout, grouped, selected_pair = replay.select_pair(baseline, card, targets)
     assert grouped and paired == selected_pair
     card_path = tmp_path / "card.json"
     card_path.write_bytes(serialize_contract(card))
@@ -72,9 +69,14 @@ def test_paired_reading_preserves_goal_and_rejects_an_invalid_ratio(
         layout,
         grouped_reading=grouped,
         paired_reading=selected_pair,
-        reading_progress_field=progress_field,
     )
     ui = (snapshot.path / UI).read_text()
     assert ("Row({" in ui) == paired
-    assert ("Progress({" in ui) == bar
-    assert json.dumps(card.data.sample["session_goal"], ensure_ascii=True) in ui
+    assert "Progress({" not in ui
+    if paired:
+        goal = ("今晚读", "20页")
+        assert "".join(goal) == card.data.sample["session_goal"]
+        prefix, amount = (f"Text({json.dumps(part)})" for part in goal)
+        assert 0 <= ui.find(prefix) < ui.find(amount)
+    else:
+        assert json.dumps(card.data.sample["session_goal"], ensure_ascii=True) in ui

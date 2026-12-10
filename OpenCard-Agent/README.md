@@ -4,35 +4,21 @@
 
 第一次参与独立复现，请先读[同门试跑指南](docs/collaborator-quickstart.md)。
 
-阅读卡和课程作业卡可直接在本机离线复现三种尺寸，生成真实编译的工程与交接包。[演示与复现命令](workflows/card-generation/demos.md)
+OpenCard Agent 将自然语言需求生成可实际编译的 OpenHarmony API 20 静态 ArkTS 服务卡片。需求与布局两个 Agent 交换结构化结果，生成器根据内容和视口选择排版，输出 2×2、2×4、4×4 工程及构建证据。
 
-**当前目标（2026-11-12）：交付可复用的服务卡片生成与适配 Skill／工作流，以多规格、不同可用尺寸和边界内容下的适配质量作为核心指标。** 输入自然语言需求、数据和目标显示约束，输出完整ArkTS服务卡片工程、实际构建与适配验证结果。具体目标见[项目方向](docs/project-direction.md)。
+## 演示和交付
 
-目标调整记录保留在文档中，当前已开始按计划修改代码。Skill指封装并调用卡片生成能力，当前不开发自动生成任意Skill定义的系统；Codex格式Skill分发包已创建，已接入项目级发现并由宿主验证读取，界面/自动触发尚未验证；已有固定输入的真实适配矩阵与报告。
+- [离线演示与复现](workflows/card-generation/demos.md)提供阅读和课程作业等案例。固定响应可以复现三种尺寸、执行真实编译并导出交接包，无需模型密钥。
+- [工作流用法](workflows/card-generation/README.md)包含输入、运行、交付与核验入口。[同门试跑指南](docs/collaborator-quickstart.md)适用于其他电脑复现。
+- [组件图册](docs/development/component-catalog.md)展示组件及尺寸选择。[真实输入验收](docs/development/final-workflow-acceptance-report.md)记录逐条结果。
 
-## 开发前先读
+冻结的 24 条自然语言案例均已使用真实 DeepSeek API 生成，并通过内容与三尺寸适配验收、OpenHarmony API 20 实编和 SDK 预览，共 144 张截图。验收由一轮全量测试和最后一次对照组定向复测组成，设备运行尚未验证。[最终验收与逐案例记录](docs/development/final-workflow-acceptance-report.md#24-条真实-api-验收收口)
 
-1. [项目方向与范围](docs/project-direction.md)：新的目标、平台边界与优先级。
-2. [下一次代码调整计划](docs/development/08-adaptation-code-change-plan.md)：先执行A0，再逐步修改现有单尺寸限制。
-3. [适配验收与评测](docs/design/07-adaptation-evaluation.md)：视口、内容矩阵、通过条件与统计分母。
-4. [开发顺序](docs/development/03-roadmap.md)、[协作指南](docs/development/README.md)、[当前进度](docs/PROGRESS.md)。
+## 项目范围
 
-当前A0～A2已有实现及证据，A3的18例真实预览已全部执行：16通过、2失败。容量失败已有独立重提入口，A4三规格任务链已用离线响应完成真实编译；该任务普通数据六视口已有独立R1通过证据，已实现首轮分规格字号与排版改进，较大规格十二项回归已完成，已支持任务交付关联预览证据，当前普通数据任务已补齐六视口，已实现完整证据包导出与离线核验，独立环境探测入口已实现，固定响应工作流复现已完成，最小Codex Skill已接入项目发现，宿主元数据读取通过，界面触发尚待验证，见[完整验收记录](docs/development/final-r1-matrix-report.md)。澄清恢复、通用自动修复、HTTP与网页产品化后置。不要沿历史报告里的旧“下一步”直接开工。
+当前交付以可复用的生成与适配 Skill／工作流为核心。网页用于本机演示。商用 HarmonyOS 应用、设备端生成、动态数据和交互留待后续单独验证。
 
-## 当前已经实现什么
-
-| 能力 | 当前事实 |
-|---|---|
-| OpenHarmony基准 | API20静态2×2服务卡片真实编译；基准有实际Previewer截图 |
-| 自然语言链 | DeepSeek需求/布局角色→确定性生成→真实编译，已有2×2及修正后三规格真实调用成功记录 |
-| 工作流基础 | 串行任务、持久预算、幂等、取消、产物登记/原子接受凭据、源码ZIP/HAP导出、完整交接包与离线核验 |
-| 协议与校验 | schemas/v0.1和Pydantic契约；最近代码验收407项离线测试、Ruff/Mypy通过 |
-| 多规格与跨条件适配 | 固定输入生成器支持三规格Column/Text且实际编译PASS；任务/模型流程已支持显式配置与显示目标下的三规格，离线响应→真实编译PASS；R1矩阵16 PASS、2 FAIL，整体未通过 |
-| 待开发 | 新三规格卡片视觉验收、多场景模型评测、更多容量/排版策略、自动预览采集、Skill界面/实际调用验收；网页未实现 |
-
-最新代码验收407项测试通过；已有18例真实预览矩阵。容量失败已有显式重提入口；任务接线与真实HAP证据见[三规格任务报告](docs/development/multisize-task-flow-report.md)。普通数据六视口已有人工R1 PASS证据，范围和未完成项见[六视口验收报告](docs/development/task-six-view-report.md)；历史18例中的两项失败保留。编译成功不等于适配通过；基准预览不等于所有新生成卡片均已预览。
-
-现有实现可继续复用，不重建存储、模型接口或编译系统。JSON Schema版本仍是0.1.0；文档计划0.2不表示协议已升级。
+开发接续见[项目方向](docs/project-direction.md)、[开发顺序](docs/development/03-roadmap.md)和[适配验收规则](docs/design/07-adaptation-evaluation.md)。协议仍使用 JSON Schema 0.1.0。
 
 ## 项目结构
 
