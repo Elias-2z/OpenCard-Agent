@@ -1,6 +1,6 @@
 ---
 name: opencard-agent
-description: Generate, build, and review static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for a fixed three-size reproduction, an authorized natural-language card task, or inspecting/exporting its registered evidence.
+description: Generate, build, review and revise static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for a fixed three-size reproduction, an authorized natural-language card task, continuing an existing work as a new version, attaching review feedback, or inspecting/exporting its registered evidence.
 ---
 
 # OpenCard Agent
@@ -17,6 +17,8 @@ Choose the route that matches the user's request:
 
 - **Reproduce/test the pipeline:** use the fixed-response route below. Select a bundled example for the demo.
 - **Generate the user's card from natural language:** read [execution.md](references/execution.md). Preserve their description, data, sizes and supported scope. Do not silently substitute the fixed-response example.
+- **Continue an existing work:** read [execution.md](references/execution.md#continue-an-existing-work). `modify` creates a new version; the parent work is never rewritten.
+- **Report a problem with a delivered card:** read [execution.md](references/execution.md#feedback-on-a-work). Feedback is anchored evidence, not a verdict.
 - **Inspect/export an existing task or verify a bundle:** read the corresponding part of [execution.md](references/execution.md). Inspection does not need a new model request or a new SDK build. Bundle integrity verification does not require the original task store or SDK.
 
 For unavailable features such as live API data, interaction widgets or unknown platform targets, explain the current limit and resolve the scope rather than generating a misleading static substitute.
@@ -46,6 +48,47 @@ uv run --locked python -m opencard.orchestration.bundle_cli "$OPENCARD_NEW_OUTPU
 ```
 
 An absent toolchain returns BLOCKED without creating the output. Failures/waits keep diagnostic files and do not export a success bundle. Do not overwrite the directory or rerun indefinitely; investigate the recorded error before proposing a fresh run. New requests have new identities and hashes; historical hash equality is not a reproduction requirement.
+
+## Continue an existing work (new version)
+
+Use this when the user wants to change an already delivered card. Reuse the same `task()` wrapper and task root; only the user's new wording belongs in the command:
+
+```sh
+task modify "$OPENCARD_PARENT_REQUEST_ID" \
+  --description "$OPENCARD_REVISED_DESCRIPTION" \
+  --idempotency-key "$OPENCARD_IDEMPOTENCY_KEY" \
+  --max-calls "$OPENCARD_MAX_CALLS" --max-active-seconds 360
+task advance "$OPENCARD_CHILD_REQUEST_ID"
+task lineage "$OPENCARD_CHILD_REQUEST_ID"
+task compare "$OPENCARD_PARENT_REQUEST_ID" "$OPENCARD_CHILD_REQUEST_ID"
+```
+
+Rules the CLI enforces; do not work around them:
+
+- The parent must be a terminal, uncancelled request that owns accepted `card_spec`, `layout_spec` and `source_manifest` artifacts. In-progress work is not editable (`MODIFY_PARENT_NOT_EDITABLE`, `MODIFY_BASELINE_MISSING`).
+- Sizes, display targets and delivery level are inherited from the parent command. A revision may re-word the need; it must not silently widen or narrow scope.
+- `modify` only registers the new request. It never re-runs, refunds or resets the parent's model budget, and the parent's directory, registry and accepted payloads stay untouched.
+- The child has its own budget ceiling and must be authorized like any other `advance`.
+- Report the lineage (version numbers, `relation`, state) and the comparison by artifact kind. `compare` reads accepted payloads only and never re-renders; `truncated=true` means the diff list was capped.
+- `VERSION_CHAIN_TOO_DEEP` and `VERSION_CHAIN_CYCLE` are distinct failures: do not retry a broken or cyclic chain, inspect the stored requests instead.
+
+## Attach feedback to a work
+
+Feedback records where a delivered card misbehaves. It is immutable evidence and never a delivery verdict:
+
+```sh
+task feedback-add "$OPENCARD_REQUEST_ID" --file "$OPENCARD_FEEDBACK_FILE"
+task feedback-list "$OPENCARD_REQUEST_ID"
+```
+
+`$OPENCARD_FEEDBACK_FILE` holds a `FeedbackDraft`: `category` (`text_truncated`, `wrong_component`, `missing_required`, `layout_density`, `other`), `description`, optional `severity`, `expected`, `actual`, `reporter`, `size`, `viewport`, `informationIds`, `nodeIds` and `artifactRefs`.
+
+Rules the CLI enforces:
+
+- The request needs at least one accepted artifact (`FEEDBACK_WITHOUT_BASELINE`).
+- Each `artifactRef` must equal an accepted artifact of that same request; a fabricated hash, another work's artifact or the previous version's artifact is rejected (`FEEDBACK_UNKNOWN_ANCHOR`).
+- The same draft submitted twice is idempotent; concurrent writers are serialized per request (`FEEDBACK_BUSY` after a short wait means retry later, not that the record was lost).
+- Feedback does not change task state, checks, error codes, HAP eligibility or preview conclusions. Never present a feedback record as a PASS/FAIL verdict, and never treat a delivered card's feedback count as adaptation evidence.
 
 ## Evidence and reporting
 

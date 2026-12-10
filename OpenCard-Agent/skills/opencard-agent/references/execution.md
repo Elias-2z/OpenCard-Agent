@@ -53,6 +53,61 @@ Use `task get "$OPENCARD_REQUEST_ID"` and, when useful, history/events. Interpre
 - BLOCKED/FAILED: inspect the fixed error code and retained logs. Correct the actual cause, rather than increasing retries/token budgets or changing supported targets.
 - Cancel/interruption: use existing cancel/recover semantics. Recovery resolves interrupted claims; it is not permission to replay model work. Never delete the task DB to unlock or reset accounting.
 
+## Continue an existing work
+
+A revision is a new request, never an edit in place. Use it when the user wants the delivered card changed:
+
+```sh
+task modify "$OPENCARD_PARENT_REQUEST_ID" \
+  --description "$OPENCARD_REVISED_DESCRIPTION" \
+  --idempotency-key "$OPENCARD_IDEMPOTENCY_KEY" \
+  --max-calls "$OPENCARD_MAX_CALLS" --max-active-seconds 360
+```
+
+`modify` returns a new `requestId` with `version = parent + 1` and `modifyOfRequestId` set. It registers only; execution still requires `task advance` and the same authorization test as any paid run. Confirm with the user before advancing if the budget was not already authorized.
+
+Preconditions checked by the service: the parent is terminal and uncancelled (`COMPLETED` or `BLOCKED_ENVIRONMENT`), and it has accepted `card_spec`, `layout_spec` and `source_manifest`. Otherwise expect `MODIFY_PARENT_NOT_EDITABLE` or `MODIFY_BASELINE_MISSING`; do not fabricate artifacts or force a parent state to make it editable.
+
+Inherited from the parent command, not from CLI flags: `sizes`, display targets and delivery level. A revision changes wording and its own budget only. The parent stays byte-identical: its directory, registry and accepted payloads are not rewritten, and its model budget is never refunded or reset.
+
+Read the history with:
+
+```sh
+task lineage "$OPENCARD_CHILD_REQUEST_ID"
+task compare "$OPENCARD_PARENT_REQUEST_ID" "$OPENCARD_CHILD_REQUEST_ID"
+```
+
+`lineage` walks `modify`/`retry` parents to the root and reports `version`, `relation` and state. `compare` reports each artifact kind as `same`, `changed`, `only_left` or `only_right`; for `card_spec`/`layout_spec` it adds bounded JSON-pointer differences over accepted payloads. It never re-runs generation, reads screenshots or upgrades a verdict. `VERSION_CHAIN_TOO_DEEP` and `VERSION_CHAIN_CYCLE` are distinct; both mean inspect stored requests rather than retrying.
+
+## Feedback on a work
+
+Feedback binds a reported defect to a delivered version. It is accepted evidence, not a verdict, and it never changes task state, checks, error codes, HAP eligibility or preview conclusions.
+
+The draft file is a `FeedbackDraft`:
+
+```json
+{
+  "category": "text_truncated",
+  "description": "2x2 下书名被截断，作者消失",
+  "expected": "书名与作者完整显示",
+  "actual": "显示为「数据库系统概…」",
+  "severity": "major",
+  "reporter": "user",
+  "size": "2x2",
+  "informationIds": ["title_info"],
+  "nodeIds": ["v2x2_title"]
+}
+```
+
+Optional `artifactRefs` must be accepted artifact references copied verbatim from that request (`task get` / `export-bundle` output), never hand-edited hashes. `viewport` accepts `{width, height, unit: "vp"}`.
+
+```sh
+task feedback-add "$OPENCARD_REQUEST_ID" --file "$OPENCARD_FEEDBACK_FILE"
+task feedback-list "$OPENCARD_REQUEST_ID"
+```
+
+Enforced behavior: at least one accepted artifact is required (`FEEDBACK_WITHOUT_BASELINE`); forged, cross-request or previous-version references are rejected (`FEEDBACK_UNKNOWN_ANCHOR`); the identical draft is idempotent; concurrent writers are serialized per request and can return `FEEDBACK_BUSY` (retry later, the record is not lost). Never anchor feedback to another work to bypass the check, and never describe feedback as a PASS/FAIL result or as adaptation evidence.
+
 ## Actual preview association
 
 When requested, read the repository's `docs/development/manual-preview-registration-report.md` and `docs/development/task-preview-link-report.md` for the existing case/selection contract and capture procedure. They are in the located project root, not relative to the installed Skill. Use actual DevEco rendering tied to the task's input and controlled source snapshots. Never invent screenshots, observations, credentials of acceptance or PASS annotations.

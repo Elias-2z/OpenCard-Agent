@@ -146,6 +146,23 @@ status=PASS  planned=6  rendered=6  passed=6  failed=0  blocked=0  not_run=0  ra
 
 这条证据补齐了「版本链只有固定响应」的缺口，但仍是**单规格 2×2**；三规格真实模型下的 `modify` 尚未验证。
 
+### 6.7 三规格真实模型版本链（2+2 次调用）
+
+2026-12-10 23:02–23:05，同一链路改为三规格：父请求显式声明 `2x2/2x4/4x4` 并绑定六个显示目标，`modify` 必须继承尺寸与目标。
+
+| 项 | 结果 |
+|---|---|
+| v1 | `COMPLETED`，预留 `2/2`，9 类产物（含 `hap`、`source_archive`） |
+| v2（modify） | `COMPLETED`，`version=2`，继承三规格与显示目标，预留 `2/2` |
+| v2 实际布局 | `layout_spec` 变体为 `['2x2', '2x4', '4x4']` |
+| lineage | `v1 root COMPLETED → v2 modify COMPLETED` |
+| compare | `capability_profile: same`，其余 7 类 `changed` |
+| 交接包 | `evidence.zip` 30,166 B，9 个产物，`integrity: PASS` |
+| 模型调用 | 4 次全部 `SUCCEEDED`（每任务 2 次） |
+
+产物：`D:\Doc\OpenCard-Toolchain\acceptance\runs\real-model-3size-01\`。这说明「修改需求后仍保留三规格」在真实模型下成立，且 `modify` 没有把三规格退化成默认 2×2。
+
+
 
 
 
