@@ -1,0 +1,61 @@
+# 作品关联反馈：实现报告
+
+日期：2026-12-10。分支：`codex/peer-windows`。状态：**后端契约、产物登记与 CLI 已实现并离线验收**；没有网页界面。
+
+## 1. 为什么做成产物而不是新表
+
+反馈必须能和"哪一件作品、哪个版本、哪个尺寸、哪个节点"绑定，并且可导出、可复核。仓库已有不可变产物登记、接受凭据与导出机制（M03），因此反馈作为**一种新的产物 kind** 写入同一登记库，而不是另建一套存储：载荷带哈希、修订号连续、写入即产生 result/decision 审计消息。
+
+## 2. 契约
+
+新增 `schemas/v0.1/feedback.schema.json` 与 `contracts/feedback.py`：
+
+| 字段 | 说明 |
+|---|---|
+| `feedbackId` | `fb_` + 24 位十六进制；由 `taskId + requestId + 草稿内容` 派生，同一草稿重复提交幂等 |
+| `taskId` / `requestId` | 由服务端写入，不接受调用方伪造 |
+| `category` | `text_truncated` / `wrong_component` / `missing_required` / `layout_density` / `other` |
+| `severity` | `blocking` / `major` / `minor` |
+| `description` / `expected` / `actual` | 用户描述；`description` 必填且非空 |
+| `size` / `viewport` | 出问题的规格与真实视口（vp），可选 |
+| `informationIds` / `nodeIds` | 定位到信息项或布局节点，可选 |
+| `artifactRefs` | 必须是**该请求已接受**的产物引用；伪造哈希或跨请求引用一律拒绝 |
+
+`FeedbackDraft` 是调用方输入（CLI 文件 / 未来网页表单），`CardFeedback` 是落盘载荷。
+
+## 3. 不变量
+
+- **反馈不是交付判定**：写入不改变 `TaskView.state`、`checks`、`errorCode`，也不解锁 `hap` 的交付门禁。
+- **只能锚定已接受产物**：`artifactRefs` 与当前请求的 acceptance 集合逐字段比对，不匹配即 `FEEDBACK_UNKNOWN_ANCHOR`。
+- **不可变**：重复写入不覆盖历史；新内容产生新修订号，旧修订仍可读。
+- **schema 校验**：发布前经过 `feedback.schema.json` 与 pydantic 双重校验；越界视口等结构错误被拒绝。
+
+## 4. 兼容性说明
+
+`ArtifactKind` 与 `common.schema.json` 的 kind 枚举新增了 `feedback`。这是**新增枚举值**，既有产物的字段与必填结构不变，`schemaVersion` 仍为 `0.1.0`；但 upgraded 之前的严格读取方会拒绝未知 kind，属于显式的向前兼容限制，需在交付说明中注明。
+
+## 5. CLI
+
+```powershell
+# feedback.json 为 FeedbackDraft
+python -m opencard.orchestration.cli --root <任务根> --profile <profile> \
+  --template <模板> --template-manifest <清单> \
+  feedback-add <请求ID> --file feedback.json
+
+python -m opencard.orchestration.cli ... feedback-list <请求ID>
+```
+
+导出证据包时，反馈作为该请求的已接受产物自动进入 `latest_artifacts`（`export-bundle` 仍要求任务 `COMPLETED`，与既有规则一致）。
+
+## 6. 验收证据
+
+- `backend/tests/orchestration/test_feedback.py`：11 项通过（幂等写入、请求级反馈、伪造/跨请求锚点拒绝、未知请求、草稿校验、发布期的 schema 拒绝、反馈不影响任务判定与 HAP 门禁、CLI 全链路）。
+- `schemas/examples/v0.1/feedback.json` 纳入 `index.json` 正例，由既有 `test_every_positive_is_typed` 覆盖 schema + pydantic 双重校验。
+- 全量离线测试：**632 通过、10 失败、1 跳过**；失败项与实现前基线一致，均为本机 Windows 平台原因，无新增回归。
+- `ruff check src tests` 与 `mypy`（strict）通过。
+- **未验证**：网页表单、真实用户批量反馈、按版本/尺寸的统计汇总与渲染。
+
+## 7. 后续建议
+
+1. 网页层接入时补充"按版本/尺寸筛选 + 状态（open/resolved）流转"，状态变更应作为新产物修订，而不是原地改反馈。
+2. 若需要把反馈回灌到修复流程，必须在独立任务中显式引用反馈产物，不得让反馈直接改写已接受布局。

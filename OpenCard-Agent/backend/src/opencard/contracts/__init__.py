@@ -8,6 +8,8 @@ from .artifacts import ValidationReport as ValidationReport
 from .base import ArtifactRef as ArtifactRef
 from .base import Issue as Issue
 from .card import CardSpec as CardSpec
+from .feedback import CardFeedback as CardFeedback
+from .feedback import FeedbackDraft as FeedbackDraft
 from .internal import CheckResult as CheckResult
 from .internal import PortError as PortError
 from .io import ContractError as ContractError

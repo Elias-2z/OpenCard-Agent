@@ -21,6 +21,7 @@ from uuid import uuid4
 from opencard.contracts import parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
 from opencard.contracts.base import ArtifactKind, ArtifactRef, Stage
+from opencard.contracts.feedback import CardFeedback, FeedbackDraft
 from opencard.contracts.internal import (
     BuildObservation,
     EventPage,
@@ -29,16 +30,26 @@ from opencard.contracts.internal import (
     ToolchainConfig,
     WorkspaceSnapshot,
 )
+from opencard.contracts.io import parse_json
 from opencard.contracts.model import ModelClient, ModelRequest, ModelResponse
 from opencard.contracts.ports import CancellationToken
 from opencard.contracts.preview_link import PreviewSelection, TaskPreviewAttachment
-from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
+from opencard.contracts.tasks import ModifyCommand, SubmitCommand, TaskCheck, TaskState, TaskView
+from opencard.contracts.versioning import (
+    MAX_VERSION_NODES,
+    ArtifactDifference,
+    VersionChain,
+    VersionComparison,
+    VersionNode,
+    VersionRelation,
+)
 from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
 from opencard.validation.display_targets import require_model_scope, require_static_design_targets
 
 from .preview_link import attach_preview, attachment_refs, read_attachment
 from .publication import RequestArtifacts
+from .versions import diff_json
 
 if sys.platform == "win32":
     import msvcrt
@@ -51,6 +62,21 @@ _PHASES: dict[str, TaskState] = {
     "codegen": "GENERATING",
     "validation": "VALIDATING",
 }
+
+# A version can only continue from a terminal request that still owns the three
+# artifacts a downstream regeneration needs; in-progress work is never editable.
+_EDITABLE_PARENT_STATES: tuple[TaskState, ...] = ("COMPLETED", "BLOCKED_ENVIRONMENT")
+_VERSION_BASELINE_KINDS = frozenset({"card_spec", "layout_spec", "source_manifest"})
+_COMPARABLE_JSON_KINDS = frozenset({"card_spec", "layout_spec"})
+
+
+def _latest_by_kind(refs: list[ArtifactRef]) -> dict[ArtifactKind, ArtifactRef]:
+    latest: dict[ArtifactKind, ArtifactRef] = {}
+    for ref in refs:
+        current = latest.get(ref.kind)
+        if current is None or ref.revision > current.revision:
+            latest[ref.kind] = ref
+    return latest
 
 
 def _now() -> str:
@@ -238,13 +264,56 @@ class LocalTaskService:
                 raise PortError("CAPACITY_INPUT_UNCHANGED", "Provide revised concise wording")
             return self._submit(db, command, retry_of=request_id, profile=bytes(row[1]))
 
+    def modify(self, parent_request_id: str, command: ModifyCommand) -> TaskView:
+        """Create the next version as a separate, durable request.
+
+        The parent directory, registry and accepted payloads are never written:
+        continuing a work means a new request that carries its own artifacts.
+        Sizes, display targets and delivery level come from the parent command,
+        so a revision can re-word the need but not silently change scope.
+        """
+        parent = self.get(parent_request_id)
+        if parent.cancel_requested or parent.state not in _EDITABLE_PARENT_STATES:
+            raise PortError(
+                "MODIFY_PARENT_NOT_EDITABLE", "Only a terminal, uncancelled work is editable"
+            )
+        kinds = {ref.kind for ref in parent.latest_artifacts}
+        missing = sorted(_VERSION_BASELINE_KINDS - kinds)
+        if missing:
+            raise PortError("MODIFY_BASELINE_MISSING", "Parent work has no editable baseline")
+        with self._db() as db:
+            row = db.execute(
+                "SELECT body,profile FROM tasks WHERE request_id=?", (parent_request_id,)
+            ).fetchone()
+            if row is None:
+                raise PortError("TASK_NOT_FOUND", "Request not found")
+            inherited = SubmitCommand.model_validate_json(row[0])
+            effective = SubmitCommand.model_validate(
+                inherited.model_dump()
+                | {
+                    "description": command.description,
+                    "idempotency_key": command.idempotency_key,
+                    "max_model_calls": command.max_model_calls,
+                    "max_active_seconds": command.max_active_seconds,
+                }
+            )
+            return self._submit(
+                db,
+                effective,
+                modify_of=parent_request_id,
+                profile=bytes(row[1]),
+                version=parent.version + 1,
+            )
+
     def _submit(
         self,
         db: sqlite3.Connection,
         command: SubmitCommand,
         *,
         retry_of: str | None = None,
+        modify_of: str | None = None,
         profile: bytes | None = None,
+        version: int = 1,
     ) -> TaskView:
         # One transaction covers eligibility, idempotency and the new identity.
         if command.display_targets is not None:
@@ -261,7 +330,11 @@ class LocalTaskService:
         ).fetchone()
         if previous:
             view = self._get(db, previous[0])
-            if previous[1] != body or view.retry_of_request_id != retry_of:
+            if (
+                previous[1] != body
+                or view.retry_of_request_id != retry_of
+                or view.modify_of_request_id != modify_of
+            ):
                 raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
             return self._project_artifacts(view)
         if profile is None:
@@ -277,6 +350,8 @@ class LocalTaskService:
             task_id="task_" + uuid4().hex,
             request_id="req_" + uuid4().hex,
             retry_of_request_id=retry_of,
+            modify_of_request_id=modify_of,
+            version=version,
             state="RECEIVED",
             updated_at=_now(),
             max_model_calls=command.max_model_calls,
@@ -389,6 +464,59 @@ class LocalTaskService:
             raise PortError("ARTIFACT_NOT_DELIVERABLE", "HAP requires completed delivery")
         return self.publications.read(self._context(view), artifact_id, revision)
 
+    def add_feedback(self, request_id: str, draft: FeedbackDraft) -> ArtifactRef:
+        """Publish immutable feedback; it never changes task state or verdicts."""
+        view = self.get(request_id)
+        accepted = {(ref.kind, ref.revision, ref.sha256, ref.path) for ref in view.latest_artifacts}
+        for ref in draft.artifact_refs:
+            if (ref.kind, ref.revision, ref.sha256, ref.path) not in accepted:
+                raise PortError(
+                    "FEEDBACK_UNKNOWN_ANCHOR",
+                    "Feedback anchor is not an accepted artifact of this request",
+                )
+        identity = hashlib.sha256(
+            json.dumps(
+                {
+                    "taskId": view.task_id,
+                    "requestId": view.request_id,
+                    "draft": draft.model_dump(mode="json", by_alias=True),
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()[:24]
+        feedback = CardFeedback(
+            feedback_id="fb_" + identity,
+            task_id=view.task_id,
+            request_id=view.request_id,
+            created_at=_now().replace("+00:00", "Z"),
+            **draft.model_dump(),
+        )
+        for ref in view.latest_artifacts:
+            if ref.kind != "feedback":
+                continue
+            existing = CardFeedback.model_validate_json(self._payload(view, ref))
+            if existing.feedback_id == feedback.feedback_id:
+                return ref
+        content = (
+            json.dumps(
+                feedback.model_dump(mode="json", by_alias=True, exclude_none=True),
+                ensure_ascii=False,
+                sort_keys=True,
+                indent=2,
+            )
+            + "\n"
+        ).encode("utf-8")
+        return self.publications.publish(self._context(view), "feedback", content)
+
+    def feedback(self, request_id: str) -> list[CardFeedback]:
+        view = self.get(request_id)
+        refs = sorted(
+            (ref for ref in view.latest_artifacts if ref.kind == "feedback"),
+            key=lambda ref: ref.revision,
+        )
+        return [CardFeedback.model_validate_json(self._payload(view, ref)) for ref in refs]
+
     def _publish(
         self,
         view: TaskView,
@@ -416,6 +544,104 @@ class LocalTaskService:
                     "SELECT view FROM history WHERE request_id=? ORDER BY sequence", (request_id,)
                 )
             ]
+
+    def lineage(self, request_id: str) -> VersionChain:
+        """Walk modify/retry parents from the requested version back to its root."""
+        nodes: list[VersionNode] = []
+        seen: set[str] = set()
+        current = request_id
+        while True:
+            try:
+                view = self.get(current)
+            except PortError as exc:
+                raise PortError(
+                    "VERSION_CHAIN_BROKEN", "A parent version is missing from this task root"
+                ) from exc
+            if view.modify_of_request_id is not None:
+                parent: str | None = view.modify_of_request_id
+                relation: VersionRelation = "modify"
+            elif view.retry_of_request_id is not None:
+                parent = view.retry_of_request_id
+                relation = "retry"
+            else:
+                parent, relation = None, "root"
+            nodes.append(
+                VersionNode(
+                    request_id=view.request_id,
+                    task_id=view.task_id,
+                    version=view.version,
+                    relation=relation,
+                    state=view.state,
+                    updated_at=view.updated_at,
+                    modify_of_request_id=view.modify_of_request_id,
+                    retry_of_request_id=view.retry_of_request_id,
+                    artifacts=view.latest_artifacts,
+                )
+            )
+            if parent is None:
+                break
+            if parent in seen or len(nodes) >= MAX_VERSION_NODES:
+                raise PortError("VERSION_CHAIN_CYCLE", "Version chain is cyclic or too deep")
+            seen.add(current)
+            current = parent
+        nodes.reverse()
+        return VersionChain(request_id=request_id, nodes=nodes)
+
+    def compare_versions(
+        self, left_request_id: str, right_request_id: str
+    ) -> VersionComparison:
+        """Compare accepted payloads of two versions; never re-runs a workflow."""
+        left, right = self.get(left_request_id), self.get(right_request_id)
+        left_refs, right_refs = _latest_by_kind(left.latest_artifacts), _latest_by_kind(
+            right.latest_artifacts
+        )
+        differences: list[ArtifactDifference] = []
+        truncated = False
+        for kind in sorted(set(left_refs) | set(right_refs)):
+            before, after = left_refs.get(kind), right_refs.get(kind)
+            if before is None:
+                assert after is not None
+                differences.append(
+                    ArtifactDifference(kind=kind, status="only_right", right=after)
+                )
+                continue
+            if after is None:
+                differences.append(ArtifactDifference(kind=kind, status="only_left", left=before))
+                continue
+            if before.sha256 == after.sha256:
+                differences.append(
+                    ArtifactDifference(kind=kind, status="same", left=before, right=after)
+                )
+                continue
+            changes: list[str] = []
+            if kind in _COMPARABLE_JSON_KINDS:
+                try:
+                    changes, local_truncated = diff_json(
+                        parse_json(self._payload(left, before)),
+                        parse_json(self._payload(right, after)),
+                    )
+                except (PortError, ValueError):
+                    # Hash changed but payloads are unreadable: report the change only.
+                    changes = []
+                else:
+                    truncated = truncated or local_truncated
+            differences.append(
+                ArtifactDifference(
+                    kind=kind, status="changed", left=before, right=after, changes=changes
+                )
+            )
+        return VersionComparison(
+            left_request_id=left.request_id,
+            right_request_id=right.request_id,
+            left_state=left.state,
+            right_state=right.state,
+            truncated=truncated,
+            artifacts=differences,
+        )
+
+    def _payload(self, view: TaskView, ref: ArtifactRef) -> bytes:
+        # Compare reads accepted payloads directly so `hap` keeps its own delivery gate.
+        return self.publications.files.read_verified(self._context(view), ref)
 
     def cancel(self, request_id: str, reason: str) -> TaskView:
         if not reason.strip() or len(reason) > 4096:
