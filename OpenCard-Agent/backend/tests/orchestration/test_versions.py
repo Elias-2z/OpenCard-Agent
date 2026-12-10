@@ -15,6 +15,7 @@ import httpx
 import pytest
 
 from opencard.agents import DeepSeekClient
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
 from opencard.contracts.tasks import ModifyCommand, SubmitCommand
 from opencard.orchestration import LocalTaskService
@@ -22,6 +23,8 @@ from opencard.orchestration.versions import diff_json
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/smoke_static_2x2"
+CANDIDATES = ROOT / "backend/tests/fixtures/adaptation_candidates"
+TARGETS = ROOT / "backend/examples/display-targets-three-sizes.json"
 EXAMPLES = ROOT / "backend/src/opencard/agents/examples"
 
 
@@ -199,6 +202,59 @@ def test_lineage_orders_root_to_tip(tmp_path):
     # Each earlier node keeps its own accepted payloads; the tip has none yet.
     assert chain.nodes[0].artifacts and chain.nodes[1].artifacts
     assert chain.nodes[2].artifacts == []
+
+
+def test_modify_accepts_completed_parent_and_keeps_it_untouched(tmp_path):
+    service, parent, _ = baseline(tmp_path)
+    # Fixture completion: the real build gate belongs to advance, not to versioning.
+    with service._db() as db:
+        view = service._get(db, parent.request_id)
+        view.state = "COMPLETED"
+        service._save(db, view)
+    completed = service.get(parent.request_id)
+    before = artifact_snapshot(service, parent.request_id)
+
+    child = service.modify(
+        completed.request_id, ModifyCommand(description="两周学习计划", idempotency_key="v2")
+    )
+    assert child.version == 2 and child.modify_of_request_id == completed.request_id
+    assert child.state == "RECEIVED" and child.latest_artifacts == []
+    assert service.get(parent.request_id) == completed
+    assert artifact_snapshot(service, parent.request_id) == before
+
+
+def test_modify_inherits_three_size_targets_from_parent_command(tmp_path):
+    def scenario(name):
+        return json.loads((CANDIDATES / f"normal-{name}.json").read_text())
+
+    service, _ = make_service(tmp_path, [scenario("card"), scenario("layout")])
+    service.profile = ROOT / "backend/examples/profile-static-three-sizes.json"
+    targets = DisplayTargets.model_validate_json(TARGETS.read_bytes())
+    first = service.submit(
+        SubmitCommand(
+            description="本周学习：完成数据库实验，周五20:00截止",
+            idempotency_key="three-sizes",
+            sizes=["2x2", "2x4", "4x4"],
+            display_targets=targets,
+        )
+    )
+    final = asyncio.run(service.advance(first.request_id))
+    assert {"card_spec", "layout_spec", "source_manifest", "source_archive"} <= {
+        ref.kind for ref in final.latest_artifacts
+    }
+
+    child = service.modify(
+        final.request_id, ModifyCommand(description="两周计划", idempotency_key="three-sizes-v2")
+    )
+    with service._db() as db:
+        row = db.execute(
+            "SELECT body FROM tasks WHERE request_id=?", (child.request_id,)
+        ).fetchone()
+    assert row is not None
+    body = json.loads(row[0])
+    assert body["sizes"] == ["2x2", "2x4", "4x4"]
+    assert body["displayTargets"] == json.loads(TARGETS.read_text())
+    assert child.version == 2
 
 
 def test_lineage_follows_retry_relation(tmp_path):

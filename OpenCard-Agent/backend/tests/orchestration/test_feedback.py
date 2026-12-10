@@ -18,8 +18,9 @@ from opencard.agents import DeepSeekClient
 from opencard.contracts import ContractError
 from opencard.contracts.feedback import CardFeedback, FeedbackDraft
 from opencard.contracts.internal import PortError
-from opencard.contracts.tasks import SubmitCommand
+from opencard.contracts.tasks import ModifyCommand, SubmitCommand
 from opencard.orchestration import LocalTaskService
+from opencard.orchestration.bundle import export_bundle, verify_bundle
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/smoke_static_2x2"
@@ -187,6 +188,41 @@ def test_publication_rejects_schema_invalid_feedback(tmp_path):
         service.publications.publish(
             context, "feedback", json.dumps(example, ensure_ascii=False).encode()
         )
+
+
+def test_feedback_is_exported_in_the_evidence_bundle(tmp_path):
+    service, parent = baseline(tmp_path)
+    card = accepted(parent, "card_spec")
+    ref = service.add_feedback(parent.request_id, draft(artifact_refs=[card]))
+    # Fixture completion: the build gate is exercised in the real-toolchain scripts.
+    context = service.publications.context(parent.task_id, parent.request_id)
+    service.publications.publish(context, "hap", b"test-only-placeholder-not-a-real-hap")
+    with service._db() as db:
+        view = service._get(db, parent.request_id)
+        view.state = "COMPLETED"
+        service._save(db, view)
+
+    bundle_path = tmp_path / "bundle.zip"
+    export_bundle(service, parent.request_id, bundle_path)
+    bundle = verify_bundle(bundle_path)
+    assert any(entry.ref.kind == "feedback" for entry in bundle.artifacts)
+    assert any(entry.ref == ref for entry in bundle.artifacts)
+    assert bundle.task.state == "COMPLETED"
+
+
+def test_feedback_rejects_anchor_from_previous_version(tmp_path):
+    service, first = baseline(tmp_path)
+    child = service.modify(
+        first.request_id, ModifyCommand(description="两周计划", idempotency_key="v2")
+    )
+    restarted, _ = make_service(tmp_path)
+    asyncio.run(restarted.advance(child.request_id))
+
+    with pytest.raises(PortError) as error:
+        restarted.add_feedback(
+            child.request_id, draft(artifact_refs=[accepted(first, "card_spec")])
+        )
+    assert error.value.code == "FEEDBACK_UNKNOWN_ANCHOR"
 
 
 def test_cli_feedback_add_and_list(tmp_path, monkeypatch):
