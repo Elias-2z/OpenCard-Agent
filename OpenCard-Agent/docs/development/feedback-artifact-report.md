@@ -49,11 +49,23 @@ python -m opencard.orchestration.cli ... feedback-list <请求ID>
 
 ## 6. 验收证据
 
+### 6.1 离线
+
 - `backend/tests/orchestration/test_feedback.py`：11 项通过（幂等写入、请求级反馈、伪造/跨请求锚点拒绝、未知请求、草稿校验、发布期的 schema 拒绝、反馈不影响任务判定与 HAP 门禁、CLI 全链路）。
 - `schemas/examples/v0.1/feedback.json` 纳入 `index.json` 正例，由既有 `test_every_positive_is_typed` 覆盖 schema + pydantic 双重校验。
-- 全量离线测试：**632 通过、10 失败、1 跳过**；失败项与实现前基线一致，均为本机 Windows 平台原因，无新增回归。
+- 全量离线测试：**645 通过、10 失败、1 跳过**；失败项与实现前基线一致，均为本机 Windows 平台原因，无新增回归。
 - `ruff check src tests` 与 `mypy`（strict）通过。
-- **未验证**：网页表单、真实用户批量反馈、按版本/尺寸的统计汇总与渲染。
+
+### 6.2 真实工具链（DevEco + OpenHarmony SDK API 20）
+
+在真实构建出的 `COMPLETED` 版本（三规格旅行卡，`build: PASS`，含 HAP）上写入反馈：`feedback` 产物 `r1` 落盘成功，任务状态仍为 `COMPLETED`，检查项仍为 `['PASS', 'NOT_RUN', 'NOT_RUN']`；随后 `export_bundle` 的交接包经 `bundle_cli` 核验 `integrity: PASS`，产物数由 9 增至 10（新增反馈）。
+
+### 6.3 仍未验证
+
+- 网页表单与真实用户批量反馈。
+- 按版本/尺寸的统计汇总与可视化。
+- 反馈在 Previewer/真机上的实际展示与截图登记。
+
 
 ## 7. 后续建议
 

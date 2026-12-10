@@ -2,7 +2,7 @@
 
 ## 2026-12-10 · 作品版本记录与关联反馈（后端/CLI）
 
-新增 `modify`：以新需求创建下一版请求，尺寸与显示目标强制继承父作品，父请求目录、产物登记与已接受载荷一律不写；`lineage` 输出根作品到当前版本的链条，`compare` 对两版已接受产物做有界结构对照。新增 `feedback` 产物：锚定到该请求已接受的产物、尺寸、视口与节点，发布前经 JSON Schema 与 pydantic 双重校验，写入不改变任务状态、检查项或 HAP 门禁。两者都只有 CLI/契约入口，未引入账号、云服务或网页；`cardId` 仍随需求文本变化，作品身份以版本链根请求为准。[版本记录报告](development/version-continuation-report.md) · [反馈报告](development/feedback-artifact-report.md)。离线新增 21 项测试，全量 632 通过、10 失败、1 跳过，失败均为本机 Windows 平台原因；ruff 与 mypy 通过。真实 SDK 构建后的 `COMPLETED` 父作品继续编辑、网页层接入与设备端未验证。
+新增 `modify`：以新需求创建下一版请求，尺寸与显示目标强制继承父作品，父请求目录、产物登记与已接受载荷一律不写；`lineage` 输出根作品到当前版本的链条，`compare` 对两版已接受产物做有界结构对照。新增 `feedback` 产物：锚定到该请求已接受的产物、尺寸、视口与节点，发布前经 JSON Schema 与 pydantic 双重校验，写入不改变任务状态、检查项或 HAP 门禁。两者都只有 CLI/契约入口，未引入账号、云服务或网页；`cardId` 仍随需求文本变化，作品身份以版本链根请求为准。[版本记录报告](development/version-continuation-report.md) · [反馈报告](development/feedback-artifact-report.md)。离线新增 21 项测试，全量 645 通过、10 失败、1 跳过，失败均为本机 Windows 平台原因；ruff 与 mypy 通过。真实工具链已验收：DevEco 6.1.0.860 便携版 + OpenHarmony SDK 6.0.0.47，`doctor` 与固定响应旅行卡三规格实编 PASS，以该 COMPLETED 作品继续编辑得到的 v2 真实构建 COMPLETED（`build: PASS`，含 HAP），v2 交接包 `integrity: PASS`（10 个产物含反馈）。**Previewer 渲染、真机/开发板运行与网页层仍未验证**。
 
 ## 2026-11-27 · App 接入阅读卡生成工作流
 

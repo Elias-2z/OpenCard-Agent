@@ -54,7 +54,26 @@ python -m opencard.orchestration.cli ... compare <父请求ID> <新请求ID>
 
 ## 6. 验收证据
 
+### 6.1 离线
+
 - `backend/tests/orchestration/test_versions.py`：10 项通过（父作品字节不变、幂等与冲突、拒绝不可编辑/无基线父作品、版本链顺序与 retry 关系、对照的 same/changed、diff 有界、CLI 全链路）。
-- 全量离线测试：**632 通过、10 失败、1 跳过**；10 个失败与实现前基线一致，均为本机 Windows 平台原因（9 个符号链接权限 `WinError 1314`、1 个 `test_doctor` 子进程次数），无新增回归。
+- 全量离线测试：**645 通过、10 失败、1 跳过**；10 个失败与实现前基线一致，均为本机 Windows 平台原因（9 个符号链接权限 `WinError 1314`、1 个 `test_doctor` 子进程次数），无新增回归。
 - `ruff check src tests` 与 `mypy`（strict，83 个源文件）通过。
-- **未验证**：真实 SDK 构建后的 `COMPLETED` 父作品路径（离线用 `BLOCKED_ENVIRONMENT` 基线覆盖了产物齐备的情况）、网页层调用、设备端。
+
+### 6.2 真实工具链（DevEco + OpenHarmony SDK API 20）
+
+环境：DevEco Studio 6.1.0.860 便携版（`D:\Doc\OpenCard-Toolchain\DevEco-Studio-6.1.0.860-portable`）+ 独立 OpenHarmony SDK（`OpenHarmony-SDK/20`，6.0.0.47），`hvigor 6.23.7`、`node v18.20.1`、`Java 21.0.8`。
+
+1. `opencard.execution.doctor` → `status: PASS`，工具链版本齐全，无 issue。
+2. `opencard.workflows.reproduce --example travel` → `status: PASS`，任务 `COMPLETED`，`build: PASS`，产出真实 HAP；`bundle_cli evidence.zip` → `integrity: PASS`、9 个产物。
+3. 以该 `COMPLETED` 作品为父，在同一任务根上执行 `modify` → 新请求 `version=2`，父作品产物数与状态均未变化。
+4. 对 v2 执行 `advance`（固定模型响应，真实 hvigor 构建）→ `state: COMPLETED`，`build: PASS`，产物含 `hap`。
+5. `lineage` → `v1 root COMPLETED` / `v2 modify COMPLETED`；`compare` → `card_spec`、`layout_spec`、`hap` 等 `changed`，`capability_profile` `same`。
+6. v2 `export_bundle` → `bundle_cli` 核验 `integrity: PASS`，10 个产物。
+
+### 6.3 仍未验证
+
+- **真实 Previewer 渲染/画板预览**：`preview` 与 `device_runtime` 检查均为 `NOT_RUN`；当前仓库没有稳定的自动预览采集，需在 DevEco 中人工采集并登记截图。
+- 真机/模拟器运行与 CA1 开发板仍未验证。
+- 网页层调用未实现。
+
