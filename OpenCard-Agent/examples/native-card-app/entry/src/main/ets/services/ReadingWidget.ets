@@ -3,7 +3,7 @@ import { BusinessError } from '@ohos.base';
 import formBindingData from '@ohos.app.form.formBindingData';
 import formProvider from '@ohos.app.form.formProvider';
 import fs from '@ohos.file.fs';
-import { DEFAULT_READING_CARD, formatReadingCard, parseReadingCard, ReadingCard } from '../model/ReadingCard';
+import { NEUTRAL_READING_CARD, formatReadingCard, parseReadingCard, ReadingCard } from '../model/ReadingCard';
 
 const INSTANCE_PREFIX: string = 'reading-widget-instance-';
 
@@ -13,9 +13,9 @@ function snapshotPath(context: common.Context): string {
 
 export function loadReadingWidget(context: common.Context): ReadingCard {
   try {
-    return parseReadingCard(fs.readTextSync(snapshotPath(context))) ?? DEFAULT_READING_CARD;
+    return parseReadingCard(fs.readTextSync(snapshotPath(context))) ?? NEUTRAL_READING_CARD;
   } catch {
-    return DEFAULT_READING_CARD;
+    return NEUTRAL_READING_CARD;
   }
 }
 
@@ -60,14 +60,19 @@ export function forgetReadingWidget(context: common.Context, id: string): void {
   }
 }
 
-export async function applyReadingWidget(
+async function applySnapshot(
   context: common.Context,
-  card: ReadingCard
+  card: ReadingCard,
+  valid: () => boolean,
+  tolerateErrors: boolean = false
 ): Promise<number> {
+  if (!valid()) { throw new Error('登录状态已变化。'); }
   writeSnapshot(snapshotPath(context), formatReadingCard(card));
   const directory = context.getApplicationContext().filesDir;
   let updated = 0;
+  let failed = 0;
   for (const file of fs.listFileSync(directory)) {
+    if (!valid()) { break; }
     if (!file.startsWith(INSTANCE_PREFIX)) {
       continue;
     }
@@ -82,11 +87,31 @@ export async function applyReadingWidget(
     } catch (error) {
       const code = (error as BusinessError).code;
       if (code !== 16501001 && code !== 13900002) {
+        if (tolerateErrors) { failed++; continue; }
         throw new Error('Cannot update reading widget: ' + code);
       }
       // The launcher may remove an instance while an app-side refresh is pending.
       forgetReadingWidget(context, id);
     }
   }
-  return updated;
+  return tolerateErrors ? failed : updated;
+}
+
+// Never race a logout's final neutral refresh against an in-flight updateForm.
+let mutationTail: Promise<void> = Promise.resolve();
+
+function enqueueMutation(operation: () => Promise<number>): Promise<number> {
+  const result = mutationTail.then(operation);
+  mutationTail = result.then(() => {}).catch(() => {});
+  return result;
+}
+
+export function applyReadingWidget(
+  context: common.Context, card: ReadingCard, valid: () => boolean
+): Promise<number> {
+  return enqueueMutation(() => applySnapshot(context, card, valid));
+}
+
+export function clearReadingWidgets(context: common.Context): Promise<number> {
+  return enqueueMutation(() => applySnapshot(context, NEUTRAL_READING_CARD, () => true, true));
 }

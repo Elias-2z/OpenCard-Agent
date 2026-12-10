@@ -1,25 +1,13 @@
 """Loopback HTTP adapter for the OpenHarmony app's reading preview."""
 
-import argparse
-import asyncio
-import getpass
-import json
-import os
-from functools import partial
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from opencard.agents import DeepSeekClient
 from opencard.contracts import CardSpec
 from opencard.contracts.display import DisplayTargets
-from opencard.contracts.internal import PortError, ToolchainConfig
-from opencard.contracts.io import parse_json
 from opencard.contracts.tasks import SubmitCommand, TaskService
 from opencard.generation.reading_arkts import PAGE_COUNT
 from opencard.generation.reading_progress import page_counts
-from opencard.orchestration.service import LocalTaskService
 
 MAX_BODY = 4096
 TITLE_LABELS = {"书名", "书籍名称", "书籍", "阅读书目"}
@@ -117,85 +105,10 @@ async def generate_preview(
     return 200, {**identity, "card": result}
 
 
-class PreviewHandler(BaseHTTPRequestHandler):
-    def __init__(
-        self, *args: Any, service: TaskService, targets: DisplayTargets, **kwargs: Any
-    ) -> None:
-        self.service, self.targets = service, targets
-        super().__init__(*args, **kwargs)
-
-    def setup(self) -> None:
-        self.request.settimeout(8)
-        super().setup()
-
-    def respond(self, code: int, value: dict[str, Any]) -> None:
-        raw = json.dumps(value, ensure_ascii=False).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(raw)
-
-    def do_POST(self) -> None:
-        if self.path != "/v1/reading-preview":
-            self.respond(404, {"message": "接口不存在。"})
-            return
-        if self.headers.get_content_type() != "application/json" or self.headers.get("Origin"):
-            self.respond(415, {"message": "仅接受 App 的 JSON 请求。"})
-            return
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= MAX_BODY:
-                raise ValueError
-            value = parse_json(self.rfile.read(length))
-            description = value.get("description") if isinstance(value, dict) else None
-            if not isinstance(description, str) or not 0 < len(description.strip()) <= 160:
-                raise ValueError
-        except (ValueError, OSError):
-            self.respond(400, {"message": "请输入 1 到 160 字的卡片需求。"})
-            return
-        try:
-            status, payload = asyncio.run(generate_preview(self.service, self.targets, description))
-        except PortError:
-            status, payload = 502, {"message": "工作流未完成，请检查 Mac 端配置。"}
-        self.respond(status, payload)
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project-root", type=Path, required=True)
-    parser.add_argument("--task-root", type=Path, required=True)
-    parser.add_argument("--port", type=int, default=8812)
-    args = parser.parse_args()
-    root = args.project_root.resolve()
-    examples = root / "backend/examples"
-    sdk_root = Path(os.environ.get("OPENCARD_SDK_ROOT", Path.home() / "Library/OpenHarmony/Sdk"))
-    contents = Path(
-        os.environ.get("OPENCARD_DEVECO_CONTENTS", "/Applications/DevEco-Studio.app/Contents")
-    )
-    key = os.environ.get("DEEPSEEK_API_KEY") or getpass.getpass("DeepSeek API 密钥：")
-    if not key.strip():
-        parser.error("需要配置 DeepSeek API 密钥")
-    targets = DisplayTargets.model_validate_json(
-        (examples / "display-targets-three-sizes.json").read_bytes()
-    )
-    service = LocalTaskService(
-        args.task_root,
-        profile=examples / "profile-static-three-sizes.json",
-        template=root / "examples/baseline-card",
-        template_manifest=root / "schemas/examples/v0.1/source-manifest.json",
-        client_factory=lambda: DeepSeekClient(key),
-        config=ToolchainConfig(contents, sdk_root),
-    )
-    with HTTPServer(
-        ("127.0.0.1", args.port), partial(PreviewHandler, service=service, targets=targets)
-    ) as server:
-        print(f"OpenCard Studio adapter listening on 127.0.0.1:{server.server_port}", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            return
+    from opencard.api.__main__ import main as api_main
+
+    api_main()
 
 
 if __name__ == "__main__":

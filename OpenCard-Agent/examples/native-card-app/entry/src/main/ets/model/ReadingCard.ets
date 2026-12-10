@@ -8,6 +8,7 @@ export type CardSize = '2×2' | '2×4' | '4×4';
 
 export const READING_EXAMPLE: string = '做一张阅读进度卡，《人月神话》已经读了 80/200 页。';
 export const DEFAULT_READING_CARD: ReadingCard = { title: '人月神话', completed: 80, total: 200 };
+export const NEUTRAL_READING_CARD: ReadingCard = { title: '请登录后创建卡片', completed: 0, total: 1 };
 
 export function formatReadingCard(card: ReadingCard): string {
   return '《' + card.title + '》' + card.completed + '/' + card.total + ' 页';

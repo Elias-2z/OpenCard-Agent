@@ -1,5 +1,19 @@
 # OpenCard Agent 工作流执行基础
 
+## 当前分支：用户注册与登录
+
+`feat/user-auth` 新增原生 App 账号服务与用户任务隔离，详见
+[实现与验收说明](../docs/development/user-auth-implementation-report.md)和
+[TRD](../docs/superpowers/specs/2026-12-10-user-auth-trd.md)。
+
+```sh
+uv sync --locked --group dev
+uv run --locked python -X utf8 -m opencard.api --project-root .. --state-root ../runs/user-auth
+```
+
+账号服务无需 SDK/密钥；缺少生成环境返回 503。旧匿名阅读生成接口已关闭，App 需要
+更新到本分支版本。以下为既有工作流和历史阶段说明。
+
 需要Python 3.11和uv。下列离线检查无需鸿蒙SDK或模型密钥；任务/产物登记使用内置SQLite，无需额外数据库服务。真实生成后的构建需要SDK，真实模型调用需要凭据与预算。
 
 最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增独立环境探测、完整交接包和离线完整性核验。当前407项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。

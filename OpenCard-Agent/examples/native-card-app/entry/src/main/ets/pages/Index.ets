@@ -1,5 +1,7 @@
 import common from '@ohos.app.ability.common';
-import { CardSize, DEFAULT_READING_CARD, formatReadingCard, parseReadingCard,
+import router from '@ohos.router';
+import { cleanupReady, onSessionInvalidated, session, sessionEpoch } from '../services/AuthSession';
+import { CardSize, NEUTRAL_READING_CARD, formatReadingCard, parseReadingCard,
   READING_EXAMPLE, ReadingCard } from '../model/ReadingCard';
 import { ReadingPreview } from '../components/ReadingPreview';
 import { saveCardPng } from '../services/CardImageExport';
@@ -25,19 +27,55 @@ struct Index {
   @State private busy: boolean = false;
   @State private generating: boolean = false;
   private readonly sizes: CardSize[] = ['2×2', '2×4', '4×4'];
+  private pageEpoch: number = -1;
+  private releaseInvalidation: (() => void) | null = null;
 
   aboutToAppear(): void {
+    this.releaseInvalidation = onSessionInvalidated(() => this.clearPrivateState());
+    this.ensureCurrentSession();
+  }
+
+  onPageShow(): void { this.ensureCurrentSession(); }
+
+  aboutToBeDeleted(): void {
+    if (this.releaseInvalidation !== null) { this.releaseInvalidation(); }
+  }
+
+  private clearPrivateState(): void {
+    this.card = null; this.description = ''; this.problem = ''; this.result = '';
+    this.busy = false; this.generating = false; this.pageEpoch = -1;
+  }
+
+  private ensureCurrentSession(): boolean {
+    if (session() === null) {
+      this.clearPrivateState();
+      router.replaceUrl({ url: 'pages/Login' });
+      return false;
+    }
+    if (!cleanupReady()) {
+      this.clearPrivateState();
+      router.replaceUrl({ url: 'pages/MySpace' });
+      return false;
+    }
+    if (this.pageEpoch === sessionEpoch()) { return true; }
+    if (this.pageEpoch !== sessionEpoch()) {
+      this.description = READING_EXAMPLE; this.card = parseReadingCard(READING_EXAMPLE);
+      this.problem = ''; this.result = ''; this.busy = false; this.generating = false;
+      this.pageEpoch = sessionEpoch();
+    }
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
     if (context) {
       const saved = loadReadingWidget(context);
-      if (saved !== DEFAULT_READING_CARD) {
+      if (saved.title !== NEUTRAL_READING_CARD.title) {
         this.description = formatReadingCard(saved);
         this.card = saved;
       }
     }
+    return true;
   }
 
   private preparePreview(): void {
+    if (!this.ensureCurrentSession()) { return; }
     const parsed = parseReadingCard(this.description);
     this.card = parsed;
     this.result = '';
@@ -47,6 +85,7 @@ struct Index {
   }
 
   private async generateOnline(): Promise<void> {
+    if (!this.ensureCurrentSession()) { return; }
     if (this.busy || this.description.trim().length === 0) {
       return;
     }
@@ -54,59 +93,75 @@ struct Index {
     this.generating = true;
     this.problem = '';
     this.result = '';
+    const epoch = sessionEpoch();
     try {
-      this.card = await generateReadingCard(this.description);
+      const generated = await generateReadingCard(this.description);
+      if (epoch !== sessionEpoch()) { return; }
+      this.card = generated;
       this.getUIContext().getPromptAction().showToast({ message: '卡片已生成' });
     } catch (error) {
+      if (epoch !== sessionEpoch()) {
+        if (session() === null) { router.replaceUrl({ url: 'pages/Login' }); }
+        return;
+      }
       this.problem = error instanceof Error ? error.message : '连接生成服务失败，请检查 Mac 端服务。';
     } finally {
-      this.generating = false;
-      this.busy = false;
+      if (epoch === sessionEpoch()) { this.generating = false; this.busy = false; }
     }
   }
 
   private async applyToDesktop(): Promise<void> {
+    if (!this.ensureCurrentSession()) { return; }
     const card = this.card;
     if (this.busy || card === null) {
       return;
     }
     this.busy = true;
     this.result = '';
+    const epoch = sessionEpoch();
     try {
       const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-      const updated = await applyReadingWidget(context, card);
+      const updated = await applyReadingWidget(context, card,
+        () => session() !== null && epoch === sessionEpoch());
+      if (epoch !== sessionEpoch()) { return; }
       this.result = updated === 0
         ? '内容已保存。请在系统桌面长按 OpenCard Studio，选择「阅读进度」卡片。'
         : '已更新 ' + updated + ' 个桌面阅读卡片。';
     } catch {
+      if (epoch !== sessionEpoch()) { return; }
       this.result = '桌面卡片操作未完成，请在系统桌面检查卡片后重试。';
     } finally {
-      this.busy = false;
+      if (epoch === sessionEpoch()) { this.busy = false; }
     }
   }
 
   private async exportPng(): Promise<void> {
+    if (!this.ensureCurrentSession()) { return; }
     if (this.busy || this.card === null) {
       return;
     }
     this.busy = true;
     this.result = '';
+    const epoch = sessionEpoch();
     try {
       const uiContext = this.getUIContext();
       const context = uiContext.getHostContext() as common.UIAbilityContext;
       const snapshot = await uiContext.getComponentSnapshot()
         .get(CARD_SNAPSHOT_ID, { waitUntilRenderFinished: true });
       try {
+        if (epoch !== sessionEpoch()) { return; }
         const suffix = this.previewSize.replace('×', 'x');
         const saved = await saveCardPng(context, snapshot, 'OpenCard-' + suffix + '.png');
+        if (epoch !== sessionEpoch()) { return; }
         this.result = saved ? '图片已保存。' : '已取消保存。';
       } finally {
         await snapshot.release();
       }
     } catch {
+      if (epoch !== sessionEpoch()) { return; }
       this.result = '无法保存图片，请重试。';
     } finally {
-      this.busy = false;
+      if (epoch === sessionEpoch()) { this.busy = false; }
     }
   }
 
@@ -233,6 +288,8 @@ struct Index {
   build() {
     Scroll() {
       Column({ space: 15 }) {
+        Button('我的空间').fontColor(ACCENT).backgroundColor(ACCENT_SURFACE)
+          .onClick(() => { router.pushUrl({ url: 'pages/MySpace' }); })
         this.pageHeading()
         this.requestEditor()
         if (this.card !== null) {

@@ -1,5 +1,14 @@
 # 当前进度与续接入口
 
+## 2026-12-10 · 用户注册与登录
+
+用户已 review TRD 并授权实施。`feat/user-auth` 基于包含原生 App 的 62a273c，新增账号、
+可撤销会话、认证 HTTP API、每用户任务隔离，接入 native-card-app 的登录/注册/空间。
+新增后端 32 项通过、1 项因符号链接权限跳过，客户端逻辑 11 项通过；Ruff/Mypy 和
+wheel 安装/Schema 检查通过。此前 UTF-8/固定字节恢复后的筛选回归为 647 passed、1 skipped、
+12 deselected，不代表未筛选全量通过。原生新增页面和换号桌面行为尚未 SDK 编译/设备验收；未调用
+真实模型或部署。完整验证范围及运行方式见[实现说明](development/user-auth-implementation-report.md)。
+
 ## 2026-11-27 · App 接入阅读卡生成工作流
 
 OpenCard Studio 新增「联网生成」，通过 Mac 上的本地接口复用现有工作流。真实 DeepSeek 请求「机械宇宙，68/240 页」两次模型调用并通过 API 20 实编，HTTP 返回准确字段。App 实编和客户端响应重放通过。设备端网络转发与首次安装待验证，当前联网类型为阅读进度。[运行与验收说明](../examples/native-card-app/README.md#联网生成)
