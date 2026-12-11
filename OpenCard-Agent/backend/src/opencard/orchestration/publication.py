@@ -41,6 +41,7 @@ _STAGES: dict[ArtifactKind, Stage] = {
     "source_archive": "codegen",
     "raw_log": "validation",
     "hap": "delivery",
+    "screenshot": "validation",
 }
 
 
@@ -97,7 +98,8 @@ class RequestArtifacts:
             raise PortError("UNSUPPORTED_PUBLICATION", "Artifact kind not supported by this flow")
         if kind in _SCHEMAS:
             parse_contract(_SCHEMAS[kind], content)
-        media = {"source_archive": "application/zip", "hap": "application/octet-stream"}.get(
+        media = {"source_archive": "application/zip", "hap": "application/octet-stream",
+                 "screenshot": "image/png"}.get(
             kind, "application/json"
         )
         stored = self.files.put_proposed(context, ArtifactDraft(kind, "0.1.0", content, media))
