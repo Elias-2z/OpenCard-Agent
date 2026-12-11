@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_6e02695d6729a375d25998cf",
+    "dataCaseId": "long",
+    "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a",
+    "sourceSha256": "00405707789a9d84b6e247031eaf7d81a29a3a15994ed4d9a4be0d1031a27faa",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 132.0,
+      "host": "Previewer",
+      "profileId": "oh20-2x2-minimum",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "2x2",
+      "unit": "vp",
+      "widthVp": 132.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741; long/2x2/minimum, 132.0x132.0 vp. FAIL: required task text is visibly truncated after two lines (ends at 需求分析、); the remaining task content is missing. Title and deadline visible. Existing capacity clarification remains required. Preview zoom used only for inspection, not system font scaling. No aesthetic, device or lifecycle certification.",
+  "recordedAt": "2026-11-16T10:15:51.321643+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer 6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0012.data",
+    "revision": 12,
+    "schemaVersion": "0.1.0",
+    "sha256": "fc2a06f106c3731ac26d88db6ce9af821ba7d991aa57adfcf1592aa8212cc915"
+  },
+  "visualStatus": "FAIL"
+}
