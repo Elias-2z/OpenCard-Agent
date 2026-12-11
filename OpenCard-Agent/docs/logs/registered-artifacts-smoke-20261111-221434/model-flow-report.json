@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "build_status": "PASS",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "offline-registration-fixture",
+      "execution_kind": "test",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "offline-registration-fixture",
+      "execution_kind": "test",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "attempts": 1
+    }
+  ],
+  "error_code": null,
+  "source": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/registered-artifacts-smoke-20261111-221434/requests/req_3cb0277170464ac3af1da0aee9d01d47/flow/source"
+}

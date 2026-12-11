@@ -3,10 +3,10 @@
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, JsonValue, ValidationError
 from referencing import Registry, Resource
 
 from .artifacts import (
@@ -65,7 +65,8 @@ def schema_directory() -> Path:
     return bundled if bundled.exists() else Path(__file__).resolve().parents[4] / "schemas/v0.1"
 
 
-def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> BaseModel:
+def parse_json(raw: bytes) -> JsonValue:
+    """Strict JSON transport parsing, shared by model candidates and full contracts."""
     if len(raw) > 2 * 1024 * 1024:
         raise ContractError("Input exceeds 2 MiB")
     try:
@@ -93,6 +94,11 @@ def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> Bas
         )
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ContractError("Invalid UTF-8 JSON") from exc
+    return cast(JsonValue, data)
+
+
+def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> BaseModel:
+    data = parse_json(raw)
     directory = schema_dir or schema_directory()
     schemas = {
         p.stem.removesuffix(".schema"): json.loads(p.read_text())

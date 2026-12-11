@@ -208,6 +208,16 @@ class FileArtifactStore:
             self._lookup(db, ref)
             return self._read(root, ref)
 
+    def list_accepted(self, context: RuntimeContext) -> list[StoredArtifact]:
+        """List metadata for this input revision; read_verified checks payload bytes."""
+        with self._transaction(context) as (_, db):
+            rows = db.execute(
+                "SELECT * FROM artifacts WHERE state='accepted' AND input_revision=? "
+                "ORDER BY kind, revision",
+                (context.input_revision,),
+            ).fetchall()
+            return [self._stored(row) for row in rows]
+
     def _decide_in_transaction(
         self,
         context: RuntimeContext,

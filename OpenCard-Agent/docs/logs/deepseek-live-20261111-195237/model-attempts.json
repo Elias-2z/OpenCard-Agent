@@ -1,0 +1,22 @@
+[
+  {
+    "ordinal": 1,
+    "role": "requirements",
+    "requested_model": "deepseek-flash",
+    "state": "SUCCEEDED",
+    "error_code": null,
+    "prompt_tokens": 2808,
+    "completion_tokens": 337,
+    "total_tokens": 3145
+  },
+  {
+    "ordinal": 2,
+    "role": "layout",
+    "requested_model": "deepseek-flash",
+    "state": "SUCCEEDED",
+    "error_code": null,
+    "prompt_tokens": 4149,
+    "completion_tokens": 254,
+    "total_tokens": 4403
+  }
+]

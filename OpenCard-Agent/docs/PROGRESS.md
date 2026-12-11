@@ -1,6 +1,18 @@
 # 当前进度与续接入口
 
-更新：2026-11-11。用户当前要求详细设计规范，尚未要求开始后端/前端开发。
+更新：2026-11-17。已按用户要求测试课程之外的3个真实DeepSeek场景：会议日程、阅读计划三规格生成并真实编译PASS，两个包独立核验PASS；旅行安排需求输出校验失败INVALID_AGENT_OUTPUT，未生成源码或编译。实际5次调用/26732 tokens，无重试，两张成功卡的核心文字在全部规格中声明保留，预览/设备仍NOT_RUN。见[多场景测试报告](development/varied-card-live-report.md)。本轮未改生产代码，最近仍407项pytest、Ruff/Mypy通过；下一步优先补通用候选错误字段诊断，保留失败后再有界复测。
+
+## 当前方向与下一次首任务
+
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色与持久任务链已有离线响应和真实编译证据，较大规格只在显式能力配置及目标下准入；新任务普通数据六视口已有受控预览证据；分规格文字策略及八项受影响预览已实现；较大规格十二项回归已采齐；任务预览证据关联已有实现；当前普通数据任务六视口证据已齐；工作流交接包与操作说明已有实现；独立环境探测入口已有实现；固定响应复现入口已完成真实新构建与交接；最小Codex格式Skill已提供；项目级宿主发现已实测通过；用户已用Skill附件显式发起包核验并实际执行成功；隐式路由及界面点选仍未独立验收，复用现有入口，保留2×2长文本失败和未验证条件。首次真实DeepSeek三规格失败保留；修正后第二轮真实API→source_build已通过。用户最新要求的多场景测试已执行：两例source_build通过，一例需求校验失败。下一次首任务优先补INVALID_AGENT_OUTPUT的结构化字段/类型诊断，再有界复测旅行；课程/会议/阅读的新源码仍待各自同源六视口预览和报告。后续DeepSeek调用按本用户持续授权执行，不重复请示，仍用显式有界任务预算。不得把历史FAIL改为PASS；不要沿历史记录推进通用澄清恢复或网页。
+
+可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；已有真实人工适配矩阵及汇总报告；新卡片自动预览、真实三规格大模型验收与Skill隐式路由/界面点选验收仍待完成。
+
+文档计划修订0.2不改变可执行JSON协议0.1.0。首个适配试点18个案例已有真实结果：16通过、2失败；OpenHarmony基线不等于商用HarmonyOS所有设备兼容。
+
+本轮检查见[目标调整检查记录](development/direction-update-review-20261112.md)。
+
+以下为历史阶段记录，保留当时的测试数量、限制和后续建议；其中旧的任务排序已由A0～A6替代。
 
 ## 已完成
 
@@ -11,7 +23,7 @@
 
 ## 后续工作边界
 
-本轮只设计契约，没有实现 Agent、生成器、后端或网页，也没有接入模型 API。后续先读 docs/design/README.md、schemas/README.md 与实施验收计划，再根据用户指示开发。
+当前已实现契约、存储、确定性生成、构建及需求/布局模型角色。完整编排器、网页服务、自动修复和新生成卡片预览尚待实现。开发入口见 docs/development/README.md。
 
 模拟器安装未完成：CLI 提示仅中国大陆可用，IDE 提示无法获取 emulator 组件；已发现系统代理开启但未修改。下载授权和用户对相关协议的同意仍保留，无需重复询问同一许可。
 
@@ -42,3 +54,27 @@ Schema 的 PASS 只表示已执行的契约校验；读书卡例子是 fixture�
 ## 原子决策提交
 
 新增DecisionJournal/FileDecisionJournal，在同一SQLite事务提交目标状态、事件和原子凭据。通用append_event拒绝decision；低层set_decision仍保留，不具备自动审计保证。108项测试、Ruff、Mypy通过。后续回到G1：受控源码快照、最小生成器和真实构建。
+
+## 首份生成卡片与真实构建
+
+M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整工程。本周学习样例在examples/generated-study-card，实际构建PASS（155554），HAP与源码manifest证据在docs/logs。124项测试、Ruff、Mypy通过。尚无自然语言/LLM接线，新卡片预览/设备运行NOT_RUN。详见docs/development/generator-report.md。
+
+## M05与组合入口
+
+新增HvigorBuildRunner、LocalProcessRunner、BuildRunner端口与单次运行类型，提供opencard.execution.cli和opencard.bootstrap。组合入口已真实执行PASS；148项测试、Ruff、Mypy通过。构建始终使用新副本、固定argv/no-daemon，报告保留tool/test来源和源/日志/HAP哈希。LLM/API/预览仍未接线。
+
+## M06 DeepSeek与两角色组合
+
+新增HTTPX适配器、公共ModelClient/ModelRequest/ModelResponse、需求/布局角色、opencard.model_flow，接入已验证的确定性生成和可选构建。176项测试、Ruff、Mypy及wheel资源检查通过。真实API检查BLOCKED/MISSING_API_KEY，无HTTP调用或模型费用；用户需在运行CLI的同一终端配置密钥。完整M07编排/自动修复/预览仍待实现。
+
+## 首次真实DeepSeek端到端测试
+
+用户授权使用标准模型后，deepseek-flash关闭思考完成requirements/layout各一次真实请求，共7548 tokens。模型输出通过契约和布局校验，生成完整静态2×2服务卡片，实际OpenHarmony API20编译PASS（exit 0），HAP包核验通过；预览/设备运行NOT_RUN。没有重试或自动修复。密钥只在本次进程内使用，未保存到仓库或构建环境。详见docs/development/deepseek-report.md及docs/logs/deepseek-live-20261111-195237。历史缺密钥检查不再代表当前验证状态。
+
+## M07首批持久任务管理
+
+新增contracts.tasks与LocalTaskService、CLI，实现submit/get/advance/cancel/history/recover。SQLite持久幂等、输入快照、认领和调用预留，OS锁限制单worker；取消等待清理，超时/中断不自动重发。204项测试、Ruff/Mypy通过。模拟模型响应→真实生成→OpenHarmony API20实际编译验收PASS，TaskView为COMPLETED、preview/device NOT_RUN；本轮没有付费调用。latestArtifacts为空，M03正式登记/Agent信封、澄清恢复、有限修复和HTTP尚未接入。见docs/development/task-lifecycle-report.md。
+
+## M07正式登记与导出
+
+正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。当时建议下一步为澄清恢复，现已被2026-11-12适配优先计划替代；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。

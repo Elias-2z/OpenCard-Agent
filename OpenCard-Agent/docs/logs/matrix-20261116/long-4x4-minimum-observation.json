@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_574438909c4515614887d318",
+    "dataCaseId": "long",
+    "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a",
+    "sourceSha256": "4ea33be6f7827fc67ddab8d065ee1d59ee35c56bbdaddcafa842b88605f9dc75",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 293.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-minimum",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "unit": "vp",
+      "widthVp": 285.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "Actual 4x4 minimum viewport: required task text omits the final submission instruction due to maxLines=2. Explicit dimension fixture; host lifecycle NOT_RUN.",
+  "recordedAt": "2026-11-16T06:44:58.429891+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer6.0.0.47",
+  "reviewer": "Codex actual screenshot inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0005.data",
+    "revision": 5,
+    "schemaVersion": "0.1.0",
+    "sha256": "e341373664530afae5999672df018b58c71835dddebfaca6529cb87042be6442"
+  },
+  "visualStatus": "FAIL"
+}
