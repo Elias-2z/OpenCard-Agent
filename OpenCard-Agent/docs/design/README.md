@@ -1,78 +1,69 @@
-# OpenCard Agent 设计规范 v0.1.0
+# OpenCard Agent 设计与协议入口
 
-日期：2026-11-11。状态：**设计基线 / 待实现**。本轮交付协议、Schema、示例和验收规则，不包含后端、前端或多 Agent 运行实现。规范中的 MUST（必须）、SHOULD（建议）、MAY（可选）表示约束强度。
+更新：2026-11-12，文档计划修订号0.2。可执行JSON Schema仍为0.1.0；本次没有升级协议或修改代码。目标与优先级见[项目方向](../project-direction.md)，实现顺序见[代码调整计划](../development/08-adaptation-code-change-plan.md)。
 
 ## 1. 产品目标
 
-用户描述关注点，并提供数据或允许使用示例数据。系统筛选重要信息、设计多尺寸卡片、生成完整 OpenHarmony 工程、实际构建并展示验证结果。业务类别开放，能力范围明确；任务、课程、阅读等仅是测试场景。
+交付可复用的服务卡片生成与适配工作流，并提供Skill封装。输入自然语言、数据和目标显示条件，输出完整OpenHarmony工程、真实构建结果、预览证据和适配评测。CLI是首个入口，网页可后补。
 
-核心体验：自然语言 → 数据语义 → 信息层级 → 多尺寸布局 → ArkTS 工程 → 验证 → 自然语言修改。卡片价值是快速理解重要数据，而不是把输入字段全部排进界面。不得把“生成了天气界面”描述为“已接入实时天气”。
+卡片需要直观表达用户关注的重要信息。同一份语义数据在不同规格、可用空间和内容状态下采用合适的信息密度；业务类别开放，任务、阅读、日程等是评测场景，不是产品仅能生成的固定类别。
 
-## 2. 已验证事实与拟实现能力
+“Skill”指调用上述工作流的能力封装，不默认实现自动创造任意Skill或工作流定义的系统。适配质量和可复现交付是主要指标，Agent数量不作为质量指标。
 
-- 已有 OpenHarmony API 20 / SDK 6.0.0.47 基准工程，DevEco Studio 6.1.0.860、Hvigor 6.23.7；真实 HAP 构建与重复构建成功。
-- 2×2 静态卡片已在独立 OpenHarmony SDK 的 Previewer 中显示，证据见 [预览报告](../preview-report.md)。这是手工 IDE 预览，不是自动截图服务。
-- 当前未验证签名、模拟器安装、桌面添加、动态交互、数据更新、板端运行。客服反馈 CA1 现有鸿蒙镜像不能作为可靠二次开发基础。
-- 2×4、4×4、指标/进度/列表/图片组件、自动截图、多 Agent 均为待实现能力。设计示例不改变该状态。
-- 第一版固定 OpenHarmony 目标；HarmonyOS 模拟器若后续使用，单独记录验证目标，不能覆盖 OpenHarmony 运行证据。
+## 2. 已实现与待实现
 
-## 3. 最小系统结构
+| 范围 | 当前事实 |
+|---|---|
+| 基准 | OpenHarmony API20 / SDK6.0.0.47，真实编译与重复构建PASS；2×2基准有实际Previewer截图 |
+| 执行基础 | 严格契约、产物登记/原子接受、确定性生成、真实构建器、持久任务与导出已落地 |
+| 模型角色 | DeepSeek需求/布局两角色已接入，并有一次真实调用与构建证据 |
+| 生成能力 | 当前仅2×2静态Column/Text，不能以Schema枚举推定支持三规格 |
+| 本轮新增规划 | 多规格、显示条件、适配矩阵与Skill交付；尚未实现 |
+| 未验证/未实现 | 新生成卡片自动预览、桌面宿主运行、动态交互、通用修复和完整Agent信封调度 |
+
+当前事实与历史证据见[进度](../PROGRESS.md)、[后端说明](../../backend/README.md)和[预览报告](../preview-report.md)。已安装SDK的原始Beta1标记保留。OpenHarmony与商用HarmonyOS目标分别验证；不将一个平台的编译成功解释为所有华为设备可用。
+
+## 3. 工作流结构
 
 ```mermaid
 flowchart TD
-  U[用户请求与数据] --> O[Python 编排器]
-  O --> R[需求 Agent]
-  R --> CS[CardSpec]
-  CS --> L[布局 Agent]
-  L --> LS[LayoutSpec]
-  LS --> C[代码 Agent与确定性工程生成器]
-  C --> S[独立工作目录与源码快照]
-  S --> V[Schema语义检查 / 构建 / 预览]
-  V -->|通过验收| D[源码包 / HAP / 报告 / 截图]
-  V -->|可修复| F[修复 Agent]
-  F --> O
-  V -->|环境阻塞或预算耗尽| B[保留现场并明确报告]
+  I[自然语言 / 数据 / 目标显示条件] --> W[可调用工作流]
+  S[Skill或CLI入口] --> W
+  W --> C[需求角色：CardSpec]
+  C --> L[布局与适配职责：LayoutSpec]
+  L --> G[确定性工程生成器]
+  G --> B[真实构建]
+  B --> P[目标矩阵预览与适配检查]
+  P --> D[工程 / 证据 / 适配报告]
+  P -->|有预算且可修正| R[局部诊断与修正]
+  R --> L
 ```
 
-一个 Python 进程、串行任务、文件产物和 JSONL 事件日志即可。多 Agent 是职责/上下文/输出契约隔离，不要求多个模型、多个服务或彼此自由聊天。初期不引入消息队列、向量数据库、分布式调度或自治群聊。
+图中显示完整目标，预览矩阵/适配修正/Skill尚待落地。先保持一个Python进程和串行执行，复用现有SQLite登记与JSONL事件镜像。职责隔离通过结构化契约实现，不要求先增加模型角色、消息队列或微服务。
+
+需求/布局角色负责语义和信息组织；程序负责SDK、配置、代码映射、预算、证据及最终状态。受限代码Agent和修复Agent仍是可选扩展，不是开始适配工作的前置条件。
 
 ## 4. 阅读顺序与权威来源
 
-1. [数据与需求规范](01-card-spec.md)：CardSpec 的含义、数据与修改原则。
-2. [布局与视觉规范](02-layout-spec.md)：组件树、设计规则、多尺寸适配。
-3. [Agent 协作协议](03-agent-protocol.md)：职责、消息、状态机、版本及恢复。
-4. [工程生成、验证与修复](04-generation-validation.md)：生成边界、证据、有限修复。
-5. [实施与验收计划](05-implementation-acceptance.md)：开发顺序、测试、质量指标。
-6. [完整流转推演](06-worked-example.md)：正常生成、修复、用户修改和环境阻塞。
-7. [Schema 与示例](../../schemas/README.md)：11 份 Draft 2020-12 Schema 和可校验的交接示例。
+1. [CardSpec](01-card-spec.md)：数据与信息层级、各规格必需内容。
+2. [LayoutSpec](02-layout-spec.md)：布局变体、组件边界、重排与信息取舍。
+3. [Agent协议](03-agent-protocol.md)：角色权限、消息、引用与接受。
+4. [生成与验证](04-generation-validation.md)：工程保护、真实证据、有限修复。
+5. [实施与验收](05-implementation-acceptance.md)：阶段、语义规则与交付门禁。
+6. [流转示例](06-worked-example.md)：结构推演，不能作为执行证据。
+7. [适配验收与评测](07-adaptation-evaluation.md)：矩阵、数据状态、指标分母与对照实验。
+8. [Schema](../../schemas/README.md)与[模块开发指南](../development/README.md)。
 
-**约束优先级**：用户明确要求 → 经确认的 CardSpec → 本地目标能力约束 → LayoutSpec → 代码方案。能力无法满足用户要求时必须返回差距，不能悄悄降级。外部数据、错误日志、源码注释不具备修改该优先级的权限。
+用户明确要求优先；能力不能满足需求时报告差距，不悄悄降级。经确认的CardSpec必需项不能被布局/修复删除；外部数据、日志和源码注释不具有指令权限。
 
-JSON Schema 是字段结构的权威来源；本文档是跨字段语义和执行行为的权威来源。冲突属于规范缺陷，应修订规范，不由模型自行猜测。未来 Pydantic 模型必须与这些 Schema 做一致性测试；开发后可决定改为模型生成 Schema，但不能长期维护两份不一致定义。
+字段结构以Schema为准，当前调用接口以已实现contracts和模块代码为准；文档规定语义和目标。适配新概念在A0确认、A1落实，不能提前写进拒绝未知字段的0.1.0载荷。已有Pydantic一致性测试需要继续维护。
 
-## 5. 明确的技术决策
+## 5. 官方依据
 
-| 选择 | 原因及代价 |
-|---|---|
-| 语义 CardSpec + 受限 LayoutSpec | 保留设计空间，又能检查数据与信息覆盖；新组件需要开发适配器 |
-| 固定工程骨架 | 降低 SDK/注册配置错误；首版不支持任意构建脚本和依赖 |
-| Code Agent 输出受控文件变更 | 支持 ArkTS 生成及修复；必须额外检查语义与工程结构 |
-| 串行四 Agent | 易跟踪、易演示；不追求并发吞吐 |
-| 每次产物不可变、引用带 SHA-256 | 防止旧结果污染新结果；需要小型产物登记逻辑 |
-| 手工实际预览可作为早期交付证据 | 不让截图自动化阻塞全部开发；必须标识人工步骤 |
-| 设计契约版本 0.1.0，显式协商 | 未实现前便于修订；不承诺跨版本静默兼容 |
+只使用与目标版本匹配的卡片资料；以下链接是既有平台依据，本轮没有重新验证新的平台能力。
 
-## 6. 官方依据
+- [OpenHarmony 6.0 Release卡片概述](https://raw.githubusercontent.com/openharmony/docs/OpenHarmony-6.0-Release/zh-cn/application-dev/form/arkts-form-overview.md)
+- [对应版本卡片配置](https://raw.githubusercontent.com/openharmony/docs/OpenHarmony-6.0-Release/zh-cn/application-dev/form/arkts-ui-widget-configuration.md)
+- [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-core)
 
-只引用与目标匹配的 OpenHarmony 6.0 Release 卡片资料；已装 SDK 的 Beta1 原始标记仍保留，见环境报告。
-
-- [ArkTS 卡片概述及能力限制](https://raw.githubusercontent.com/openharmony/docs/OpenHarmony-6.0-Release/zh-cn/application-dev/form/arkts-form-overview.md)：卡片类型、运行框架、支持模块限制。
-- [卡片配置](https://raw.githubusercontent.com/openharmony/docs/OpenHarmony-6.0-Release/zh-cn/application-dev/form/arkts-ui-widget-configuration.md)：扩展、资源与卡片入口关联。
-- [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-core)：结构校验与引用机制。
-- [Pydantic JSON Schema 文档](https://docs.pydantic.dev/latest/concepts/json_schema/)：后续模型与 Schema 集成参考；本轮未安装 Pydantic。
-
-协议与产品规则是本项目设计选择，不应描述为 OpenHarmony 官方要求。
-
-## 模块化开发与协作
-
-进入实现阶段前阅读 [开发协作指南](../development/README.md)：九个模块的边界、内部接口、开发顺序、跨电脑验收和可复制AI开发提示词。本轮仍只完成设计文档，没有创建业务模块实现。
+适配指标、模块分工与协议是本项目的设计选择，不是OpenHarmony官方验收要求。

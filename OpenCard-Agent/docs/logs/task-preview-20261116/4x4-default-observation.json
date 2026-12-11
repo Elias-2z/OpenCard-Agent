@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_8e383b01bb9905d49b65c2b5",
+    "dataCaseId": "normal",
+    "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886",
+    "sourceSha256": "1d7591050ccf90c9d854ce7678eb1e8a8655bd490f90cea6cf7dd5187ab6fbf7",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 312.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-default",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "unit": "vp",
+      "widthVp": 300.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741; source task req_15e647a840374f81acd76a6abaf53930, normal/4x4/default (300.0x312.0 vp): title, task and deadline complete; 4x4 also shows complete note. No visible text clipping, overlap or corner conflict. Existing 16/14/12fp fonts and current theme retained. Preview-only dimension seed, not onAddForm lifecycle. Canvas zoom is inspection only. Not aesthetics or runtime certification.",
+  "recordedAt": "2026-11-16T11:32:25.067837+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer 6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0006.data",
+    "revision": 6,
+    "schemaVersion": "0.1.0",
+    "sha256": "3e08d279a816ca647cee1dd9a0c0eca0fdc5d9c8d53ce04a8b57a4da36410bf9"
+  },
+  "visualStatus": "PASS"
+}

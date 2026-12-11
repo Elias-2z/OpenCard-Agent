@@ -1,6 +1,18 @@
 # 当前进度与续接入口
 
-更新：2026-11-11。已开始后端实现；最新进展为正式产物登记与源码ZIP导出，并保留真实DeepSeek两角色生成及OpenHarmony API20编译PASS证据。下文早期条目为历史进度。
+更新：2026-11-17。已按用户要求测试课程之外的3个真实DeepSeek场景：会议日程、阅读计划三规格生成并真实编译PASS，两个包独立核验PASS；旅行安排需求输出校验失败INVALID_AGENT_OUTPUT，未生成源码或编译。实际5次调用/26732 tokens，无重试，两张成功卡的核心文字在全部规格中声明保留，预览/设备仍NOT_RUN。见[多场景测试报告](development/varied-card-live-report.md)。本轮未改生产代码，最近仍407项pytest、Ruff/Mypy通过；下一步优先补通用候选错误字段诊断，保留失败后再有界复测。
+
+## 当前方向与下一次首任务
+
+先读[项目方向](project-direction.md)、[代码调整计划](development/08-adaptation-code-change-plan.md)和[适配验收](design/07-adaptation-evaluation.md)。A3的18例真实证据已采齐，但适配通过里程碑仍未完成。容量冲突已有显式重提路径，仍保留原失败；A4角色与持久任务链已有离线响应和真实编译证据，较大规格只在显式能力配置及目标下准入；新任务普通数据六视口已有受控预览证据；分规格文字策略及八项受影响预览已实现；较大规格十二项回归已采齐；任务预览证据关联已有实现；当前普通数据任务六视口证据已齐；工作流交接包与操作说明已有实现；独立环境探测入口已有实现；固定响应复现入口已完成真实新构建与交接；最小Codex格式Skill已提供；项目级宿主发现已实测通过；用户已用Skill附件显式发起包核验并实际执行成功；隐式路由及界面点选仍未独立验收，复用现有入口，保留2×2长文本失败和未验证条件。首次真实DeepSeek三规格失败保留；修正后第二轮真实API→source_build已通过。用户最新要求的多场景测试已执行：两例source_build通过，一例需求校验失败。下一次首任务优先补INVALID_AGENT_OUTPUT的结构化字段/类型诊断，再有界复测旅行；课程/会议/阅读的新源码仍待各自同源六视口预览和报告。后续DeepSeek调用按本用户持续授权执行，不重复请示，仍用显式有界任务预算。不得把历史FAIL改为PASS；不要沿历史记录推进通用澄清恢复或网页。
+
+可复用基础：2×2静态Column/Text生成、真实OpenHarmony API20构建、需求/布局两角色、持久任务和正式产物登记/导出。上一轮222项测试及真实构建证据保留，本轮未重跑。固定输入三规格生成已有真实编译证据；已有真实人工适配矩阵及汇总报告；新卡片自动预览、真实三规格大模型验收与Skill隐式路由/界面点选验收仍待完成。
+
+文档计划修订0.2不改变可执行JSON协议0.1.0。首个适配试点18个案例已有真实结果：16通过、2失败；OpenHarmony基线不等于商用HarmonyOS所有设备兼容。
+
+本轮检查见[目标调整检查记录](development/direction-update-review-20261112.md)。
+
+以下为历史阶段记录，保留当时的测试数量、限制和后续建议；其中旧的任务排序已由A0～A6替代。
 
 ## 已完成
 
@@ -65,4 +77,4 @@ M04首版确定性生成器已实现，固定specs生成2×2 Column/Text完整�
 
 ## M07正式登记与导出
 
-正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。下一步为澄清恢复；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。
+正式接入M03不可变产物、result/decision登记事件与原子接受凭据，profile→CardSpec→LayoutSpec使用真实登记引用。TaskView从权威登记重建latestArtifacts；CLI新增events/export，按任务/产物ID/版本读取并核验hash，不覆盖文件。源码ZIP只包含manifest源文件；HAP只对已完成任务开放。222项测试、Ruff/Mypy通过。模拟模型→真实OpenHarmony API20构建PASS，8类产物、16条事件、8份原子凭据读回验证通过，没有付费模型调用，preview/device NOT_RUN。当时建议下一步为澄清恢复，现已被2026-11-12适配优先计划替代；完整信封调度/TaskRequest/ValidationReport/DeliveryIndex/修复/API尚待实现。见docs/development/registered-artifacts-report.md。
