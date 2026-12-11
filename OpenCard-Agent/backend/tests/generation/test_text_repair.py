@@ -27,7 +27,8 @@ def test_bounded_repair_keeps_content_and_flags_impossible_small_target():
     assert parsed == result.layout
     for variant in result.layout.variants[1:]:
         body = variant.root.children[1]
-        assert body.max_lines == 3 and body.value.field == "task"
+        assert body.max_lines == {"2x4": 3, "4x4": 4}[variant.size]
+        assert body.value.field == "task"
     assert result.layout.variants[1].padding == "md"
     assert result.layout.variants[1].root.gap == "sm"
 

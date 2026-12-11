@@ -1,0 +1,19 @@
+{
+  "taskState": "COMPLETED",
+  "modelCallsReserved": 2,
+  "reports": 1,
+  "summary": {
+    "status": "NOT_RUN",
+    "planned": 6,
+    "rendered": 4,
+    "passed": 4,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 2,
+    "plannedPassRate": 0.6666666666666666,
+    "executionCoverage": 0.6666666666666666
+  },
+  "exportSha256": "e2f98051241682dfabda425a9c88f04a031bb2b355f92bf81950039c91b97f4f",
+  "querySucceeded": true,
+  "note": "Query/export success is not an adaptation PASS. No new model, build or render execution."
+}

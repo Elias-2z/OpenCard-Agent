@@ -30,11 +30,13 @@ from opencard.contracts.internal import (
 )
 from opencard.contracts.model import ModelClient, ModelRequest, ModelResponse
 from opencard.contracts.ports import CancellationToken
+from opencard.contracts.preview_link import PreviewSelection, TaskPreviewAttachment
 from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
 from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
-from opencard.validation.display_targets import require_current_display_targets
+from opencard.validation.display_targets import require_model_scope, require_static_design_targets
 
+from .preview_link import attach_preview, attachment_refs, read_attachment
 from .publication import RequestArtifacts
 
 _PHASES: dict[str, TaskState] = {
@@ -207,7 +209,8 @@ class LocalTaskService:
             if original.display_targets is None:
                 raise PortError("CAPACITY_RETRY_NOT_ALLOWED", "Explicit display targets required")
             command = SubmitCommand.model_validate(
-                original.model_dump() | {
+                original.model_dump()
+                | {
                     "description": description,
                     "idempotency_key": idempotency_key,
                 }
@@ -227,7 +230,7 @@ class LocalTaskService:
         # One transaction covers eligibility, idempotency and the new identity.
         if command.display_targets is not None:
             try:
-                require_current_display_targets(command.display_targets)
+                require_static_design_targets(command.display_targets)
             except ValueError as exc:
                 raise PortError(
                     "UNSUPPORTED_DISPLAY_TARGET", "Display target is not supported"
@@ -246,6 +249,8 @@ class LocalTaskService:
             profile = self.profile.read_bytes()
         capability = parse_contract("capability-profile", profile)
         assert isinstance(capability, CapabilityProfile)
+        if command.sizes != ["2x2"]:
+            require_model_scope(tuple(command.sizes), command.display_targets, capability)
         if command.max_active_seconds > capability.limits.max_task_seconds:
             raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
         profile = serialize_contract(capability)
@@ -279,7 +284,81 @@ class LocalTaskService:
     def _project_artifacts(self, view: TaskView) -> TaskView:
         # M03 is authoritative even if a process died before saving its TaskView.
         view.latest_artifacts = self.publications.list_refs(self._context(view))
+        view.preview_reports = attachment_refs(self.publications, self._context(view))
         return view
+
+    def attach_preview(
+        self, request_id: str, evidence_root: Path, selection: PreviewSelection
+    ) -> ArtifactRef:
+        with self._worker():
+            view = self.get(request_id)
+            if view.state != "COMPLETED" or view.cancel_requested:
+                raise PortError(
+                    "PREVIEW_LINK_NOT_ALLOWED", "A completed source/build task is required"
+                )
+            # Refuse nonexistent or symlinked evidence contexts instead of creating them.
+            context_path = (
+                evidence_root / selection.evidence_task_id / selection.evidence_request_id
+            )
+            if (
+                any(p.is_symlink() for p in (evidence_root, context_path.parent, context_path))
+                or not context_path.is_dir()
+            ):
+                raise PortError("PREVIEW_EVIDENCE_INVALID", "Existing evidence context required")
+            with self._db() as db:
+                row = db.execute(
+                    "SELECT body FROM tasks WHERE request_id=?", (request_id,)
+                ).fetchone()
+                command = SubmitCommand.model_validate_json(row[0])
+            if command.display_targets is None:
+                raise PortError("PREVIEW_LINK_NOT_ALLOWED", "Task has no explicit display targets")
+            ctx = self._context(view)
+            source_ref = min(
+                (r for r in view.latest_artifacts if r.kind == "source_manifest"),
+                key=lambda r: r.revision,
+                default=None,
+            )
+            card_ref = min(
+                (r for r in view.latest_artifacts if r.kind == "card_spec"),
+                key=lambda r: r.revision,
+                default=None,
+            )
+            if source_ref is None or card_ref is None:
+                raise PortError("PREVIEW_LINK_NOT_ALLOWED", "Original source and input required")
+            raw_manifest = self.publications.files.read_verified(ctx, source_ref)
+            manifest = SourceManifest.model_validate_json(raw_manifest)
+            source = RequestArtifacts(evidence_root)
+            try:
+                return attach_preview(
+                    self.publications,
+                    ctx,
+                    source,
+                    source.context(selection.evidence_task_id, selection.evidence_request_id),
+                    selection,
+                    WorkspaceSnapshot(
+                        self.root / "requests" / request_id / "flow/source", manifest
+                    ),
+                    self.publications.files.read_verified(ctx, card_ref),
+                    source_ref,
+                    card_ref,
+                    command.display_targets,
+                )
+            except ValueError as exc:
+                raise PortError(
+                    "PREVIEW_EVIDENCE_INVALID", "Preview evidence does not match task"
+                ) from exc
+
+    def preview_reports(self, request_id: str) -> list[TaskPreviewAttachment]:
+        view = self.get(request_id)
+        try:
+            return [
+                read_attachment(self.publications, self._context(view), ref)
+                for ref in view.preview_reports
+            ]
+        except ValueError as exc:
+            raise PortError(
+                "PREVIEW_EVIDENCE_INVALID", "Preview evidence failed verification"
+            ) from exc
 
     def events(self, request_id: str, after: int = 0, limit: int = 100) -> EventPage:
         view = self.get(request_id)
@@ -393,6 +472,7 @@ class LocalTaskService:
                         client,
                         self.config,
                         display_targets=command.display_targets,
+                        requested_sizes=tuple(command.sizes),
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
                         on_artifact=lambda kind, data: self._publish(
