@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "0.1.0",
+  "cardId": "weekly_study",
+  "revision": 1,
+  "cardSpecRef": {
+    "artifactId": "weekly_study",
+    "kind": "card_spec",
+    "revision": 1,
+    "path": "card-spec.json",
+    "sha256": "7b7c69cc3b4828eb67c7ad07b3d7db2bf2847eae124944dc030f13f589ab33df",
+    "schemaVersion": "0.1.0"
+  },
+  "theme": "warm_light",
+  "variants": [
+    {
+      "size": "2x2",
+      "padding": "sm",
+      "root": {
+        "id": "root_2_2",
+        "type": "column",
+        "gap": "sm",
+        "children": [
+          {
+            "id": "heading_2_2",
+            "type": "text",
+            "value": {
+              "literal": "本周学习"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "task_text_2_2",
+            "type": "text",
+            "informationId": "task",
+            "value": {
+              "field": "task",
+              "format": "plain"
+            },
+            "maxLines": 2,
+            "overflow": "wrap"
+          },
+          {
+            "id": "deadline_text_2_2",
+            "type": "text",
+            "informationId": "deadline",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "caption",
+              "color": "secondary_text"
+            }
+          }
+        ]
+      },
+      "omittedInformation": [
+        {
+          "informationId": "note",
+          "reason": "小规格保留任务和截止时间"
+        }
+      ],
+      "emptyState": "暂无学习任务"
+    },
+    {
+      "size": "2x4",
+      "padding": "lg",
+      "root": {
+        "id": "root_2_4",
+        "type": "column",
+        "gap": "lg",
+        "children": [
+          {
+            "id": "heading_2_4",
+            "type": "text",
+            "value": {
+              "literal": "本周学习"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "task_text_2_4",
+            "type": "text",
+            "informationId": "task",
+            "value": {
+              "field": "task",
+              "format": "plain"
+            },
+            "maxLines": 2,
+            "overflow": "wrap"
+          },
+          {
+            "id": "deadline_text_2_4",
+            "type": "text",
+            "informationId": "deadline",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "caption",
+              "color": "secondary_text"
+            }
+          }
+        ]
+      },
+      "omittedInformation": [
+        {
+          "informationId": "note",
+          "reason": "小规格保留任务和截止时间"
+        }
+      ],
+      "emptyState": "暂无学习任务"
+    },
+    {
+      "size": "4x4",
+      "padding": "lg",
+      "root": {
+        "id": "root_4_4",
+        "type": "column",
+        "gap": "lg",
+        "children": [
+          {
+            "id": "heading_4_4",
+            "type": "text",
+            "value": {
+              "literal": "本周学习"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "task_text_4_4",
+            "type": "text",
+            "informationId": "task",
+            "value": {
+              "field": "task",
+              "format": "plain"
+            },
+            "maxLines": 2,
+            "overflow": "wrap"
+          },
+          {
+            "id": "deadline_text_4_4",
+            "type": "text",
+            "informationId": "deadline",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            },
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "role": "caption",
+              "color": "secondary_text"
+            }
+          },
+          {
+            "id": "note_4_4",
+            "type": "text",
+            "informationId": "note",
+            "value": {
+              "field": "note",
+              "format": "plain"
+            },
+            "maxLines": 3,
+            "overflow": "wrap",
+            "style": {
+              "role": "body"
+            }
+          }
+        ]
+      },
+      "omittedInformation": [],
+      "emptyState": "暂无学习任务"
+    }
+  ],
+  "rationale": [
+    {
+      "informationId": "task",
+      "decision": "任务正文居中展示，标题和截止时间分层"
+    }
+  ]
+}

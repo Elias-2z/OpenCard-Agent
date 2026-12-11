@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_924c77911a1c423b2045823b",
+    "dataCaseId": "empty",
+    "inputSha256": "fc896690680ecef26ceb148b95ee4d5b95fe21eecda33f8aab8e04ecbdbffaf4",
+    "sourceSha256": "7c3c3701db557e07560f5676e82c9f51d50361dd0cf9c92294809c0a86e6502c",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 140.0,
+      "host": "Previewer",
+      "profileId": "oh20-2x4-default",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "2x4",
+      "unit": "vp",
+      "widthVp": 300.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741; static_type_v1, empty/2x4/default (300.0x140.0 vp): required task and deadline complete, 4x4 note complete; empty case has title plus explicit emptyState without invented business data. No visible clipping, overlap or corner conflict. Fonts follow current size policy; canvas zoom for inspection only. Current theme/default system font; not device or aesthetic certification.",
+  "recordedAt": "2026-11-16T12:52:42.938263+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer 6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0011.data",
+    "revision": 11,
+    "schemaVersion": "0.1.0",
+    "sha256": "2f5d540230fc3fc0e96772197a8bddfcedfe51101e709edec090ac43f45219ee"
+  },
+  "visualStatus": "PASS"
+}

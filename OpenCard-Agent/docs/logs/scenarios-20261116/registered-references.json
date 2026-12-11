@@ -1,0 +1,40 @@
+[
+  {
+    "dataCase": "long",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "664c43145ff97595ed09ac720e042fb8eecaedf123e9ebafa5c6042b20fab66d",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "28196650b5a5de185aba0dd791e6eeccea7d535dcf00ca7c442a6d79ec488cbd",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "dataCase": "empty",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "e5435572d9bf2d1da6f58dbe2435cf4d52d75284dc505f64acd697d82a596de5",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "fad94b108a3f7b8d3ea22e7c2579f8845693727a4624088e59df8b431453e358",
+      "schemaVersion": "0.1.0"
+    }
+  }
+]
