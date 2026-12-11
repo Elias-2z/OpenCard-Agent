@@ -1,0 +1,21 @@
+{
+  "binary": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+  "methods": [
+    "initialize",
+    "initialized",
+    "skills/list"
+  ],
+  "entries": [
+    {
+      "cwd": "/Users/2zelias/Documents/ChatGPT/OpenCard",
+      "skills": [],
+      "opencardErrors": []
+    },
+    {
+      "cwd": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend",
+      "skills": [],
+      "opencardErrors": []
+    }
+  ],
+  "modelTurnsStarted": 0
+}

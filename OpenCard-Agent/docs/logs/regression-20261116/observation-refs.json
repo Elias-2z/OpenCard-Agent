@@ -1,0 +1,34 @@
+[
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 2,
+    "path": "artifacts/raw_log/r0002.data",
+    "sha256": "da7d0680e1e76cc3d38cbe7dbeaa17702bf613487d3ee9f64f6bbebd4e475b30",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 3,
+    "path": "artifacts/raw_log/r0003.data",
+    "sha256": "27e8d35f1772a74bfd37885cb2c608edfcd432f97135c4d025946897adf9f5e4",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 4,
+    "path": "artifacts/raw_log/r0004.data",
+    "sha256": "9bd8270e2dac17c88846830ff6ea4786b7d4af34717a20ca2197a4f793fad596",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 5,
+    "path": "artifacts/raw_log/r0005.data",
+    "sha256": "df341c4de2bb0d4731034fd03cb097784a47d3da05e7cd650a64bada9a060840",
+    "schemaVersion": "0.1.0"
+  }
+]

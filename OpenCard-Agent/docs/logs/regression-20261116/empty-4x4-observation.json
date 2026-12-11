@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_3c2f7bde6cbd8705c1ad2fff",
+    "dataCaseId": "empty",
+    "inputSha256": "fc896690680ecef26ceb148b95ee4d5b95fe21eecda33f8aab8e04ecbdbffaf4",
+    "sourceSha256": "48d8b6f13ca0962ae63f0b310854a0b9d53c0ce67e803360f5ef0fd06d833ac0",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 312.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-default",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "unit": "vp",
+      "widthVp": 300.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741: reviewed this Default viewport only; required text or explicit empty state complete, no visible overlap/crop, source font sizes unchanged. No aesthetic, font-scale or device-runtime certification.",
+  "recordedAt": "2026-11-16T07:39:45.889850+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0004.data",
+    "revision": 4,
+    "schemaVersion": "0.1.0",
+    "sha256": "4409353d2391ce15247b19e81a41b4479a942225838c98301b704d944140cc76"
+  },
+  "visualStatus": "PASS"
+}

@@ -162,3 +162,84 @@ def test_capture_cli(tmp_path, valid):
         assert len(pub.list_refs(ctx)) == 4
     else:
         assert "error" in output and not pub.list_refs(ctx)
+
+
+def test_registered_report_rechecks_receipts_and_counts_rendering(tmp_path):
+    from opencard.orchestration.adaptation_report import report_registered_cases
+
+    snapshot, raw, case, review, pub, ctx = setup(tmp_path)
+    _, record = register_manual_preview(pub, ctx, case, snapshot, raw, png(), review)
+    report = report_registered_cases(pub, ctx, [case], [record])
+    assert report.rendered == 1 and report.passed == 0 and report.status == "NOT_RUN"
+    wrong_request = pub.context("task_test", "req_other")
+    with pytest.raises(ValueError, match="receipt"):
+        report_registered_cases(pub, wrong_request, [case], [record])
+
+
+def test_report_rejects_unaccepted_records(tmp_path):
+    from opencard.contracts.internal import ArtifactDraft
+    from opencard.orchestration.adaptation_report import report_registered_cases
+
+    _, _, case, _, pub, ctx = setup(tmp_path)
+    item = PreviewObservation(
+        case=case,
+        execution_kind="manual",
+        renderer="test",
+        reviewer="test",
+        recorded_at="2026-11-16T12:00:00+08:00",
+        render_status="NOT_RUN",
+        visual_status="NOT_RUN",
+        note="No capture performed",
+    )
+    ref = pub.files.put_proposed(
+        ctx, ArtifactDraft("raw_log", "0.1.0", serialize_contract(item), "application/json")
+    ).ref
+    with pytest.raises(ValueError, match="receipt"):
+        report_registered_cases(pub, ctx, [case], [ref])
+
+
+def test_report_cli_empty_evidence_remains_not_run(tmp_path):
+    import subprocess
+    import sys
+
+    _, _, case, _, pub, ctx = setup(tmp_path)
+    matrix, refs = tmp_path / "matrix.json", tmp_path / "refs.json"
+    matrix.write_text(json.dumps({"cases": [case.model_dump(mode="json", by_alias=True)]}))
+    refs.write_text("[]")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "opencard.orchestration.report_cli",
+            "--root",
+            str(pub.root),
+            "--task-id",
+            ctx.task_id,
+            "--request-id",
+            ctx.request_id,
+            "--matrix",
+            str(matrix),
+            "--observations",
+            str(refs),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 2
+    value = json.loads(result.stdout)
+    assert value["status"] == "NOT_RUN" and value["rendered"] == 0 and value["notRun"] == 1
+
+
+def test_report_rejects_source_or_input_without_matching_receipt(tmp_path):
+    from opencard.orchestration.adaptation_report import report_registered_cases
+
+    snapshot, raw, case, review, pub, ctx = setup(tmp_path)
+    _, record = register_manual_preview(pub, ctx, case, snapshot, raw, png(), review)
+    original = PreviewObservation.model_validate_json(pub.files.read_verified(ctx, record))
+    forged = original.model_copy(
+        update={"case": case.model_copy(update={"input_sha256": "f" * 64})}
+    )
+    forged_ref = pub.publish(ctx, "raw_log", serialize_contract(forged))
+    with pytest.raises(ValueError, match="source/input"):
+        report_registered_cases(pub, ctx, [forged.case], [forged_ref])

@@ -1,4 +1,5 @@
 """Internal per-case evidence, not the v0.1 ValidationReport wire shape."""
+
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -18,6 +19,7 @@ class AdaptationCase(Contract):
 
 class PreviewObservation(Contract):
     """Manual/tool attestation; program checks identity, not screenshot truth."""
+
     case: AdaptationCase
     execution_kind: Literal["manual", "tool", "test"]
     renderer: str = Field(min_length=1, max_length=256)
@@ -49,6 +51,7 @@ class PreviewObservation(Contract):
 class AdaptationSummary(Contract):
     status: Status
     planned: int
+    rendered: int = Field(default=0, ge=0, le=32)
     passed: int
     failed: int
     blocked: int
