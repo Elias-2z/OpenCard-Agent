@@ -1,0 +1,169 @@
+"""Offline wrapper tests; no synthetic build can certify real SDK success."""
+
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from opencard.contracts.internal import PortError, ToolchainConfig, ToolchainProbe
+from opencard.contracts.model import ModelRequest
+from opencard.execution.doctor import EnvironmentReport
+from opencard.execution.types import ProcessOutcome
+from opencard.workflows.reproduce import _ReplayClient, main, reproduce
+
+ROOT = Path(__file__).resolve().parents[3]
+CONFIG = ToolchainConfig(Path("/missing/deveco"), Path("/missing/sdk"))
+
+
+def report(status):
+    return EnvironmentReport(
+        status=status,
+        host={},
+        toolchain=ToolchainProbe(available=status == "PASS", versions={}, issues=[]),
+        model_key_status="NOT_CHECKED",
+        issues=[],
+    )
+
+
+def test_blocked_preflight_prevents_task_input_loading_and_directory_creation(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        "opencard.workflows.reproduce.inspect_environment", lambda _: report("BLOCKED")
+    )
+    result = asyncio.run(reproduce(tmp_path / "no-repository", tmp_path / "new", CONFIG))
+    assert result.status == "BLOCKED" and result.task is None and not result.fixture_calls
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("symlink", [False, True])
+def test_existing_output_or_symlink_never_overwritten(tmp_path, symlink):
+    output = tmp_path / "existing"
+    if symlink:
+        output.symlink_to(tmp_path / "absent")
+    else:
+        output.mkdir()
+        (output / "user.txt").write_text("keep")
+    with pytest.raises(PortError) as error:
+        asyncio.run(reproduce(ROOT, output, CONFIG))
+    assert error.value.code == "OUTPUT_EXISTS"
+    assert output.is_symlink() if symlink else (output / "user.txt").read_text() == "keep"
+
+
+def test_new_output_inside_template_is_rejected(tmp_path):
+    root = tmp_path / "project"
+    template = root / "examples/baseline-card"
+    template.mkdir(parents=True)
+    with pytest.raises(PortError) as error:
+        asyncio.run(reproduce(root, template / "new", CONFIG))
+    assert error.value.code == "UNSAFE_PATH" and not list(template.iterdir())
+
+
+def test_duplicate_candidate_keys_rejected_before_creating_output(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "opencard.workflows.reproduce.inspect_environment", lambda _: report("PASS")
+    )
+    sample = tmp_path / "project/workflows/card-generation/example"
+    sample.mkdir(parents=True)
+    (sample / "requirements-response.json").write_text('{"status":"candidate","status":"other"}')
+    with pytest.raises(ValueError):
+        asyncio.run(reproduce(tmp_path / "project", tmp_path / "new", CONFIG))
+    assert not (tmp_path / "new").exists()
+
+
+def test_replay_is_ordered_bounded_and_always_test_evidence():
+    client = _ReplayClient({"requirements": "first", "layout": "second"})
+
+    def request(role):
+        return ModelRequest(role=role, system_prompt="", user_prompt="")
+
+    with pytest.raises(PortError):
+        asyncio.run(client.generate(request("layout")))
+    first = asyncio.run(client.generate(request("requirements")))
+    second = asyncio.run(client.generate(request("layout")))
+    assert [first.content, second.content] == ["first", "second"]
+    assert first.execution_kind == second.execution_kind == "test" and first.attempts == 1
+    with pytest.raises(PortError):
+        asyncio.run(client.generate(request("requirements")))
+    assert client.calls == ["requirements", "layout"]
+
+
+def test_cancelled_replay_does_not_consume_response():
+    class Cancelled:
+        def is_cancelled(self):
+            return True
+
+    client = _ReplayClient({"requirements": "first", "layout": "second"})
+    with pytest.raises(PortError) as error:
+        asyncio.run(
+            client.generate(
+                ModelRequest(role="requirements", system_prompt="", user_prompt=""), Cancelled()
+            )
+        )
+    assert error.value.code == "CANCELLED" and not client.calls
+
+
+@pytest.mark.parametrize("build_failure", [False, True])
+def test_real_generation_and_task_registration_keep_blocked_or_failed_builds(
+    tmp_path, monkeypatch, build_failure
+):
+    from opencard.agents import DeepSeekClient
+    from opencard.orchestration import LocalTaskService
+
+    monkeypatch.setattr(
+        "opencard.workflows.reproduce.inspect_environment", lambda _: report("PASS")
+    )
+    monkeypatch.setattr(
+        DeepSeekClient, "from_env", lambda: pytest.fail("No provider client allowed")
+    )
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    if build_failure:
+        monkeypatch.setattr(
+            "opencard.execution.hvigor.HvigorBuildRunner.probe",
+            lambda *args: ToolchainProbe(available=True, versions={}, issues=[]),
+        )
+
+        async def fail_process(*args, **kwargs):
+            return ProcessOutcome(1, True)
+
+        monkeypatch.setattr("opencard.execution.process.LocalProcessRunner.run", fail_process)
+    result = asyncio.run(reproduce(ROOT, tmp_path / "run", CONFIG))
+    assert result.status == ("FAIL" if build_failure else "BLOCKED")
+    assert result.fixture_calls == ["requirements", "layout"]
+    assert result.task.model_calls_reserved == result.task.max_model_calls == 2
+    assert not (tmp_path / "run/evidence.zip").exists() and result.bundle_sha256 is None
+    assert (tmp_path / "run/result.json").exists()
+    service = LocalTaskService(
+        tmp_path / "run/tasks",
+        profile=ROOT / "backend/examples/profile-static-three-sizes.json",
+        template=ROOT / "examples/baseline-card",
+        template_manifest=ROOT / "schemas/examples/v0.1/source-manifest.json",
+        client_factory=lambda: pytest.fail("No provider"),
+    )
+    assert service.get(result.task.request_id) == result.task
+    assert result.task.preview_reports == []
+    assert all(c.status == "NOT_RUN" for c in result.task.checks if c.check_id != "build")
+
+
+def test_cli_blocked_environment_returns_two_and_no_task(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "reproduce",
+            "--project-root",
+            str(ROOT),
+            "--output",
+            str(tmp_path / "new"),
+            "--deveco-contents",
+            str(tmp_path / "missing-ide"),
+            "--sdk-root",
+            str(tmp_path / "missing-sdk"),
+        ],
+    )
+    assert main() == 2
+    value = json.loads(capsys.readouterr().out)
+    assert value["status"] == "BLOCKED" and value["task"] is None and value["fixtureCalls"] == []
+    assert not list(tmp_path.iterdir())
