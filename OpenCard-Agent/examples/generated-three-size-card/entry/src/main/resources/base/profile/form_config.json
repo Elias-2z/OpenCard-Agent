@@ -1,0 +1,20 @@
+{
+  "forms": [
+    {
+      "name": "weekly_study",
+      "displayName": "$string:card_name",
+      "description": "$string:card_description",
+      "src": "./ets/widget/pages/WidgetCard.ets",
+      "uiSyntax": "arkts",
+      "isDefault": true,
+      "isDynamic": false,
+      "updateEnabled": false,
+      "defaultDimension": "2*2",
+      "supportDimensions": [
+        "2*2",
+        "2*4",
+        "4*4"
+      ]
+    }
+  ]
+}

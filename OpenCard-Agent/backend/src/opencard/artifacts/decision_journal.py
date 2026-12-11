@@ -12,6 +12,16 @@ class FileDecisionJournal:
     def __init__(self, root: Path, *, max_log_bytes: int = 16 * 1024 * 1024) -> None:
         self._events = FileEventStore(root, max_log_bytes=max_log_bytes)
 
+    def committed_message_ids(self, context: RuntimeContext) -> set[str]:
+        """Only decisions with an atomic commit marker, excluding legacy events."""
+        with self._events._files._transaction(context) as (_, db):
+            exists = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='decision_commits'"
+            ).fetchone()
+            if not exists:
+                return set()
+            return {row[0] for row in db.execute("SELECT message_id FROM decision_commits")}
+
     def commit_decision(self, context: RuntimeContext, event: NewEvent) -> EventRecord:
         event = self._events._validate_event(context, event)
         message = event.message.root

@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_740b58f37da040b25065ea78",
+    "dataCaseId": "normal",
+    "inputSha256": "7b7c69cc3b4828eb67c7ad07b3d7db2bf2847eae124944dc030f13f589ab33df",
+    "sourceSha256": "8fd2a24feb7516f787d797b0e3c2e206d679ee469718a49823adaeebb2fa1e80",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 132.0,
+      "host": "Previewer",
+      "profileId": "oh20-2x4-minimum",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "2x4",
+      "unit": "vp",
+      "widthVp": 285.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741; normal/2x4/minimum, 285.0x132.0 vp. PASS: title and all size-selected required text, including deadline/note where applicable, are complete; empty case shows only title and explicit empty state. No visible overlap, clipped text, or corner conflict; existing font sizes and theme preserved. Preview zoom used only for inspection, not system font scaling. No aesthetic, device or lifecycle certification.",
+  "recordedAt": "2026-11-16T10:17:32.482463+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer 6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0017.data",
+    "revision": 17,
+    "schemaVersion": "0.1.0",
+    "sha256": "77fd63eff47767023a689894fb34565ee42f1aabb8a513166828459271fdc33f"
+  },
+  "visualStatus": "PASS"
+}

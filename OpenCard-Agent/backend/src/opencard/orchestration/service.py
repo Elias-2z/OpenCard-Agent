@@ -1,7 +1,7 @@
 """Durable submit/claim/status/cancel, with no automatic replay of paid work.
 
-The SQLite history here records task views, not Agent message envelopes or M03
-artifact acceptance. A process-wide OS lock permits one worker per task root.
+SQLite task views are a projection; M03 owns accepted payloads and their atomic
+decision receipts. A process-wide OS lock permits one worker per task root.
 """
 
 import asyncio
@@ -19,18 +19,25 @@ from uuid import uuid4
 
 from opencard.contracts import parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
-from opencard.contracts.base import Stage
+from opencard.contracts.base import ArtifactKind, ArtifactRef, Stage
 from opencard.contracts.internal import (
     BuildObservation,
+    EventPage,
     PortError,
+    RuntimeContext,
     ToolchainConfig,
     WorkspaceSnapshot,
 )
 from opencard.contracts.model import ModelClient, ModelRequest, ModelResponse
 from opencard.contracts.ports import CancellationToken
+from opencard.contracts.preview_link import PreviewSelection, TaskPreviewAttachment
 from opencard.contracts.tasks import SubmitCommand, TaskCheck, TaskState, TaskView
-from opencard.generation import verify_snapshot
+from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
+from opencard.validation.display_targets import require_model_scope, require_static_design_targets
+
+from .preview_link import attach_preview, attachment_refs, read_attachment
+from .publication import RequestArtifacts
 
 _PHASES: dict[str, TaskState] = {
     "requirements": "SPECIFYING",
@@ -127,10 +134,12 @@ class LocalTaskService:
             "tasks.sqlite3-shm",
             ".worker.lock",
             "requests",
+            "registry",
         ):
             if (self.root / name).is_symlink():
                 raise PortError("UNSAFE_PATH", "Task control paths cannot be symlinked")
         (self.root / "requests").mkdir(exist_ok=True)
+        self.publications = RequestArtifacts(self.root / "registry")
         with self._db() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS tasks (
                 request_id TEXT PRIMARY KEY, idem TEXT NOT NULL UNIQUE,
@@ -170,51 +179,214 @@ class LocalTaskService:
             raise PortError("TASK_NOT_FOUND", "Request not found")
         return TaskView.model_validate_json(row[0])
 
-    @staticmethod
-    def _save(db: sqlite3.Connection, view: TaskView) -> None:
+    def _save(self, db: sqlite3.Connection, view: TaskView) -> None:
+        self._project_artifacts(view)
         view.updated_at = _now()
         data = view.model_dump_json(by_alias=True)
         db.execute("UPDATE tasks SET view=? WHERE request_id=?", (data, view.request_id))
         db.execute("INSERT INTO history(request_id,view) VALUES (?,?)", (view.request_id, data))
 
     def submit(self, command: SubmitCommand) -> TaskView:
-        # Snapshot server-selected capabilities; subsequent changes cannot change
-        # the meaning of an accepted submission. Idempotency compares body too.
-        body = command.model_dump_json(by_alias=True)
         with self._db() as db:
-            previous = db.execute(
-                "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
+            return self._submit(db, command)
+
+    def retry_capacity(
+        self, request_id: str, *, description: str, idempotency_key: str
+    ) -> TaskView:
+        """Explicit new submission, never a resume or an automatic model attempt."""
+        with self._db() as db:
+            parent = self._get(db, request_id)
+            if (
+                parent.state != "WAITING_INPUT"
+                or parent.error_code != "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+                or parent.cancel_requested
+            ):
+                raise PortError("CAPACITY_RETRY_NOT_ALLOWED", "Task is not awaiting concise input")
+            row = db.execute(
+                "SELECT body,profile FROM tasks WHERE request_id=?", (request_id,)
             ).fetchone()
-            if previous:
-                if previous[1] != body:
-                    raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
-                return self._get(db, previous[0])
-            capability = parse_contract("capability-profile", self.profile.read_bytes())
-            assert isinstance(capability, CapabilityProfile)
-            if command.max_active_seconds > capability.limits.max_task_seconds:
-                raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
-            profile = serialize_contract(capability)
-            view = TaskView(
-                task_id="task_" + uuid4().hex,
-                request_id="req_" + uuid4().hex,
-                state="RECEIVED",
-                updated_at=_now(),
-                max_model_calls=command.max_model_calls,
-                checks=[
-                    TaskCheck(check_id=name, status="NOT_RUN", summary="Not executed")
-                    for name in ("build", "preview", "device_runtime")
-                ],
+            original = SubmitCommand.model_validate_json(row[0])
+            if original.display_targets is None:
+                raise PortError("CAPACITY_RETRY_NOT_ALLOWED", "Explicit display targets required")
+            command = SubmitCommand.model_validate(
+                original.model_dump()
+                | {
+                    "description": description,
+                    "idempotency_key": idempotency_key,
+                }
             )
-            db.execute(
-                "INSERT INTO tasks(request_id,idem,body,profile,view) VALUES (?,?,?,?,?)",
-                (view.request_id, command.idempotency_key, body, profile, view.model_dump_json()),
-            )
-            self._save(db, view)
-            return view
+            if command.description.strip() == original.description.strip():
+                raise PortError("CAPACITY_INPUT_UNCHANGED", "Provide revised concise wording")
+            return self._submit(db, command, retry_of=request_id, profile=bytes(row[1]))
+
+    def _submit(
+        self,
+        db: sqlite3.Connection,
+        command: SubmitCommand,
+        *,
+        retry_of: str | None = None,
+        profile: bytes | None = None,
+    ) -> TaskView:
+        # One transaction covers eligibility, idempotency and the new identity.
+        if command.display_targets is not None:
+            try:
+                require_static_design_targets(command.display_targets)
+            except ValueError as exc:
+                raise PortError(
+                    "UNSUPPORTED_DISPLAY_TARGET", "Display target is not supported"
+                ) from exc
+        # Excluding the optional field preserves legacy idempotency bytes.
+        body = command.model_dump_json(by_alias=True, exclude_none=True)
+        previous = db.execute(
+            "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
+        ).fetchone()
+        if previous:
+            view = self._get(db, previous[0])
+            if previous[1] != body or view.retry_of_request_id != retry_of:
+                raise PortError("IDEMPOTENCY_CONFLICT", "Key already used for different input")
+            return self._project_artifacts(view)
+        if profile is None:
+            profile = self.profile.read_bytes()
+        capability = parse_contract("capability-profile", profile)
+        assert isinstance(capability, CapabilityProfile)
+        if command.sizes != ["2x2"]:
+            require_model_scope(tuple(command.sizes), command.display_targets, capability)
+        if command.max_active_seconds > capability.limits.max_task_seconds:
+            raise PortError("TASK_BUDGET_INVALID", "Task deadline exceeds capability limit")
+        profile = serialize_contract(capability)
+        view = TaskView(
+            task_id="task_" + uuid4().hex,
+            request_id="req_" + uuid4().hex,
+            retry_of_request_id=retry_of,
+            state="RECEIVED",
+            updated_at=_now(),
+            max_model_calls=command.max_model_calls,
+            checks=[
+                TaskCheck(check_id=name, status="NOT_RUN", summary="Not executed")
+                for name in ("build", "preview", "device_runtime")
+            ],
+        )
+        db.execute(
+            "INSERT INTO tasks(request_id,idem,body,profile,view) VALUES (?,?,?,?,?)",
+            (view.request_id, command.idempotency_key, body, profile, view.model_dump_json()),
+        )
+        self._save(db, view)
+        return view
 
     def get(self, request_id: str) -> TaskView:
         with self._db() as db:
-            return self._get(db, request_id)
+            view = self._get(db, request_id)
+        return self._project_artifacts(view)
+
+    def _context(self, view: TaskView) -> RuntimeContext:
+        return self.publications.context(view.task_id, view.request_id, view.input_revision)
+
+    def _project_artifacts(self, view: TaskView) -> TaskView:
+        # M03 is authoritative even if a process died before saving its TaskView.
+        view.latest_artifacts = self.publications.list_refs(self._context(view))
+        view.preview_reports = attachment_refs(self.publications, self._context(view))
+        return view
+
+    def attach_preview(
+        self, request_id: str, evidence_root: Path, selection: PreviewSelection
+    ) -> ArtifactRef:
+        with self._worker():
+            view = self.get(request_id)
+            if view.state != "COMPLETED" or view.cancel_requested:
+                raise PortError(
+                    "PREVIEW_LINK_NOT_ALLOWED", "A completed source/build task is required"
+                )
+            # Refuse nonexistent or symlinked evidence contexts instead of creating them.
+            context_path = (
+                evidence_root / selection.evidence_task_id / selection.evidence_request_id
+            )
+            if (
+                any(p.is_symlink() for p in (evidence_root, context_path.parent, context_path))
+                or not context_path.is_dir()
+            ):
+                raise PortError("PREVIEW_EVIDENCE_INVALID", "Existing evidence context required")
+            with self._db() as db:
+                row = db.execute(
+                    "SELECT body FROM tasks WHERE request_id=?", (request_id,)
+                ).fetchone()
+                command = SubmitCommand.model_validate_json(row[0])
+            if command.display_targets is None:
+                raise PortError("PREVIEW_LINK_NOT_ALLOWED", "Task has no explicit display targets")
+            ctx = self._context(view)
+            source_ref = min(
+                (r for r in view.latest_artifacts if r.kind == "source_manifest"),
+                key=lambda r: r.revision,
+                default=None,
+            )
+            card_ref = min(
+                (r for r in view.latest_artifacts if r.kind == "card_spec"),
+                key=lambda r: r.revision,
+                default=None,
+            )
+            if source_ref is None or card_ref is None:
+                raise PortError("PREVIEW_LINK_NOT_ALLOWED", "Original source and input required")
+            raw_manifest = self.publications.files.read_verified(ctx, source_ref)
+            manifest = SourceManifest.model_validate_json(raw_manifest)
+            source = RequestArtifacts(evidence_root)
+            try:
+                return attach_preview(
+                    self.publications,
+                    ctx,
+                    source,
+                    source.context(selection.evidence_task_id, selection.evidence_request_id),
+                    selection,
+                    WorkspaceSnapshot(
+                        self.root / "requests" / request_id / "flow/source", manifest
+                    ),
+                    self.publications.files.read_verified(ctx, card_ref),
+                    source_ref,
+                    card_ref,
+                    command.display_targets,
+                )
+            except ValueError as exc:
+                raise PortError(
+                    "PREVIEW_EVIDENCE_INVALID", "Preview evidence does not match task"
+                ) from exc
+
+    def preview_reports(self, request_id: str) -> list[TaskPreviewAttachment]:
+        view = self.get(request_id)
+        try:
+            return [
+                read_attachment(self.publications, self._context(view), ref)
+                for ref in view.preview_reports
+            ]
+        except ValueError as exc:
+            raise PortError(
+                "PREVIEW_EVIDENCE_INVALID", "Preview evidence failed verification"
+            ) from exc
+
+    def events(self, request_id: str, after: int = 0, limit: int = 100) -> EventPage:
+        view = self.get(request_id)
+        return self.publications.event_page(self._context(view), after, limit)
+
+    def read_artifact(self, request_id: str, artifact_id: str, revision: int = 1) -> bytes:
+        view = self.get(request_id)
+        if artifact_id == "hap" and view.state != "COMPLETED":
+            raise PortError("ARTIFACT_NOT_DELIVERABLE", "HAP requires completed delivery")
+        return self.publications.read(self._context(view), artifact_id, revision)
+
+    def _publish(
+        self,
+        view: TaskView,
+        flow: Path,
+        kind: ArtifactKind,
+        content: bytes,
+    ) -> ArtifactRef:
+        if self.get(view.request_id).cancel_requested:
+            raise PortError("CANCELLED", "Task cancellation requested")
+        context = self._context(view)
+        ref = self.publications.publish(context, kind, content)
+        if kind == "source_manifest":
+            manifest = parse_contract("source-manifest", content)
+            assert isinstance(manifest, SourceManifest)
+            archive = archive_source(WorkspaceSnapshot(flow / "source", manifest))
+            self.publications.publish(context, "source_archive", archive)
+        return ref
 
     def history(self, request_id: str) -> list[TaskView]:
         with self._db() as db:
@@ -232,7 +404,7 @@ class LocalTaskService:
         with self._db() as db:
             view = self._get(db, request_id)
             if view.state in ("COMPLETED", "FAILED", "CANCELLED"):
-                return view
+                return self._project_artifacts(view)
             view.cancel_requested = True
             # A running request is terminal only after its cleanup has finished.
             if view.state in ("RECEIVED", "WAITING_INPUT", "BLOCKED_ENVIRONMENT"):
@@ -247,7 +419,7 @@ class LocalTaskService:
             if view.state in _PHASES.values():
                 view.state, view.error_code = "BLOCKED_ENVIRONMENT", "INTERRUPTED_REVIEW_REQUIRED"
                 self._save(db, view)
-            return view
+            return self._project_artifacts(view)
 
     def _phase(self, request_id: str, phase: str) -> None:
         with self._db() as db:
@@ -275,7 +447,7 @@ class LocalTaskService:
                     "SELECT body,profile,claimed FROM tasks WHERE request_id=?", (request_id,)
                 ).fetchone()
                 if row[2] or view.state != "RECEIVED":
-                    return view
+                    return self._project_artifacts(view)
                 db.execute("UPDATE tasks SET claimed=1 WHERE request_id=?", (request_id,))
                 view.state, view.stage = "SPECIFYING", "requirements"
                 self._save(db, view)
@@ -299,8 +471,13 @@ class LocalTaskService:
                         run / "flow",
                         client,
                         self.config,
+                        display_targets=command.display_targets,
+                        requested_sizes=tuple(command.sizes),
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
+                        on_artifact=lambda kind, data: self._publish(
+                            view, run / "flow", kind, data
+                        ),
                     )
                 if asyncio.get_running_loop().time() >= deadline:
                     raise TimeoutError
@@ -351,6 +528,24 @@ class LocalTaskService:
                 or hashlib.sha256(report.hap_path.read_bytes()).hexdigest() != report.hap_sha256
             ):
                 raise PortError("BUILD_EVIDENCE_INVALID", "Real build evidence required")
+            self._publish(self.get(request_id), flow, "hap", report.hap_path.read_bytes())
+        evidence: dict[str, object] = {
+            "schemaVersion": "0.1.0",
+            "kind": "execution_evidence",
+            "flow": result.model_dump(mode="json", by_alias=True),
+        }
+        if (flow / "build/build-report.json").is_file():
+            evidence["buildObservation"] = json.loads(
+                (flow / "build/build-report.json").read_bytes()
+            )
+            evidence["buildLog"] = (flow / "build/build.log").read_text(errors="replace")
+        if not self.get(request_id).cancel_requested:
+            self._publish(
+                self.get(request_id),
+                flow,
+                "raw_log",
+                (json.dumps(evidence, ensure_ascii=False, indent=2) + "\n").encode(),
+            )
         with self._db() as db:
             view = self._get(db, request_id)
             if view.cancel_requested:

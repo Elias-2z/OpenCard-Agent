@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_6e02695d6729a375d25998cf",
+    "dataCaseId": "long",
+    "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a",
+    "sourceSha256": "87671d77259fb7a32fa95d61c13774b5ecbb37d24837b7d1379ec83f601e47f3",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 132.0,
+      "host": "Previewer",
+      "profileId": "oh20-2x2-minimum",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "2x2",
+      "unit": "vp",
+      "widthVp": 132.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "Actual 2x2 Minimum 132x132 Previewer: required task text silently truncated by maxLines=2; full task semantics are not visible.",
+  "recordedAt": "2026-11-16T06:30:09.242835+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer6.0.0.47",
+  "reviewer": "Codex actual screenshot inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "664c43145ff97595ed09ac720e042fb8eecaedf123e9ebafa5c6042b20fab66d"
+  },
+  "visualStatus": "FAIL"
+}

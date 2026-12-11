@@ -1,8 +1,10 @@
 # 工程生成、证据验证与有限修复
 
+2026-11-12修订：保留既有构建与工程保护门禁，新增[适配评测规则](07-adaptation-evaluation.md)。source_build语义不变；历史编译PASS不升级为适配PASS。新增接口/报告先按[代码调整计划](../development/08-adaptation-code-change-plan.md)实现，本轮没有代码或Schema变化。
+
 ## 1. 生成策略
 
-以真实编译成功的 baseline-card 为模板，先复制到新的工作目录。编排器固定工具链与模板版本；工程生成器按 accepted specs 生成配置和资源，Code Agent 根据映射示例生成受控 ArkTS 源码及修复。
+以真实编译成功的baseline-card为模板，生成到独立工作目录。编排器固定工具链与模板版本；当前确定性生成器依据受控specs生成ArkTS、配置和资源，生产入口只支持2×2 Column/Text。代码Agent与通用修复尚未实现，不作为多规格适配的前置。
 
 不让模型每次重新编写 SDK 设置、hvigor 脚本、依赖清单或签名配置。首版应先完成确定性组件映射，再允许受限代码生成；能确定生成的内容由程序完成。组件映射失败必须报告，不能退化成普通页面后声称完成服务卡片。
 
@@ -12,7 +14,7 @@
 |---|---|---|
 | SDK、hvigor、oh-package、签名配置 | 固定模板/本地环境 | 用户或维护者明确升级，LLM 禁止修改 |
 | app/module/form_config 注册关联 | 确定性生成器 | 从 CardSpec 与目标适配器生成，Code Agent 不能直接覆盖 |
-| 生成卡片 UI / 受控能力业务文件 | code_agent | CodeChangeSet 白名单内创建/更新 |
+| 生成卡片 UI / 受控能力业务文件 | 当前确定性生成器；未来受控code_agent | 程序映射；未来模型修改须经CodeChangeSet白名单 |
 | 文字/颜色/图片资源映射 | 生成器 | 按已登记字段、主题及资产生成 |
 | 日志/截图/HAP/源码快照 | 工具与编排器 | 不允许模型制造成功证据 |
 
@@ -69,7 +71,7 @@ JSON Schema 只检查有限结构条件；运行器必须执行以下语义规�
 | 级别 | 必需门禁 |
 |---|---|
 | source_build | schema/semantics/requirements/project/build/package |
-| preview_verified（产品演示推荐） | source_build + 所有请求尺寸 preview + visual |
+| preview_verified（适配演示目标，当前入口未开放） | source_build + 冻结目标/数据矩阵的真实preview + visual |
 | runtime_verified | preview_verified + 指定平台 device_runtime |
 
 task COMPLETED 表示完成该级别，不表示所有可选能力通过。交付包必须同时显示目标 OpenHarmony/API、签名状态、示例/真实数据标记、证据范围。
@@ -100,3 +102,11 @@ RepairProposal 必须引用 ValidationReport 与失败源 manifest，说明 issu
 早期允许使用 IDE 人工打开准确工作目录、执行预览构建、选择尺寸、保存截图；记录 sourceManifestRef、renderer、viewport、时间、操作者和截图 hash。人工采集只有与源版本明确绑定后才可作为交付证据。
 
 后续自动截图应作为独立技术验证任务：启动、等待真正渲染、处理首次加载/超时、采集、关闭本任务资源。不得把 UI 一直“加载中”当成功，也不能将 HTML 模拟图当 ArkUI 实际预览。schema/examples 中报告只表示协议样例，不是新卡片的真实编译结果。
+
+## 8. 多规格与适配增量
+
+生成器必须核对请求、CardSpec、LayoutSpec和form配置的规格集合及布局选择机制；HAP与源码互相一致仍不足以发现二者同时漏掉请求尺寸的错误。不能只注册三种尺寸，却始终输出variants[0]的内容。
+
+实际预览case需关联目标profile、可用vp尺寸、数据用例、源码身份、截图和采集方式。当前静态数据变更产生不同源码快照；按实际渲染路径重新构建/预览，不复用正常文本截图来证明长文本/空数据。合成视口另标来源，不冒充设备测试。
+
+执行成功、视觉检查与整组适配结果分别判断。按冻结矩阵汇总FAIL/BLOCKED/NOT_RUN/PASS，任何缺失案例不能默认为成功；判定和分母以适配评测文档为准。完整适配报告尚未实现，内部DTO与外部协议的扩展按A0/A1决定。

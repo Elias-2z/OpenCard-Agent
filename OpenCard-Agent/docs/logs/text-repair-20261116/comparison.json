@@ -1,0 +1,118 @@
+[
+  {
+    "beforeCase": {
+      "caseId": "case_0b480accdb608d391c3a3af3",
+      "target": {
+        "profileId": "oh20-2x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x4",
+        "widthVp": 285.0,
+        "heightVp": 132.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "long",
+      "sourceSha256": "a8095f1203109104b1d6be6f03395249ba41519a713b64b17615b69f21292a0d",
+      "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a"
+    },
+    "afterCase": {
+      "caseId": "case_0b480accdb608d391c3a3af3",
+      "target": {
+        "profileId": "oh20-2x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x4",
+        "widthVp": 285.0,
+        "heightVp": 132.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "long",
+      "sourceSha256": "26902c7aaed3ae05896bbe2bb35693003982f087c27e58f7d060334ee46ef9b9",
+      "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a"
+    },
+    "issue": "TEXT_TRUNCATION",
+    "observedResolution": "full task text visible; complete adaptation not certified",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "cad7add6a3d3fe831692c855a72c1885e437c9296a88d71c32b14aa1a291e945",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "e7eaf7f4567e07b7e4eb068db70ceff28ed6768bb375898d7db49116dd8296a5",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "beforeCase": {
+      "caseId": "case_574438909c4515614887d318",
+      "target": {
+        "profileId": "oh20-4x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "4x4",
+        "widthVp": 285.0,
+        "heightVp": 293.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "long",
+      "sourceSha256": "4ea33be6f7827fc67ddab8d065ee1d59ee35c56bbdaddcafa842b88605f9dc75",
+      "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a"
+    },
+    "afterCase": {
+      "caseId": "case_574438909c4515614887d318",
+      "target": {
+        "profileId": "oh20-4x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "4x4",
+        "widthVp": 285.0,
+        "heightVp": 293.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "long",
+      "sourceSha256": "d8050f6748967bc309a3a9ec70b25042dea62a554b0159d88b279a7ed0b2305a",
+      "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a"
+    },
+    "issue": "TEXT_TRUNCATION",
+    "observedResolution": "full task text visible; complete adaptation not certified",
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "e73c98d7f2d000fa1d2aa1584e2331b4faf232bf09b8134f71a248a0fa376eaf",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "fd3424d00a340cb384f2e5db8a86b295c2043e1adbf605b0307a0c89df5eb0da",
+      "schemaVersion": "0.1.0"
+    }
+  }
+]

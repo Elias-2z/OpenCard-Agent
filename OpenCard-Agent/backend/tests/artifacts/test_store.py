@@ -64,6 +64,20 @@ def test_stale_decision(setup):
     assert store.put_proposed(newer, draft()).ref.revision == 2
 
 
+def test_accepted_listing_is_revision_scoped_and_excludes_proposed_or_superseded(setup):
+    store, context = setup
+    first = store.put_proposed(context, draft())
+    assert store.list_accepted(context) == []
+    store.set_decision(context, first.ref, "accept")
+    newer = replace(context, input_revision=2)
+    second = store.put_proposed(newer, draft(b"next"))
+    store.set_decision(newer, second.ref, "accept")
+    assert [item.ref for item in store.list_accepted(context)] == [first.ref]
+    assert [item.ref for item in store.list_accepted(newer)] == [second.ref]
+    store.set_decision(context, first.ref, "supersede")
+    assert store.list_accepted(context) == []
+
+
 def test_corruption_is_not_accepted(setup):
     store, context = setup
     ref = store.put_proposed(context, draft()).ref

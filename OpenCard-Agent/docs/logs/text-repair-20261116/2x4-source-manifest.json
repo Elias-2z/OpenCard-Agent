@@ -1,0 +1,136 @@
+{
+  "cardId": "weekly_study",
+  "files": [
+    {
+      "bytes": 220,
+      "owner": "generator",
+      "path": "AppScope/app.json5",
+      "sha256": "d68110cace5684e9cae2c023f3df0fe078e9e085897bbdafe8ac71ad2f9192e3"
+    },
+    {
+      "bytes": 90,
+      "owner": "generator",
+      "path": "AppScope/resources/base/element/string.json",
+      "sha256": "6d98734625c165f90f1eaec221cec2e954516be41cb1b6a93b579e572f50e8a3"
+    },
+    {
+      "bytes": 311,
+      "owner": "template",
+      "path": "AppScope/resources/base/media/app_icon.svg",
+      "sha256": "d41e257d1e7164176a2d669aee5193e2e3c7f3d1b75e1a9ec30e0401ee6f6ec4"
+    },
+    {
+      "bytes": 504,
+      "owner": "template",
+      "path": "build-profile.json5",
+      "sha256": "fe8e65f30688fc5159e183c7d67d2d74a49560cf8aa79691893b43b946ffbd7b"
+    },
+    {
+      "bytes": 96,
+      "owner": "template",
+      "path": "entry/build-profile.json5",
+      "sha256": "e2348e96de5503e32bb861e27e862855fa5338cd54e9afd4b4ee4a7ddb2ee455"
+    },
+    {
+      "bytes": 108,
+      "owner": "template",
+      "path": "entry/hvigorfile.ts",
+      "sha256": "96b0c1c4c9492360b6d72fd457625aafe460c9a616f74a159c3f5da524d1d3ba"
+    },
+    {
+      "bytes": 131,
+      "owner": "template",
+      "path": "entry/oh-package.json5",
+      "sha256": "f7a1bc2f4b79ae4131588729f49cfb96c45ec37beb90869c9ed1dd361134f82d"
+    },
+    {
+      "bytes": 375,
+      "owner": "template",
+      "path": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "sha256": "b7a277c2c7de1df35e7181d491e243989d3894ecaa01b652770b954f8e74ff8e"
+    },
+    {
+      "bytes": 707,
+      "owner": "generator",
+      "path": "entry/src/main/ets/entryformability/EntryFormAbility.ets",
+      "sha256": "7c3e303bfcb0bb83d54ed23a7991a091f022abcfa79bb534e954237ff6b382bd"
+    },
+    {
+      "bytes": 436,
+      "owner": "generator",
+      "path": "entry/src/main/ets/pages/Index.ets",
+      "sha256": "5f30ea0bd3b17480dcf7a0bf05f5f880c66e6f3db852d2a78ac5639dbe0b78b3"
+    },
+    {
+      "bytes": 4208,
+      "owner": "generator",
+      "path": "entry/src/main/ets/widget/pages/WidgetCard.ets",
+      "sha256": "439ecfd6866e942fdcce81dc3663e96cabb88a218f4aeb38ebdf9095b3b69b64"
+    },
+    {
+      "bytes": 1223,
+      "owner": "template",
+      "path": "entry/src/main/module.json5",
+      "sha256": "d6b3d85f1751aea661822d2edcafae3a076bc9b0a00da86f00a7192a060413f8"
+    },
+    {
+      "bytes": 373,
+      "owner": "generator",
+      "path": "entry/src/main/resources/base/element/color.json",
+      "sha256": "f14640870444fee3d1fd61ea274d09e24e532259d0ef0107ca47bd2a8910ac42"
+    },
+    {
+      "bytes": 300,
+      "owner": "generator",
+      "path": "entry/src/main/resources/base/element/string.json",
+      "sha256": "89c0b1440369f8761398d5c6878f54914cc870f9b60ad9d877da3561c1ba5888"
+    },
+    {
+      "bytes": 426,
+      "owner": "generator",
+      "path": "entry/src/main/resources/base/profile/form_config.json",
+      "sha256": "69d4eacb791fa3bd0b6c532af34309cc26e5d7212f256cf03d87dd818a1fd44d"
+    },
+    {
+      "bytes": 29,
+      "owner": "template",
+      "path": "entry/src/main/resources/base/profile/main_pages.json",
+      "sha256": "5308f930c5518fda4f244086266274cf6e1f09c8a3c1200830cfef22bbd7ae74"
+    },
+    {
+      "bytes": 373,
+      "owner": "generator",
+      "path": "entry/src/main/resources/dark/element/color.json",
+      "sha256": "f14640870444fee3d1fd61ea274d09e24e532259d0ef0107ca47bd2a8910ac42"
+    },
+    {
+      "bytes": 190,
+      "owner": "template",
+      "path": "hvigor/hvigor-config.json5",
+      "sha256": "2f5ba4ac230930e51b09c179d88a51789014226fb624fdd895b9864d3302fd22"
+    },
+    {
+      "bytes": 108,
+      "owner": "template",
+      "path": "hvigorfile.ts",
+      "sha256": "561d3af07f6c82dbb7bb20bc1b6f719d0d83d0ca6b0131657b8fab55e255b7b4"
+    },
+    {
+      "bytes": 186,
+      "owner": "template",
+      "path": "local.properties.example",
+      "sha256": "8c61791f3d12a15a96945200b81724568ef5053557b65db6a34e62ce0303fa59"
+    },
+    {
+      "bytes": 203,
+      "owner": "template",
+      "path": "oh-package.json5",
+      "sha256": "9b1a9f6d57764e0de09dd5a87979f0c7a3c226cb0de85a2be747a1304d4691ac"
+    }
+  ],
+  "manifestId": "preview_source",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "templateId": "baseline_card",
+  "templateRevision": 1
+}
