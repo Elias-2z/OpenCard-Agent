@@ -33,6 +33,20 @@ def test_roundtrip_reopen_and_idempotence(setup):
     assert (context.task_root / first.ref.path).read_bytes() == b"hello"
 
 
+def test_per_read_limit_preserves_default_and_cannot_raise_store_limit(setup):
+    store, context = setup
+    ref = store.put_proposed(context, draft(b"hello")).ref
+    assert store.read_verified(context, ref, max_bytes=5) == b"hello"
+    with pytest.raises(PortError) as error:
+        store.read_verified(context, ref, max_bytes=4)
+    assert error.value.code == "ARTIFACT_TOO_LARGE"
+    assert store.read_verified(context, ref) == b"hello"
+    small = FileArtifactStore(context.task_root.parents[1], max_bytes=4)
+    with pytest.raises(PortError) as error:
+        small.read_verified(context, ref, max_bytes=100)
+    assert error.value.code == "ARTIFACT_TOO_LARGE"
+
+
 def test_revisions_preserve_old_payload(setup):
     store, context = setup
     first = store.put_proposed(context, draft())
