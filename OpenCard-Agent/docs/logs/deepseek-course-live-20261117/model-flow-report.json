@@ -1,0 +1,28 @@
+{
+  "status": "FAIL",
+  "build_status": "NOT_RUN",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 3874,
+      "completion_tokens": 511,
+      "total_tokens": 4385,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 5855,
+      "completion_tokens": 812,
+      "total_tokens": 6667,
+      "attempts": 1
+    }
+  ],
+  "error_code": "INVALID_LAYOUT",
+  "source": null
+}

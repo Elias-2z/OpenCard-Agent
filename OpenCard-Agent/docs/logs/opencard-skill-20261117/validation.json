@@ -1,0 +1,49 @@
+{
+  "validator": "/Users/2zelias/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+  "sourceValid": true,
+  "copiedValid": true,
+  "copiedReferencesExist": true,
+  "uiMetadataChecksPassed": true,
+  "filesSha256": {
+    "SKILL.md": "b7e46fd7d32653026c1fd5768fbcfc954fb4a294a732d4898c2c1afb8c7e400f",
+    "references/execution.md": "7d34aa050c18808a5bd0e8db7124354186c7eef1364f776aab5863544d8a1c24",
+    "agents/openai.yaml": "3b2df330f5171dcd543048f2fc51cd2d43b0226020af91b4a8d9392cb7286700"
+  },
+  "modelKeyRemovedForCommands": true,
+  "commands": [
+    {
+      "route": "doctor",
+      "command": [
+        "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+        "-I",
+        "-m",
+        "opencard.execution.doctor",
+        "--deveco-contents",
+        "/Applications/DevEco-Studio.app/Contents",
+        "--sdk-root",
+        "/Users/2zelias/Library/OpenHarmony/Sdk"
+      ],
+      "workingDirectory": "outside repository with copied Skill",
+      "exitCode": 0,
+      "stderr": ""
+    },
+    {
+      "route": "bundle",
+      "command": [
+        "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+        "-I",
+        "-m",
+        "opencard.orchestration.bundle_cli",
+        "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/workflow-reproduce-20261117/evidence.zip"
+      ],
+      "workingDirectory": "outside repository with copied Skill",
+      "exitCode": 0,
+      "stderr": ""
+    }
+  ],
+  "newBuilds": 0,
+  "newModelCalls": 0,
+  "hostInstallationPerformed": false,
+  "hostDiscoveryOrInvocationTested": false,
+  "backendTests": "395 passed in previous code turn; not rerun for Skill/docs-only changes"
+}
