@@ -1,0 +1,74 @@
+{
+  "taskId": "task_0f3acb202ccf4f898e5dc95294baaeca",
+  "requestId": "req_eebb625df9d8489c8bad4ce161d74cdd",
+  "retryOfRequestId": null,
+  "inputRevision": 1,
+  "state": "FAILED",
+  "stage": "layout",
+  "latestArtifacts": [
+    {
+      "artifactId": "capability_profile",
+      "kind": "capability_profile",
+      "revision": 1,
+      "path": "artifacts/capability_profile/r0001.data",
+      "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "88bec39840ee64b346fef9498f13d8973f7b5d5bb4e33ca69d24e19c66b87a0b",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "359b67a07043f6de3a34218c6ded6ee26ecb346dc6e074e000ce8bf1f203b22b",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "51735dff511d59474806fbf92520354bd401b81bfe08760e5682433ef02fb8e6",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 1,
+      "path": "artifacts/user_input/r0001.data",
+      "sha256": "0cf8a84e5a451ec326a415534753b4d03961e312b886fdee4f16ec90bd8c7e36",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "previewReports": [],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "NOT_RUN",
+      "summary": "NOT_RUN"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [],
+  "updatedAt": "2026-11-17T11:43:15.799753+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 2,
+  "cancelRequested": false,
+  "errorCode": "DUPLICATE_NODE_ID"
+}

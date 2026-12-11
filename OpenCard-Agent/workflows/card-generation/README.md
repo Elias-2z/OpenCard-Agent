@@ -1,6 +1,6 @@
 # 卡片生成与适配工作流：CLI 交接入口 v1
 
-这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、固定响应的真实构建复现、交接包导出与离线核验；已提供仓库内Codex格式Skill分发包，尚未安装或完成宿主触发验收；没有自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
+这是宿主无关的工作流操作说明，复用 Python 模块和任务 CLI。当前已有独立环境探测、固定响应的真实构建复现、交接包导出与离线核验；已提供仓库内Codex格式Skill分发包，项目级发现及元数据读取已实测通过，界面/模型触发尚未完成验收；没有自动截图或一键完成全部适配验收的命令。实现及验证见[本轮报告](../../docs/development/workflow-bundle-report.md)。
 
 ## 触发条件与输入范围
 
@@ -142,6 +142,8 @@ uv run --locked python -m opencard.orchestration.bundle_cli /absolute/path/to/my
 
 ## 当前未完成项
 
-历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。独立环境探测入口已实现；工作流级复现案例已实现；最小Codex Skill分发包已提供；下一步做实际宿主载入与触发验收；不将该说明包装成已自动验收全部适配条件的 Skill。
+历史18例仍16 PASS、2 FAIL，2×2长文本容量问题保留。普通数据六视口通过只覆盖默认字体、当前主题、OpenHarmony API20 Previewer；商业 HarmonyOS、更多系统字体/主题、设备宿主和真实 DeepSeek 三规格均未通过本轮验证。独立环境探测入口已实现；工作流级复现案例已实现；最小Codex Skill分发包已提供；项目级发现已通过，界面/实际触发仍待验收；不将该说明包装成已自动验收全部适配条件的 Skill。
 
 Codex格式的薄封装见[opencard-agent Skill](../../skills/opencard-agent/SKILL.md)，不会替换本文的可执行模块。包可复制到仓库外，但需显式定位完整项目与环境；本轮未安装到宿主，验证范围见[Skill报告](../../docs/development/opencard-skill-report.md)。
+
+项目根的`.agents/skills/opencard-agent`已链接Skill源。当前宿主可从工作区及后端发现它；这不修改全局技能配置。已执行的宿主发现与尚未通过的界面验证见[接入报告](../../docs/development/project-skill-discovery-report.md)。
