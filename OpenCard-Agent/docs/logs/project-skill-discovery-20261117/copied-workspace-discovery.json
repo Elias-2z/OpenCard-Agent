@@ -1,0 +1,59 @@
+{
+  "binary": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+  "methods": [
+    "initialize",
+    "initialized",
+    "skills/list"
+  ],
+  "entries": [
+    {
+      "cwd": "/private/var/folders/4f/_c9k280s5g1clb4ty509xwt40000gn/T/opencard-skill-relative-copy-j_u2jb0t",
+      "skills": [
+        {
+          "name": "opencard-agent",
+          "description": "Generate, build, and review static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for a fixed three-size reproduction, an authorized natural-language card task, or inspecting/exporting its registered evidence.",
+          "interface": {
+            "displayName": "OpenCard Agent",
+            "shortDescription": "Generate and verify OpenHarmony service cards",
+            "iconSmall": null,
+            "iconLarge": null,
+            "iconSmallUrl": null,
+            "iconLargeUrl": null,
+            "brandColor": null,
+            "defaultPrompt": "使用 $opencard-agent 复现一个三规格静态服务卡片，并分别报告编译、预览和交接结果。"
+          },
+          "path": "/private/var/folders/4f/_c9k280s5g1clb4ty509xwt40000gn/T/opencard-skill-relative-copy-j_u2jb0t/OpenCard-Agent/skills/opencard-agent/SKILL.md",
+          "scope": "repo",
+          "enabled": true,
+          "pluginId": null
+        }
+      ],
+      "opencardErrors": []
+    },
+    {
+      "cwd": "/private/var/folders/4f/_c9k280s5g1clb4ty509xwt40000gn/T/opencard-skill-relative-copy-j_u2jb0t/OpenCard-Agent/backend",
+      "skills": [
+        {
+          "name": "opencard-agent",
+          "description": "Generate, build, and review static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for a fixed three-size reproduction, an authorized natural-language card task, or inspecting/exporting its registered evidence.",
+          "interface": {
+            "displayName": "OpenCard Agent",
+            "shortDescription": "Generate and verify OpenHarmony service cards",
+            "iconSmall": null,
+            "iconLarge": null,
+            "iconSmallUrl": null,
+            "iconLargeUrl": null,
+            "brandColor": null,
+            "defaultPrompt": "使用 $opencard-agent 复现一个三规格静态服务卡片，并分别报告编译、预览和交接结果。"
+          },
+          "path": "/private/var/folders/4f/_c9k280s5g1clb4ty509xwt40000gn/T/opencard-skill-relative-copy-j_u2jb0t/OpenCard-Agent/skills/opencard-agent/SKILL.md",
+          "scope": "repo",
+          "enabled": true,
+          "pluginId": null
+        }
+      ],
+      "opencardErrors": []
+    }
+  ],
+  "modelTurnsStarted": 0
+}
