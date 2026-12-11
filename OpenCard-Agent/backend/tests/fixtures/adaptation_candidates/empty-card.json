@@ -1,0 +1,118 @@
+{
+  "status": "candidate",
+  "payload": {
+    "intent": "直观展示本周最重要的学习任务和截止时间",
+    "title": "本周学习",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "示例数据"
+      },
+      "fields": [
+        {
+          "id": "task",
+          "label": "学习任务",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "id": "deadline",
+          "label": "截止时间",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "id": "note",
+          "label": "备注",
+          "type": "string",
+          "nullable": false
+        }
+      ],
+      "derived": [],
+      "sample": {
+        "task": "",
+        "deadline": "",
+        "note": ""
+      },
+      "assets": []
+    },
+    "information": [
+      {
+        "id": "task",
+        "kind": "text",
+        "fieldIds": [
+          "task"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "label": "task"
+      },
+      {
+        "id": "deadline",
+        "kind": "text",
+        "fieldIds": [
+          "deadline"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "label": "deadline"
+      },
+      {
+        "id": "note",
+        "kind": "text",
+        "fieldIds": [
+          "note"
+        ],
+        "priority": "tertiary",
+        "requiredIn": [
+          "4x4"
+        ],
+        "label": "备注"
+      }
+    ],
+    "style": {
+      "theme": "warm_light",
+      "density": "comfortable",
+      "accent": "#AD4E25"
+    },
+    "actions": [],
+    "assumptions": [
+      {
+        "id": "sample_data",
+        "text": "使用明确标注的示例数据",
+        "basis": "user_explicit",
+        "requiresConfirmation": false
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_task",
+        "description": "显示task",
+        "check": "field_present",
+        "targetId": "task",
+        "required": true
+      },
+      {
+        "id": "show_deadline",
+        "description": "显示deadline",
+        "check": "field_present",
+        "targetId": "deadline",
+        "required": true
+      }
+    ]
+  }
+}

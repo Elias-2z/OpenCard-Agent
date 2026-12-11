@@ -20,6 +20,7 @@ from .artifacts import (
 )
 from .card import CardSpec
 from .diagnostics import ContractDiagnostic, safe_pointer
+from .feedback import CardFeedback
 from .layout import LayoutSpec
 from .messages import Message
 
@@ -33,6 +34,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "repair-proposal": RepairProposal,
     "source-manifest": SourceManifest,
     "validation-report": ValidationReport,
+    "feedback": CardFeedback,
     "message": Message,
 }
 

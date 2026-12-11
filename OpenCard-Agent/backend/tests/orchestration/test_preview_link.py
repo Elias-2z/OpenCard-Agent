@@ -177,13 +177,21 @@ def test_partial_attachment_keeps_full_plan_and_survives_external_store_removal(
     )
 
 
-def test_full_attachment_does_not_upgrade_runtime_or_legacy_preview_checks(tmp_path):
+@pytest.mark.parametrize("state", ["COMPLETED", "BLOCKED_ENVIRONMENT"])
+def test_full_attachment_does_not_upgrade_runtime_or_legacy_preview_checks(tmp_path, state):
     service, request, source, _, selection = setup(tmp_path, count=2)
+    if state == "BLOCKED_ENVIRONMENT":
+        with service._db() as db:
+            view = service._get(db, request)
+            view.state = state
+            next(check for check in view.checks if check.check_id == "build").status = "BLOCKED"
+            service._save(db, view)
     original = service.get(request)
     service.attach_preview(request, source.root, selection)
     report = service.preview_reports(request)[0]
     assert report.summary.status == "PASS" and report.summary.planned == 2
-    assert service.get(request).checks == original.checks
+    updated = service.get(request)
+    assert updated.state == state and updated.checks == original.checks
 
 
 @pytest.mark.parametrize("mutation", ["input", "source", "target"])

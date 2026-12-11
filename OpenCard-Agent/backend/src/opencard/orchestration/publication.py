@@ -31,6 +31,7 @@ _SCHEMAS = {
     "layout_spec": "layout-spec",
     "capability_profile": "capability-profile",
     "source_manifest": "source-manifest",
+    "feedback": "feedback",
 }
 _STAGES: dict[ArtifactKind, Stage] = {
     "user_input": "requirements",
@@ -40,6 +41,7 @@ _STAGES: dict[ArtifactKind, Stage] = {
     "source_manifest": "codegen",
     "source_archive": "codegen",
     "raw_log": "validation",
+    "feedback": "validation",
     "hap": "delivery",
     "screenshot": "validation",
 }
