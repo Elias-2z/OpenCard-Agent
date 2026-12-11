@@ -1,0 +1,35 @@
+{
+  "case": {
+    "caseId": "normal-4x4-seeded",
+    "dataCaseId": "normal",
+    "inputSha256": "7b7c69cc3b4828eb67c7ad07b3d7db2bf2847eae124944dc030f13f589ab33df",
+    "sourceSha256": "06bab172043493770aba953c5bcfdd989732d3dcf37428b867166ea16152ccff",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/images/preview-20261116/4x4-seeded.png",
+      "heightVp": 293.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-min",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "widthVp": 285.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "Preview-only dimension=4 fixture shows note at 285x293. Full visual criteria and production host lifecycle remain NOT_RUN.",
+  "recordedAt": "2026-11-16T05:54:37.443129+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer6.0.0.47 / DevEco6.1.0.860",
+  "reviewer": "Codex screenshot inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0002.data",
+    "revision": 2,
+    "schemaVersion": "0.1.0",
+    "sha256": "c7e0cc472517821ae3ed5452ccdf43c5323453d449a8eb0d47f1f2e6eb27bde8"
+  },
+  "visualStatus": "NOT_RUN"
+}
