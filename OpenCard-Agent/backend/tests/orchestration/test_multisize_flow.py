@@ -1,0 +1,297 @@
+"""Persistent multi-size flow with local HTTP fixtures, never paid model calls."""
+
+import asyncio
+import io
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import httpx
+import pytest
+
+from opencard.agents import DeepSeekClient
+from opencard.agents.roles import OWNED
+from opencard.contracts.display import DisplayTargets
+from opencard.contracts.internal import PortError
+from opencard.contracts.tasks import SubmitCommand
+from opencard.orchestration import LocalTaskService
+
+ROOT = Path(__file__).resolve().parents[3]
+EXAMPLES = ROOT / "backend/examples"
+FIXTURE = ROOT / "backend/tests/fixtures/static_three_sizes"
+SIZES = ["2x2", "2x4", "4x4"]
+
+
+def targets():
+    return DisplayTargets.model_validate_json(
+        (EXAMPLES / "display-targets-three-sizes.json").read_bytes()
+    )
+
+
+def candidates():
+    bodies = []
+    for role, kind in [("requirements", "card-spec"), ("layout", "layout-spec")]:
+        raw = json.loads((FIXTURE / (kind + ".json")).read_text())
+        bodies.append(
+            {
+                "status": "candidate",
+                "payload": {k: v for k, v in raw.items() if k not in OWNED[role]},
+            }
+        )
+    return bodies
+
+
+def service_at(root, bodies=None, profile=None, config=None):
+    calls = []
+    bodies = candidates() if bodies is None else bodies
+
+    def handler(req):
+        calls.append(json.loads(req.content))
+        return httpx.Response(
+            200,
+            json={
+                "model": "fixture-only",
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": json.dumps(bodies[len(calls) - 1])},
+                    }
+                ],
+            },
+        )
+
+    service = LocalTaskService(
+        root,
+        profile=profile or EXAMPLES / "profile-static-three-sizes.json",
+        template=ROOT / "examples/baseline-card",
+        template_manifest=ROOT / "schemas/examples/v0.1/source-manifest.json",
+        client_factory=lambda: DeepSeekClient(
+            "offline-test-credential", transport=httpx.MockTransport(handler)
+        ),
+        config=config,
+    )
+    return service, calls
+
+
+def command(**changes):
+    values = dict(
+        description="本周学习：完成数据库实验，周五20:00截止；三个规格保留任务和截止时间。",
+        idempotency_key="three",
+        sizes=SIZES,
+        display_targets=targets(),
+    )
+    values.update(changes)
+    return SubmitCommand(**values)
+
+
+def test_three_size_flow_persists_targets_refs_and_exports_real_generated_source(tmp_path):
+    service, calls = service_at(tmp_path / "tasks")
+    first = service.submit(command())
+    assert not calls and first.model_calls_reserved == 0
+    again, _ = service_at(service.root)
+    assert again.submit(command()) == first
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and final.model_calls_reserved == 2
+    assert len(calls) == 2
+    assert all(
+        c.status == "NOT_RUN" for c in final.checks if c.check_id in ("preview", "device_runtime")
+    )
+    for call in calls:
+        context = json.loads(call["messages"][1]["content"])
+        assert context["requestedSizes"] == SIZES
+        assert context["displayTargets"] == targets().model_dump(mode="json", by_alias=True)
+    flow = service.root / "requests" / first.request_id / "flow"
+    assert json.loads((flow / "user-input.json").read_text())["sizes"] == SIZES
+    card = json.loads((flow / "card-spec.json").read_text())
+    layout = json.loads((flow / "layout-spec.json").read_text())
+    assert {v["size"] for v in layout["variants"]} == set(SIZES)
+    assert layout["cardSpecRef"] in [r.model_dump(by_alias=True) for r in final.latest_artifacts]
+    assert card["capabilityProfileRef"] in [
+        r.model_dump(by_alias=True) for r in final.latest_artifacts
+    ]
+    archive = service.read_artifact(first.request_id, "source_archive")
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        config = json.loads(z.read("entry/src/main/resources/base/profile/form_config.json"))
+        assert set(config["forms"][0]["supportDimensions"]) == {"2*2", "2*4", "4*4"}
+    assert not any(r.kind == "hap" for r in final.latest_artifacts)
+    restored, _ = service_at(service.root)
+    assert restored.get(first.request_id) == final
+    assert asyncio.run(restored.advance(first.request_id)) == final
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("kind", ["missing_variant", "missing_required", "wrong_requested_sizes"])
+def test_incomplete_multisize_outputs_never_publish_source(tmp_path, kind):
+    bodies = candidates()
+    if kind == "missing_variant":
+        bodies[1]["payload"]["variants"].pop()
+    elif kind == "missing_required":
+        bodies[1]["payload"]["variants"][2]["root"]["children"] = []
+    else:
+        bodies[0]["payload"]["sizes"] = ["2x2"]
+        for item in bodies[0]["payload"]["information"]:
+            item["requiredIn"] = ["2x2"]
+    service, calls = service_at(tmp_path / "tasks", bodies)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED"
+    assert len(calls) == (1 if kind == "wrong_requested_sizes" else 2)
+    assert not any(
+        r.kind in ("layout_spec", "source_manifest", "source_archive", "hap")
+        for r in final.latest_artifacts
+    )
+
+
+def test_three_sizes_share_one_model_budget(tmp_path):
+    service, calls = service_at(tmp_path / "tasks")
+    first = service.submit(command(max_model_calls=1))
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT" and final.error_code == "MODEL_BUDGET_EXHAUSTED"
+    assert len(calls) == 1 and final.model_calls_reserved == 1
+    assert not any(r.kind in ("source_archive", "hap") for r in final.latest_artifacts)
+
+
+def test_three_size_long_input_still_requires_clarification_and_retry_keeps_sizes(tmp_path):
+    bodies = candidates()
+    bodies[0]["payload"]["data"]["sample"]["task"] = "重要任务必须完整保留" * 20
+    service, calls = service_at(tmp_path / "tasks", bodies)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "WAITING_INPUT" and final.error_code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+    assert len(calls) == 2
+    assert not any(
+        r.kind in ("source_manifest", "source_archive", "hap") for r in final.latest_artifacts
+    )
+    child = service.retry_capacity(
+        first.request_id, description="完成数据库实验，周五截止", idempotency_key="concise"
+    )
+    with service._db() as db:
+        saved = SubmitCommand.model_validate_json(
+            db.execute("SELECT body FROM tasks WHERE request_id=?", (child.request_id,)).fetchone()[
+                0
+            ]
+        )
+    assert saved.sizes == SIZES and saved.display_targets == targets()
+    assert len(calls) == 2 and child.model_calls_reserved == 0
+    assert service.get(first.request_id) == final
+
+
+def test_legacy_profile_does_not_admit_candidate_sizes(tmp_path):
+    service, calls = service_at(
+        tmp_path / "tasks", profile=ROOT / "backend/tests/fixtures/smoke_static_2x2/profile.json"
+    )
+    with pytest.raises(PortError) as error:
+        service.submit(command())
+    assert error.value.code == "UNSUPPORTED_CAPABILITY" and not calls
+    with service._db() as db:
+        assert db.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 0
+
+
+def test_cancel_three_size_task_before_execution_spends_nothing(tmp_path):
+    service, calls = service_at(tmp_path / "tasks")
+    first = service.submit(command())
+    cancelled = service.cancel(first.request_id, "offline test")
+    assert asyncio.run(service.advance(first.request_id)) == cancelled
+    assert cancelled.state == "CANCELLED" and not calls
+
+
+def test_cli_three_size_submission_without_credentials(tmp_path, monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "opencard.orchestration.cli",
+            "--root",
+            str(tmp_path / "tasks"),
+            "--profile",
+            str(EXAMPLES / "profile-static-three-sizes.json"),
+            "--template",
+            str(ROOT / "examples/baseline-card"),
+            "--template-manifest",
+            str(ROOT / "schemas/examples/v0.1/source-manifest.json"),
+            "submit",
+            "--description",
+            "学习任务卡",
+            "--idempotency-key",
+            "cli-three",
+            "--sizes",
+            *SIZES,
+            "--display-targets",
+            str(EXAMPLES / "display-targets-three-sizes.json"),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 0
+    view = json.loads(result.stdout)
+    assert view["state"] == "RECEIVED" and view["modelCallsReserved"] == 0
+
+
+@pytest.mark.parametrize("sizes", [["4x4"], ["2x4", "4x4"]])
+def test_selected_subset_reaches_generation_without_unrequested_dimensions(tmp_path, sizes):
+    bodies = candidates()
+    bodies[0]["payload"]["sizes"] = sizes
+    for item in bodies[0]["payload"]["information"]:
+        item["requiredIn"] = [s for s in item["requiredIn"] if s in sizes]
+    bodies[1]["payload"]["variants"] = [
+        v for v in bodies[1]["payload"]["variants"] if v["size"] in sizes
+    ]
+    raw = targets().model_dump()
+    raw["sizes"] = tuple(sizes)
+    raw["profiles"] = tuple(p for p in raw["profiles"] if p["size"] in sizes)
+    selected = DisplayTargets.model_validate(raw)
+    service, calls = service_at(tmp_path / "tasks", bodies)
+    first = service.submit(command(sizes=sizes, display_targets=selected))
+    final = asyncio.run(service.advance(first.request_id))
+    assert len(calls) == 2 and final.state == "BLOCKED_ENVIRONMENT"
+    assert any(r.kind == "source_archive" for r in final.latest_artifacts)
+    with zipfile.ZipFile(
+        io.BytesIO(service.read_artifact(first.request_id, "source_archive"))
+    ) as z:
+        config = json.loads(z.read("entry/src/main/resources/base/profile/form_config.json"))
+        assert set(config["forms"][0]["supportDimensions"]) == {s.replace("x", "*") for s in sizes}
+
+
+def test_saved_live_duplicate_layout_stops_before_capacity_and_publishes_diagnostics(tmp_path):
+    logs = ROOT / "docs/logs/deepseek-course-live-20261117"
+    bodies = []
+    for role, name in [
+        ("requirements", "card-spec.json"),
+        ("layout", "layout-agent-candidate.json"),
+    ]:
+        value = json.loads((logs / name).read_text())
+        bodies.append(
+            {
+                "status": "candidate",
+                "payload": {k: v for k, v in value.items() if k not in OWNED[role]},
+            }
+        )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED" and final.error_code == "DUPLICATE_NODE_ID"
+    assert len(calls) == final.model_calls_reserved == 2
+    flow = service.root / "requests" / first.request_id / "flow"
+    diagnostics = json.loads((flow / "layout-id-diagnostics.json").read_text())
+    assert len(diagnostics["issues"]) == 10
+    assert diagnostics["issues"][0]["location"] == "/variants/1/root/id"
+    assert not (flow / "text-capacity.json").exists() and not (flow / "source").exists()
+    assert not {r.kind for r in final.latest_artifacts} & {
+        "layout_spec",
+        "source_manifest",
+        "source_archive",
+        "hap",
+    }
+    accepted = [
+        json.loads(service.read_artifact(first.request_id, r.artifact_id, r.revision))
+        for r in final.latest_artifacts
+        if r.kind == "raw_log"
+    ]
+    assert diagnostics in accepted
+    assert asyncio.run(service.advance(first.request_id)) == final and len(calls) == 2
+    original = json.loads((logs / "final-task.json").read_text())
+    assert original["state"] == "FAILED" and original["errorCode"] == "INVALID_LAYOUT"

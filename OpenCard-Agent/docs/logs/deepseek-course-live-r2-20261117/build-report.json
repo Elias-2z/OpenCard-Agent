@@ -1,0 +1,42 @@
+{
+  "run_id": "model_generated_build",
+  "status": "PASS",
+  "compiler_executed": true,
+  "toolchain_versions": {
+    "ets": "6.0.0.47",
+    "js": "6.0.0.47",
+    "native": "6.0.0.47",
+    "previewer": "6.0.0.47",
+    "toolchains": "6.0.0.47",
+    "node": "v18.20.1",
+    "java": "21.0.8",
+    "hvigor": "6.23.7"
+  },
+  "execution_kind": "tool",
+  "exit_code": 0,
+  "source_manifest_sha256": "a41249735b4deb5950c1d6a6cc9df1a72eaa82915635f76760315281287d58e9",
+  "started_at": "2026-11-17T12:16:02.144808+00:00",
+  "finished_at": "2026-11-17T12:16:16.920266+00:00",
+  "duration_ms": 14775,
+  "command": [
+    "/Applications/DevEco-Studio.app/Contents/tools/node/bin/node",
+    "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw.js",
+    "--mode",
+    "module",
+    "-p",
+    "product=default",
+    "-p",
+    "module=entry@default",
+    "-p",
+    "buildMode=debug",
+    "--no-daemon",
+    "--no-incremental",
+    "assembleHap"
+  ],
+  "log_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-course-live-r2-20261117/tasks/requests/req_1d440457195d4fc2b7b8b33928df41fa/flow/build/build.log",
+  "log_sha256": "afca7cece2684fe74e0ba0fe00b1ecb93cc30938fd7b2a615f7b0adf36f6c228",
+  "workspace": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-course-live-r2-20261117/tasks/requests/req_1d440457195d4fc2b7b8b33928df41fa/flow/build/workspace",
+  "hap_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-course-live-r2-20261117/tasks/requests/req_1d440457195d4fc2b7b8b33928df41fa/flow/build/workspace/entry/build/default/outputs/default/entry-default-unsigned.hap",
+  "hap_sha256": "0f3684b789b37166edfc162aafebdabf776c778495e9749d781682ec83032fb2",
+  "issues": []
+}

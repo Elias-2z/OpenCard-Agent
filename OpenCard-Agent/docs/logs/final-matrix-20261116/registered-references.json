@@ -1,0 +1,500 @@
+[
+  {
+    "caseId": "case_73ad63b1ab121c643c9ab1fb",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "bda015e812da45b98bec978c85dd2eb00bdb42c9368302c31ce3e96979b4f1cb",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "da7d0680e1e76cc3d38cbe7dbeaa17702bf613487d3ee9f64f6bbebd4e475b30",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_cd4b41bd989927f96a96b00b",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "967a16358840b6150e119a31874e022d9b500e7ca07a0cccc64def75fed1660e",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 3,
+      "path": "artifacts/raw_log/r0003.data",
+      "sha256": "27e8d35f1772a74bfd37885cb2c608edfcd432f97135c4d025946897adf9f5e4",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_a720d31215ebf92b78afa63d",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 3,
+      "path": "artifacts/screenshot/r0003.data",
+      "sha256": "e4653c37ffc4b6e385d4ae9e7a725f71b61a074c6a3e47858408dc2b0174ec70",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 4,
+      "path": "artifacts/raw_log/r0004.data",
+      "sha256": "9bd8270e2dac17c88846830ff6ea4786b7d4af34717a20ca2197a4f793fad596",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_3c2f7bde6cbd8705c1ad2fff",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 4,
+      "path": "artifacts/screenshot/r0004.data",
+      "sha256": "4409353d2391ce15247b19e81a41b4479a942225838c98301b704d944140cc76",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 5,
+      "path": "artifacts/raw_log/r0005.data",
+      "sha256": "df341c4de2bb0d4731034fd03cb097784a47d3da05e7cd650a64bada9a060840",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_7260b02c9384581fb91b8591",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 5,
+      "path": "artifacts/screenshot/r0005.data",
+      "sha256": "ae45d469c50c1ac8dfb94f1ade33b630d02c3861a9d0a5cf00cfb1fd568cfd75",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 6,
+      "path": "artifacts/raw_log/r0006.data",
+      "sha256": "881ad7ff70fc9e99e174867f72d492064ec836dfe5a789c5f6db35ad549deb7b",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_5df1ae0b36180f9187ad6c42",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 6,
+      "path": "artifacts/screenshot/r0006.data",
+      "sha256": "edc477833a99c6764f9e3a0ef837f1759da5606695aac0b922e8e80bbf0b7d66",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 7,
+      "path": "artifacts/raw_log/r0007.data",
+      "sha256": "7e292f06d51acdafbb4e9631d2c843f3d3f9651595c5b2f01d91c04f7276d741",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_863e17475491c810c1635de0",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 7,
+      "path": "artifacts/screenshot/r0007.data",
+      "sha256": "8718e42f730444e50889f392d2f1b052f5d0f19a1a18baa21b2f325461b138bd",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 8,
+      "path": "artifacts/raw_log/r0008.data",
+      "sha256": "b5fc28fba8edc89aad3a00e00f33171435510272dc199006890717cf2876c458",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/empty-2x2-default.png"
+  },
+  {
+    "caseId": "case_fd484e20051a7e05a8cb1f0b",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 8,
+      "path": "artifacts/screenshot/r0008.data",
+      "sha256": "34d8120f7e75295825540483573fb4ea35768cab00d7656fa1857eecc0ce7255",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 9,
+      "path": "artifacts/raw_log/r0009.data",
+      "sha256": "8b242c2c86dd156dbc7be2004aa06c8c49ea3c607bf497700078779c1fe788fb",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/empty-2x2-minimum.png"
+  },
+  {
+    "caseId": "case_75471a20957df1809cd93188",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 9,
+      "path": "artifacts/screenshot/r0009.data",
+      "sha256": "d2d45d8860e6bce52cf450659402ef0f813fb3748b6c06b04a3327954c654f12",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 10,
+      "path": "artifacts/raw_log/r0010.data",
+      "sha256": "7b34d658a5ad1b0cacf4f78b9a4f3b3457bfb44d9b4320b9849ae37a24da3aa6",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/empty-2x4-minimum.png"
+  },
+  {
+    "caseId": "case_3c0355d061425996feda54eb",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 10,
+      "path": "artifacts/screenshot/r0010.data",
+      "sha256": "b8bcce415f046f39d843d85aa66976b9409339c5b80c43b0ae056533c33d14ce",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 11,
+      "path": "artifacts/raw_log/r0011.data",
+      "sha256": "c5a2650074a647f13e7983dc385368eb13ab991ba73e60b0b3d2067dded6bf5f",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/empty-4x4-minimum.png"
+  },
+  {
+    "caseId": "case_43e8b4ee542787723644183a",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 11,
+      "path": "artifacts/screenshot/r0011.data",
+      "sha256": "39edaf34313f1f1575cb67dee674a9326ff41f8d282088d09b1ffa0b8dce4592",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 12,
+      "path": "artifacts/raw_log/r0012.data",
+      "sha256": "a5ad270f2f7acce4c2ba87f027463828d5a36106b9684e9cffe73a7eea12e438",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/long-2x2-default.png"
+  },
+  {
+    "caseId": "case_6e02695d6729a375d25998cf",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 12,
+      "path": "artifacts/screenshot/r0012.data",
+      "sha256": "fc2a06f106c3731ac26d88db6ce9af821ba7d991aa57adfcf1592aa8212cc915",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 13,
+      "path": "artifacts/raw_log/r0013.data",
+      "sha256": "c6e27076273e6c5a24e4d021e65f3bb0fe442ae3bc978ef608c4b4cd13e4eb06",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/long-2x2-minimum.png"
+  },
+  {
+    "caseId": "case_0b480accdb608d391c3a3af3",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 13,
+      "path": "artifacts/screenshot/r0013.data",
+      "sha256": "a2d5a53e19cb4d661719b9d4e22a07d337bb1bc99235b03385fbd660b11ae92a",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 14,
+      "path": "artifacts/raw_log/r0014.data",
+      "sha256": "098ac691636fe06c6fae6202c8b59c7f2738af3d6e06fbe8dd1a740ebd4137ad",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/long-2x4-minimum.png"
+  },
+  {
+    "caseId": "case_574438909c4515614887d318",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 14,
+      "path": "artifacts/screenshot/r0014.data",
+      "sha256": "1e09fcd83a6840fdf8c67d7bdb1eb204b7203bfeb82f5b6f9c17e74520e19780",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 15,
+      "path": "artifacts/raw_log/r0015.data",
+      "sha256": "4c1811331c7a8c7e5b03a10b67cbd4ed048d1888b03f09b5a299c492678db99b",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/long-4x4-minimum.png"
+  },
+  {
+    "caseId": "case_2a901c6056c3d54a5bdef9d8",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 15,
+      "path": "artifacts/screenshot/r0015.data",
+      "sha256": "de0e96d7aac9e4383356e79b282c94275da167b2f79c3a8ff0cf3c343d93df17",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 16,
+      "path": "artifacts/raw_log/r0016.data",
+      "sha256": "31da687b7e2718d920c4adfb41b11b71344f418584ae6982eeeccabfb41d2020",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/normal-2x2-default.png"
+  },
+  {
+    "caseId": "case_0e32416449fbd55603396e37",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 16,
+      "path": "artifacts/screenshot/r0016.data",
+      "sha256": "a8369678eafe289e612559c17b6673f24a21b46e5114a1dba77cc86659585667",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 17,
+      "path": "artifacts/raw_log/r0017.data",
+      "sha256": "6b050bbab499a794ba92d2775f7283066f28997741832493241053572846031b",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/normal-2x2-minimum.png"
+  },
+  {
+    "caseId": "case_740b58f37da040b25065ea78",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 17,
+      "path": "artifacts/screenshot/r0017.data",
+      "sha256": "77fd63eff47767023a689894fb34565ee42f1aabb8a513166828459271fdc33f",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 18,
+      "path": "artifacts/raw_log/r0018.data",
+      "sha256": "e02ca5ffb61f2b44678d4402a85e406f66f15caeec0d53fc06ecff31728f640a",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/normal-2x4-minimum.png"
+  },
+  {
+    "caseId": "case_eb1b842f15b632180e1a3e44",
+    "reviewCriteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "c2ab434c5330c39727bc45f04e77b0ede611a71ac013f2a8595ec844a6833323",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 18,
+      "path": "artifacts/screenshot/r0018.data",
+      "sha256": "ac189524991321e00b56cd199164d33020719695af15a1ca45d336b09687845c",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 19,
+      "path": "artifacts/raw_log/r0019.data",
+      "sha256": "205eee87ab688dea8a267a484c19459bb42a720c5f19bd72c677dfb65c64180c",
+      "schemaVersion": "0.1.0"
+    },
+    "capture": "docs/images/final-matrix-20261116/normal-4x4-minimum.png"
+  }
+]

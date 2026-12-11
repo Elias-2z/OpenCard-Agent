@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_574438909c4515614887d318",
+    "dataCaseId": "long",
+    "inputSha256": "86ac96152b2416013025c5df80963463e2deb54168ba3c5e6ab6d9d9952a704a",
+    "sourceSha256": "d8050f6748967bc309a3a9ec70b25042dea62a554b0159d88b279a7ed0b2305a",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 293.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-minimum",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "unit": "vp",
+      "widthVp": 285.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "Bounded repair: full required task ending is now visible at Minimum viewport; full visual acceptance and host lifecycle NOT_RUN. Original font sizes and business input preserved.",
+  "recordedAt": "2026-11-16T07:06:20.789490+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer6.0.0.47",
+  "reviewer": "Codex actual screenshot inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0002.data",
+    "revision": 2,
+    "schemaVersion": "0.1.0",
+    "sha256": "e73c98d7f2d000fa1d2aa1584e2331b4faf232bf09b8134f71a248a0fa376eaf"
+  },
+  "visualStatus": "NOT_RUN"
+}
