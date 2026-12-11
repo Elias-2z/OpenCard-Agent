@@ -319,3 +319,196 @@ def test_legacy_completed_task_without_original_artifacts_is_rejected(tmp_path):
     with pytest.raises(PortError) as error:
         service.attach_preview(view.request_id, source.root, selection)
     assert error.value.code == "PREVIEW_LINK_NOT_ALLOWED"
+
+
+# Bundle tests below use synthetic fixture evidence and a fake HAP. They validate
+# portability/integrity only and never certify SDK compilation or actual rendering.
+def bundle_fixture(tmp_path, count=1):
+    service, request, source, ctx, selection = setup(tmp_path, count=count)
+    view = service.get(request)
+    service.publications.publish(service._context(view), "hap", b"fixture-only fake HAP")
+    return service, request, source, ctx, selection
+
+
+def test_bundle_preserves_partial_and_full_reports_without_task_or_budget_changes(tmp_path):
+    from opencard.orchestration.bundle import export_bundle, verify_bundle
+
+    service, request, source, _, selection = bundle_fixture(tmp_path, count=2)
+    service.attach_preview(
+        request,
+        source.root,
+        selection.model_copy(update={"observations": selection.observations[:1]}),
+    )
+    service.attach_preview(request, source.root, selection)
+    before = service.get(request)
+    history, events = service.history(request), service.events(request, limit=1000)
+    path = tmp_path / "delivery.zip"
+    bundle = export_bundle(service, request, path)
+    assert bundle.task == before
+    assert [r.summary.status for r in bundle.preview_reports] == ["NOT_RUN", "PASS"]
+    assert [r.summary.planned for r in bundle.preview_reports] == [2, 2]
+    assert len(bundle.artifacts) == len(before.latest_artifacts)
+    assert service.get(request) == before and service.history(request) == history
+    assert service.events(request, limit=1000) == events
+    shutil.rmtree(service.root)  # Isolated test fixture, not the user's task store.
+    shutil.rmtree(source.root)
+    assert verify_bundle(path) == bundle  # No original store or SDK needed.
+
+
+def test_bundle_without_preview_keeps_no_evidence_instead_of_inventing_pass(tmp_path):
+    from opencard.orchestration.bundle import export_bundle
+
+    service, request, _, _, _ = bundle_fixture(tmp_path)
+    bundle = export_bundle(service, request, tmp_path / "no-preview.zip")
+    assert bundle.preview_reports == [] and bundle.task.preview_reports == []
+
+
+@pytest.mark.parametrize("state", ["WAITING_INPUT", "BLOCKED_ENVIRONMENT", "FAILED", "CANCELLED"])
+def test_bundle_rejects_incomplete_tasks_without_output(tmp_path, state):
+    from opencard.orchestration.bundle import export_bundle
+
+    service, request, _, _, _ = bundle_fixture(tmp_path)
+    with service._db() as db:
+        view = service._get(db, request)
+        view.state = state
+        service._save(db, view)
+    output = tmp_path / "delivery.zip"
+    with pytest.raises(ValueError):
+        export_bundle(service, request, output)
+    assert not output.exists() and not list(tmp_path.glob(".opencard-bundle-*"))
+
+
+def test_bundle_refuses_overwrite_and_missing_hap(tmp_path):
+    from opencard.orchestration.bundle import export_bundle
+
+    service, request, _, _, _ = setup(tmp_path)
+    output = tmp_path / "user.zip"
+    output.write_bytes(b"keep user content")
+    with pytest.raises(FileExistsError):
+        export_bundle(service, request, output)
+    assert output.read_bytes() == b"keep user content"
+    link = tmp_path / "link.zip"
+    link.symlink_to(tmp_path / "missing")
+    with pytest.raises(FileExistsError):
+        export_bundle(service, request, link)
+    output = tmp_path / "missing-hap.zip"
+    with pytest.raises(ValueError, match="HAP"):
+        export_bundle(service, request, output)
+    assert not output.exists() and not list(tmp_path.glob(".opencard-bundle-*"))
+
+
+@pytest.mark.parametrize("change", ["bytes", "missing", "extra", "summary", "path"])
+def test_bundle_detects_corrupt_bytes_missing_members_and_report_mismatch(tmp_path, change):
+    from zipfile import ZipFile
+
+    from opencard.orchestration.bundle import export_bundle, verify_bundle
+
+    service, request, source, _, selection = bundle_fixture(tmp_path)
+    service.attach_preview(request, source.root, selection)
+    original, altered = tmp_path / "good.zip", tmp_path / "bad.zip"
+    export_bundle(service, request, original)
+    with ZipFile(original) as archive:
+        files = {name: archive.read(name) for name in archive.namelist()}
+    if change == "bytes":
+        files["artifacts/0000.data"] += b"altered"
+    elif change == "missing":
+        del files["artifacts/0000.data"]
+    elif change == "extra":
+        files["../escape.txt"] = b"must never extract"
+    else:
+        manifest = json.loads(files["manifest.json"])
+        if change == "summary":
+            manifest["previewReports"][0]["summary"]["status"] = "PASS"
+        else:
+            manifest["artifacts"][0]["member"] = "../escape.txt"
+        files["manifest.json"] = json.dumps(manifest).encode()
+    with ZipFile(altered, "w") as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+    with pytest.raises(ValueError):
+        verify_bundle(altered)
+    assert not (tmp_path.parent / "escape.txt").exists()
+
+
+def test_bundle_cli_export_then_offline_verify_without_credentials(tmp_path, monkeypatch, capsys):
+    from opencard.orchestration.bundle_cli import main as verify_main
+
+    service, request, source, _, selection = bundle_fixture(tmp_path)
+    service.attach_preview(request, source.root, selection)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    output = tmp_path / "cli.zip"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "opencard-task",
+            "--root",
+            str(service.root),
+            "--profile",
+            str(FIXTURE / "profile.json"),
+            "--template",
+            str(ROOT / "examples/baseline-card"),
+            "--template-manifest",
+            str(ROOT / "schemas/examples/v0.1/source-manifest.json"),
+            "export-bundle",
+            request,
+            "--output",
+            str(output),
+        ],
+    )
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out)["previewSummaries"][0]["notRun"] == 1
+    shutil.rmtree(service.root)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["verify-bundle", str(output)])
+    assert verify_main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["integrity"] == "PASS"
+    assert result["previewSummaries"][0]["status"] == "NOT_RUN"
+    output.write_bytes(b"invalid archive with secret provider detail")
+    assert verify_main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result == {"integrity": "FAIL", "error": {"code": "BUNDLE_INVALID"}}
+
+
+@pytest.mark.parametrize(
+    "change,expected",
+    [({"visual_status": "FAIL"}, "FAIL"), ({"execution_kind": "test"}, "BLOCKED")],
+)
+def test_bundle_keeps_failed_or_synthetic_review_status(tmp_path, change, expected):
+    from opencard.contracts.adaptation import PreviewObservation
+    from opencard.orchestration.bundle import export_bundle, verify_bundle
+
+    service, request, source, ctx, selection = bundle_fixture(tmp_path)
+    observation = PreviewObservation.model_validate_json(
+        source.files.read_verified(ctx, selection.observations[0])
+    )
+    ref = source.publish(ctx, "raw_log", serialize_contract(observation.model_copy(update=change)))
+    service.attach_preview(
+        request, source.root, selection.model_copy(update={"observations": [ref]})
+    )
+    output = tmp_path / "review.zip"
+    export_bundle(service, request, output)
+    assert verify_bundle(output).preview_reports[0].summary.status == expected
+
+
+def test_bundle_rejects_task_changing_during_export(tmp_path, monkeypatch):
+    from opencard.orchestration.bundle import export_bundle
+
+    service, request, source, _, selection = bundle_fixture(tmp_path)
+    original = service.read_artifact
+    changed = False
+
+    def read(*args, **kwargs):
+        nonlocal changed
+        raw = original(*args, **kwargs)
+        if not changed:
+            changed = True
+            service.attach_preview(request, source.root, selection)
+        return raw
+
+    monkeypatch.setattr(service, "read_artifact", read)
+    output = tmp_path / "racing.zip"
+    with pytest.raises(ValueError, match="Task changed"):
+        export_bundle(service, request, output)
+    assert not output.exists() and not list(tmp_path.glob(".opencard-bundle-*"))

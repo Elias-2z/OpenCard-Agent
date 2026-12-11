@@ -1,0 +1,243 @@
+{
+  "cardId": "card_aa75dd111a4bec78",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "2a22899db816a524744879009c9bc94a263cd923c1d5812fff9a56b18e88ac40"
+  },
+  "rationale": [
+    {
+      "decision": "课程作为次要信息，用caption与secondary_text置于标题下，三规格均保留",
+      "informationId": "course"
+    },
+    {
+      "decision": "作业为主要信息，用body与primary_text突出；2x2与2x4单行省略，4x4可换行",
+      "informationId": "assignment"
+    },
+    {
+      "decision": "截止时间用accent色强调，三规格均完整保留；留白由padding与gap控制",
+      "informationId": "deadline"
+    }
+  ],
+  "revision": 2,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无课程作业",
+      "omittedInformation": [],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "课程作业"
+            }
+          },
+          {
+            "id": "course_text",
+            "informationId": "course",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "course",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "assignment_text",
+            "informationId": "assignment",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "assignment",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "deadline_text",
+            "informationId": "deadline",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "root",
+        "type": "column"
+      },
+      "size": "2x2"
+    },
+    {
+      "emptyState": "暂无课程作业",
+      "omittedInformation": [],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "课程作业"
+            }
+          },
+          {
+            "id": "course_text",
+            "informationId": "course",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "course",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "assignment_text",
+            "informationId": "assignment",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "assignment",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "deadline_text",
+            "informationId": "deadline",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "root",
+        "type": "column"
+      },
+      "size": "2x4"
+    },
+    {
+      "emptyState": "暂无课程作业",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "课程作业"
+            }
+          },
+          {
+            "id": "course_text",
+            "informationId": "course",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "course",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "assignment_text",
+            "informationId": "assignment",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "assignment",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "deadline_text",
+            "informationId": "deadline",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "color": "accent",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "root",
+        "type": "column"
+      },
+      "size": "4x4"
+    }
+  ]
+}

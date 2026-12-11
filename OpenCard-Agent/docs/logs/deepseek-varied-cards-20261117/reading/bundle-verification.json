@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+    "-I",
+    "-m",
+    "opencard.orchestration.bundle_cli",
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-varied-cards-20261117/reading/evidence.zip"
+  ],
+  "exitCode": 0,
+  "result": {
+    "integrity": "PASS",
+    "verificationScope": "copied_bytes_and_report_consistency",
+    "requestId": "req_efb9cab87bb2410395c511970e3bcf6f",
+    "taskState": "COMPLETED",
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "artifacts": 9,
+    "previewSummaries": []
+  },
+  "bundleSha256": "005b9604c55631266755f0fd87fda5037c19aac8e4858ed21296febe6605b83d"
+}

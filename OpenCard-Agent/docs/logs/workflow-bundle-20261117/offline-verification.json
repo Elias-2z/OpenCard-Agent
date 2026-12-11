@@ -1,0 +1,65 @@
+{
+  "command": [
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+    "-I",
+    "-m",
+    "opencard.orchestration.bundle_cli",
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/workflow-bundle-20261117/evidence.zip"
+  ],
+  "workingDirectory": "fresh temporary directory outside repository",
+  "apiKeyRemoved": true,
+  "exitCode": 0,
+  "result": {
+    "integrity": "PASS",
+    "verificationScope": "copied_bytes_and_report_consistency",
+    "requestId": "req_cff5fe10ba9f413aa846df0a59f84496",
+    "taskState": "COMPLETED",
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "artifacts": 28,
+    "previewSummaries": [
+      {
+        "status": "NOT_RUN",
+        "planned": 6,
+        "rendered": 4,
+        "passed": 4,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 2,
+        "plannedPassRate": 0.6666666666666666,
+        "executionCoverage": 0.6666666666666666
+      },
+      {
+        "status": "PASS",
+        "planned": 6,
+        "rendered": 6,
+        "passed": 6,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "plannedPassRate": 1.0,
+        "executionCoverage": 1.0
+      }
+    ]
+  },
+  "taskUnchanged": true,
+  "newModelCalls": 0,
+  "newBuilds": 0,
+  "bundleBytes": 3112897,
+  "bundleSha256": "25b92c4cc3d31428737505f4ae544463dbbaf6ac2b182d567bc7318cea3bcde8"
+}

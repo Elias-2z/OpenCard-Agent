@@ -254,3 +254,44 @@ def test_selected_subset_reaches_generation_without_unrequested_dimensions(tmp_p
     ) as z:
         config = json.loads(z.read("entry/src/main/resources/base/profile/form_config.json"))
         assert set(config["forms"][0]["supportDimensions"]) == {s.replace("x", "*") for s in sizes}
+
+
+def test_saved_live_duplicate_layout_stops_before_capacity_and_publishes_diagnostics(tmp_path):
+    logs = ROOT / "docs/logs/deepseek-course-live-20261117"
+    bodies = []
+    for role, name in [
+        ("requirements", "card-spec.json"),
+        ("layout", "layout-agent-candidate.json"),
+    ]:
+        value = json.loads((logs / name).read_text())
+        bodies.append(
+            {
+                "status": "candidate",
+                "payload": {k: v for k, v in value.items() if k not in OWNED[role]},
+            }
+        )
+    service, calls = service_at(tmp_path / "tasks", bodies=bodies)
+    first = service.submit(command())
+    final = asyncio.run(service.advance(first.request_id))
+    assert final.state == "FAILED" and final.error_code == "DUPLICATE_NODE_ID"
+    assert len(calls) == final.model_calls_reserved == 2
+    flow = service.root / "requests" / first.request_id / "flow"
+    diagnostics = json.loads((flow / "layout-id-diagnostics.json").read_text())
+    assert len(diagnostics["issues"]) == 10
+    assert diagnostics["issues"][0]["location"] == "/variants/1/root/id"
+    assert not (flow / "text-capacity.json").exists() and not (flow / "source").exists()
+    assert not {r.kind for r in final.latest_artifacts} & {
+        "layout_spec",
+        "source_manifest",
+        "source_archive",
+        "hap",
+    }
+    accepted = [
+        json.loads(service.read_artifact(first.request_id, r.artifact_id, r.revision))
+        for r in final.latest_artifacts
+        if r.kind == "raw_log"
+    ]
+    assert diagnostics in accepted
+    assert asyncio.run(service.advance(first.request_id)) == final and len(calls) == 2
+    original = json.loads((logs / "final-task.json").read_text())
+    assert original["state"] == "FAILED" and original["errorCode"] == "INVALID_LAYOUT"

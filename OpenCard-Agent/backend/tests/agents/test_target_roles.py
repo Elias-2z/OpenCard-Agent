@@ -234,3 +234,65 @@ def test_legacy_default_does_not_accept_unsolicited_three_sizes():
     with pytest.raises(PortError) as error:
         run("requirements", client, kwargs)
     assert error.value.code == "UNSUPPORTED_CAPABILITY" and len(client.calls) == 1
+
+
+@pytest.mark.parametrize("sizes", [("2x2",), ("2x4",), SIZES])
+def test_actual_prompt_examples_pass_roles_and_generator_with_unique_ids(tmp_path, sizes):
+    from opencard.agents.roles import _prompt
+    from opencard.validation.layout_identity import check_layout_identity
+
+    # Parse the actual final example supplied to the model, then exercise the real
+    # candidate parser and generator rather than matching instruction wording.
+    card_body = json.loads(
+        _prompt("requirements", sizes).split("候选payload示例（仅说明格式）:\n")[1]
+    )
+    client, kwargs = invoke(
+        "requirements", card_body, requested_sizes=sizes, display_targets=targets(sizes)
+    )
+    card = run("requirements", client, kwargs).candidate
+    layout_body = json.loads(_prompt("layout", sizes).split("候选payload示例（仅说明格式）:\n")[1])
+    client, kwargs = invoke(
+        "layout",
+        layout_body,
+        card=card,
+        requested_sizes=sizes,
+        display_targets=targets(sizes),
+        card_ref=reference("card_spec").model_copy(
+            update={"sha256": hashlib.sha256(serialize_contract(card)).hexdigest()}
+        ),
+    )
+    layout = run("layout", client, kwargs).candidate
+    assert check_layout_identity(layout) == []
+    card_path, layout_path = tmp_path / "card.json", tmp_path / "layout.json"
+    card_path.write_bytes(serialize_contract(card))
+    layout_path.write_bytes(serialize_contract(layout))
+    snapshot = generate_project(
+        card_path,
+        layout_path,
+        ROOT / "examples/baseline-card",
+        ROOT / "schemas/examples/v0.1/source-manifest.json",
+        tmp_path / "source",
+    )
+    config = json.loads(
+        (snapshot.path / "entry/src/main/resources/base/profile/form_config.json").read_text()
+    )
+    assert set(config["forms"][0]["supportDimensions"]) == {s.replace("x", "*") for s in sizes}
+
+
+@pytest.mark.parametrize("across_variant", [False, True])
+def test_layout_duplicate_identity_rejected_with_location_without_retry(across_variant):
+    body = payload("layout")
+    if across_variant:
+        body["variants"][1]["root"]["id"] = body["variants"][0]["root"]["id"]
+        location = "/variants/1/root/id"
+    else:
+        children = body["variants"][0]["root"]["children"]
+        children[1]["id"] = children[0]["id"]
+        location = "/variants/0/root/children/1/id"
+    before = json.dumps(body)
+    client, kwargs = invoke("layout", body)
+    with pytest.raises(PortError) as error:
+        run("layout", client, kwargs)
+    assert error.value.code == "DUPLICATE_NODE_ID"
+    assert error.value.issues[0].location == location
+    assert len(client.calls) == 1 and json.dumps(body) == before
