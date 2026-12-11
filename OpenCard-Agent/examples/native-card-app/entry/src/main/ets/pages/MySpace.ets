@@ -1,5 +1,8 @@
 import http from '@ohos.net.http';
 import router from '@ohos.router';
+import { StudioBanner, StudioEmpty, StudioNav, StudioNotice } from '../components/StudioChrome';
+import { StudioTheme } from '../model/StudioTheme';
+import { workTime } from '../services/WorksClient';
 import { apiRequest } from '../services/ApiClient';
 import { cleanupMessage, cleanupPending, cleanupReady, invalidateSession, onSessionInvalidated,
   retryWidgetCleanup, session, sessionEpoch } from '../services/AuthSession';
@@ -114,35 +117,78 @@ struct MySpace {
   }
 
   build() {
-    Scroll() {
-      Column({ space: 18 }) {
-        Text('我的空间').fontSize(30).fontWeight(FontWeight.Bold).fontColor('#241B3E')
-        Text(this.username).fontSize(20).fontColor('#5127D9')
-        Button('我的作品').width('100%').enabled(!this.busy)
-          .onClick(() => { if (session() !== null) { router.pushUrl({ url: 'pages/WorksList' }); } })
-        Button('继续创作').width('100%').backgroundColor('#5127D9').enabled(!this.busy && this.creatorReady)
-          .onClick(() => { router.pushUrl({ url: 'pages/Index' }); })
-        if (this.cleanupStatus.length > 0) { Text(this.cleanupStatus).fontSize(14).fontColor('#625976') }
-        if (!this.creatorReady) {
-          Button('重试桌面清理').enabled(!this.busy).onClick(() => { retryWidgetCleanup(); this.refreshCleanup(); })
-        }
-        Text('最近生成任务').fontSize(18).fontWeight(FontWeight.Medium)
-        if (this.tasks.length === 0) { Text('暂无任务，开始创作第一张卡片。').fontColor('#625976') }
-        ForEach(this.tasks, (item: TaskSummary) => {
-          Column({ space: 6 }) {
-            Text(this.stateLabel(item.state)).fontWeight(FontWeight.Medium).fontColor('#5127D9')
-            Text(item.requestId).fontSize(12).fontColor('#625976')
-            Text(item.updatedAt).fontSize(12).fontColor('#625976')
-          }.width('100%').padding(14).borderRadius(14).backgroundColor(Color.White)
-        }, (item: TaskSummary) => item.requestId)
-        if (this.problem.length > 0) { Text(this.problem).fontSize(14).fontColor('#973A2B') }
-        Button('刷新任务').enabled(!this.busy).onClick(() => { this.refresh(); })
-        Button(this.busy ? '正在退出与清理…' : '退出登录').enabled(!this.busy)
-          .onClick(() => { this.logout(false); })
-        if (this.offlineLogout) {
-          Button('仅退出本机 / 重试清理').enabled(!this.busy).onClick(() => { this.logout(true); })
-        }
-      }.width('100%').constraintSize({ maxWidth: 540 }).padding(24)
-    }.width('100%').height('100%').backgroundColor('#F5F3FC')
+    Column() {
+      StudioNav({ title: '个人中心', showBack: false, showRefresh: true, busy: this.busy,
+        onRefresh: () => { this.refresh(); } })
+      Scroll() {
+        Column({ space: 16 }) {
+          StudioBanner({ title: '我的空间', subtitle: '从这里继续创作，回看你的卡片。' })
+          Column({ space: 18 }) {
+            Row({ space: 12 }) {
+              Column() { Image($r('app.media.studio_user')).width(28).height(28) }
+                .width(52).height(52).borderRadius(17).backgroundColor(StudioTheme.accentSoft).justifyContent(FlexAlign.Center)
+              Column({ space: 5 }) {
+                Text(this.username.length > 0 ? this.username : '正在读取账号').fontSize(19).fontWeight(FontWeight.Bold)
+                  .fontColor(StudioTheme.ink).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text('你的专属创作空间').fontSize(13).fontColor(StudioTheme.secondary)
+              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+            }.width('100%')
+            Row({ space: 10 }) {
+              Button('我的作品').layoutWeight(1).height(StudioTheme.actionHeight).fontSize(15).fontColor(Color.White)
+                .backgroundColor(StudioTheme.accent).borderRadius(14).enabled(!this.busy)
+                .onClick(() => { if (session() !== null) { router.pushUrl({ url: 'pages/WorksList' }); } })
+              Button('继续创作').layoutWeight(1).height(StudioTheme.actionHeight).fontSize(15).fontColor(StudioTheme.accent)
+                .backgroundColor(StudioTheme.accentSoft).borderRadius(14).enabled(!this.busy && this.creatorReady)
+                .onClick(() => { router.pushUrl({ url: 'pages/Index' }); })
+            }.width('100%')
+          }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
+            .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+          if (this.cleanupStatus.length > 0) { StudioNotice({ message: this.cleanupStatus }) }
+          if (!this.creatorReady) {
+            Button('重试桌面清理').width('100%').height(StudioTheme.actionHeight).fontSize(14)
+              .fontColor(StudioTheme.accent).backgroundColor(StudioTheme.accentSoft).borderRadius(14)
+              .enabled(!this.busy).onClick(() => { retryWidgetCleanup(); this.refreshCleanup(); })
+          }
+          Row() {
+            Text('最近生成任务').fontSize(18).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink).layoutWeight(1)
+            Text(this.tasks.length.toString() + ' 条记录').fontSize(13).fontColor(StudioTheme.secondary)
+          }.width('100%').margin({ top: 6 })
+          if (this.tasks.length === 0) {
+            StudioEmpty({ title: '从第一张卡片开始', message: '点击“继续创作”，把想法变成一张卡片。' })
+          }
+          ForEach(this.tasks, (item: TaskSummary) => {
+            Row({ space: 12 }) {
+              Column() { Image($r('app.media.studio_cards')).width(26).height(26) }
+                .width(44).height(44).borderRadius(13).backgroundColor(StudioTheme.accentSoft).justifyContent(FlexAlign.Center)
+              Column({ space: 7 }) {
+                Row({ space: 8 }) {
+                  Text(this.stateLabel(item.state)).fontSize(16).fontWeight(FontWeight.Medium).layoutWeight(1)
+                    .fontColor(item.state === 'COMPLETED' ? StudioTheme.success : StudioTheme.ink)
+                  Text(item.requestId.slice(-6)).fontSize(12).fontColor(StudioTheme.secondary)
+                    .accessibilityText('任务编号 ' + item.requestId)
+                }.width('100%')
+                Text(workTime(item.updatedAt)).fontSize(12).fontColor(StudioTheme.secondary)
+              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+            }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
+              .border({ width: 1, color: StudioTheme.border })
+          }, (item: TaskSummary) => item.requestId)
+          Column({ space: 12 }) {
+            Text('账号与安全').fontSize(18).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink)
+            Text('退出后将清除本机登录状态。').fontSize(13).fontColor(StudioTheme.secondary)
+            if (this.problem.length > 0) { StudioNotice({ message: this.problem, kind: 'error' }) }
+            Button(this.busy ? '正在退出…' : '退出登录').width('100%').height(StudioTheme.actionHeight).fontSize(15)
+              .fontColor(StudioTheme.accent).backgroundColor(Color.White).borderRadius(14)
+              .border({ width: 1, color: StudioTheme.border }).enabled(!this.busy).onClick(() => { this.logout(false); })
+            if (this.offlineLogout) {
+              Button('仅退出本机 / 重试清理').width('100%').height(StudioTheme.actionHeight).fontSize(14)
+                .fontColor(StudioTheme.accent).backgroundColor(StudioTheme.accentSoft).borderRadius(14)
+                .enabled(!this.busy).onClick(() => { this.logout(true); })
+            }
+          }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
+            .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+        }.width('100%').constraintSize({ maxWidth: StudioTheme.contentWidth })
+          .padding({ left: 16, right: 16, top: 8, bottom: 28 }).alignItems(HorizontalAlign.Start)
+      }.width('100%').layoutWeight(1).align(Alignment.Top).scrollBar(BarState.Auto)
+    }.width('100%').height('100%').justifyContent(FlexAlign.Start).backgroundColor(StudioTheme.page)
   }
 }

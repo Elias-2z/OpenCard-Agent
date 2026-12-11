@@ -1,6 +1,7 @@
 import image from '@ohos.multimedia.image';
 import { ReadingPreview } from './ReadingPreview';
 import { CardSize } from '../model/ReadingCard';
+import { StudioTheme } from '../model/StudioTheme';
 import { onSessionInvalidated, session, sessionEpoch } from '../services/AuthSession';
 import { binaryRequest } from '../services/BinaryClient';
 import { CaptureInfo, previewSlot, workPath, workPreview, WorkPreviewData } from '../services/WorksClient';
@@ -64,21 +65,48 @@ export struct WorkPreview {
       if (valid()) { this.message = error instanceof Error ? error.message : '预览暂不可用'; }
     } finally { if (release !== null) { release(); } }
   }
+  private placeholderTitle(): string {
+    if (this.message === '正在读取预览…' || this.message === '预览待加载') { return '正在准备预览'; }
+    return this.descriptor?.kind === 'NONE' ? '暂无预览' : '预览暂不可用';
+  }
   build() {
-    Column({ space: 8 }) {
-      if (this.pixels !== null) {
-        Image(this.pixels).width('100%').height(this.compact ? 120 : 280).objectFit(ImageFit.Contain)
-      } else if (this.descriptor?.kind === 'APP_RENDER' && this.descriptor.card !== undefined) {
-        ReadingPreview({ card: this.descriptor.card, previewSize: this.size.replace('x', '×') as CardSize })
-          .width(this.compact ? 150 : 280).height(this.compact ? 150 : 220)
-      }
-      Text(this.message).fontSize(12).fontColor('#625976')
-      if (!this.compact && this.descriptor?.kind === 'SDK_CAPTURE' && this.descriptor.items !== undefined) {
-        Row({ space: 8 }) {
-          ForEach(this.descriptor.items, (item: CaptureInfo, index: number) => {
-            Button((index + 1).toString()).onClick(() => { this.load(index); })
-          })
+    Column({ space: 10 }) {
+      Column({ space: 10 }) {
+        if (this.pixels !== null) {
+          Image(this.pixels).width('100%').height(this.compact ? 132 : this.size === '4x4' ? 285 : 164)
+            .objectFit(ImageFit.Contain).accessibilityText('当前尺寸的卡片预览')
+        } else if (this.descriptor?.kind === 'APP_RENDER' && this.descriptor.card !== undefined) {
+          Column() {
+            ReadingPreview({ card: this.descriptor.card, previewSize: this.size.replace('x', '×') as CardSize, fillHost: true })
+          }.width('100%').constraintSize({ maxWidth: this.size === '2x2' ? 132 : 285 })
+            .height(this.size === '4x4' ? 285 : 132)
+        } else {
+          Column() {
+            if (this.message === '正在读取预览…' || this.message === '预览待加载') {
+              LoadingProgress().width(28).height(28).color(StudioTheme.accent)
+            } else { Image($r('app.media.studio_picture')).width(30).height(30).accessibilityLevel('no') }
+          }.width(56).height(56).borderRadius(18).backgroundColor(Color.White).justifyContent(FlexAlign.Center)
+          Text(this.placeholderTitle()).fontSize(this.compact ? 14 : 16).fontWeight(FontWeight.Medium).fontColor(StudioTheme.ink)
+          Text(this.compact ? '打开详情，查看需求与源码' : '此尺寸的预览尚未就绪，作品记录仍会保留。')
+            .fontSize(12).lineHeight(19).fontColor(StudioTheme.secondary).textAlign(TextAlign.Center)
         }
+      }.width('100%').constraintSize({ minHeight: this.compact ? 156 : 220 })
+        .padding(this.compact ? 14 : 16).justifyContent(FlexAlign.Center).borderRadius(16)
+        .linearGradient({ angle: 125, colors: [['#EEE5FF', 0], ['#F5EBFF', 0.55], ['#FFE4DF', 1]] })
+      Text(this.message).width('100%').fontSize(12).lineHeight(19).fontColor(StudioTheme.secondary)
+      if (!this.compact && this.descriptor?.kind === 'SDK_CAPTURE' && this.descriptor.items !== undefined) {
+        Scroll() {
+          Row({ space: 8 }) {
+            ForEach(this.descriptor.items, (item: CaptureInfo, index: number) => {
+              Button((index + 1).toString() + ' · ' + item.widthVp.toString() + '×' + item.heightVp.toString())
+                .height(44).padding({ left: 12, right: 12 }).borderRadius(11).fontSize(13)
+                .fontColor(this.selected === index ? Color.White : StudioTheme.accent)
+                .backgroundColor(this.selected === index ? StudioTheme.accent : StudioTheme.accentSoft)
+                .accessibilityText('预览视口 ' + item.widthVp.toString() + '×' + item.heightVp.toString())
+                .accessibilitySelected(this.selected === index).onClick(() => { this.load(index); })
+            }, (item: CaptureInfo) => item.previewId)
+          }
+        }.width('100%').scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
       }
     }.width('100%').onVisibleAreaChange([0.0, 0.1], (visible: boolean) => {
       if (visible && !this.visible) { this.visible = true; if (this.enabled) { this.load(); } }

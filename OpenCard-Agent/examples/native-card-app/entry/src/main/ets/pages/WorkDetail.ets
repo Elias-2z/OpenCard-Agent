@@ -1,6 +1,8 @@
 import common from '@ohos.app.ability.common';
 import router from '@ohos.router';
 import { WorkPreview } from '../components/WorkPreview';
+import { StudioEmpty, StudioNav, StudioNotice } from '../components/StudioChrome';
+import { StudioTheme } from '../model/StudioTheme';
 import { onSessionInvalidated, session, sessionEpoch } from '../services/AuthSession';
 import { workDetail, workTime, WorkDetail as WorkData } from '../services/WorksClient';
 import { saveWorkSource } from '../services/SourceExport';
@@ -12,6 +14,7 @@ struct WorkDetail {
   @State private data: WorkData | null = null;
   @State private size: string = '2x2';
   @State private problem: string = '';
+  @State private notice: string = '';
   @State private busy: boolean = false;
   @State private saving: boolean = false;
   private workId: string = '';
@@ -31,11 +34,11 @@ struct WorkDetail {
   onPageHide(): void { this.active = false; this.sequence++; }
   aboutToBeDeleted(): void { this.onPageHide(); this.clear(); if (this.unsubscribe !== null) { this.unsubscribe(); } }
   private clear(): void {
-    this.sequence++; this.data = null; this.problem = ''; this.busy = false; this.saving = false; this.epoch = -1;
+    this.sequence++; this.data = null; this.problem = ''; this.notice = ''; this.busy = false; this.saving = false; this.epoch = -1;
   }
   private valid(seq: number): boolean { return this.active && seq === this.sequence && this.epoch === sessionEpoch() && session() !== null; }
   private async load(): Promise<void> {
-    const seq = ++this.sequence; this.busy = true; this.problem = '';
+    const seq = ++this.sequence; this.busy = true; this.problem = ''; this.notice = '';
     try {
       const data = await workDetail(this.workId);
       if (this.valid(seq)) { this.data = data; this.size = data.sizes[0]; }
@@ -47,11 +50,11 @@ struct WorkDetail {
   private async download(): Promise<void> {
     const seq = this.sequence; const data = this.data;
     if (this.saving || data === null || data.sourceBundle.status !== 'AVAILABLE' || !this.valid(seq)) { return; }
-    this.saving = true; this.problem = '';
+    this.saving = true; this.problem = ''; this.notice = '';
     try {
       const saved = await saveWorkSource(this.getUIContext().getHostContext() as common.UIAbilityContext,
         data.workId, data.sourceBundle, () => this.valid(seq));
-      if (this.valid(seq)) { this.problem = saved ? '源码 ZIP 已保存。' : '已取消保存。'; }
+      if (this.valid(seq)) { this.notice = saved ? '源码 ZIP 已保存。' : '已取消保存。'; }
     } catch (error) {
       if (this.valid(seq)) { this.problem = error instanceof Error ? error.message : '源码保存失败，请重试。'; }
     } finally { if (this.valid(seq)) { this.saving = false; } }
@@ -60,35 +63,94 @@ struct WorkDetail {
     return this.data?.sourceBundle.code === 'RESOURCE_TOO_LARGE' ?
       '源码包超过 10 MiB 下载上限。' : '源码缺失或完整性校验失败，请刷新或稍后重试。';
   }
+  private sourceSize(): string {
+    const bytes = this.data?.sourceBundle.bytes;
+    if (typeof bytes !== 'number') { return 'ZIP 工程文件'; }
+    return bytes < 1024 * 1024 ? Math.max(1, Math.ceil(bytes / 1024)).toString() + ' KB · ZIP' :
+      (bytes / (1024 * 1024)).toFixed(1) + ' MB · ZIP';
+  }
   build() {
-    Scroll() {
-      Column({ space: 16 }) {
-        Row() {
-          Button('返回').onClick(() => { router.back(); })
-          Text('作品详情').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
-        }.width('100%')
-        if (this.busy) { Text('正在读取作品…') }
-        if (this.data !== null) {
-          Text(this.data.title).fontSize(24).fontWeight(FontWeight.Medium).fontColor('#241B3E')
-          Text(workTime(this.data.createdAt)).fontSize(13).fontColor('#625976')
-          Text('构建通过 · 视觉效果以预览证据为准').fontSize(14).fontColor('#625976')
-          Text(this.data.descriptionSource === 'CAPTURED' ? '原始需求' : '需求记录').fontSize(18).fontWeight(FontWeight.Medium)
-          Text(this.data.description ?? '历史任务未保存可确认的原始需求。').fontSize(16)
-          if (this.data.descriptionSource === 'LEGACY_NORMALIZED') { Text('历史任务：已去除系统提示，原始空白可能已丢失。').fontSize(12).fontColor('#625976') }
-          Row({ space: 8 }) {
-            ForEach(this.data.sizes, (size: string) => {
-              Button(size.replace('x', '×')).backgroundColor(size === this.size ? '#5127D9' : '#81768E')
-                .onClick(() => { this.size = size; })
-            })
+    Column() {
+      StudioNav({ title: '作品详情', onBack: () => { router.back(); } })
+      Scroll() {
+        Column({ space: 16 }) {
+          if (this.busy && this.data === null) {
+            StudioEmpty({ title: '正在打开作品', message: '读取需求、预览与源码信息。', loading: true })
           }
-          WorkPreview({ workId: this.data.workId, size: this.size, enabled: this.active })
-          Button(this.saving ? '正在下载与保存…' : '下载源码 ZIP').width('100%').backgroundColor('#5127D9')
-            .enabled(!this.saving && this.data.sourceBundle.status === 'AVAILABLE').onClick(() => { this.download(); })
-          if (this.data.sourceBundle.status !== 'AVAILABLE') { Text(this.sourceProblem()).fontColor('#973A2B') }
-        }
-        if (this.problem.length > 0) { Text(this.problem).fontColor('#973A2B') }
-        Button('重新读取').enabled(!this.busy && !this.saving).onClick(() => { this.load(); })
-      }.width('100%').padding(24)
-    }.width('100%').height('100%').backgroundColor('#F5F3FC')
+          if (this.data !== null) {
+            Column({ space: 12 }) {
+              Row() {
+                Text('已完成构建').fontSize(12).fontWeight(FontWeight.Medium).fontColor(StudioTheme.success)
+                  .padding({ left: 9, right: 9, top: 5, bottom: 5 }).borderRadius(8).backgroundColor(StudioTheme.successSoft)
+                Text('我的作品').fontSize(12).fontColor(StudioTheme.secondary).layoutWeight(1).textAlign(TextAlign.End)
+              }.width('100%')
+              Text(this.data.title).width('100%').fontSize(25).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink)
+              Text(workTime(this.data.createdAt)).fontSize(13).fontColor(StudioTheme.secondary)
+              Text('已保存生成结果，视觉效果以实际预览为准。').fontSize(13).lineHeight(20).fontColor(StudioTheme.secondary)
+            }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
+              .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+
+            Column({ space: 14 }) {
+              Row() {
+                Text('卡片预览').fontSize(18).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink).layoutWeight(1)
+                Text(this.size.replace('x', '×')).fontSize(13).fontColor(StudioTheme.secondary)
+              }.width('100%')
+              Row({ space: 4 }) {
+                ForEach(this.data.sizes, (size: string) => {
+                  Button(size.replace('x', '×')).layoutWeight(1).height(44).borderRadius(10).fontSize(14)
+                    .fontWeight(FontWeight.Medium).fontColor(size === this.size ? StudioTheme.accent : StudioTheme.secondary)
+                    .backgroundColor(size === this.size ? Color.White : Color.Transparent)
+                    .accessibilityText('预览尺寸 ' + size.replace('x', '×')).accessibilitySelected(size === this.size)
+                    .onClick(() => { this.size = size; })
+                }, (size: string) => size)
+              }.width('100%').padding(4).borderRadius(14).backgroundColor(StudioTheme.accentSoft)
+              WorkPreview({ workId: this.data.workId, size: this.size, enabled: this.active })
+            }.width('100%').padding(16).alignItems(HorizontalAlign.Start).borderRadius(22)
+              .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+
+            Column({ space: 12 }) {
+              Text(this.data.descriptionSource === 'CAPTURED' ? '原始需求' : '需求记录')
+                .fontSize(18).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink)
+              Text(this.data.description ?? '历史任务未保存可确认的原始需求。').width('100%')
+                .fontSize(15).lineHeight(24).fontColor(StudioTheme.secondary)
+              if (this.data.descriptionSource === 'LEGACY_NORMALIZED') {
+                Text('历史记录已去除系统提示，原始空白可能已丢失。').fontSize(12).lineHeight(19).fontColor(StudioTheme.secondary)
+              }
+            }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
+              .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+
+            Column({ space: 12 }) {
+              Row({ space: 12 }) {
+                Column() { Image($r('app.media.studio_download')).width(24).height(24) }
+                  .width(48).height(48).borderRadius(14).backgroundColor(StudioTheme.accentSoft).justifyContent(FlexAlign.Center)
+                Column({ space: 5 }) {
+                  Text('工程源码').fontSize(17).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink)
+                  Text(this.sourceSize()).fontSize(13).fontColor(StudioTheme.secondary)
+                }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+                Text(this.data.sourceBundle.status === 'AVAILABLE' ? '可下载' : '暂不可用').fontSize(12)
+                  .fontColor(this.data.sourceBundle.status === 'AVAILABLE' ? StudioTheme.accent : StudioTheme.error)
+              }.width('100%')
+              if (this.data.sourceBundle.status !== 'AVAILABLE') { StudioNotice({ message: this.sourceProblem(), kind: 'error' }) }
+            }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
+              .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+          }
+          if (this.problem.length > 0) { StudioNotice({ message: this.problem, kind: 'error' }) }
+          if (this.notice.length > 0) { StudioNotice({ message: this.notice }) }
+        }.width('100%').constraintSize({ maxWidth: StudioTheme.contentWidth })
+          .padding({ left: 16, right: 16, top: 8, bottom: 24 }).alignItems(HorizontalAlign.Start)
+      }.width('100%').layoutWeight(1).align(Alignment.Top).scrollBar(BarState.Auto)
+      Row({ space: 10 }) {
+        Button('重新读取').layoutWeight(1).height(StudioTheme.actionHeight).borderRadius(14).fontSize(14)
+          .padding({ left: 8, right: 8 })
+          .fontColor(StudioTheme.accent).backgroundColor(StudioTheme.accentSoft).enabled(!this.busy && !this.saving)
+          .onClick(() => { this.load(); })
+        Button(this.saving ? '正在保存…' : '下载源码 ZIP').layoutWeight(2).height(StudioTheme.actionHeight)
+          .padding({ left: 8, right: 8 })
+          .borderRadius(14).fontSize(15).fontWeight(FontWeight.Medium).fontColor(Color.White)
+          .backgroundColor(StudioTheme.accent).enabled(!this.busy && !this.saving && this.data?.sourceBundle.status === 'AVAILABLE')
+          .onClick(() => { this.download(); })
+      }.width('100%').constraintSize({ maxWidth: StudioTheme.contentWidth })
+        .padding({ left: 16, right: 16, top: 12, bottom: 16 })
+    }.width('100%').height('100%').justifyContent(FlexAlign.Start).backgroundColor(StudioTheme.page)
   }
 }

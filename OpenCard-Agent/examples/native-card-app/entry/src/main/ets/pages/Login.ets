@@ -1,5 +1,7 @@
 import http from '@ohos.net.http';
 import router from '@ohos.router';
+import { StudioBanner, StudioNotice } from '../components/StudioChrome';
+import { StudioTheme } from '../model/StudioTheme';
 import { apiRequest } from '../services/ApiClient';
 import { acceptSession, LoginReply, session } from '../services/AuthSession';
 
@@ -47,20 +49,36 @@ struct Login {
   build() {
     Scroll() {
       Column({ space: 18 }) {
-        Text('OpenCard Studio').fontSize(30).fontWeight(FontWeight.Bold).fontColor('#5127D9')
-        Text('登录，进入你的创作空间').fontSize(18).fontColor('#625976')
-        TextInput({ text: this.username, placeholder: '用户名' }).maxLength(32)
-          .enabled(!this.busy).onChange((value: string) => { this.username = value; })
-        TextInput({ text: this.password, placeholder: '密码' }).type(InputType.Password).maxLength(128)
-          .enabled(!this.busy).onChange((value: string) => { this.password = value; })
-        if (this.problem.length > 0) { Text(this.problem).fontSize(14).fontColor('#973A2B') }
-        Button(this.busy ? '登录中…' : '登录').width('100%').backgroundColor('#5127D9')
-          .enabled(!this.busy && this.username.trim().length >= 4 && this.password.length >= 12)
-          .onClick(() => { this.login(); })
-        Button('创建新账号').backgroundColor(Color.Transparent).fontColor('#5127D9')
-          .enabled(!this.busy).onClick(() => { this.password = ''; router.pushUrl({ url: 'pages/Register' }); })
-        Text('本版不保存密码；App 进程重启后需要重新登录。').fontSize(13).fontColor('#625976')
-      }.width('100%').constraintSize({ maxWidth: 440 }).padding(28)
-    }.width('100%').height('100%').backgroundColor('#F5F3FC')
+        StudioBanner({ title: '欢迎回来', subtitle: '登录后，继续你的卡片创作。' })
+        Column({ space: 12 }) {
+          Text('账号登录').fontSize(20).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink).margin({ bottom: 4 })
+          Text('用户名').fontSize(14).fontWeight(FontWeight.Medium).fontColor(StudioTheme.ink)
+          TextInput({ text: this.username, placeholder: '输入用户名' }).maxLength(32)
+            .height(52).fontSize(16).fontColor(StudioTheme.ink).placeholderColor(StudioTheme.secondary)
+            .backgroundColor(StudioTheme.input).border({ width: 1, color: StudioTheme.border }).borderRadius(13)
+            .enabled(!this.busy).onChange((value: string) => { this.username = value; })
+          Text('密码').fontSize(14).fontWeight(FontWeight.Medium).fontColor(StudioTheme.ink).margin({ top: 4 })
+          TextInput({ text: this.password, placeholder: '输入密码，至少 12 位' }).type(InputType.Password).maxLength(128)
+            .height(52).fontSize(16).fontColor(StudioTheme.ink).placeholderColor(StudioTheme.secondary)
+            .backgroundColor(StudioTheme.input).border({ width: 1, color: StudioTheme.border }).borderRadius(13)
+            .enabled(!this.busy).onChange((value: string) => { this.password = value; })
+          if (this.problem.length > 0) { StudioNotice({ message: this.problem, kind: 'error' }) }
+          Button(this.busy ? '正在登录…' : '登录并进入空间').width('100%').height(StudioTheme.actionHeight)
+            .fontSize(16).fontWeight(FontWeight.Medium).fontColor(Color.White).backgroundColor(StudioTheme.accent)
+            .borderRadius(14).margin({ top: 8 }).enabled(!this.busy && this.username.trim().length >= 4 && this.password.length >= 12)
+            .onClick(() => { this.login(); })
+          Row({ space: 4 }) {
+            Text('还没有账号？').fontSize(14).fontColor(StudioTheme.secondary)
+            Button('创建新账号').height(44).padding({ left: 10, right: 10 }).fontSize(14)
+              .backgroundColor(Color.Transparent).fontColor(StudioTheme.accent).borderRadius(12)
+              .enabled(!this.busy).onClick(() => { this.password = ''; router.pushUrl({ url: 'pages/Register' }); })
+          }.width('100%').justifyContent(FlexAlign.Center)
+        }.width('100%').padding(20).borderRadius(22).alignItems(HorizontalAlign.Start)
+          .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+        Text('密码不会保存在本机，App 重启后需重新登录。').fontSize(13).lineHeight(21)
+          .fontColor(StudioTheme.secondary).textAlign(TextAlign.Center).width('100%').padding({ left: 12, right: 12 })
+      }.width('100%').constraintSize({ maxWidth: StudioTheme.contentWidth })
+        .padding({ left: 16, right: 16, top: 24, bottom: 28 }).alignItems(HorizontalAlign.Start)
+    }.width('100%').height('100%').align(Alignment.Top).scrollBar(BarState.Auto).backgroundColor(StudioTheme.page)
   }
 }
