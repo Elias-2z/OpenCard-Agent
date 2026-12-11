@@ -1,0 +1,27 @@
+[
+  {
+    "id": "travel",
+    "name": "旅行安排",
+    "requestId": "req_f4ab1777e7a9416cb1c8621d2daf4971",
+    "state": "FAILED",
+    "errorCode": "UNSUPPORTED_CAPABILITY",
+    "modelCallsReserved": 1,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "NOT_RUN",
+        "summary": "NOT_RUN"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ]
+  }
+]

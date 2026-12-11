@@ -1,0 +1,90 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "declaredTargetsVp": [
+    [
+      285,
+      293
+    ],
+    [
+      300,
+      312
+    ]
+  ],
+  "observedPreviewTargetsVp": [
+    [
+      285,
+      293
+    ],
+    [
+      300,
+      312
+    ],
+    [
+      324,
+      340
+    ]
+  ],
+  "sample": {
+    "book_title": "人月神话",
+    "reading_progress": "80/200页",
+    "session_goal": "今晚读20页"
+  },
+  "paidModelCalls": 0,
+  "deviceRuntime": "NOT_RUN",
+  "variants": {
+    "before": {
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        },
+        "source_manifest_sha256": "503926b33e59ac0676fc12f05ea3c0f2e828498e6c118eab451a5e191f8ac05a",
+        "hap_sha256": "8a9022fae9b4acc592f392096f28509322aa93cf8ee0177bfa0c173d7867c05e",
+        "log_sha256": "80b2701d2a03b93ac5e61492e4e131a89771873043368943139eeca71af96fc3"
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": false,
+        "screenshot": "docs/images/grouped-reading-4x4-20261119/before.jpg",
+        "screenshotSha256": "47203662e294963f0b774aa12f55ecc1488bcd20db1389395235c607298f2c7b"
+      }
+    },
+    "after": {
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        },
+        "source_manifest_sha256": "2de5081e376dc4fbe7910120c01fa14817a7059830b5af595a76d6cbe8594d3b",
+        "hap_sha256": "03e24184151ba57b3bcf831b52b139d772f13ca7c889a763e34a46b5b477f703",
+        "log_sha256": "200fa6ecb2dcb4f695df81a6bc105a8f70da6c325d63b6a217ae0a8837bb416a"
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": true,
+        "screenshot": "docs/images/grouped-reading-4x4-20261119/after.jpg",
+        "screenshotSha256": "4fc77fa15a2ddff32398e33f41347a8fc1e011ae73a57e353f355c74102d4d1b"
+      }
+    }
+  }
+}

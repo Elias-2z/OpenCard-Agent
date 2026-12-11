@@ -1,6 +1,7 @@
 """Explicit preview-only dimension seeding; never changes production sources."""
 
 import hashlib
+import json
 import re
 import shutil
 from pathlib import Path
@@ -11,20 +12,21 @@ from opencard.contracts.internal import WorkspaceSnapshot
 from opencard.generation.static import UI, verify_snapshot
 
 
-def seed_preview_snapshot(source: WorkspaceSnapshot, size: Size, output: Path) -> WorkspaceSnapshot:
-    """Copy a verified multi-size snapshot and seed only its LocalStorage default.
+def seed_preview_snapshot(
+    source: WorkspaceSnapshot, size: Size, output: Path, *, lock_size: bool = False
+) -> WorkspaceSnapshot:
+    """Copy a verified multi-size snapshot with a fixed LocalStorage default.
 
-    Previewer does not execute onAddForm. This fixture tests a selected layout,
-    not the host lifecycle. Its new manifest must accompany every capture.
+    Previewer does not execute onAddForm. With lock_size it offers only the matching
+    viewport tab. The default preserves the byte identity of existing evidence copies.
     """
     verify_snapshot(source)
     dimension = {"2x2": 2, "2x4": 3, "4x4": 4}[size]
-    import json
-
-    form = json.loads(
-        (source.path / "entry/src/main/resources/base/profile/form_config.json").read_text()
-    )["forms"][0]
-    if size.replace("x", "*") not in form["supportDimensions"]:
+    form_path = "entry/src/main/resources/base/profile/form_config.json"
+    config = json.loads((source.path / form_path).read_text())
+    form = config["forms"][0]
+    dimension_label = size.replace("x", "*")
+    if dimension_label not in form["supportDimensions"]:
         raise ValueError("Preview size is not registered")
     if output.exists() or output.is_symlink():
         raise ValueError("Preview output must be new")
@@ -36,6 +38,12 @@ def seed_preview_snapshot(source: WorkspaceSnapshot, size: Size, output: Path) -
         raise ValueError("Expected generated multi-size dimension anchor")
     files = {f.path: (source.path / f.path).read_bytes() for f in source.manifest.files}
     files[UI] = text.encode()
+    generated = {UI}
+    if lock_size:
+        form["supportDimensions"] = [dimension_label]
+        form["defaultDimension"] = dimension_label
+        files[form_path] = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode()
+        generated.add(form_path)
     output.mkdir(parents=True)
     try:
         for name, content in files.items():
@@ -50,7 +58,7 @@ def seed_preview_snapshot(source: WorkspaceSnapshot, size: Size, output: Path) -
                         path=f.path,
                         sha256=hashlib.sha256(files[f.path]).hexdigest(),
                         bytes=len(files[f.path]),
-                        owner="generator" if f.path == UI else f.owner,
+                        owner="generator" if f.path in generated else f.owner,
                     )
                     for f in source.manifest.files
                 ],

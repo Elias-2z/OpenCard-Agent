@@ -1,0 +1,8 @@
+{
+  "artifactId": "raw_log",
+  "kind": "raw_log",
+  "path": "artifacts/raw_log/r0006.data",
+  "revision": 6,
+  "schemaVersion": "0.1.0",
+  "sha256": "8b004510b95db1a2bb00302fc6c4606cc7bd430b40ff8e402844c49d3022492e"
+}

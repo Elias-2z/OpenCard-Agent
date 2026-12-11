@@ -1,0 +1,235 @@
+{
+  "status": "candidate",
+  "payload": {
+    "rationale": [
+      {
+        "decision": "保留包裹名称以区分取件对象",
+        "informationId": "parcel_info"
+      },
+      {
+        "decision": "用强调色突出取件码",
+        "informationId": "code_info"
+      },
+      {
+        "decision": "各尺寸都显示取件点",
+        "informationId": "station_info"
+      }
+    ],
+    "theme": "cool_light",
+    "variants": [
+      {
+        "emptyState": "暂无取件信息",
+        "omittedInformation": [],
+        "padding": "md",
+        "root": {
+          "children": [
+            {
+              "id": "v2x2_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "取件提醒"
+              }
+            },
+            {
+              "id": "v2x2_parcel",
+              "informationId": "parcel_info",
+              "maxLines": 2,
+              "overflow": "wrap",
+              "style": {
+                "color": "primary_text",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "parcel_name",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x2_code",
+              "informationId": "code_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "pickup_code",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x2_station",
+              "informationId": "station_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "pickup_station",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "sm",
+          "id": "v2x2_root",
+          "type": "column"
+        },
+        "size": "2x2"
+      },
+      {
+        "emptyState": "暂无取件信息",
+        "omittedInformation": [],
+        "padding": "md",
+        "root": {
+          "children": [
+            {
+              "id": "v2x4_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "取件提醒"
+              }
+            },
+            {
+              "id": "v2x4_parcel",
+              "informationId": "parcel_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "primary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "field": "parcel_name",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x4_code",
+              "informationId": "code_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "pickup_code",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v2x4_station",
+              "informationId": "station_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "pickup_station",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "sm",
+          "id": "v2x4_root",
+          "type": "column"
+        },
+        "size": "2x4"
+      },
+      {
+        "emptyState": "暂无取件信息",
+        "omittedInformation": [],
+        "padding": "lg",
+        "root": {
+          "children": [
+            {
+              "id": "v4x4_title",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "literal": "取件提醒"
+              }
+            },
+            {
+              "id": "v4x4_parcel",
+              "informationId": "parcel_info",
+              "maxLines": 2,
+              "overflow": "wrap",
+              "style": {
+                "color": "primary_text",
+                "role": "title"
+              },
+              "type": "text",
+              "value": {
+                "field": "parcel_name",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v4x4_code",
+              "informationId": "code_info",
+              "maxLines": 1,
+              "overflow": "wrap",
+              "style": {
+                "color": "accent",
+                "role": "body"
+              },
+              "type": "text",
+              "value": {
+                "field": "pickup_code",
+                "format": "plain"
+              }
+            },
+            {
+              "id": "v4x4_station",
+              "informationId": "station_info",
+              "maxLines": 1,
+              "overflow": "ellipsis",
+              "style": {
+                "color": "secondary_text",
+                "role": "caption"
+              },
+              "type": "text",
+              "value": {
+                "field": "pickup_station",
+                "format": "plain"
+              }
+            }
+          ],
+          "gap": "md",
+          "id": "v4x4_root",
+          "type": "column"
+        },
+        "size": "4x4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "warm_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "答辩准备"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "first_2x2",
+              "type": "text",
+              "value": {
+                "field": "first",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "first"
+            },
+            {
+              "id": "summary_2x2",
+              "type": "text",
+              "value": {
+                "field": "summary",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "summary"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "deck",
+            "reason": "该规格按明确要求采用较少信息"
+          },
+          {
+            "informationId": "adapter",
+            "reason": "该规格按明确要求采用较少信息"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "答辩准备"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "first_2x4",
+              "type": "text",
+              "value": {
+                "field": "first",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "first"
+            },
+            {
+              "id": "deck_2x4",
+              "type": "text",
+              "value": {
+                "field": "deck",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "deck"
+            },
+            {
+              "id": "adapter_2x4",
+              "type": "text",
+              "value": {
+                "field": "adapter",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "adapter"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "summary",
+            "reason": "该规格按明确要求采用较少信息"
+          }
+        ]
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "答辩准备"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "first_4x4",
+              "type": "text",
+              "value": {
+                "field": "first",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "first"
+            },
+            {
+              "id": "deck_4x4",
+              "type": "text",
+              "value": {
+                "field": "deck",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "deck"
+            },
+            {
+              "id": "adapter_4x4",
+              "type": "text",
+              "value": {
+                "field": "adapter",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "adapter"
+            },
+            {
+              "id": "summary_4x4",
+              "type": "text",
+              "value": {
+                "field": "summary",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "summary"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "first",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "deck",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "adapter",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "summary",
+        "decision": "按规格绑定原数据"
+      }
+    ]
+  }
+}

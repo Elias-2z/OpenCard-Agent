@@ -1,0 +1,17 @@
+[
+  {
+    "requestId": "req_fe5cf7b767c44a3b898dee75916d81dc",
+    "ordinal": 1,
+    "state": "SUCCEEDED",
+    "summary": {
+      "model": "deepseek-flash",
+      "finish_reason": "stop",
+      "prompt_tokens": 3994,
+      "completion_tokens": 608,
+      "total_tokens": 4602,
+      "attempts": 1,
+      "duration_ms": 2813,
+      "execution_kind": "tool"
+    }
+  }
+]

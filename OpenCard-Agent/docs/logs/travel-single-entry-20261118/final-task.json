@@ -1,0 +1,82 @@
+{
+  "taskId": "task_101cf4a4eccc47928a0109bbb41c9f51",
+  "requestId": "req_70538407b11b42b9b7169621e5cbdffc",
+  "retryOfRequestId": null,
+  "inputRevision": 1,
+  "state": "WAITING_INPUT",
+  "stage": "layout",
+  "latestArtifacts": [
+    {
+      "artifactId": "capability_profile",
+      "kind": "capability_profile",
+      "revision": 1,
+      "path": "artifacts/capability_profile/r0001.data",
+      "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "32059ddd239ef7483af570c3b690739f844a2c3a34a784923fef02c505eb8772",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "1d3d55a2248539c6f552f99d719891b3edf6cfef492936ece9b53d2716d5bf7a",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "1495d1f1690e2314fe3810c51b460f6b1d5aa8265ecc9bc03c988f74b01e96b1",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 1,
+      "path": "artifacts/user_input/r0001.data",
+      "sha256": "8449079674c4c821c561660bbea886f1c545adb123d97778f65e2517d6efbabf",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "previewReports": [],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "NOT_RUN",
+      "summary": "NOT_RUN"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [
+    {
+      "questionId": "text_capacity",
+      "reason": "当前目标下，布局可能无法容纳必需文字；这不是编译失败。",
+      "question": "请用保留关键信息的简短文字提交新任务；当前任务停止生成。",
+      "blocking": true,
+      "choices": []
+    }
+  ],
+  "updatedAt": "2026-11-18T01:52:29.094440+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 2,
+  "cancelRequested": false,
+  "errorCode": "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+}

@@ -1,0 +1,387 @@
+{
+  "description": "帮我做一张「本月跑步计划」卡。这个月目标跑 20 次，目前已完成 11 次。小卡让我一眼看到完成了几次，横卡和大卡展示整体完成进度。",
+  "fixedResponses": [
+    {
+      "status": "candidate",
+      "payload": {
+        "acceptance": [
+          {
+            "check": "field_present",
+            "description": "小卡显示已完成次数",
+            "id": "show_completed",
+            "required": true,
+            "targetId": "completed_info"
+          },
+          {
+            "check": "field_present",
+            "description": "横卡和大卡显示本月目标次数",
+            "id": "show_goal",
+            "required": true,
+            "targetId": "goal_info"
+          },
+          {
+            "check": "field_present",
+            "description": "横卡和大卡显示整体完成进度",
+            "id": "show_progress",
+            "required": true,
+            "targetId": "progress_info"
+          }
+        ],
+        "actions": [],
+        "assumptions": [
+          {
+            "basis": "product_default",
+            "id": "static_progress",
+            "requiresConfirmation": false,
+            "text": "完成进度以静态文本展示，不随数据实时更新"
+          }
+        ],
+        "data": {
+          "assets": [],
+          "derived": [],
+          "fields": [
+            {
+              "id": "completed",
+              "label": "已完成",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "goal",
+              "label": "本月目标",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "progress",
+              "label": "训练进度",
+              "nullable": false,
+              "type": "string"
+            }
+          ],
+          "sample": {
+            "completed": "11次",
+            "goal": "20次",
+            "progress": "11/20次"
+          },
+          "source": {
+            "freshnessLabel": "用户提供的本月计划数据",
+            "mode": "inline",
+            "refresh": "none"
+          }
+        },
+        "information": [
+          {
+            "fieldIds": [
+              "completed"
+            ],
+            "id": "completed_info",
+            "kind": "text",
+            "label": "已完成",
+            "priority": "primary",
+            "requiredIn": [
+              "2x2"
+            ]
+          },
+          {
+            "fieldIds": [
+              "goal"
+            ],
+            "id": "goal_info",
+            "kind": "text",
+            "label": "本月目标",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "progress"
+            ],
+            "id": "progress_info",
+            "kind": "text",
+            "label": "训练进度",
+            "priority": "primary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          }
+        ],
+        "intent": "展示本月跑步计划的完成情况：小卡突出已完成次数，横卡和大卡展示目标与整体完成进度。",
+        "sizes": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "style": {
+          "accent": "#2F6F4E",
+          "density": "comfortable",
+          "theme": "warm_light"
+        },
+        "title": "本月跑步计划"
+      }
+    },
+    {
+      "status": "candidate",
+      "payload": {
+        "rationale": [
+          {
+            "decision": "仅在2x2以hero突出已完成次数，配caption标签说明；其他规格按需求省略。",
+            "informationId": "completed_info"
+          },
+          {
+            "decision": "在2x4和4x4以正文展示本月目标，caption标明“本月目标”。",
+            "informationId": "goal_info"
+          },
+          {
+            "decision": "在2x4和4x4以hero展示整体完成进度，caption标明“训练进度”，静态文本不承诺实时刷新。",
+            "informationId": "progress_info"
+          }
+        ],
+        "theme": "warm_light",
+        "variants": [
+          {
+            "emptyState": "暂无本月跑步记录",
+            "omittedInformation": [
+              {
+                "informationId": "goal_info",
+                "reason": "2x2小卡仅突出已完成次数，目标与进度按需求留给横卡和大卡。"
+              },
+              {
+                "informationId": "progress_info",
+                "reason": "2x2小卡仅突出已完成次数，进度按需求留给横卡和大卡。"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x2_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "本月跑步计划"
+                  }
+                },
+                {
+                  "id": "v2x2_completed",
+                  "informationId": "completed_info",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "completed",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x2_completed_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "已完成次数"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x2_root",
+              "type": "column"
+            },
+            "size": "2x2"
+          },
+          {
+            "emptyState": "暂无本月跑步记录",
+            "omittedInformation": [
+              {
+                "informationId": "completed_info",
+                "reason": "横卡按需求聚焦本月目标与整体完成进度，已完成次数的具体值由进度整体表达。"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "本月跑步计划"
+                  }
+                },
+                {
+                  "id": "v2x4_progress",
+                  "informationId": "progress_info",
+                  "maxLines": 1,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "progress",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_progress_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "训练进度"
+                  }
+                },
+                {
+                  "id": "v2x4_goal",
+                  "informationId": "goal_info",
+                  "maxLines": 1,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "goal",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_goal_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "本月目标"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x4_root",
+              "type": "column"
+            },
+            "size": "2x4"
+          },
+          {
+            "emptyState": "暂无本月跑步记录",
+            "omittedInformation": [
+              {
+                "informationId": "completed_info",
+                "reason": "大卡按需求展示整体完成进度，已完成次数已含在进度值中。"
+              }
+            ],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v4x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "本月跑步计划"
+                  }
+                },
+                {
+                  "id": "v4x4_progress",
+                  "informationId": "progress_info",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "progress",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_progress_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "训练进度"
+                  }
+                },
+                {
+                  "id": "v4x4_goal",
+                  "informationId": "goal_info",
+                  "maxLines": 1,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "goal",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_goal_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "本月目标"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v4x4_root",
+              "type": "column"
+            },
+            "size": "4x4"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "integrity": "PASS",
+  "sha256": "56505fe4a5aa1d225a49620b9b57b04a0628c9bfd6088849cb49427b1850e2b9",
+  "previewSummary": {
+    "status": "PASS",
+    "planned": 2,
+    "rendered": 2,
+    "passed": 2,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "plannedPassRate": 1.0,
+    "executionCoverage": 1.0
+  }
+}

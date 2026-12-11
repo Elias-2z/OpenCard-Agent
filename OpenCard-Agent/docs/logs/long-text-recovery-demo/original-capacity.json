@@ -1,0 +1,45 @@
+{
+  "kind": "text_capacity_estimate",
+  "method": "bounded_character_width_estimate",
+  "visualVerified": false,
+  "typography": {
+    "policyId": "static_type_v1",
+    "fontsFp": {
+      "2x2": {
+        "title": 16,
+        "hero": 32,
+        "body": 14,
+        "caption": 12
+      }
+    },
+    "gapsVp": {
+      "sm": 4,
+      "md": 8,
+      "lg": 12
+    },
+    "paddingVp": {
+      "sm": 8,
+      "md": 12,
+      "lg": 16
+    },
+    "rootAlignment": {
+      "2x2": "Center"
+    }
+  },
+  "inputLayoutSha256": "b92b0a01c20594533bd90364fe06527bd974e133f6d595970a5162db44290665",
+  "proposedLayoutSha256": "b92b0a01c20594533bd90364fe06527bd974e133f6d595970a5162db44290665",
+  "status": "NEEDS_INPUT",
+  "changedSizes": [],
+  "issues": [
+    {
+      "issueId": "issue_dadbf47b27f320bfd422876c",
+      "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "2x2（132×132 vp）：第 2 项文字预计需要 6 行，最多允许 4 行。",
+      "location": "variants/0",
+      "evidenceRefs": [],
+      "fingerprint": "dadbf47b27f320bfd422876cb495478f7f6da6c9c83fb52756c061f7ec109abe"
+    }
+  ]
+}

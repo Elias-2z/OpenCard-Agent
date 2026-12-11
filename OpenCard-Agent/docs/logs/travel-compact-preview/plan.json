@@ -1,0 +1,21 @@
+{
+  "parentRequest": "req_70538407b11b42b9b7169621e5cbdffc",
+  "inputLayoutSha256": "d9def43b5d6ecd227fb35fd2c4617e3f64dad32a15abbf2de7a1fa2ae06c3e51",
+  "requiredText": [
+    "杭州",
+    "G1234",
+    "周六08:30",
+    "东站2号口"
+  ],
+  "targets": [
+    [
+      285,
+      132
+    ],
+    [
+      300,
+      140
+    ]
+  ],
+  "modelCalls": 0
+}

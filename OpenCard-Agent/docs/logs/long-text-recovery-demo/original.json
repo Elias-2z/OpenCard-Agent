@@ -1,0 +1,82 @@
+{
+  "taskId": "task_d829cfee364d493786ba3e6588e8ac9c",
+  "requestId": "req_564ace4a20fc47deb7986e308cd7e1ef",
+  "retryOfRequestId": null,
+  "inputRevision": 1,
+  "state": "WAITING_INPUT",
+  "stage": "layout",
+  "latestArtifacts": [
+    {
+      "artifactId": "capability_profile",
+      "kind": "capability_profile",
+      "revision": 1,
+      "path": "artifacts/capability_profile/r0001.data",
+      "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "542fb3bf16a1c7eb91b1231004658177dad3453793b0ab6d1177d84ae33af550",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "f828957a6e600664283a0a045b0c31eb158e8fa8ca6ed46f851cb892f498f2e1",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "b2f48cd8b7e58a2a23778ec6d861456400be5829c927fd37b5bc8b8e3a810b48",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 1,
+      "path": "artifacts/user_input/r0001.data",
+      "sha256": "4a035f208458731d8bf95cc6254d4472b9257972dfc8d7530013e69216d4bd7d",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "previewReports": [],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "NOT_RUN",
+      "summary": "NOT_RUN"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [
+    {
+      "questionId": "text_capacity",
+      "reason": "2x2（132×132 vp）：第 2 项文字预计需要 6 行，最多允许 4 行。",
+      "question": "请用保留关键信息的简短文字提交新任务；当前任务停止生成。",
+      "blocking": true,
+      "choices": []
+    }
+  ],
+  "updatedAt": "2026-11-18T02:19:51.975026+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 2,
+  "cancelRequested": false,
+  "errorCode": "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+}

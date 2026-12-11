@@ -1,0 +1,478 @@
+{
+  "reading": {
+    "request_id": "req_7c24bbd5aeb3469385cef820c0857196",
+    "state": "COMPLETED",
+    "task_checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "error_code": null,
+    "model_calls": [
+      {
+        "role": "requirements",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      },
+      {
+        "role": "layout",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      }
+    ],
+    "capacity_issues": [],
+    "presentation": {
+      "2x2": "focus_hero",
+      "2x4": "two_zone_progress",
+      "4x4": "paired_progress"
+    },
+    "build": {
+      "status": "PASS",
+      "exit_code": 0,
+      "compiler_executed": true,
+      "source_manifest_sha256": "a36a3a3367c45858d1993d328695f2dd30ea5be6d72f7dd97ce54483c4e706b3",
+      "hap_sha256": "cf4279a40a205dea42f211c33b7f1b83ade3ca1ef86cbce1f506b5cd0eabae05",
+      "toolchain_versions": {
+        "ets": "6.0.0.47",
+        "js": "6.0.0.47",
+        "native": "6.0.0.47",
+        "previewer": "6.0.0.47",
+        "toolchains": "6.0.0.47",
+        "node": "v18.20.1",
+        "java": "21.0.8",
+        "hvigor": "6.23.7"
+      }
+    },
+    "bundle": {
+      "path": "runs/cross-scenario-acceptance-20261119/reading/evidence.zip",
+      "sha256": "37a595c03aca9218329e8fa22b92aeb8ee3d89beaf23f13f8673f7a21e674818",
+      "integrity": "PASS",
+      "preview_summaries": []
+    },
+    "sample": {
+      "book_title": "人月神话",
+      "reading_progress": "80/200页",
+      "session_goal": "今晚读20页"
+    },
+    "manual_preview": {
+      "readable": 9,
+      "reviewed": 9,
+      "captures": {
+        "2x2": {
+          "viewports_vp": [
+            [
+              132,
+              132
+            ],
+            [
+              140,
+              140
+            ],
+            [
+              152,
+              152
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/reading/preview-captures/2x2.jpg",
+          "sha256": "911a50cd505fcf1a000e179d12f6f09c2cbe21a4bbdb7897919dfcef5df49d7f",
+          "locked_manifest_sha256": "94cf8d16717a23a972c5b9b4b1520fa74b934a90ff81605d7a61d4b74315712f"
+        },
+        "2x4": {
+          "viewports_vp": [
+            [
+              285,
+              132
+            ],
+            [
+              300,
+              140
+            ],
+            [
+              324,
+              152
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/reading/preview-captures/2x4.jpg",
+          "sha256": "4646faab3c65c24c4ac66297a10b19a4485205d75084686b78c451265cfe160d",
+          "locked_manifest_sha256": "a3d12c5fac72ba7552ca1d54b6a046ab0f693d2261a7fb71a08678c0a5322c03"
+        },
+        "4x4": {
+          "viewports_vp": [
+            [
+              285,
+              293
+            ],
+            [
+              300,
+              312
+            ],
+            [
+              324,
+              340
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/reading/preview-captures/4x4.jpg",
+          "sha256": "2a623fb54657cc1896f0a7bd84cc4da9c7ffafa489ce9d3cac7abd06d4ddca87",
+          "locked_manifest_sha256": "ae584dde2bf5b0053a5df4b56a357eec19e100729e83077ef3bbbcd77327548a"
+        }
+      }
+    }
+  },
+  "travel": {
+    "request_id": "req_bea466c2804144f9bcac14c509143edd",
+    "state": "COMPLETED",
+    "task_checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "error_code": null,
+    "model_calls": [
+      {
+        "role": "requirements",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      },
+      {
+        "role": "layout",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      }
+    ],
+    "capacity_issues": [],
+    "presentation": {},
+    "build": {
+      "status": "PASS",
+      "exit_code": 0,
+      "compiler_executed": true,
+      "source_manifest_sha256": "f909590ae1375c22738759b90b0b926c2ccd59f940e9be663fdf415d39c6822b",
+      "hap_sha256": "8c5c5810286dba69324b5eedc5fc412be5ac17aa47c07a62c3816059a48b2517",
+      "toolchain_versions": {
+        "ets": "6.0.0.47",
+        "js": "6.0.0.47",
+        "native": "6.0.0.47",
+        "previewer": "6.0.0.47",
+        "toolchains": "6.0.0.47",
+        "node": "v18.20.1",
+        "java": "21.0.8",
+        "hvigor": "6.23.7"
+      }
+    },
+    "bundle": {
+      "path": "runs/cross-scenario-acceptance-20261119/travel/evidence.zip",
+      "sha256": "1a256a25fc482ede655ed0c5d088c4b4de100ae2bc89a61624012d799383bacc",
+      "integrity": "PASS",
+      "preview_summaries": []
+    },
+    "sample": {
+      "depart_time": "周六08:30",
+      "destination": "杭州",
+      "meeting_point": "东站2号口",
+      "train_no": "G1234"
+    },
+    "manual_preview": {
+      "readable": 9,
+      "reviewed": 9,
+      "captures": {
+        "2x2": {
+          "viewports_vp": [
+            [
+              132,
+              132
+            ],
+            [
+              140,
+              140
+            ],
+            [
+              152,
+              152
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/travel/preview-captures/2x2.jpg",
+          "sha256": "996460f6b56aff3fa90f4cf54e2d7e751236ed77ac79ce7d7f886bad2fedb094",
+          "locked_manifest_sha256": "e63da4c5d310523c5f2cc6595abc85d76cfe618f9dbf293e93140cd2dad6b6f4"
+        },
+        "2x4": {
+          "viewports_vp": [
+            [
+              285,
+              132
+            ],
+            [
+              300,
+              140
+            ],
+            [
+              324,
+              152
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/travel/preview-captures/2x4.jpg",
+          "sha256": "b91b5b7f4f941d4a2fc537143b331dadfa74e079fa6d1c1797238cf7ac598450",
+          "locked_manifest_sha256": "eb70e77677032dc723b29db12ce165ce2aa965d3b1f65f73beedc082f6338c5e"
+        },
+        "4x4": {
+          "viewports_vp": [
+            [
+              285,
+              293
+            ],
+            [
+              300,
+              312
+            ],
+            [
+              324,
+              340
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/travel/preview-captures/4x4.jpg",
+          "sha256": "79dfc5a023db6542acb4b46eb1ab735920a7bbe053c56f005178f6e3ade39114",
+          "locked_manifest_sha256": "836adbb7786b3072b27b28491f1e8e842f66ccf6faa22014ac8c770994d33f46"
+        }
+      }
+    }
+  },
+  "travel-long": {
+    "request_id": "req_af0584a853464f69879a50e28f978398",
+    "state": "COMPLETED",
+    "task_checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "error_code": null,
+    "model_calls": [
+      {
+        "role": "requirements",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      },
+      {
+        "role": "layout",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      }
+    ],
+    "capacity_issues": [],
+    "presentation": {},
+    "build": {
+      "status": "PASS",
+      "exit_code": 0,
+      "compiler_executed": true,
+      "source_manifest_sha256": "35631b8362d97b1ebbde8372bde15b36730cbb3ffca6cec97dabadaf997fa245",
+      "hap_sha256": "998761390d9f8e24df91d9d7042ea42cc37946530085889eac4e2ef3965834da",
+      "toolchain_versions": {
+        "ets": "6.0.0.47",
+        "js": "6.0.0.47",
+        "native": "6.0.0.47",
+        "previewer": "6.0.0.47",
+        "toolchains": "6.0.0.47",
+        "node": "v18.20.1",
+        "java": "21.0.8",
+        "hvigor": "6.23.7"
+      }
+    },
+    "bundle": {
+      "path": "runs/cross-scenario-acceptance-20261119/travel-long/evidence.zip",
+      "sha256": "989d68a58dc994504297c7c69053eaaf118b80affd73b68f7c3f70cfa4eb0f8e",
+      "integrity": "PASS",
+      "preview_summaries": []
+    },
+    "sample": {
+      "depart_time": "周六08:30",
+      "destination": "杭州",
+      "meeting_point": "杭州东站东广场地铁出口旁服务台",
+      "train_no": "G1234"
+    },
+    "manual_preview": {
+      "readable": 9,
+      "reviewed": 9,
+      "captures": {
+        "2x2": {
+          "viewports_vp": [
+            [
+              132,
+              132
+            ],
+            [
+              140,
+              140
+            ],
+            [
+              152,
+              152
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/travel-long/preview-captures/2x2.jpg",
+          "sha256": "6241da1c0d849cb7df9a276bc3531f5a82e77bc6a26d1ad8e1f414391e2f87b7",
+          "locked_manifest_sha256": "bfbae0c664d9b42290bde33c1d156aa2ab56ab4163a558b52b3cdf1dfddd8dc5"
+        },
+        "2x4": {
+          "viewports_vp": [
+            [
+              285,
+              132
+            ],
+            [
+              300,
+              140
+            ],
+            [
+              324,
+              152
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/travel-long/preview-captures/2x4.jpg",
+          "sha256": "5b01e1ce83796c188d91a4a72ac5b15e8fbbbda2afad203d9d33f0dcb279e9f6",
+          "locked_manifest_sha256": "58dd1ced84bbb46c746f152eb20ab1044c3b5c848da376dec55134330951e989"
+        },
+        "4x4": {
+          "viewports_vp": [
+            [
+              285,
+              293
+            ],
+            [
+              300,
+              312
+            ],
+            [
+              324,
+              340
+            ]
+          ],
+          "path": "runs/cross-scenario-acceptance-20261119/travel-long/preview-captures/4x4.jpg",
+          "sha256": "5fd317246bb414ce9be2707e797c11a574e91e51cda6831497c98ed900666e62",
+          "locked_manifest_sha256": "1e9a8cf059be3de47955bd1f25996b36b27f23a272bd894b01d198ad17fed6f8"
+        }
+      }
+    }
+  },
+  "travel-overflow": {
+    "request_id": "req_89626d900ea04832be71d9bbb032bc53",
+    "state": "WAITING_INPUT",
+    "task_checks": [
+      {
+        "checkId": "build",
+        "status": "NOT_RUN",
+        "summary": "NOT_RUN"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "error_code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+    "model_calls": [
+      {
+        "role": "requirements",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      },
+      {
+        "role": "layout",
+        "model": "offline-workflow-fixture",
+        "execution_kind": "test",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null,
+        "attempts": 1
+      }
+    ],
+    "capacity_issues": [
+      {
+        "issueId": "issue_92aa7cce98c23cbc1e7b43d5",
+        "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+        "severity": "error",
+        "owner": "layout_agent",
+        "message": "2x2（132×132 vp）：第 5 项文字预计需要 6 行，最多允许 4 行。",
+        "location": "variants/0",
+        "evidenceRefs": [],
+        "fingerprint": "92aa7cce98c23cbc1e7b43d59ff0a453888768e25993405207653cc42ab2265a"
+      },
+      {
+        "issueId": "issue_6c6c4e7733fa2596fe5d4539",
+        "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+        "severity": "error",
+        "owner": "layout_agent",
+        "message": "2x4（285×132 vp）：预计需要 156.8 vp 高度，可用 132 vp。",
+        "location": "variants/1",
+        "evidenceRefs": [],
+        "fingerprint": "6c6c4e7733fa2596fe5d4539d95ba87f884757bbd731afe24fe10185c5819f81"
+      }
+    ],
+    "presentation": {}
+  }
+}

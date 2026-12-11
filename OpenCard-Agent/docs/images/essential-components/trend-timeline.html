@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCard · 折线图与时间轴</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edece7;color:#26302f;font:14px/1.35 "PingFang SC",-apple-system,sans-serif}
+main{width:max-content;margin:0 auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:20px;margin:0}button{background:#fffdf8;color:inherit;border:1px solid #b9bab4;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.board{display:grid;grid-template-columns:60px 300px 300px;gap:14px 20px;align-items:start}
+.heading{font-weight:650}.size{color:#585f59;font-weight:650;padding-top:10px}
+article{--accent:#166655;--ink:#193e35;--muted:#506b60;--rule:#cdded4;color:var(--ink);background:#f6fbf6;border-radius:18px;box-shadow:0 1px 3px #29271f16;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.agenda{--accent:#355e86;--ink:#243c55;--muted:#526a81;--rule:#d2dfea;background:#f6f9fd}
+.s{width:140px;height:140px;padding:13px}.w{width:300px;height:140px;padding:13px 16px}.l{width:300px;height:312px;padding:19px 20px}
+.min .s{width:132px;height:132px}.min .w{width:285px;height:132px}.min .l{width:285px;height:293px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:var(--muted)}
+small,.sub{font-size:12px;color:var(--muted);font-weight:450}.s .focus{margin:auto 0 3px}.value,.time{color:var(--accent);font-weight:640;letter-spacing:-.045em;line-height:1.1}
+.value{font-size:44px}.value span{font-size:14px;margin-left:4px;letter-spacing:0;color:var(--ink)}.sub{margin-top:5px}
+.s .time{font-size:29px}.s .name{margin-top:4px;font-size:18px;font-weight:620}
+.wideTrend{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;flex:1}.wideTrend .value{font-size:38px}
+.plot{width:100%;display:block;height:auto;overflow:visible}.plot text{font-size:10px;fill:var(--muted)}
+.l .stat{margin:15px 0 6px}.l .value{font-size:46px}.l .bigplot{margin:auto 0}
+.notes{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:10px;color:var(--muted);font-size:12px}.notes b{font-weight:620;color:var(--ink)}
+.stops{display:grid;grid-template-columns:1fr 1fr;align-content:center;flex:1}.stop{position:relative}.stop:before{content:"";display:block;position:absolute;left:0;top:5px;width:100%;height:1px;background:#aec3d7}.stop:last-child:before{display:none}
+.node{display:block;width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);background:#f6f9fd;position:relative;margin:1px 0 8px}.stop:first-child .node,.event:first-child .node{background:var(--accent)}
+.stop .time{font-size:19px}.stop .name{font-size:14px;font-weight:600;margin-top:3px}
+.events{display:grid;grid-template-rows:1.35fr 1fr auto;flex:1;margin:20px 0 4px}
+.event{position:relative;padding-left:21px}.event:before{content:"";position:absolute;left:4px;top:9px;width:1px;height:100%;background:#adc3d8}.event:last-child:before{display:none}
+.event .node{position:absolute;left:0;top:3px}.event:first-child .node{top:6px}.event .time{font-size:17px}.event .name{font-size:16px;font-weight:600;margin-top:3px}
+.event:first-child .time{font-size:26px}.event:first-child .name{font-size:24px}
+</style>
+<main>
+<header><h1>OpenCard · 组件设计稿</h1><button id="toggle" type="button"></button></header>
+<div class="board">
+<div></div><div class="heading">迷你折线图 · 学习时长</div><div class="heading">日程时间轴 · 校内参观</div>
+<div class="size">2×2</div>
+<article class="s"><div class="head">学习时长</div><div class="focus"><div class="value">40<span>分钟</span></div><div class="sub">周日</div></div></article>
+<article class="s agenda"><div class="head">明日校内参观</div><div class="focus"><div class="time">09:05</div><div class="name">东门集合</div></div></article>
+<div class="size">2×4</div>
+<article class="w"><div class="head">本周学习时长</div><div class="wideTrend"><div><div class="value">40<span>分钟</span></div><div class="sub">周日</div></div><div id="spark"></div></div></article>
+<article class="w agenda"><div class="head">明日校内参观<small>前两站</small></div><div class="stops" id="stops"></div></article>
+<div class="size">4×4</div>
+<article class="l"><div class="head">本周学习时长</div><div class="stat"><div class="value">40<span>分钟</span></div><div class="sub">周日</div></div><div class="bigplot" id="series"></div><div class="notes"><span>周四未记录</span><span>最高 <b>周六 · 50 分钟</b></span></div></article>
+<article class="l agenda"><div class="head">明日校内参观<small>共 3 站</small></div><div class="events" id="events"></div></article>
+</div></main>
+<script>
+const visit=[['09:05','东门集合'],['10:20','参观校史馆'],['14:10','北楼实验中心']];
+function stop([time,name],kind){return '<div class="'+kind+'"><i class="node"></i><div class="time">'+time+'</div><div class="name">'+name+'</div></div>'}
+document.querySelector('#stops').innerHTML=visit.slice(0,2).map(item=>stop(item,'stop')).join('');
+document.querySelector('#events').innerHTML=visit.map(item=>stop(item,'event')).join('');
+const samples=[20,35,30,null,45,50,40];
+function plot(large){
+  const width=large?260:152,height=large?126:67,left=large?25:5,right=width-(large?9:5),bottom=height-18,top=7;
+  const x=i=>left+i*(right-left)/6,y=v=>bottom-v/60*(bottom-top);
+  let marks='';
+  for(const level of (large?[0,30,60]:[0])){
+    marks+='<path d="M'+left+' '+y(level)+'H'+right+'" stroke="var(--rule)" fill="none"/>';
+    if(large) marks+='<text x="0" y="'+(y(level)+3)+'">'+level+'</text>';
+  }
+  let path='',pen=false;
+  samples.forEach((v,i)=>{
+    if(v===null){pen=false;return}
+    path+=(pen?'L':'M')+x(i)+' '+y(v)+' ';pen=true;
+  });
+  marks+='<path d="'+path+'" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+  samples.forEach((v,i)=>{
+    if(v!==null) marks+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===6?3.5:2.4)+'" fill="'+(i===6?'var(--accent)':'#f6fbf6')+'" stroke="var(--accent)" stroke-width="1.5"/>';
+    if(large || [0,3,6].includes(i)){
+      const day=['一','二','三','四','五','六','日'][i];
+      const anchor=i===0?'start':i===6?'end':'middle';
+      marks+='<text x="'+x(i)+'" y="'+(height-3)+'" text-anchor="'+anchor+'">'+(large?'周'+day:['周一','','','未记录','','','周日'][i])+'</text>';
+    }
+  });
+  return '<svg class="plot" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="周一至周日学习时长分别为20、35、30、未记录、45、50、40分钟">'+marks+'</svg>';
+}
+document.querySelector('#spark').innerHTML=plot(false);document.querySelector('#series').innerHTML=plot(true);
+function resize(){const min=location.hash==='#minimum';document.body.classList.toggle('min',min);document.querySelector('#toggle').textContent=min?'最小尺寸 · 切换至默认':'默认尺寸 · 切换至最小'}
+window.addEventListener('hashchange',resize);document.querySelector('#toggle').onclick=()=>location.hash=location.hash==='#minimum'?'default':'minimum';resize();
+</script></html>

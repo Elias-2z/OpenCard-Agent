@@ -1,0 +1,254 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "neutral_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无条目",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "明日课表"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "entry_1_2x2",
+              "type": "text",
+              "value": {
+                "field": "entry_1",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_1"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "entry_2",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_3",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_1_compact",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_2_compact",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_3_compact",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无条目",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "明日课表"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "entry_1_compact_2x4",
+              "type": "text",
+              "value": {
+                "field": "entry_1_compact",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_1_compact"
+            },
+            {
+              "id": "entry_2_compact_2x4",
+              "type": "text",
+              "value": {
+                "field": "entry_2_compact",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_2_compact"
+            },
+            {
+              "id": "entry_3_compact_2x4",
+              "type": "text",
+              "value": {
+                "field": "entry_3_compact",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_3_compact"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "entry_1",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_2",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_3",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          }
+        ]
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无条目",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "明日课表"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "entry_1_4x4",
+              "type": "text",
+              "value": {
+                "field": "entry_1",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_1"
+            },
+            {
+              "id": "entry_2_4x4",
+              "type": "text",
+              "value": {
+                "field": "entry_2",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_2"
+            },
+            {
+              "id": "entry_3_4x4",
+              "type": "text",
+              "value": {
+                "field": "entry_3",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "entry_3"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "entry_1_compact",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_2_compact",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          },
+          {
+            "informationId": "entry_3_compact",
+            "reason": "该规格采用指定的信息范围，完整条目在大卡保留"
+          }
+        ]
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "entry_1",
+        "decision": "按规格绑定原条目"
+      },
+      {
+        "informationId": "entry_2",
+        "decision": "按规格绑定原条目"
+      },
+      {
+        "informationId": "entry_3",
+        "decision": "按规格绑定原条目"
+      },
+      {
+        "informationId": "entry_1_compact",
+        "decision": "按规格绑定原条目"
+      },
+      {
+        "informationId": "entry_2_compact",
+        "decision": "按规格绑定原条目"
+      },
+      {
+        "informationId": "entry_3_compact",
+        "decision": "按规格绑定原条目"
+      }
+    ]
+  }
+}

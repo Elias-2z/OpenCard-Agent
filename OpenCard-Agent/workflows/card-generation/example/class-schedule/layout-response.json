@@ -1,0 +1,131 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "neutral_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无日程",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "周二课程"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "type": "text",
+              "id": "class_2x2",
+              "informationId": "schedule",
+              "value": {
+                "field": "schedule",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无日程",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "周二课程"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "type": "text",
+              "id": "class_2x4",
+              "informationId": "schedule",
+              "value": {
+                "field": "schedule",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无日程",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "周二课程"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "type": "text",
+              "id": "class_4x4",
+              "informationId": "schedule",
+              "value": {
+                "field": "schedule",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "schedule",
+        "decision": "保持时间与事项绑定，按用户指定范围展示"
+      }
+    ]
+  }
+}

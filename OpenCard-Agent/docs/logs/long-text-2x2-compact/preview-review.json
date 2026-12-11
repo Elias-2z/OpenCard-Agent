@@ -1,0 +1,26 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "previewSourceManifestSha256": "38f8f4ec1afce82aa4b00263dc8f0c7721694bf0c823924baf21061ad01c0c81",
+  "screenshot": "docs/images/long-text-2x2-compact.jpg",
+  "screenshotSha256": "5579f88fd0348720b22636c571e42620556cb7983f5a912a02d7f3fa0cbbeba0",
+  "reviewedTargets": [
+    {
+      "vp": [
+        132,
+        132
+      ],
+      "visualStatus": "PASS"
+    },
+    {
+      "vp": [
+        140,
+        140
+      ],
+      "visualStatus": "PASS"
+    }
+  ],
+  "criteria": "四行正文、标题与截止时间完整可读，无明显裁切或重叠。默认字体和主题。",
+  "fixture": "独立 30 字边界样例",
+  "deviceRuntime": "NOT_RUN",
+  "modelCalls": 0
+}

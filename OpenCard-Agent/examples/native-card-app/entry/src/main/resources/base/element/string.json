@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "生成并保存阅读进度卡" },
+    { "name": "reading_widget_name", "value": "阅读进度" },
+    { "name": "reading_widget_description", "value": "查看书名、阅读页数和完成进度" }
+  ]
+}

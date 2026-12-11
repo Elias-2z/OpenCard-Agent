@@ -1,0 +1,108 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "待取包裹",
+    "intent": "南门驿站 03-0216、北区快递柜 07-0831、西门服务点 02-0148。保留顺序，取件码最重要。小卡只看第一组，宽卡和大卡均列全，大卡突出第一组。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "cool_light",
+      "accent": "#31577E",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "entry_1",
+          "label": "取件条目",
+          "value": "南门驿站 · 03-0216"
+        },
+        {
+          "id": "entry_2",
+          "label": "取件条目",
+          "value": "北区快递柜 · 07-0831"
+        },
+        {
+          "id": "entry_3",
+          "label": "取件条目",
+          "value": "西门服务点 · 02-0148"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "entry_1",
+        "kind": "text",
+        "label": "取件条目",
+        "fieldIds": [
+          "entry_1"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "entry_2",
+        "kind": "text",
+        "label": "取件条目",
+        "fieldIds": [
+          "entry_2"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "entry_3",
+        "kind": "text",
+        "label": "取件条目",
+        "fieldIds": [
+          "entry_3"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_entry_1",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_1",
+        "required": true
+      },
+      {
+        "id": "show_entry_2",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_2",
+        "required": true
+      },
+      {
+        "id": "show_entry_3",
+        "description": "保留指定规格的条目",
+        "check": "field_present",
+        "targetId": "entry_3",
+        "required": true
+      }
+    ]
+  }
+}

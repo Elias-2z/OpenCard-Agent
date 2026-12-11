@@ -1,0 +1,107 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "待交作业",
+    "intent": "本周待交 2 项，数据库实验周五 18:00 截止，课程报告周日 20:00 截止，数据库实验最早。小卡只看数量和范围，横卡加最早截止项，大卡列全。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "warm_light",
+      "accent": "#98452C",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "pending",
+          "label": "待交作业",
+          "value": "2 项"
+        },
+        {
+          "id": "first",
+          "label": "最早截止",
+          "value": "数据库实验 · 周五 18:00"
+        },
+        {
+          "id": "second",
+          "label": "其他截止",
+          "value": "课程报告 · 周日 20:00"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "pending",
+        "kind": "text",
+        "label": "待交作业",
+        "fieldIds": [
+          "pending"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "first",
+        "kind": "text",
+        "label": "最早截止",
+        "fieldIds": [
+          "first"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "second",
+        "kind": "text",
+        "label": "其他截止",
+        "fieldIds": [
+          "second"
+        ],
+        "priority": "tertiary",
+        "requiredIn": [
+          "4x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_pending",
+        "description": "保留待交数量",
+        "check": "field_present",
+        "targetId": "pending",
+        "required": true
+      },
+      {
+        "id": "show_first",
+        "description": "保留最早截止",
+        "check": "field_present",
+        "targetId": "first",
+        "required": true
+      },
+      {
+        "id": "show_second",
+        "description": "保留其他截止",
+        "check": "field_present",
+        "targetId": "second",
+        "required": true
+      }
+    ]
+  }
+}

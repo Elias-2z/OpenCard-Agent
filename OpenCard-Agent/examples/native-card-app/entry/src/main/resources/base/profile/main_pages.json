@@ -1,0 +1,3 @@
+{
+  "src": ["pages/Login", "pages/Register", "pages/MySpace", "pages/Index"]
+}

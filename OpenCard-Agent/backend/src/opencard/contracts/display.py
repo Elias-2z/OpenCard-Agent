@@ -1,4 +1,5 @@
 """Internal display constraints, separate from v0.1 Agent wire contracts."""
+
 from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
@@ -30,6 +31,7 @@ class TargetDisplayProfile(Contract):
 
 class DisplayTargets(Contract):
     """Immutable target set with a bounded future preview matrix."""
+
     model_config = {**Contract.model_config, "frozen": True}
     sizes: tuple[Size, ...] = Field(min_length=1, max_length=3)
     profiles: tuple[TargetDisplayProfile, ...] = Field(min_length=1, max_length=32)

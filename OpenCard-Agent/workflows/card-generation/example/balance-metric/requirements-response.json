@@ -1,0 +1,58 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "打印余额",
+    "intent": "显示本月打印余额 125.50 元，三个尺寸都保留两位小数、金额和本月范围。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "cool_light",
+      "accent": "#31577E",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "balance",
+          "label": "打印余额",
+          "value": "125.50 元"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "balance",
+        "kind": "text",
+        "label": "打印余额",
+        "fieldIds": [
+          "balance"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_balance",
+        "description": "保留打印余额",
+        "check": "field_present",
+        "targetId": "balance",
+        "required": true
+      }
+    ]
+  }
+}

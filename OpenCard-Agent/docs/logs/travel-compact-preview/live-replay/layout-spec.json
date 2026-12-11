@@ -1,0 +1,301 @@
+{
+  "cardId": "card_dcc0985ab3908b57",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a"
+  },
+  "rationale": [
+    {
+      "decision": "目的地作为行程核心，标题下首项展示并使用主题强调色；2x2/2x4居中，4x4起始对齐。",
+      "informationId": "destination_info"
+    },
+    {
+      "decision": "车次紧随目的地，单行正文展示，三种规格均完整保留。",
+      "informationId": "train_info"
+    },
+    {
+      "decision": "出发时间作为第三项正文展示，三种规格均不删减。",
+      "informationId": "depart_info"
+    },
+    {
+      "decision": "集合点为次要信息，使用caption层级与次要文字色，仍全部保留在三种规格中。",
+      "informationId": "meeting_info"
+    }
+  ],
+  "revision": 2,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无出行安排",
+      "omittedInformation": [],
+      "padding": "md",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "align": "center",
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "周末出行"
+            }
+          },
+          {
+            "id": "v2x2_destination",
+            "informationId": "destination_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "color": "accent",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "destination",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_train",
+            "informationId": "train_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "train_no",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_depart",
+            "informationId": "depart_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "depart_time",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_meeting",
+            "informationId": "meeting_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "meeting_point",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    },
+    {
+      "emptyState": "暂无出行安排",
+      "omittedInformation": [],
+      "padding": "sm",
+      "root": {
+        "children": [
+          {
+            "id": "v2x4_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "align": "center",
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "周末出行"
+            }
+          },
+          {
+            "id": "v2x4_destination",
+            "informationId": "destination_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "color": "accent",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "destination",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_train",
+            "informationId": "train_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "train_no",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_depart",
+            "informationId": "depart_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "depart_time",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_meeting",
+            "informationId": "meeting_info",
+            "maxLines": 1,
+            "overflow": "wrap",
+            "style": {
+              "align": "center",
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "meeting_point",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "sm",
+        "id": "v2x4_root",
+        "type": "column"
+      },
+      "size": "2x4"
+    },
+    {
+      "emptyState": "暂无出行安排",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v4x4_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "align": "start",
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "周末出行"
+            }
+          },
+          {
+            "id": "v4x4_destination",
+            "informationId": "destination_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "align": "start",
+              "color": "accent",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "destination",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_train",
+            "informationId": "train_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "align": "start",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "train_no",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_depart",
+            "informationId": "depart_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "align": "start",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "depart_time",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_meeting",
+            "informationId": "meeting_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "align": "start",
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "meeting_point",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v4x4_root",
+        "type": "column"
+      },
+      "size": "4x4"
+    }
+  ]
+}

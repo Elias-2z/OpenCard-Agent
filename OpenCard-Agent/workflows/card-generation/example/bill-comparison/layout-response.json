@@ -1,0 +1,231 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "cool_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "手机话费"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "current_2x2",
+              "type": "text",
+              "value": {
+                "field": "current",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "current"
+            },
+            {
+              "id": "prior_2x2",
+              "type": "text",
+              "value": {
+                "field": "prior",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "prior"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "plan",
+            "reason": "该规格按明确要求采用较少信息"
+          },
+          {
+            "informationId": "data",
+            "reason": "该规格按明确要求采用较少信息"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "手机话费"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "current_2x4",
+              "type": "text",
+              "value": {
+                "field": "current",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "current"
+            },
+            {
+              "id": "prior_2x4",
+              "type": "text",
+              "value": {
+                "field": "prior",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "prior"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "plan",
+            "reason": "该规格按明确要求采用较少信息"
+          },
+          {
+            "informationId": "data",
+            "reason": "该规格按明确要求采用较少信息"
+          }
+        ]
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "手机话费"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "current_4x4",
+              "type": "text",
+              "value": {
+                "field": "current",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "current"
+            },
+            {
+              "id": "prior_4x4",
+              "type": "text",
+              "value": {
+                "field": "prior",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "prior"
+            },
+            {
+              "id": "plan_4x4",
+              "type": "text",
+              "value": {
+                "field": "plan",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "plan"
+            },
+            {
+              "id": "data_4x4",
+              "type": "text",
+              "value": {
+                "field": "data",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "data"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "current",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "prior",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "plan",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "data",
+        "decision": "按规格绑定原数据"
+      }
+    ]
+  }
+}

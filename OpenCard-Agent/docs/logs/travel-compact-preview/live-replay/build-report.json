@@ -1,0 +1,42 @@
+{
+  "run_id": "model_generated_build",
+  "status": "PASS",
+  "compiler_executed": true,
+  "toolchain_versions": {
+    "ets": "6.0.0.47",
+    "js": "6.0.0.47",
+    "native": "6.0.0.47",
+    "previewer": "6.0.0.47",
+    "toolchains": "6.0.0.47",
+    "node": "v18.20.1",
+    "java": "21.0.8",
+    "hvigor": "6.23.7"
+  },
+  "execution_kind": "tool",
+  "exit_code": 0,
+  "source_manifest_sha256": "fa371a5a5a9714bddec33a8f1f79a5a8e2060cdd3b0b2a13560e5f00ae074c43",
+  "started_at": "2026-11-18T01:59:15.821774+00:00",
+  "finished_at": "2026-11-18T01:59:38.202208+00:00",
+  "duration_ms": 22380,
+  "command": [
+    "/Applications/DevEco-Studio.app/Contents/tools/node/bin/node",
+    "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw.js",
+    "--mode",
+    "module",
+    "-p",
+    "product=default",
+    "-p",
+    "module=entry@default",
+    "-p",
+    "buildMode=debug",
+    "--no-daemon",
+    "--no-incremental",
+    "assembleHap"
+  ],
+  "log_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-travel-compact-live-20261118/tasks/requests/req_b7a8da70b3424a9b9991dac286a58deb/flow/build/build.log",
+  "log_sha256": "22159d3fb959d32ed5e6d75fef5586a59cdfd1715f886477576ba015c6ea8f5c",
+  "workspace": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-travel-compact-live-20261118/tasks/requests/req_b7a8da70b3424a9b9991dac286a58deb/flow/build/workspace",
+  "hap_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-travel-compact-live-20261118/tasks/requests/req_b7a8da70b3424a9b9991dac286a58deb/flow/build/workspace/entry/build/default/outputs/default/entry-default-unsigned.hap",
+  "hap_sha256": "64531efe2bc51f6459a4ee2510eb0799f663b94401774c58c800f58a31a0b491",
+  "issues": []
+}

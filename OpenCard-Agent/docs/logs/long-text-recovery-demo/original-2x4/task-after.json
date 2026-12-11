@@ -1,0 +1,171 @@
+{
+  "taskId": "task_4258cf1897be45c3a7aa82748e71bdcf",
+  "requestId": "req_49180934606f4387b9866914e1207a42",
+  "retryOfRequestId": null,
+  "inputRevision": 1,
+  "state": "COMPLETED",
+  "stage": "delivery",
+  "latestArtifacts": [
+    {
+      "artifactId": "capability_profile",
+      "kind": "capability_profile",
+      "revision": 1,
+      "path": "artifacts/capability_profile/r0001.data",
+      "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "19f1c4071a5517464ae347ea386bde38fdba96b08ac13e95bd2255c217bcf837",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "hap",
+      "kind": "hap",
+      "revision": 1,
+      "path": "artifacts/hap/r0001.data",
+      "sha256": "44ef6a20c45a051f71a046dcbf09bfa52d7046cab9714c46f877560ad27df7cd",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "layout_spec",
+      "kind": "layout_spec",
+      "revision": 1,
+      "path": "artifacts/layout_spec/r0001.data",
+      "sha256": "f8b1a2dce9eadd28e428d1d3a2a004742ce018dc2372444541fa17a7c5147114",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "dc00af1324809feb7b89085b73f0e6d68886c25b7d7fee7e77b2a7fba108c07a",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "b4acdeaf0b6fb65624e52ab9557ce63417b83028aad8908927c9fb72efd3fcee",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 3,
+      "path": "artifacts/raw_log/r0003.data",
+      "sha256": "7c97139f4b4be851bdd0a9bc74048596a556f33e0d94d97983affb2336a30416",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 4,
+      "path": "artifacts/raw_log/r0004.data",
+      "sha256": "f50fd37c9f6e961e3ff1e35bf4f2ba5390b8e6e1e03b769a5a962e90a83e0b11",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 5,
+      "path": "artifacts/raw_log/r0005.data",
+      "sha256": "48f2b39cc3e715adf88ce1841945a12ff88226e01710ca75748a815ed2f10f20",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 6,
+      "path": "artifacts/raw_log/r0006.data",
+      "sha256": "06b2452fbf0f07f100a73e3b1870f9d89d1cdc90326eca1ee5e73e95d3b7d5cb",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "d43127c616e2eb408987e3f1a93bf1bd417e33df650d9719b7970f0d44480dd9",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "bd7d4a5479ead6905665bdc600c3998b9f5e6d63dc463aa6ef38d307c8642ce9",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_archive",
+      "kind": "source_archive",
+      "revision": 1,
+      "path": "artifacts/source_archive/r0001.data",
+      "sha256": "ec5f618509ff30e35fd0c34d40c9b7cc5ef6e87cc650bbbf664ce9041e569604",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_manifest",
+      "kind": "source_manifest",
+      "revision": 1,
+      "path": "artifacts/source_manifest/r0001.data",
+      "sha256": "dd73622659bc1d2e5032f22169a8903a071a9d69f8ba2aa691af697b484ded5a",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 1,
+      "path": "artifacts/user_input/r0001.data",
+      "sha256": "445cbf43d4daac43d0d118ad67e3c26c8172bfa91ed26eb5de861b84d85dccef",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 2,
+      "path": "artifacts/user_input/r0002.data",
+      "sha256": "19f1c4071a5517464ae347ea386bde38fdba96b08ac13e95bd2255c217bcf837",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "previewReports": [
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 6,
+      "path": "artifacts/raw_log/r0006.data",
+      "sha256": "06b2452fbf0f07f100a73e3b1870f9d89d1cdc90326eca1ee5e73e95d3b7d5cb",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "PASS",
+      "summary": "Real build passed"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [],
+  "updatedAt": "2026-11-18T02:20:13.799771+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 2,
+  "cancelRequested": false,
+  "errorCode": null
+}

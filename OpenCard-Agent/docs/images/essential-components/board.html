@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><style>html{-webkit-text-size-adjust:100%}</style><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通用组件 · OpenCard 设计稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#262e30;background:#edece7;font-family:Inter,"PingFang SC",Arial,sans-serif}
+main{width:max-content;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}h1{font-size:20px;letter-spacing:.01em;margin:0}button{font:inherit;font-size:13px;border:1px solid #b9bab4;border-radius:8px;background:#fffdf8;padding:6px 12px;cursor:pointer}
+.board{display:grid;grid-template-columns:62px repeat(3,300px);gap:14px 20px;align-items:start}.col{font-size:13px;font-weight:600}.size{padding-top:10px;color:#535855;font:600 15px ui-monospace,monospace}.cell{display:flex;justify-content:flex-start}
+article{--accent:#166152;--soft:#d4e3dc;--ink:#183b33;--muted:#506961;border-radius:18px;color:var(--ink);background:#f8fcf8;padding:16px;display:flex;flex-direction:column;position:relative;font-size:14px;line-height:1.28;box-shadow:0 1px 3px #29271f16}
+.metric{--accent:#98452c;--ink:#482d25;--muted:#795849;--soft:#e1c9b8;background:#fff7e9}.parcel{--ink:#243853;--accent:#31577e;--muted:#52667d;--soft:#d6dfe9;background:#f7faff}
+.s{width:140px;height:140px;padding:13px}.w{width:300px;height:140px;padding:12px 16px}.l{width:300px;height:312px;padding:20px}
+.min .s{width:132px;height:132px}.min .w{width:285px;height:132px}.min .l{width:285px;height:293px}
+.label{font-weight:600;color:var(--muted);font-size:13px}.primary{font-size:21px;font-weight:650}.number{color:var(--accent);font-size:57px;line-height:1;font-weight:580;letter-spacing:-.055em}.unit{font-size:17px;margin-left:6px;font-weight:600}.measure{display:flex;align-items:baseline}.s .measure{margin:auto 0}.small{font-size:12px;color:var(--muted)}.rule{border-top:1px solid var(--soft)}.split{display:grid;grid-template-columns:92px 1fr;align-items:center;flex:1;gap:10px}.split .detail{border-left:1px solid var(--soft);padding-left:13px}.detail b{display:block;font-size:17px;margin:3px 0}.metric.l .measure{margin:7px 0 auto}.metric.l .number{font-size:71px}.metric.l .entry{display:flex;align-items:center;justify-content:space-between;padding:17px 0;gap:8px}.metric.l .entry:last-child{padding-bottom:0}.metric.l .label+.entry{margin-top:6px}.entry b{font-size:16px}.entry span,.clock,.code{font-variant-numeric:tabular-nums}
+.s .solo{margin:auto 0 5px}.clock,.code{font-weight:620;color:var(--accent)}.s .clock{font-size:23px}.s .code{font-size:23px;letter-spacing:0;white-space:nowrap}.s .primary{font-size:17px}.s .small{margin-top:3px}
+.rows{display:flex;flex:1;flex-direction:column;justify-content:space-evenly}.row{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:baseline}.row+.row{border-top:1px solid var(--soft);padding-top:4px}.row b{font-weight:580}.w .label{margin-bottom:3px}.parcel .row{grid-template-columns:1fr auto}.code{letter-spacing:.025em}.w .code{font-size:17px}
+.feature{margin:auto 0}.feature .primary{font-size:27px;line-height:1.25;margin:4px 0}.feature .clock{font-size:19px}.feature .code{font-size:38px}.feature .small{font-size:14px}.l .row{padding:10px 0 0;border-top:1px solid var(--soft);margin-top:10px}.l .row small{display:block;font-size:12px;color:var(--muted);margin-top:3px}.l .row .code{font-size:18px}.l .label{font-size:14px}
+.tools{display:flex;align-items:center;gap:14px}.tools a{font-size:13px;color:#485953}
+.checklist{--accent:#914826;--ink:#402f24;--soft:#e2d4c4;--muted:#755c4d;background:#fff9ee}
+.compare{--ink:#183d39;--muted:#496761;--accent:#17645b;--soft:#ccded7;background:#f3faf5}
+.bill{--ink:#273850;--muted:#526780;--accent:#365c88;--soft:#cfdae8;background:#f4f8fd}
+.checklist .state-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0}
+.state-row+.state-row{border-top:1px solid var(--soft)}.state-row span,.state-caption{font-size:12px;color:var(--muted)}
+.pending,.state-row .pending{color:var(--accent);font-weight:650}.checklist .feature .primary{font-size:32px}
+.checklist .s-focus{margin:auto 0 2px}.s-focus b{display:block;font-size:21px;margin-top:4px}
+.checklist.l .state-row{padding:13px 0;font-size:16px}.checklist.l .state-row:last-child{padding-bottom:0}
+.compare .pair{display:flex;align-items:center;gap:17px;flex:1}.period{font-size:12px;color:var(--muted)}
+.amount{color:var(--accent);font-size:32px;line-height:1.18;letter-spacing:-.035em;font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amount small{font-weight:520;font-size:12px;letter-spacing:0;margin:0 3px 0 2px}
+.w.compare .pair{display:grid;grid-template-columns:max-content max-content;grid-template-rows:auto auto;gap:2px 17px;align-content:center}
+.w.compare .pair>div{display:grid;grid-template-rows:subgrid;grid-row:span 2}.w.compare .pair>div:first-child{grid-column:1}.w.compare .pair>.ref{grid-column:2}.w.compare .pair .amount{align-self:baseline}
+.ref .amount{font-size:22px;color:var(--ink)}.w .ref{border-left:1px solid var(--soft);padding-left:14px}
+.compare.s .period{margin:auto 0 1px}.compare.s .amount{font-size:27px}.compare.s .amount small{margin:0 1px;font-size:12px}
+.compare.s .small{margin-top:8px}.compare.l .amount{font-size:41px}.compare.l .ref .amount{font-size:25px}.compare.l .pair{flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
+.compare.l .ref{display:flex;align-items:baseline;gap:12px}.compare.l .detail-row{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;padding-top:9px}
+</style>
+<main><header><h1>OpenCard · 组件设计稿</h1><div class="tools"><a id="alternate"></a><button type="button" id="switcher"></button></div></header><div class="board" id="board"></div></main>
+<script>
+const courses=[['08:30','软件工程','博学楼 302'],['10:15','数据结构','知行楼 205'],['14:00','计算机网络','博学楼 401']];
+const parcels=[['南门驿站','03-0216'],['北区快递柜','07-0831'],['西门服务点','02-0148']];
+const assignments=[['数据库实验','周五 18:00'],['课程报告','周日 20:00']];
+const label=t=>'<div class="label">'+t+'</div>';
+const small=t=>'<div class="small">'+t+'</div>';
+const measure='<div class="measure"><span class="number">2</span><span class="unit">项</span></div>';
+function metric(size){
+  const head=label(size==='w'?'本周待交作业':'待交作业');
+  if(size==='s')return head+measure+small('本周');
+  if(size==='w')return head+'<div class="split">'+measure+'<div class="detail">'+small('最早截止')+'<b>'+assignments[0][0]+'</b>'+small(assignments[0][1])+'</div></div>';
+  return head+measure+label('本周截止')+assignments.map(([name,time])=>'<div class="rule entry"><b>'+name+'</b><span class="small">'+time+'</span></div>').join('');
+}
+function timetable(size){
+  const head=label('明日课表'),[time,name,place]=courses[0];
+  const rows=data=>data.map(([t,n,p])=>'<div class="row"><span class="clock">'+t+'</span><b>'+n+(size==='l'?'<small>'+p+'</small>':'')+'</b></div>').join('');
+  if(size==='s')return head+'<div class="solo"><div class="clock">'+time+'</div><div class="primary">'+name+'</div>'+small(place)+'</div>';
+  if(size==='w')return head+'<div class="rows">'+rows(courses)+'</div>';
+  return head+'<div class="feature"><div class="clock">'+time+'</div><div class="primary">'+name+'</div>'+small(place)+'</div>'+rows(courses.slice(1));
+}
+function pickup(size){
+  const head=label('待取包裹'),[place,code]=parcels[0];
+  const rows=data=>data.map(([p,c])=>'<div class="row"><span>'+p+'</span><strong class="code">'+c+'</strong></div>').join('');
+  if(size==='s')return head+'<div class="solo"><div class="code">'+code+'</div>'+small(place)+'</div>';
+  if(size==='w')return head+'<div class="rows">'+rows(parcels)+'</div>';
+  return head+'<div class="feature">'+small(place)+'<div class="code">'+code+'</div></div>'+rows(parcels.slice(1));
+}
+const materials=[['打印讲稿','待准备'],['演示稿','已备妥'],['转接头','已备妥']];
+function stateRow([name,state]){
+  const pending=state==='待准备';
+  return '<div class="state-row"><b>'+name+'</b><span class="'+(pending?'pending':'')+'">'+(pending?'':'✓ ')+state+'</span></div>';
+}
+function checklist(size){
+  const head=label('答辩准备');
+  const [pending,...ready]=materials;
+  if(size==='s')return head+'<div class="s-focus"><span class="pending">还差 1 项</span><b>'+pending[0]+'</b></div>';
+  if(size==='w')return head+'<div class="rows">'+materials.map(stateRow).join('')+'</div>';
+  return head+'<div class="feature"><div class="pending">还差 1 项</div><div class="primary">'+pending[0]+'</div></div><div class="rule">'+ready.map(stateRow).join('')+'</div>';
+}
+const study={title:'每周学习时长',current:'本周',prior:'上周',value:[['4','小时'],['20','分']],reference:[['3','小时'],['10','分']],details:[['图书馆自习','2 小时 30 分'],['在家复习','1 小时 50 分']]};
+const phone={title:'手机话费',current:'10 月',prior:'9 月',value:[['86.40','元']],reference:[['104.20','元']],details:[['基础套餐','59.00 元'],['流量加购','27.40 元']]};
+function amount(parts){return '<div class="amount">'+parts.map(([value,unit])=>value+'<small>'+unit+'</small>').join('')+'</div>';}
+function comparison(data,size){
+  const head=label(data.title);
+  const current='<div class="period">'+data.current+'</div>'+amount(data.value);
+  const refText=data.reference.map(([value,unit])=>value+unit).join('');
+  if(size==='s')return head+current+small(data.prior+' '+refText);
+  const ref='<div class="ref"><div class="period">'+data.prior+'</div>'+amount(data.reference)+'</div>';
+  const pair='<div class="pair"><div>'+current+'</div>'+ref+'</div>';
+  if(size==='w')return head+pair;
+  return head+pair+'<div class="rule" style="padding-top:8px">'+small(data.current+'明细')+data.details.map(([name,value])=>'<div class="detail-row"><span>'+name+'</span><b>'+value+'</b></div>').join('')+'</div>';
+}
+const extended=new URLSearchParams(location.search).get('set')==='extended';
+const alternate=document.getElementById('alternate');
+alternate.textContent=extended?'查看数值与列表':'查看清单与对照';
+function otherPage(min){alternate.href=(extended?'?set=base':'?set=extended')+(min?'#minimum':'#default');}
+const columns=extended?[
+  ['状态清单 · 答辩','checklist',checklist],
+  ['双值对照 · 学习','compare',size=>comparison(study,size)],
+  ['双值对照 · 话费','compare bill',size=>comparison(phone,size)]
+]:[
+  ['关键数值 · 作业','metric',metric],
+  ['条目列表 · 课程','course',timetable],
+  ['条目列表 · 取件','parcel',pickup]
+];
+let html='<div></div>'+columns.map(([title])=>'<div class="col">'+title+'</div>').join('');
+for(const [size,title] of [['s','2×2'],['w','2×4'],['l','4×4']]){
+  html+='<div class="size">'+title+'</div>';
+  for(const [,theme,render] of columns)html+='<div class="cell"><article class="'+theme+' '+size+'">'+render(size)+'</article></div>';
+}
+document.querySelector('#board').innerHTML=html;
+const btn=document.querySelector('#switcher');
+function viewport(min){otherPage(min);document.body.classList.toggle('min',min);btn.textContent=min?'最小尺寸 · 切换至默认':'默认尺寸 · 切换至最小';}
+viewport(location.hash==='#minimum');
+btn.onclick=()=>{const min=!document.body.classList.contains('min');history.replaceState(null,'',min?'#minimum':'#default');viewport(min)};
+</script></html>

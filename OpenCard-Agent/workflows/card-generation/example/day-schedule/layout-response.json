@@ -1,0 +1,146 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "neutral_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无日程",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "明天的日程"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "first_event_2x2",
+              "type": "text",
+              "informationId": "first_event",
+              "value": {
+                "field": "first_event",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "schedule",
+            "reason": "用户指定小卡只看周日"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无日程",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "明天的日程"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "schedule_2x4",
+              "type": "text",
+              "informationId": "schedule",
+              "value": {
+                "field": "schedule",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "first_event",
+            "reason": "完整日程包含第一项"
+          }
+        ]
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无日程",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "明天的日程"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "schedule_4x4",
+              "type": "text",
+              "informationId": "schedule",
+              "value": {
+                "field": "schedule",
+                "format": "plain"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "first_event",
+            "reason": "完整日程包含第一项"
+          }
+        ]
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "schedule",
+        "decision": "保持时间与事项绑定，按用户指定范围展示"
+      }
+    ]
+  }
+}

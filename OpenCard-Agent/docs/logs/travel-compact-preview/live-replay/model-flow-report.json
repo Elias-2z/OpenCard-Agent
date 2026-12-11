@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "build_status": "PASS",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 3346,
+      "completion_tokens": 614,
+      "total_tokens": 3960,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 6134,
+      "completion_tokens": 1091,
+      "total_tokens": 7225,
+      "attempts": 1
+    }
+  ],
+  "error_code": null,
+  "source": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-travel-compact-live-20261118/tasks/requests/req_b7a8da70b3424a9b9991dac286a58deb/flow/source"
+}

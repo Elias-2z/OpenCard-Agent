@@ -1,11 +1,158 @@
+import hashlib
 from pathlib import Path
 
+import pytest
+
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_contract
-from opencard.contracts.display import DisplayTargets
+from opencard.contracts.display import DisplayTargets, TargetDisplayProfile
+from opencard.contracts.layout import Column, NodeStyle, Row, Text
+from opencard.generation import generate_project
+from opencard.generation.reading_arkts import reading_face
+from opencard.generation.static import UI
 from opencard.generation.text_repair import propose_text_repair
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/adaptation_scenarios"
+
+
+def test_two_zone_checks_each_column_at_its_own_width():
+    card = parse_contract("card-spec", (FIXTURE / "long-card.json").read_bytes())
+    layout = parse_contract("layout-spec", (FIXTURE / "long-layout.json").read_bytes())
+    assert isinstance(card, CardSpec) and isinstance(layout, LayoutSpec)
+    targets = DisplayTargets.model_validate_json(
+        (ROOT / "docs/logs/preview-20261116/target-plan.json").read_bytes()
+    )
+    variant = next(v for v in layout.variants if v.size == "2x4")
+    assert isinstance(variant.root, Column)
+    children = variant.root.children
+    variant.root = Row(
+        id="zones",
+        type="row",
+        gap="lg",
+        children=[
+            Column(id="zone_left", type="column", gap="sm", children=children[:2]),
+            Column(id="zone_right", type="column", gap="sm", children=children[2:]),
+        ],
+    )
+    default = propose_text_repair(card, layout, targets)
+    assert any(
+        i.location == "variants/1" and i.code == "TEXT_REPAIR_UNSUPPORTED" for i in default.issues
+    )
+    experimental = propose_text_repair(card, layout, targets, two_zone=True)
+    issue = next(i for i in experimental.issues if i.location == "variants/1")
+    assert issue.code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+    assert experimental.layout.variants[1] == variant
+
+
+@pytest.mark.parametrize(
+    ("value", "has_ratio"),
+    [("80/200页", True), ("80/0页", False), ("已读80页", False)],
+)
+def test_native_reading_bar_requires_ratio_and_enough_height(value, has_ratio):
+    archive = ROOT / "docs/logs/two-zone-2x4-ab"
+    card = parse_contract("card-spec", (archive / "reading/card-spec.json").read_bytes())
+    layout = parse_contract(
+        "layout-spec", (archive / "reading/after/layout-spec.json").read_bytes()
+    )
+    assert isinstance(card, CardSpec) and isinstance(layout, LayoutSpec)
+    card.data.sample["reading_progress"] = value
+    targets = DisplayTargets(
+        sizes=("2x4",),
+        profiles=(
+            TargetDisplayProfile(
+                profile_id="short-test",
+                revision=1,
+                runtime_os="OpenHarmony",
+                api_version=20,
+                host="test",
+                size="2x4",
+                width_vp=285.0,
+                height_vp=118.0,
+                provenance="synthetic",
+                evidence="Only the text layout fits",
+            ),
+        ),
+        data_case_ids=("normal",),
+    )
+    options = {"compact_focus": True, "two_zone": True}
+    assert not propose_text_repair(card, layout, targets, **options).issues
+    fields = ("book_title", "reading_progress", "session_goal")
+    assert reading_face(card, "2x4", targets, fields) is None
+    default_height = targets.profiles[0].model_copy(update={"height_vp": 132.0})
+    supported = targets.model_copy(update={"profiles": (default_height,)})
+    assert (reading_face(card, "2x4", supported, fields) is not None) == has_ratio
+
+
+def test_grouped_reading_accounts_for_stacked_sections_and_requires_opt_in(tmp_path):
+    archive = ROOT / "docs/logs/deepseek-varied-cards-20261117/reading"
+    card = parse_contract("card-spec", (archive / "card-spec.json").read_bytes())
+    layout = parse_contract("layout-spec", (archive / "layout-spec.json").read_bytes())
+    assert isinstance(card, CardSpec) and isinstance(layout, LayoutSpec)
+    card.sizes = ["4x4"]
+    for info in card.information:
+        info.required_in = ["4x4"]
+    layout.variants = [v for v in layout.variants if v.size == "4x4"]
+    root = layout.variants[0].root
+    assert isinstance(root, Column)
+    heading, title, progress, goal = root.children
+    assert isinstance(heading, Text) and isinstance(progress, Text)
+    progress.style = NodeStyle(role="hero")
+    root.gap = "lg"
+    root.children = [
+        Column(id="test_heading", type="column", gap="sm", children=[heading, title]),
+        Column(
+            id="test_progress",
+            type="column",
+            gap="md",
+            children=[heading.model_copy(update={"id": "test_progress_label"}), progress],
+        ),
+        Column(
+            id="test_goal",
+            type="column",
+            gap="sm",
+            children=[heading.model_copy(update={"id": "test_goal_label"}), goal],
+        ),
+    ]
+    targets = DisplayTargets(
+        sizes=("4x4",),
+        profiles=(
+            TargetDisplayProfile(
+                profile_id="short-test",
+                revision=1,
+                runtime_os="OpenHarmony",
+                api_version=20,
+                host="test",
+                size="4x4",
+                width_vp=285.0,
+                height_vp=252.0,
+                provenance="synthetic",
+                evidence="Capacity for the text groups",
+            ),
+        ),
+        data_case_ids=("normal",),
+    )
+    assert not propose_text_repair(card, layout, targets, grouped_reading=True).issues
+    card_path = tmp_path / "card.json"
+    raw_card = serialize_contract(card)
+    card_path.write_bytes(raw_card)
+    layout.card_spec_ref = layout.card_spec_ref.model_copy(
+        update={"sha256": hashlib.sha256(raw_card).hexdigest()}
+    )
+    layout_path = tmp_path / "layout.json"
+    layout_path.write_bytes(serialize_contract(layout))
+    for grouped in (False, True):
+        snapshot = generate_project(
+            card_path,
+            layout_path,
+            ROOT / "examples/baseline-card",
+            ROOT / "schemas/examples/v0.1/source-manifest.json",
+            tmp_path / str(grouped),
+            grouped_reading=grouped,
+        )
+        ui = (snapshot.path / UI).read_text()
+        assert "Progress({" not in ui
+        assert ".justifyContent(FlexAlign.Start)" in ui
+        assert ("Column({ space: 12 })" in ui and ".borderRadius(18)" in ui) == grouped
 
 
 def test_bounded_repair_keeps_content_and_flags_impossible_small_target():
@@ -19,6 +166,8 @@ def test_bounded_repair_keeps_content_and_flags_impossible_small_target():
     result = propose_text_repair(card, layout, targets)
     assert result.changed_sizes == ("2x4", "4x4")
     assert len(result.issues) == 1 and result.issues[0].code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
+    assert "132×132 vp" in result.issues[0].message
+    assert "需要 6 行" in result.issues[0].message
     assert result.layout.variants[0] == layout.variants[0]
     assert result.layout.revision == layout.revision + 1
     assert serialize_contract(card) == before_card and serialize_contract(layout) == before_layout

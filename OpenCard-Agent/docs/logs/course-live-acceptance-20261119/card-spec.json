@@ -1,0 +1,143 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "显示课程名“数据库系统”",
+      "id": "show_course",
+      "required": true,
+      "targetId": "course_info"
+    },
+    {
+      "check": "field_present",
+      "description": "显示作业名“事务隔离实验报告”",
+      "id": "show_assignment",
+      "required": true,
+      "targetId": "assignment_info"
+    },
+    {
+      "check": "field_present",
+      "description": "显示截止时间“周日21:30”",
+      "id": "show_deadline",
+      "required": true,
+      "targetId": "deadline_info"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "static_only",
+      "requiresConfirmation": false,
+      "text": "仅展示用户给出的三条静态文字，不解析日期、不查询真实性"
+    },
+    {
+      "basis": "user_explicit",
+      "id": "all_sizes_all_items",
+      "requiresConfirmation": false,
+      "text": "三种规格均保留课程、作业、截止时间三项"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_f57b4cca588ab612",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "course",
+        "label": "课程",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "assignment",
+        "label": "作业",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "deadline",
+        "label": "截止时间",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "assignment": "事务隔离实验报告",
+      "course": "数据库系统",
+      "deadline": "周日21:30"
+    },
+    "source": {
+      "freshnessLabel": "用户提供的静态数据",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "assignment"
+      ],
+      "id": "assignment_info",
+      "kind": "text",
+      "label": "作业名",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "deadline"
+      ],
+      "id": "deadline_info",
+      "kind": "text",
+      "label": "截止时间",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "course"
+      ],
+      "id": "course_info",
+      "kind": "text",
+      "label": "课程名",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "展示数据库系统课程的作业信息：课程名、作业名与截止时间，三项静态数据在2x2、2x4、4x4三种规格中全部保留",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#1F5FA8",
+    "density": "compact",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "数据库系统作业"
+}

@@ -1,0 +1,7 @@
+# The baseline manifest pins the exact bytes of every template file.
+examples/baseline-card/** -text
+# Contracts, fixtures and accepted evidence also contain references to exact bytes.
+backend/examples/** -text
+backend/tests/fixtures/** -text
+schemas/examples/** -text
+docs/logs/** -text

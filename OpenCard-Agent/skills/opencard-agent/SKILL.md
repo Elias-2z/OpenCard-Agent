@@ -15,7 +15,7 @@ Read the project's `AGENTS.md` and the latest paragraph of `docs/PROGRESS.md`. T
 
 Choose the route that matches the user's request:
 
-- **Reproduce/test the pipeline:** use the fixed-response route below. It intentionally creates the fixed “本周学习” example, not the user's arbitrary card.
+- **Reproduce/test the pipeline:** use the fixed-response route below. Select a bundled example for the demo.
 - **Generate the user's card from natural language:** read [execution.md](references/execution.md). Preserve their description, data, sizes and supported scope. Do not silently substitute the fixed-response example.
 - **Inspect/export an existing task or verify a bundle:** read the corresponding part of [execution.md](references/execution.md). Inspection does not need a new model request or a new SDK build. Bundle integrity verification does not require the original task store or SDK.
 
@@ -36,6 +36,8 @@ uv run --locked python -m opencard.workflows.reproduce \
 ```
 
 Set these task-local path variables from the user's actual checkout, chosen output and installed toolchain before running. The command performs doctor → two fixed responses → persistent task → real SDK build → accepted evidence bundle. No model key is required. Responses are `execution_kind=test`; their two budget reservations are not paid API calls. The build must still satisfy the real `tool` gate.
+
+Use `--example reading` to demonstrate three-size reading progress or `--example course` to demonstrate three-size assignment and deadline layout. Use `--example meeting` to demonstrate three-size meeting time and location. The available examples also include `travel` and the default `study`. Use a new output directory for each run.
 
 On success, inspect `result.json` and `final-task.json`; verify `evidence.zip` using:
 

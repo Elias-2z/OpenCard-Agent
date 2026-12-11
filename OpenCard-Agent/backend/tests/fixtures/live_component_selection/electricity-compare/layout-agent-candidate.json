@@ -1,0 +1,250 @@
+{
+  "cardId": "card_91e5cdaaf77a7800",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "f8ffb1f577f74093a4cd939d10047d42999ace2a8919cffe21abc129c077b958"
+  },
+  "rationale": [
+    {
+      "decision": "本周数值作为主视觉 hero 展示，三个尺寸均绑定且保留两位小数",
+      "informationId": "this_week_cmp"
+    },
+    {
+      "decision": "上周数值作为对照，三个尺寸均展示，小卡用 caption 弱化以突出本周",
+      "informationId": "last_week_cmp"
+    },
+    {
+      "decision": "照明明细仅在 4x4 大卡以 caption 列出",
+      "informationId": "detail_lighting"
+    },
+    {
+      "decision": "空调明细仅在 4x4 大卡以 caption 列出",
+      "informationId": "detail_ac"
+    }
+  ],
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无用电数据",
+      "omittedInformation": [
+        {
+          "informationId": "detail_lighting",
+          "reason": "2x2 规格未要求且空间有限，仅大卡展示分项明细"
+        },
+        {
+          "informationId": "detail_ac",
+          "reason": "2x2 规格未要求且空间有限，仅大卡展示分项明细"
+        }
+      ],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "宿舍用电对比"
+            }
+          },
+          {
+            "id": "v2x2_this_week",
+            "informationId": "this_week_cmp",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "this_week",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_last_week",
+            "informationId": "last_week_cmp",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "last_week",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    },
+    {
+      "emptyState": "暂无用电数据",
+      "omittedInformation": [
+        {
+          "informationId": "detail_lighting",
+          "reason": "2x4 规格未要求分项明细，仅大卡展示"
+        },
+        {
+          "informationId": "detail_ac",
+          "reason": "2x4 规格未要求分项明细，仅大卡展示"
+        }
+      ],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v2x4_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "宿舍用电对比"
+            }
+          },
+          {
+            "id": "v2x4_this_week",
+            "informationId": "this_week_cmp",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "this_week",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x4_last_week",
+            "informationId": "last_week_cmp",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "last_week",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x4_root",
+        "type": "column"
+      },
+      "size": "2x4"
+    },
+    {
+      "emptyState": "暂无用电数据",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v4x4_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "宿舍用电对比"
+            }
+          },
+          {
+            "id": "v4x4_this_week",
+            "informationId": "this_week_cmp",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "this_week",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_last_week",
+            "informationId": "last_week_cmp",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "last_week",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_lighting",
+            "informationId": "detail_lighting",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "lighting",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v4x4_ac",
+            "informationId": "detail_ac",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "ac",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v4x4_root",
+        "type": "column"
+      },
+      "size": "4x4"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "neutral_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "每周学习时长"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "current_2x2",
+              "type": "text",
+              "value": {
+                "field": "current",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "current"
+            },
+            {
+              "id": "prior_2x2",
+              "type": "text",
+              "value": {
+                "field": "prior",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "prior"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "library",
+            "reason": "该规格按明确要求采用较少信息"
+          },
+          {
+            "informationId": "home",
+            "reason": "该规格按明确要求采用较少信息"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "每周学习时长"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "current_2x4",
+              "type": "text",
+              "value": {
+                "field": "current",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "current"
+            },
+            {
+              "id": "prior_2x4",
+              "type": "text",
+              "value": {
+                "field": "prior",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "prior"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "library",
+            "reason": "该规格按明确要求采用较少信息"
+          },
+          {
+            "informationId": "home",
+            "reason": "该规格按明确要求采用较少信息"
+          }
+        ]
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无数据",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "每周学习时长"
+              },
+              "style": {
+                "role": "caption"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "current_4x4",
+              "type": "text",
+              "value": {
+                "field": "current",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "current"
+            },
+            {
+              "id": "prior_4x4",
+              "type": "text",
+              "value": {
+                "field": "prior",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "prior"
+            },
+            {
+              "id": "library_4x4",
+              "type": "text",
+              "value": {
+                "field": "library",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "library"
+            },
+            {
+              "id": "home_4x4",
+              "type": "text",
+              "value": {
+                "field": "home",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "home"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "current",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "prior",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "library",
+        "decision": "按规格绑定原数据"
+      },
+      {
+        "informationId": "home",
+        "decision": "按规格绑定原数据"
+      }
+    ]
+  }
+}

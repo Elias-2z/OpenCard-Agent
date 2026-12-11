@@ -1,0 +1,33 @@
+{
+  "taskId": "task_d676924b82a14efdb6114f6d26998997",
+  "requestId": "req_826ba6f53e9e47b7907c41f6084f1fbe",
+  "retryOfRequestId": null,
+  "inputRevision": 1,
+  "state": "RECEIVED",
+  "stage": null,
+  "latestArtifacts": [],
+  "previewReports": [],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [],
+  "updatedAt": "2026-11-17T13:16:40.676104+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 0,
+  "cancelRequested": false,
+  "errorCode": null
+}

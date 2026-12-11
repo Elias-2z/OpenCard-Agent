@@ -1,0 +1,113 @@
+{
+  "status": "candidate",
+  "payload": {
+    "acceptance": [
+      {
+        "id": "show_sunday",
+        "description": "展示学习时长",
+        "check": "field_present",
+        "targetId": "sunday",
+        "required": true
+      },
+      {
+        "id": "show_series",
+        "description": "展示学习时长",
+        "check": "field_present",
+        "targetId": "series",
+        "required": true
+      }
+    ],
+    "actions": [],
+    "assumptions": [],
+    "data": {
+      "source": {
+        "freshnessLabel": "静态示例数据",
+        "mode": "sample",
+        "refresh": "none"
+      },
+      "entries": [
+        {
+          "id": "sunday",
+          "label": "周日学习时长",
+          "value": "周日 40 分钟"
+        },
+        {
+          "id": "series",
+          "label": "学习时长",
+          "unit": "分钟",
+          "value": [
+            {
+              "label": "周一",
+              "value": 20
+            },
+            {
+              "label": "周二",
+              "value": 35
+            },
+            {
+              "label": "周三",
+              "value": 30
+            },
+            {
+              "label": "周四",
+              "value": null
+            },
+            {
+              "label": "周五",
+              "value": 45
+            },
+            {
+              "label": "周六",
+              "value": 50
+            },
+            {
+              "label": "周日",
+              "value": 40
+            }
+          ]
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "sunday",
+        "kind": "text",
+        "label": "学习时长",
+        "fieldIds": [
+          "sunday"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "series",
+        "kind": "text",
+        "label": "学习时长",
+        "fieldIds": [
+          "series"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "intent": "做一张本周学习时长卡，周一到周日依次是 20、35、30、未记录、45、50、40 分钟。我要看走势，小卡只看周日。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "style": {
+      "accent": "#216853",
+      "density": "compact",
+      "theme": "neutral_light"
+    },
+    "title": "本周学习时长"
+  }
+}

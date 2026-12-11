@@ -1,0 +1,12 @@
+{
+  "kind": "agent_output_diagnostics",
+  "role": "requirements",
+  "stage": "semantics",
+  "issues": [
+    {
+      "keyword": "FIELD_SAMPLE_SET",
+      "location": "/data",
+      "schema_location": "/"
+    }
+  ]
+}

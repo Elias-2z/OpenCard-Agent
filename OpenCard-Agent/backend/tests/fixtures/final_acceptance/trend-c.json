@@ -1,0 +1,394 @@
+{
+  "description": "做一张「机房温度」卡。周一19.5℃、周二20℃、周三没记录、周四20.5℃、周五21℃。2×2看周五，2×4 和4×4用折线，周三标未记录并在该处断线。",
+  "fixedResponses": [
+    {
+      "status": "candidate",
+      "payload": {
+        "acceptance": [
+          {
+            "check": "field_present",
+            "description": "2×2、2×4、4×4均显示周五21℃",
+            "id": "show_friday",
+            "required": true,
+            "targetId": "friday_temp"
+          },
+          {
+            "check": "field_present",
+            "description": "2×4与4×4显示周一至周五温度折线，含周三缺测断点",
+            "id": "show_series",
+            "required": true,
+            "targetId": "temp_series"
+          },
+          {
+            "check": "field_present",
+            "description": "4×4显示周三未记录说明",
+            "id": "show_missing_note",
+            "required": false,
+            "targetId": "missing_note"
+          }
+        ],
+        "actions": [],
+        "assumptions": [
+          {
+            "basis": "user_explicit",
+            "id": "static_inline",
+            "requiresConfirmation": false,
+            "text": "温度数据按用户给出的原文静态展示，不连接实时数据源"
+          },
+          {
+            "basis": "user_explicit",
+            "id": "friday_focus",
+            "requiresConfirmation": false,
+            "text": "2×2仅显示周五温度作为重点"
+          },
+          {
+            "basis": "user_explicit",
+            "id": "null_gap",
+            "requiresConfirmation": false,
+            "text": "周三以null表示未记录，折线在该点断开"
+          }
+        ],
+        "data": {
+          "assets": [],
+          "derived": [],
+          "fields": [
+            {
+              "id": "friday_temp",
+              "label": "周五温度",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "temp_series",
+              "itemFields": [
+                {
+                  "id": "label",
+                  "label": "时间",
+                  "nullable": false,
+                  "type": "string"
+                },
+                {
+                  "id": "value",
+                  "label": "数值",
+                  "nullable": true,
+                  "type": "number"
+                }
+              ],
+              "label": "本周温度",
+              "nullable": false,
+              "type": "record_list",
+              "unit": "℃"
+            },
+            {
+              "id": "missing_note",
+              "label": "记录说明",
+              "nullable": false,
+              "type": "string"
+            }
+          ],
+          "sample": {
+            "friday_temp": "21℃",
+            "missing_note": "周三未记录，折线在此处断线",
+            "temp_series": [
+              {
+                "label": "周一",
+                "value": 19.5
+              },
+              {
+                "label": "周二",
+                "value": 20
+              },
+              {
+                "label": "周三",
+                "value": null
+              },
+              {
+                "label": "周四",
+                "value": 20.5
+              },
+              {
+                "label": "周五",
+                "value": 21
+              }
+            ]
+          },
+          "source": {
+            "freshnessLabel": "用户提供的本周温度记录",
+            "mode": "inline",
+            "refresh": "none"
+          }
+        },
+        "information": [
+          {
+            "fieldIds": [
+              "friday_temp"
+            ],
+            "id": "friday_temp",
+            "kind": "text",
+            "label": "周五温度",
+            "priority": "primary",
+            "requiredIn": [
+              "2x2",
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "temp_series"
+            ],
+            "id": "temp_series",
+            "kind": "text",
+            "label": "本周温度折线",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "missing_note"
+            ],
+            "id": "missing_note",
+            "kind": "text",
+            "label": "记录说明",
+            "priority": "tertiary",
+            "requiredIn": [
+              "4x4"
+            ]
+          }
+        ],
+        "intent": "展示机房温度本周周一至周五的读数，突出周五温度，并在横卡和大卡中以折线呈现周三未记录处的断线。",
+        "sizes": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "style": {
+          "accent": "#1F6FB2",
+          "density": "comfortable",
+          "theme": "cool_light"
+        },
+        "title": "机房温度"
+      }
+    },
+    {
+      "status": "candidate",
+      "payload": {
+        "rationale": [
+          {
+            "decision": "三个规格均以hero字号、主题强调色展示周五21℃重点读数",
+            "informationId": "friday_temp"
+          },
+          {
+            "decision": "2×4与4×4各用一个caption样式Text绑定完整记录序列，交生成端绘制折线并保留周三缺测断线",
+            "informationId": "temp_series"
+          },
+          {
+            "decision": "仅4×4用caption样式Text展示周三未记录说明，2×2与2×4按requiredBindings省略",
+            "informationId": "missing_note"
+          }
+        ],
+        "theme": "cool_light",
+        "variants": [
+          {
+            "emptyState": "暂无温度记录",
+            "omittedInformation": [
+              {
+                "informationId": "temp_series",
+                "reason": "2×2由requiredBindings指定省略折线，仅突出周五读数"
+              },
+              {
+                "informationId": "missing_note",
+                "reason": "2×2由requiredBindings指定省略记录说明"
+              }
+            ],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x2_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "机房温度"
+                  }
+                },
+                {
+                  "id": "v2x2_friday_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "周五"
+                  }
+                },
+                {
+                  "id": "v2x2_friday_value",
+                  "informationId": "friday_temp",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "friday_temp",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v2x2_root",
+              "type": "column"
+            },
+            "size": "2x2"
+          },
+          {
+            "emptyState": "暂无温度记录",
+            "omittedInformation": [
+              {
+                "informationId": "missing_note",
+                "reason": "2×4由requiredBindings指定省略记录说明，缺测断线由折线本身呈现"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "机房温度"
+                  }
+                },
+                {
+                  "id": "v2x4_friday_value",
+                  "informationId": "friday_temp",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "friday_temp",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_series",
+                  "informationId": "temp_series",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "temp_series",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x4_root",
+              "type": "column"
+            },
+            "size": "2x4"
+          },
+          {
+            "emptyState": "暂无温度记录",
+            "omittedInformation": [],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v4x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "机房温度"
+                  }
+                },
+                {
+                  "id": "v4x4_friday_value",
+                  "informationId": "friday_temp",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "friday_temp",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_series",
+                  "informationId": "temp_series",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "temp_series",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_note",
+                  "informationId": "missing_note",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "missing_note",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v4x4_root",
+              "type": "column"
+            },
+            "size": "4x4"
+          }
+        ]
+      }
+    }
+  ]
+}

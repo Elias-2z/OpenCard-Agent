@@ -1,0 +1,36 @@
+{
+  "kind": "text_capacity_estimate",
+  "method": "bounded_character_width_estimate",
+  "visualVerified": false,
+  "typography": {
+    "policyId": "static_type_v1",
+    "fontsFp": {
+      "2x4": {
+        "title": 20,
+        "hero": 36,
+        "body": 16,
+        "caption": 12
+      }
+    },
+    "gapsVp": {
+      "sm": 4,
+      "md": 8,
+      "lg": 12
+    },
+    "paddingVp": {
+      "sm": 8,
+      "md": 12,
+      "lg": 16
+    },
+    "rootAlignment": {
+      "2x4": "Center"
+    }
+  },
+  "inputLayoutSha256": "2f27c7ccc17a06eab76f58a793d49718ee047fa8fb45dc66e539db0f5385d54a",
+  "proposedLayoutSha256": "f8b1a2dce9eadd28e428d1d3a2a004742ce018dc2372444541fa17a7c5147114",
+  "status": "WITHIN_ESTIMATE",
+  "changedSizes": [
+    "2x4"
+  ],
+  "issues": []
+}

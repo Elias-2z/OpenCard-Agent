@@ -19,6 +19,7 @@ from .artifacts import (
     ValidationReport,
 )
 from .card import CardSpec
+from .diagnostics import ContractDiagnostic, safe_pointer
 from .layout import LayoutSpec
 from .messages import Message
 
@@ -39,12 +40,52 @@ MODELS: dict[str, type[BaseModel]] = {
 class ContractError(ValueError):
     """Invalid input; messages deliberately avoid echoing user data."""
 
+    def __init__(self, message: str, diagnostics: tuple[ContractDiagnostic, ...] = ()) -> None:
+        super().__init__(message)
+        self.diagnostics = diagnostics
 
-def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+
+def diagnostic_keys() -> set[str]:
+    """Only trusted schema property names may appear in diagnostic pointers."""
+    keys = {
+        "entries",
+        "status",
+        "payload",
+        "questions",
+        "questionId",
+        "reason",
+        "question",
+        "blocking",
+        "choices",
+        "id",
+        "label",
+    }
+
+    def collect(value: Any) -> None:
+        if isinstance(value, dict):
+            keys.update(value.get("properties", {}))
+            for child in value.values():
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+
+    for path in schema_directory().glob("*.schema.json"):
+        collect(json.loads(path.read_text()))
+    return keys
+
+
+def _pairs(
+    pairs: list[tuple[str, Any]], *, allow_identical_model_keys: bool = False
+) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise ContractError("Duplicate JSON key")
+            if allow_identical_model_keys and json.dumps(value, sort_keys=True) == json.dumps(
+                result[key], sort_keys=True
+            ):
+                continue
+            raise ContractError("Duplicate JSON key", (ContractDiagnostic("DUPLICATE_JSON_KEY"),))
         result[key] = value
     return result
 
@@ -65,8 +106,8 @@ def schema_directory() -> Path:
     return bundled if bundled.exists() else Path(__file__).resolve().parents[4] / "schemas/v0.1"
 
 
-def parse_json(raw: bytes) -> JsonValue:
-    """Strict JSON transport parsing, shared by model candidates and full contracts."""
+def parse_json(raw: bytes, *, allow_identical_model_keys: bool = False) -> JsonValue:
+    """Parse bounded JSON. Model callers may normalize repeated identical members."""
     if len(raw) > 2 * 1024 * 1024:
         raise ContractError("Input exceeds 2 MiB")
     try:
@@ -90,7 +131,12 @@ def parse_json(raw: bytes) -> JsonValue:
             elif char in "]}":
                 depth -= 1
         data = json.loads(
-            text, object_pairs_hook=_pairs, parse_float=_number, parse_constant=_constant
+            text,
+            object_pairs_hook=lambda pairs: _pairs(
+                pairs, allow_identical_model_keys=allow_identical_model_keys
+            ),
+            parse_float=_number,
+            parse_constant=_constant,
         )
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ContractError("Invalid UTF-8 JSON") from exc
@@ -111,11 +157,25 @@ def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> Bas
     )
     errors = list(Draft202012Validator(schemas[kind], registry=registry).iter_errors(data))
     if errors:
-        raise ContractError("Schema rejected input at " + "/".join(map(str, errors[0].path)))
+        known = diagnostic_keys()
+        diagnostics = tuple(
+            ContractDiagnostic(
+                str(error.validator),
+                safe_pointer(error.absolute_path, known),
+                "/" + "/".join(map(str, error.absolute_schema_path)),
+            )
+            for error in errors[:20]
+        )
+        raise ContractError("Schema rejected input", diagnostics)
     try:
         return MODELS[kind].model_validate(data)
     except ValidationError as exc:
-        raise ContractError("Typed contract rejected input") from exc
+        known = diagnostic_keys()
+        diagnostics = tuple(
+            ContractDiagnostic(e["type"], safe_pointer(e["loc"], known))
+            for e in exc.errors(include_url=False, include_context=False, include_input=False)[:20]
+        )
+        raise ContractError("Typed contract rejected input", diagnostics) from None
 
 
 def serialize_contract(value: BaseModel) -> bytes:

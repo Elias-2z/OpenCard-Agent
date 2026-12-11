@@ -1,0 +1,64 @@
+{
+  "reading": {
+    "requestId": "req_7c6b2a924c074cdfb649db8bcb186269",
+    "taskState": "COMPLETED",
+    "fixtureCalls": [
+      "requirements",
+      "layout"
+    ],
+    "paidModelCalls": 0,
+    "fixtureHashes": {
+      "description": "a0588eab412c3b59a076c7331b8f3e3eb1e2d1093192b92e597722c11836b684",
+      "requirements": "55f6792602075791ca8b22d0fa962f2758accf9e98ecf77951310c9f706f9ccf",
+      "layout": "f48163132e8fdef0df77d1bd65eb7af9c4c1f5d1cb80fd92d1b5e24dca4442b0"
+    },
+    "selectedLayouts": {
+      "2x2": "focus_hero",
+      "2x4": "two_zone_progress",
+      "4x4": "paired_progress"
+    },
+    "build": {
+      "status": "PASS",
+      "compiler_executed": true,
+      "exit_code": 0,
+      "source_manifest_sha256": "4797272b5878e12ae327ddc1b580853278bd127d5dbde7c319f392f0dc0e9b21",
+      "hap_sha256": "3a7c3110660026be7fd845dc7a73efa5569e9ad5c3ef0dad2397a58e048b48f3"
+    },
+    "bundleIntegrity": "PASS",
+    "bundleSha256": "af4e7bf41f35cd62a1bc04bfe4306473dc0cb8aa9163c6540e8a77f93fc78a4b",
+    "widgetArktsMatchesHistoricalPreview": true,
+    "previewStatus": "NOT_RUN",
+    "deviceStatus": "NOT_RUN"
+  },
+  "course": {
+    "requestId": "req_b08381ef1cc04d2dbb0b331f8c17ea54",
+    "taskState": "COMPLETED",
+    "fixtureCalls": [
+      "requirements",
+      "layout"
+    ],
+    "paidModelCalls": 0,
+    "fixtureHashes": {
+      "description": "e262be233e7ab9bad4d0432b716ac1c164d6c4a6011c8bafd707dc6f6910125f",
+      "requirements": "05713801673fd24b5210f742a1e6e80d07d7e1ef8c6d2e25a2816c1df2499c1b",
+      "layout": "a18e97a47d68c9607224cb143bf66feb459496aacb3466afb960a11deccc9ed3"
+    },
+    "selectedLayouts": {
+      "2x2": "focus_hero",
+      "2x4": "two_zone",
+      "4x4": "paired"
+    },
+    "build": {
+      "status": "PASS",
+      "compiler_executed": true,
+      "exit_code": 0,
+      "source_manifest_sha256": "ee99dc1bb914cdc5bb92de1aab4850eadaaf3589b6658d940bcde1a85da8f411",
+      "hap_sha256": "268ca4d2970481a2e4a77c6f44c26cbd7877a3c07585d0d776905067c2964124"
+    },
+    "bundleIntegrity": "PASS",
+    "bundleSha256": "025303c436f4aa609ac2c4ee43af82006ef0b47085e286ae95361dcd6095fc83",
+    "widgetArktsMatchesHistoricalPreview": true,
+    "previewStatus": "NOT_RUN",
+    "deviceStatus": "NOT_RUN"
+  }
+}

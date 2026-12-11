@@ -8,9 +8,11 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 
 from opencard.contracts import serialize_contract
 from opencard.contracts.base import Issue, Status
@@ -25,7 +27,7 @@ from opencard.contracts.internal import (
 )
 
 from .package import verify_hap
-from .process import LocalProcessRunner
+from .process import LocalProcessRunner, windows_job_available
 from .types import ProcessRunner
 
 
@@ -46,6 +48,17 @@ def _tool_environment() -> dict[str, str]:
     return env
 
 
+def _runtime_paths(contents: Path) -> tuple[Path, Path]:
+    if sys.platform == "win32":
+        node_dir = contents / "tools/node"
+        node = node_dir / "node.exe"
+        alternate_node = node_dir / "bin/node.exe"
+        if not node.is_file() and alternate_node.is_file():
+            node = alternate_node
+        return node, contents / "jbr/bin/java.exe"
+    return contents / "tools/node/bin/node", contents / "jbr/Contents/Home/bin/java"
+
+
 class HvigorBuildRunner:
     def __init__(
         self, verify: Callable[[WorkspaceSnapshot], None], process: ProcessRunner | None = None
@@ -56,7 +69,12 @@ class HvigorBuildRunner:
     def probe(self, config: ToolchainConfig) -> ToolchainProbe:
         issues: list[Issue] = []
         versions: dict[str, str] = {}
-        if os.name != "posix":
+        if sys.platform == "win32":
+            if not windows_job_available(_tool_environment()):
+                issues.append(
+                    _issue("WINDOWS_JOB_UNAVAILABLE", "Cannot manage a Windows build process tree")
+                )
+        elif os.name != "posix":
             issues.append(_issue("UNSUPPORTED_PLATFORM", "Local process groups require POSIX"))
         if not math.isfinite(config.timeout_seconds) or not 0 < config.timeout_seconds <= 180:
             issues.append(_issue("INVALID_TIMEOUT", "Build timeout must be in (0, 180] seconds"))
@@ -76,10 +94,11 @@ class HvigorBuildRunner:
                 issues.append(
                     _issue("SDK_MISSING_OR_MISMATCH", "SDK component unavailable: " + component)
                 )
-        contents = config.deveco_contents
+        contents = config.deveco_contents.resolve()
+        node, java = _runtime_paths(contents)
         tools = [
-            (contents / "tools/node/bin/node", ["--version"], "v18.20.1", "node"),
-            (contents / "jbr/Contents/Home/bin/java", ["-version"], "21.0.8", "java"),
+            (node, ["--version"], "v18.20.1", "node"),
+            (java, ["-version"], "21.0.8", "java"),
         ]
         for executable, args, expected, label in tools:
             try:
@@ -135,9 +154,11 @@ class HvigorBuildRunner:
         hap_digest = None
         issues: list[Issue] = []
         versions: dict[str, str] = {}
+        contents = config.deveco_contents.resolve()
+        node, java = _runtime_paths(contents)
         command = [
-            str(config.deveco_contents / "tools/node/bin/node"),
-            str(config.deveco_contents / "tools/hvigor/bin/hvigorw.js"),
+            str(node),
+            str(contents / "tools/hvigor/bin/hvigorw.js"),
             "--mode",
             "module",
             "-p",
@@ -189,19 +210,19 @@ class HvigorBuildRunner:
                             "SDK_TARGET_MISMATCH", "Source target differs from pinned SDK"
                         )
                     (workspace / "local.properties").write_text(
-                        "sdk.dir=" + str(config.sdk_root.resolve()) + "\n"
+                        "sdk.dir=" + config.sdk_root.resolve().as_posix() + "\n",
+                        encoding="utf-8",
                     )
                     env = _tool_environment()
-                    contents = config.deveco_contents
                     env.update(
-                        JAVA_HOME=str(contents / "jbr/Contents/Home"),
+                        JAVA_HOME=str(java.parent.parent),
                         OHOS_SDK_HOME=str(config.sdk_root.resolve()),
                     )
                     env["PATH"] = os.pathsep.join(
                         [
-                            str(contents / "tools/node/bin"),
+                            str(node.parent),
                             str(contents / "tools/ohpm/bin"),
-                            str(contents / "jbr/Contents/Home/bin"),
+                            str(java.parent),
                             env.get("PATH", ""),
                         ]
                     )

@@ -1,0 +1,120 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "显示task",
+      "id": "show_task",
+      "required": true,
+      "targetId": "task"
+    },
+    {
+      "check": "field_present",
+      "description": "显示deadline",
+      "id": "show_deadline",
+      "required": true,
+      "targetId": "deadline"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "sample_data",
+      "requiresConfirmation": false,
+      "text": "使用明确标注的示例数据"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_565e025735d21c0e",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "task",
+        "label": "学习任务",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "deadline",
+        "label": "截止时间",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "note",
+        "label": "备注",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "deadline": "周五 20:00",
+      "note": "先核对验收要求，再整理数据模型与接口约束；完成实现后检查异常输入、长文本与空数据，并保留可复现的测试记录。",
+      "task": "完成软件工程课程项目的需求分析、模块设计、数据库实现与集成测试，并整理实验结果和提交说明"
+    },
+    "source": {
+      "freshnessLabel": "示例数据",
+      "mode": "sample",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "task"
+      ],
+      "id": "task",
+      "kind": "text",
+      "label": "task",
+      "priority": "primary",
+      "requiredIn": [
+        "2x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "deadline"
+      ],
+      "id": "deadline",
+      "kind": "text",
+      "label": "deadline",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "note"
+      ],
+      "id": "note",
+      "kind": "text",
+      "label": "备注",
+      "priority": "tertiary",
+      "requiredIn": []
+    }
+  ],
+  "intent": "直观展示本周最重要的学习任务和截止时间",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x4"
+  ],
+  "style": {
+    "accent": "#AD4E25",
+    "density": "comfortable",
+    "theme": "warm_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "本周学习"
+}
