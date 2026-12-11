@@ -1,7 +1,17 @@
 from .artifacts import CapabilityProfile as CapabilityProfile
+from .artifacts import ChangeRequest as ChangeRequest
+from .artifacts import CodeChangeSet as CodeChangeSet
+from .artifacts import RepairProposal as RepairProposal
+from .artifacts import SourceManifest as SourceManifest
 from .artifacts import TaskRequest as TaskRequest
+from .artifacts import ValidationReport as ValidationReport
+from .base import ArtifactRef as ArtifactRef
+from .base import Issue as Issue
 from .card import CardSpec as CardSpec
+from .internal import CheckResult as CheckResult
+from .internal import PortError as PortError
 from .io import ContractError as ContractError
 from .io import parse_contract as parse_contract
 from .io import serialize_contract as serialize_contract
 from .layout import LayoutSpec as LayoutSpec
+from .messages import Message as Message

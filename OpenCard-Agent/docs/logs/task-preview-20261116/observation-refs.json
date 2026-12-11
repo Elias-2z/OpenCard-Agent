@@ -1,0 +1,50 @@
+[
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 2,
+    "path": "artifacts/raw_log/r0002.data",
+    "sha256": "8c85bb87350ead9db83631be78f1071b9297f73436861056847dfe03a4f886fe",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 3,
+    "path": "artifacts/raw_log/r0003.data",
+    "sha256": "be367e1370ce60a6635301ea5d518c23705725a338cf89b1b4f92c423a469978",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 4,
+    "path": "artifacts/raw_log/r0004.data",
+    "sha256": "2acba710c7ad8c7a6b466fbbe097bf7a7a46c28283a633ac7bbba54f28b6d636",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 5,
+    "path": "artifacts/raw_log/r0005.data",
+    "sha256": "382f27b70f70d4673557ebe724c38430ee4202fc8e9509e98007cc5025a8f3b1",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 6,
+    "path": "artifacts/raw_log/r0006.data",
+    "sha256": "85682b1f55568d8cab0a8e7b5e56d023f7937661e52fca5f5b64103e7784806f",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 7,
+    "path": "artifacts/raw_log/r0007.data",
+    "sha256": "5eb90b40732c22e6a915963634f62627f93c9a5dbb8232f31feaee4c90220d7d",
+    "schemaVersion": "0.1.0"
+  }
+]

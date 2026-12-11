@@ -1,0 +1,59 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from opencard.contracts import serialize_contract
+from opencard.generation import generate_project, verify_snapshot
+from opencard.generation.preview import seed_preview_snapshot
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def source(tmp_path):
+    fixtures = ROOT / "backend/tests/fixtures/static_three_sizes"
+    return generate_project(
+        fixtures / "card-spec.json",
+        fixtures / "layout-spec.json",
+        ROOT / "examples/baseline-card",
+        ROOT / "schemas/examples/v0.1/source-manifest.json",
+        tmp_path / "production",
+    )
+
+
+@pytest.mark.parametrize("size,dimension", [("2x2", 2), ("2x4", 3), ("4x4", 4)])
+def test_preview_seeds_only_local_default_and_preserves_source(tmp_path, size, dimension):
+    original = source(tmp_path)
+    before = serialize_contract(original.manifest)
+    preview = seed_preview_snapshot(original, size, tmp_path / "preview")
+    verify_snapshot(original)
+    verify_snapshot(preview)
+    assert serialize_contract(original.manifest) == before
+    ui = "entry/src/main/ets/widget/pages/WidgetCard.ets"
+    text = (preview.path / ui).read_text()
+    assert f"dimension: number = {dimension};" in text
+    assert preview.manifest.manifest_id == "preview_source"
+    for item in preview.manifest.files:
+        if item.path != ui:
+            assert (original.path / item.path).read_bytes() == (
+                preview.path / item.path
+            ).read_bytes()
+    assert json.loads(
+        (preview.path / "entry/src/main/resources/base/profile/form_config.json").read_text()
+    )["forms"][0]["supportDimensions"] == ["2*2", "2*4", "4*4"]
+    if size != "2x2":
+        assert (
+            hashlib.sha256(before).digest()
+            != hashlib.sha256(serialize_contract(preview.manifest)).digest()
+        )
+
+
+def test_preview_never_overwrites_output(tmp_path):
+    original = source(tmp_path)
+    output = tmp_path / "keep"
+    output.mkdir()
+    (output / "user.txt").write_text("keep")
+    with pytest.raises(ValueError):
+        seed_preview_snapshot(original, "4x4", output)
+    assert (output / "user.txt").read_text() == "keep"

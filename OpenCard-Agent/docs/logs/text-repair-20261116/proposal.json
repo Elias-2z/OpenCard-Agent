@@ -1,0 +1,18 @@
+{
+  "changedSizes": [
+    "2x4",
+    "4x4"
+  ],
+  "issues": [
+    {
+      "issueId": "issue_dd1233601e799c6b36234af2",
+      "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "2x2: required text exceeds the current line/space budget; preserve content and request a larger target or approved concise wording",
+      "location": "variants/0",
+      "evidenceRefs": [],
+      "fingerprint": "dd1233601e799c6b36234af277f6a45d5c1550715fbcd2ff46fb3b264c7dcac4"
+    }
+  ]
+}

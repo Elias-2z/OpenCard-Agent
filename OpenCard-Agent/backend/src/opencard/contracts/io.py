@@ -3,21 +3,36 @@
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from jsonschema import Draft202012Validator
+from pydantic import BaseModel, JsonValue, ValidationError
 from referencing import Registry, Resource
 
-from .artifacts import CapabilityProfile, TaskRequest
-from .base import Contract
+from .artifacts import (
+    CapabilityProfile,
+    ChangeRequest,
+    CodeChangeSet,
+    RepairProposal,
+    SourceManifest,
+    TaskRequest,
+    ValidationReport,
+)
 from .card import CardSpec
 from .layout import LayoutSpec
+from .messages import Message
 
-MODELS: dict[str, type[Contract]] = {
+MODELS: dict[str, type[BaseModel]] = {
     "card-spec": CardSpec,
     "layout-spec": LayoutSpec,
     "capability-profile": CapabilityProfile,
     "task-request": TaskRequest,
+    "change-request": ChangeRequest,
+    "code-change-set": CodeChangeSet,
+    "repair-proposal": RepairProposal,
+    "source-manifest": SourceManifest,
+    "validation-report": ValidationReport,
+    "message": Message,
 }
 
 
@@ -50,7 +65,8 @@ def schema_directory() -> Path:
     return bundled if bundled.exists() else Path(__file__).resolve().parents[4] / "schemas/v0.1"
 
 
-def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> Any:
+def parse_json(raw: bytes) -> JsonValue:
+    """Strict JSON transport parsing, shared by model candidates and full contracts."""
     if len(raw) > 2 * 1024 * 1024:
         raise ContractError("Input exceeds 2 MiB")
     try:
@@ -78,6 +94,11 @@ def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> Any
         )
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ContractError("Invalid UTF-8 JSON") from exc
+    return cast(JsonValue, data)
+
+
+def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> BaseModel:
+    data = parse_json(raw)
     directory = schema_dir or schema_directory()
     schemas = {
         p.stem.removesuffix(".schema"): json.loads(p.read_text())
@@ -91,11 +112,13 @@ def parse_contract(kind: str, raw: bytes, schema_dir: Path | None = None) -> Any
     errors = list(Draft202012Validator(schemas[kind], registry=registry).iter_errors(data))
     if errors:
         raise ContractError("Schema rejected input at " + "/".join(map(str, errors[0].path)))
-    model = MODELS.get(kind)
-    return model.model_validate(data) if model else data
+    try:
+        return MODELS[kind].model_validate(data)
+    except ValidationError as exc:
+        raise ContractError("Typed contract rejected input") from exc
 
 
-def serialize_contract(value: Any) -> bytes:
+def serialize_contract(value: BaseModel) -> bytes:
     data = (
         value.model_dump(by_alias=True, exclude_unset=True)
         if hasattr(value, "model_dump")
