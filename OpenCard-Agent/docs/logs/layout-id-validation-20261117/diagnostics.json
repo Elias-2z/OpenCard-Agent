@@ -1,0 +1,105 @@
+{
+  "kind": "layout_identity_diagnostics",
+  "issues": [
+    {
+      "issueId": "issue_0031d537e018c9a51a36fe27",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'root' is already defined at /variants/0/root/id",
+      "location": "/variants/1/root/id",
+      "evidenceRefs": [],
+      "fingerprint": "0031d537e018c9a51a36fe27f9c73cf923d4f7469fe4cccb411241712bfe92d1"
+    },
+    {
+      "issueId": "issue_7a6f47f1a9a06945ac8a81bb",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'title' is already defined at /variants/0/root/children/0/id",
+      "location": "/variants/1/root/children/0/id",
+      "evidenceRefs": [],
+      "fingerprint": "7a6f47f1a9a06945ac8a81bb5ce17952602cda967b12749da2b7aa68e1340aa1"
+    },
+    {
+      "issueId": "issue_2b72b10db9185f7f80b31a32",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'course_text' is already defined at /variants/0/root/children/1/id",
+      "location": "/variants/1/root/children/1/id",
+      "evidenceRefs": [],
+      "fingerprint": "2b72b10db9185f7f80b31a32baff97ecf0eb75b5c5ab40822eef3c67889a3911"
+    },
+    {
+      "issueId": "issue_bcf0ae66719b675d4e65fb45",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'assignment_text' is already defined at /variants/0/root/children/2/id",
+      "location": "/variants/1/root/children/2/id",
+      "evidenceRefs": [],
+      "fingerprint": "bcf0ae66719b675d4e65fb45ea2468977c623b5e2776a0cb7877e156f062deb6"
+    },
+    {
+      "issueId": "issue_cc1c0f8489ed7e13adb0b6ee",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'deadline_text' is already defined at /variants/0/root/children/3/id",
+      "location": "/variants/1/root/children/3/id",
+      "evidenceRefs": [],
+      "fingerprint": "cc1c0f8489ed7e13adb0b6ee236c8b573512727f3403c6246ba0b3c1301acf27"
+    },
+    {
+      "issueId": "issue_740893af33177d7647fc4d16",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'root' is already defined at /variants/0/root/id",
+      "location": "/variants/2/root/id",
+      "evidenceRefs": [],
+      "fingerprint": "740893af33177d7647fc4d16507f99c6a0286e2c7a81fabb0928035d06733aea"
+    },
+    {
+      "issueId": "issue_249b7c9b7f2b4a2e5b624699",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'title' is already defined at /variants/0/root/children/0/id",
+      "location": "/variants/2/root/children/0/id",
+      "evidenceRefs": [],
+      "fingerprint": "249b7c9b7f2b4a2e5b624699cc74f7be6d63a94e58039815ff22b89ae84d3718"
+    },
+    {
+      "issueId": "issue_7fb9da9643f6535ce924c232",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'course_text' is already defined at /variants/0/root/children/1/id",
+      "location": "/variants/2/root/children/1/id",
+      "evidenceRefs": [],
+      "fingerprint": "7fb9da9643f6535ce924c232ca7142479af805b9b006319dedae22e3b88f6810"
+    },
+    {
+      "issueId": "issue_c1b2bc720c673f1b72370e8b",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'assignment_text' is already defined at /variants/0/root/children/2/id",
+      "location": "/variants/2/root/children/2/id",
+      "evidenceRefs": [],
+      "fingerprint": "c1b2bc720c673f1b72370e8b997a89d27ecc3fad1889dde936747a74b3b2e001"
+    },
+    {
+      "issueId": "issue_76d8817cd2fc3609e1964199",
+      "code": "DUPLICATE_NODE_ID",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "Node ID 'deadline_text' is already defined at /variants/0/root/children/3/id",
+      "location": "/variants/2/root/children/3/id",
+      "evidenceRefs": [],
+      "fingerprint": "76d8817cd2fc3609e1964199ba79af3d4b99bc45b505f00e62450dbb74a05e1d"
+    }
+  ]
+}

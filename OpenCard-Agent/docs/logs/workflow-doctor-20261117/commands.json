@@ -1,0 +1,73 @@
+{
+  "workingDirectory": "external clean temporary directory",
+  "modelKeyRemoved": true,
+  "noWorkDirectoryWrites": true,
+  "cases": [
+    {
+      "case": "installed",
+      "command": [
+        "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+        "-I",
+        "-m",
+        "opencard.execution.doctor",
+        "--deveco-contents",
+        "/Applications/DevEco-Studio.app/Contents",
+        "--sdk-root",
+        "/Users/2zelias/Library/OpenHarmony/Sdk"
+      ],
+      "exitCode": 0,
+      "status": "PASS",
+      "modelKeyStatus": "NOT_CHECKED",
+      "issueCodes": [],
+      "stderr": ""
+    },
+    {
+      "case": "missing-tools",
+      "command": [
+        "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+        "-I",
+        "-m",
+        "opencard.execution.doctor",
+        "--deveco-contents",
+        "/var/folders/4f/_c9k280s5g1clb4ty509xwt40000gn/T/opencard-doctor-clean-t1atz8av/missing-deveco",
+        "--sdk-root",
+        "/var/folders/4f/_c9k280s5g1clb4ty509xwt40000gn/T/opencard-doctor-clean-t1atz8av/missing-sdk"
+      ],
+      "exitCode": 2,
+      "status": "BLOCKED",
+      "modelKeyStatus": "NOT_CHECKED",
+      "issueCodes": [
+        "SDK_MISSING_OR_MISMATCH",
+        "SDK_MISSING_OR_MISMATCH",
+        "SDK_MISSING_OR_MISMATCH",
+        "SDK_MISSING_OR_MISMATCH",
+        "SDK_MISSING_OR_MISMATCH",
+        "TOOL_UNAVAILABLE",
+        "TOOL_UNAVAILABLE",
+        "TOOL_UNAVAILABLE"
+      ],
+      "stderr": ""
+    },
+    {
+      "case": "missing-key",
+      "command": [
+        "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+        "-I",
+        "-m",
+        "opencard.execution.doctor",
+        "--deveco-contents",
+        "/Applications/DevEco-Studio.app/Contents",
+        "--sdk-root",
+        "/Users/2zelias/Library/OpenHarmony/Sdk",
+        "--require-model-key"
+      ],
+      "exitCode": 2,
+      "status": "BLOCKED",
+      "modelKeyStatus": "MISSING",
+      "issueCodes": [
+        "MISSING_API_KEY"
+      ],
+      "stderr": ""
+    }
+  ]
+}

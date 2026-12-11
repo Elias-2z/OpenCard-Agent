@@ -1,0 +1,62 @@
+{
+  "calls": [
+    {
+      "requestId": "req_6e87dbb8b36b4a43a2f18d82369a32b8",
+      "ordinal": 1,
+      "state": "SUCCEEDED",
+      "model": "deepseek-flash",
+      "executionKind": "tool",
+      "attempts": 1,
+      "promptTokens": 3904,
+      "completionTokens": 516,
+      "totalTokens": 4420
+    },
+    {
+      "requestId": "req_6e87dbb8b36b4a43a2f18d82369a32b8",
+      "ordinal": 2,
+      "state": "SUCCEEDED",
+      "model": "deepseek-flash",
+      "executionKind": "tool",
+      "attempts": 1,
+      "promptTokens": 5946,
+      "completionTokens": 872,
+      "totalTokens": 6818
+    },
+    {
+      "requestId": "req_b5f25d2f100b43e7b47d0e9575de8435",
+      "ordinal": 1,
+      "state": "SUCCEEDED",
+      "model": "deepseek-flash",
+      "executionKind": "tool",
+      "attempts": 1,
+      "promptTokens": 3923,
+      "completionTokens": 227,
+      "totalTokens": 4150
+    },
+    {
+      "requestId": "req_efb9cab87bb2410395c511970e3bcf6f",
+      "ordinal": 1,
+      "state": "SUCCEEDED",
+      "model": "deepseek-flash",
+      "executionKind": "tool",
+      "attempts": 1,
+      "promptTokens": 3903,
+      "completionTokens": 542,
+      "totalTokens": 4445
+    },
+    {
+      "requestId": "req_efb9cab87bb2410395c511970e3bcf6f",
+      "ordinal": 2,
+      "state": "SUCCEEDED",
+      "model": "deepseek-flash",
+      "executionKind": "tool",
+      "attempts": 1,
+      "promptTokens": 5973,
+      "completionTokens": 926,
+      "totalTokens": 6899
+    }
+  ],
+  "totalCalls": 5,
+  "totalTokens": 26732,
+  "source": "read-only task model_calls ledger; includes successful HTTP response rejected by candidate validator"
+}
