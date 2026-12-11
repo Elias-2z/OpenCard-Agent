@@ -2,7 +2,7 @@
 
 需要Python 3.11和uv。下列离线检查无需鸿蒙SDK或模型密钥；任务/产物登记使用内置SQLite，无需额外数据库服务。真实生成后的构建需要SDK，真实模型调用需要凭据与预算。
 
-2026-11-12起，以[生成与适配工作流](../docs/project-direction.md)为目标；下一次先执行[代码调整计划A0](../docs/development/08-adaptation-code-change-plan.md)。当前仍只有2×2静态生成，本轮仅更新文档。
+最新状态（2026-11-17）：三规格静态Column/Text任务链已有离线响应与真实编译证据，普通数据任务六视口通过；已新增独立环境探测、完整交接包和离线完整性核验。当前407项测试、Ruff/Mypy通过；历史18例仍16通过/2失败。使用入口见[工作流说明](../workflows/card-generation/README.md)。下方按开发阶段保留历史记录，准确续接以[PROGRESS](../docs/PROGRESS.md)为准。
 
 ```sh
 cd OpenCard-Agent/backend
@@ -69,3 +69,41 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 ## A3场景矩阵准备
 
 `python -m opencard.orchestration.suite_cli`可生成正常/长文本/空数据的独立工程及18项源码绑定案例。完全空白字符串快照现在使用布局的emptyState。实际三份构建PASS；长文本2×2预览存在截断，矩阵尚未通过。用法和证据见[场景报告](../docs/development/adaptation-scenarios-report.md)。
+
+## 已登记适配报告
+
+`python -m opencard.orchestration.report_cli`按同请求原子接受凭据复核观察与截图，再计算矩阵结论；新增rendered指标区分实际渲染和完整适配。当前6项有真实渲染证据，5项长文本失败。复算方法见[报告说明](../docs/development/registered-adaptation-report.md)。
+
+## 有界正文修正候选
+
+`python -m opencard.orchestration.text_repair_cli`可根据声明的视口提出一次LayoutSpec局部修正，保留原输入和字号；空间不足时输出诊断，不能自动判PASS。本轮较大规格正文经实际预览已完整显示，2×2仍未解决，见[修正报告](../docs/development/bounded-text-repair-report.md)。
+
+## 显式显示目标的任务容量反馈
+
+带displayTargets的任务现在在生成源码前检查文字容量估计。超预算或结构需要人工核验时进入WAITING_INPUT；可行的有限调整会保存审计记录并继续原构建门禁。等待任务不自动重放或恢复，旧无目标任务行为保留。范围及297项测试结果见[接线报告](../docs/development/task-text-capacity-report.md)。
+
+容量失败任务可用`retry-capacity <request_id> --description <精简描述> --idempotency-key <新键>`创建独立新任务，继承显示约束、能力快照与预算上限，创建时不调用模型。原任务与已用预算不变，新请求只有显式advance才执行；不支持一般澄清恢复或自动摘要。用法、幂等规则与311项测试结果见[容量重提报告](../docs/development/capacity-resubmission-report.md)。历史适配矩阵仍为16通过、2失败，不因提供重提路径变为PASS。
+
+A4角色层已支持显式`requested_sizes`规划目标，需求/布局Agent共享显示约束并检查完整变体与必需信息。326项离线测试通过；三规格测试能力为内存测试快照，正式能力状态、任务和model_flow准入仍限2×2。具体范围与后续接线见[角色目标接线报告](../docs/development/agent-target-context-report.md)。未调用付费API。
+
+2026-11-16：三规格任务/model_flow链已接通。使用`examples/profile-static-three-sizes.json`以及匹配的`--sizes 2x2 2x4 4x4 --display-targets examples/display-targets-three-sizes.json`显式提交；默认仍2×2，旧配置不自动开放新规格。337项测试通过，离线响应→真实SDK编译PASS。新任务预览NOT_RUN，真实三规格API验收未执行。完整命令与证据见[三规格任务报告](../docs/development/multisize-task-flow-report.md)。
+
+static_type_v1分规格文字策略由Agent上下文、生成器与容量估算共用。2×2仍16/14/12fp；2×4为20/16/12fp，4×4为24/18/14fp且顶部对齐。空态也检查实际提示文字容量。340项测试、Ruff/Mypy及真实SDK编译通过；实际预览范围见[排版报告](../docs/development/responsive-typography-report.md)。旧源码的视觉PASS不自动适用于新字号。
+
+任务入口新增`attach-preview <request_id> --evidence-root <路径> --selection <选择文件>`及`preview-reports <request_id>`。证据复制到任务内，输入/预览源/目标及接受凭据必须匹配；分母取全部任务目标，原source_build状态和预算不变。`get`返回`previewReports`，报告按现有`export`命令导出。仅支持单个生产数据案例，详情与353项测试结果见[关联报告](../docs/development/task-preview-link-report.md)。
+
+## A6 工作流交接包
+
+任务 CLI 新增 `export-bundle <request_id> --output <新ZIP路径>`，导出已完成任务全部接受版本；独立 `python -m opencard.orchestration.bundle_cli <ZIP>` 可在没有 SDK、密钥、原任务库的工作目录核验文件和报告内部一致性。原失败/部分报告保留，原任务、预算、源码ZIP及HAP不变。当前369项测试通过；真实28份产物交接与干净目录验证见[实现报告](../docs/development/workflow-bundle-report.md)，操作与复现说明见[工作流入口](../workflows/card-generation/README.md)。这不是重新构建、适配认证或完整Skill发布。
+
+## A6 独立环境探测
+
+`python -m opencard.execution.doctor --deveco-contents <Contents> --sdk-root <SDK根目录>`复用构建器的锁定版本探测，输出环境PASS/0或BLOCKED/2，始终保留编译/模型/预览/设备NOT_RUN。可选`--require-model-key`只检查配置存在，不验证API；不创建任务库或传入目录。当前407项测试、Ruff/Mypy通过。完整范围、实际三场景结果及未检查项见[环境探测报告](../docs/development/workflow-doctor-report.md)。
+
+## A6 固定响应工作流复现
+
+`python -m opencard.workflows.reproduce --project-root <仓库根> --output <新目录> --deveco-contents <Contents> --sdk-root <SDK根>`直接使用工作流示例和本地ModelClient实现，先环境探测再执行真实生成/SDK构建/交接。无提供商客户端或API调用，固定两次响应标test；原预算、接受凭据与真实构建门禁保留。395项测试、Ruff/Mypy通过；新任务实际构建PASS，预览/设备仍NOT_RUN。用法、失败处理及证据见[复现报告](../docs/development/workflow-reproduce-report.md)。
+
+## 全局节点ID诊断
+
+角色提示及发送示例已按整个LayoutSpec全局唯一规则修正。共享check_layout_identity返回重复与首次定义位置，角色在容量/生成前拒绝错误候选；model_flow保存并登记layout-id-diagnostics.json（raw_log），任务FAILED/DUPLICATE_NODE_ID，预算不重置。407项pytest、Ruff/Mypy通过；本轮无新API/编译，修改后真实模型表现尚未重验。见[修正报告](../docs/development/layout-id-validation-report.md)。

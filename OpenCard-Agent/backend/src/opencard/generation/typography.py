@@ -1,0 +1,40 @@
+"""Program-owned type policy shared by ArkTS emission and capacity estimates."""
+
+from collections.abc import Mapping
+from types import MappingProxyType
+
+from opencard.contracts.base import Size
+
+POLICY_ID = "static_type_v1"
+FONTS = MappingProxyType(
+    {
+        "2x2": MappingProxyType(dict(title=16, hero=32, body=14, caption=12)),
+        "2x4": MappingProxyType(dict(title=20, hero=36, body=16, caption=12)),
+        "4x4": MappingProxyType(dict(title=24, hero=40, body=18, caption=14)),
+    }
+)
+GAPS = MappingProxyType({"sm": 4, "md": 8, "lg": 12})
+PADDING = MappingProxyType({"sm": 8, "md": 12, "lg": 16})
+EMPTY_GAP = 12
+
+
+def font_size(size: Size, role: str) -> int:
+    return FONTS[size][role]
+
+
+def root_alignment(size: Size) -> str:
+    return "Start" if size == "4x4" else "Center"
+
+
+def empty_data(sample: Mapping[str, object]) -> bool:
+    return bool(sample) and all(not str(value).strip() for value in sample.values())
+
+
+def type_context(sizes: tuple[Size, ...]) -> dict[str, object]:
+    return {
+        "policyId": POLICY_ID,
+        "fontsFp": {size: dict(FONTS[size]) for size in sizes},
+        "gapsVp": dict(GAPS),
+        "paddingVp": dict(PADDING),
+        "rootAlignment": {size: root_alignment(size) for size in sizes},
+    }

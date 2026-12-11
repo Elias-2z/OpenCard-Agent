@@ -1,0 +1,14 @@
+{
+  "kind": "text_capacity_estimate",
+  "method": "bounded_character_width_estimate",
+  "visualVerified": false,
+  "inputLayoutSha256": "626516ef7b354b324795cfe8237de5ab556f289544e7298a9048fda6807dd61c",
+  "proposedLayoutSha256": "5578fd064c88904c4539c8a9d1d1e29b8a19897b00c15daa0db989bd1e9b8d0a",
+  "status": "WITHIN_ESTIMATE",
+  "changedSizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "issues": []
+}
