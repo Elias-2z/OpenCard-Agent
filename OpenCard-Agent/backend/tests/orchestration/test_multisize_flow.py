@@ -381,6 +381,37 @@ def test_generic_three_size_adaptation_preserves_values_and_priority(tmp_path, a
     assert "Progress({" not in ui
 
 
+def test_text_fallback_keeps_task_labels_when_deadlines_match(tmp_path):
+    fixture = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixture / f"{role}-response.json").read_bytes())
+        for role in ("requirements", "layout")
+    ]
+    requirements = bodies[0]["payload"]
+    requirements["title"] = "三周学习计划"
+    plan, first, second = requirements["data"]["entries"]
+    plan.update(label="学习计划", value=requirements["title"])
+    first.update(label="数据库实验截止", value="第三周周五20:00")
+    second.update(label="课程设计截止", value=first["value"])
+    for item, entry in zip(requirements["information"], (plan, first, second), strict=True):
+        item["label"] = entry["label"]
+    for variant in bodies[1]["payload"]["variants"]:
+        variant["root"]["children"][0]["value"]["literal"] = requirements["title"]
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description="纯文字，分别显示两个任务和截止时间。"))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "text-capacity.json").read_bytes())
+    assert audit["presentation"]["2x4"] == "text_fallback"
+    ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    wide = ui.split("} else if (this.dimension === 3) {")[1].split("} else {")[0]
+    assert wide.count(json.dumps(requirements["title"])) == 1
+    assert wide.count(json.dumps(first["value"])[1:-1]) == 2
+    assert all(json.dumps(entry["label"])[1:-1] in wide for entry in (first, second))
+
+
 @pytest.mark.parametrize("focus", ["book", "deadline"])
 def test_plain_fallback_uses_the_declared_focus(tmp_path, focus):
     fixture = ROOT / "workflows/card-generation/example/pickup"

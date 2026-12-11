@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from opencard.contracts.base import Size
@@ -115,17 +116,26 @@ def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> 
         (primary if item.priority == "primary" else extras).append(row)
 
     explicit_names = {labels[field] for field in explicit_labels}
-    primary = [TextField(row.label, row.value, row.label in explicit_names) for row in primary]
-    extras = [TextField(row.label, row.value, row.label in explicit_names) for row in extras]
-    normal = _plan_text(card.title, size, width, height, primary, extras)
-    if not any(labels[identity] in ENTRY_LABELS for identity in seen):
-        return normal
+    value_counts = Counter(row.value for row in (*primary, *extras))
+    shared_values = {value for value, count in value_counts.items() if count > 1}
+
+    def with_context(row: TextField) -> TextField:
+        return TextField(
+            row.label, row.value, row.label in explicit_names or row.value in shared_values
+        )
+
+    primary = [with_context(row) for row in primary]
+    extras = [with_context(row) for row in extras]
+    # The fallback always displays card.title, so an unlabeled copy adds no information.
+    extras = [row for row in extras if row.value != card.title or row.needs_label]
+    entry_card = any(labels[identity] in ENTRY_LABELS for identity in seen)
     # Entry cards keep sequence, including when the final renderer is text-only.
-    if not first_is_primary or len(primary) != 1:
+    if entry_card and (not first_is_primary or len(primary) != 1):
         return None
-    if normal:
+    normal = _plan_text(card.title, size, width, height, primary, extras)
+    if normal or not (entry_card or shared_values):
         return normal
-    if len(extras) > 3:
+    if len(primary) != 1 or len(extras) > 3:
         return None
     focus = primary[0]
     if size == "2x4":
