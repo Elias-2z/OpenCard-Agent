@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "build_status": "PASS",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 3904,
+      "completion_tokens": 516,
+      "total_tokens": 4420,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 5946,
+      "completion_tokens": 872,
+      "total_tokens": 6818,
+      "attempts": 1
+    }
+  ],
+  "error_code": null,
+  "source": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-varied-cards-20261117/tasks/requests/req_6e87dbb8b36b4a43a2f18d82369a32b8/flow/source"
+}
