@@ -1,0 +1,16 @@
+{
+  "layout-spec.json": "747cc3fd0cfc86dc2f20c17492b17f45465f93f784e2ea8bc41019e82999d285",
+  "final-task.json": "5d1256ac95600c8f90808d15a5b8e26410ca0461ffc498bd442e7ce4c6ab15a8",
+  "submitted-task.json": "6290802bd71fcee684e05517f0e394a9b5e95d045cf073b8899fd962caa66b3d",
+  "model-flow-report.json": "a6af4b9c9c92d05e92f0fe2e607ebbe78caafb3dfecf51cc7c41d8851dc70caa",
+  "layout-agent-candidate.json": "5d380765e704eb33162a3e1b88aa95f01426717f95f14b8902438315dc379760",
+  "diagnostic.json": "ca4ffbd9b309fa28c6d23c75a14349a248f653f20da1d56a593743b323c0827d",
+  "text-capacity.json": "620a69c1afd398564eb3eb6c214370aa2d52a21f366d3f45e89384da55db3c59",
+  "card-spec.json": "2a22899db816a524744879009c9bc94a263cd923c1d5812fff9a56b18e88ac40",
+  "environment.json": "c13584e57ac51f023337483b223ef4e8c95dbdb940a6a2b53e8d33196c7e0ce9",
+  "local-id-repair/source-manifest.json": "5b66658971c72dca715cdb20e4d92b34974a2835e720e49a525c4280beed78f6",
+  "local-id-repair/layout-spec.json": "04ca00ca098ab5efb9f578655d1751062424d0661149246bb021d81aecacca60",
+  "local-id-repair/changes.json": "c5fb845a4df1e903c67c72497d0df1817ec981107bdef84824a50ecc79189d4f",
+  "local-id-repair/build-report.json": "4344f78ecc10a3ddb3d1afd117b4aba33db7d3822232f481bc4afc0b25bca548",
+  "local-id-repair/build.log": "0ac084a30d75354f5b77a158dcf91bbc226399350df8cc1f67a34d2cf92f1ad0"
+}

@@ -5,13 +5,15 @@ from opencard.contracts.base import Issue
 from opencard.contracts.internal import make_issue
 from opencard.contracts.layout import Column, FieldText, Grid, Row
 
+from .layout_identity import check_layout_identity
+
 
 def _issue(code: str, location: str) -> Issue:
     return make_issue(code, location, "Layout coverage constraint: " + code)
 
 
 def check_layout_coverage(layout: LayoutSpec, card: CardSpec) -> list[Issue]:
-    issues: list[Issue] = []
+    issues: list[Issue] = check_layout_identity(layout)
     sizes = [v.size for v in layout.variants]
     if len(set(sizes)) != len(sizes) or set(sizes) != set(card.sizes):
         issues.append(_issue("SIZE_COVERAGE_MISMATCH", "/variants"))

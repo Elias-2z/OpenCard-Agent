@@ -1,4 +1,4 @@
-"""First deterministic emitter: static 2x2 cards, column/text, string snapshots."""
+"""Deterministic static multi-size cards, column/text, string snapshots."""
 
 import hashlib
 import json
@@ -9,9 +9,14 @@ from pathlib import Path
 
 from opencard.contracts import CardSpec, LayoutSpec, parse_contract
 from opencard.contracts.artifacts import SourceFile, SourceManifest
+from opencard.contracts.base import Size
 from opencard.contracts.internal import PortError, WorkspaceSnapshot
 from opencard.contracts.layout import Column, FieldText, Node, Text
 from opencard.validation import check_layout_coverage
+
+from .typography import EMPTY_GAP, empty_data, font_size, root_alignment
+from .typography import GAPS as GAPS
+from .typography import PADDING as PADDING
 
 UI = "entry/src/main/ets/widget/pages/WidgetCard.ets"
 COLORS = {
@@ -20,8 +25,6 @@ COLORS = {
     "neutral_light": ["#FFFFFF", "#172033", "#586174"],
     "neutral_dark": ["#18202C", "#F5F7FA", "#B2BDCC"],
 }
-GAPS = {"sm": 4, "md": 8, "lg": 12}
-PADDING = {"sm": 8, "md": 12, "lg": 16}
 
 
 def _json(value: object) -> bytes:
@@ -76,8 +79,8 @@ def verify_snapshot(snapshot: WorkspaceSnapshot) -> None:
 
 def validate_static_card(card: CardSpec) -> None:
     """Implemented emitter subset, not a full natural-language requirements validator."""
-    if card.sizes != ["2x2"]:
-        raise PortError("UNSUPPORTED_CAPABILITY", "Only 2x2 is implemented")
+    if not card.sizes or len(set(card.sizes)) != len(card.sizes):
+        raise PortError("INVALID_LAYOUT", "Requested sizes must be nonempty and unique")
     if (
         card.actions
         or card.data.derived
@@ -100,7 +103,7 @@ def validate_static_card(card: CardSpec) -> None:
         names = [x.id for x in entries]
         if len(names) != len(set(names)):
             raise PortError("DUPLICATE_ID", "Duplicate specification ID")
-    if any(i.kind != "text" or not set(i.required_in) <= {"2x2"} for i in card.information):
+    if any(i.kind != "text" or not set(i.required_in) <= set(card.sizes) for i in card.information):
         raise PortError("UNSUPPORTED_CAPABILITY", "Only text information is supported")
 
 
@@ -108,17 +111,20 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
     validate_static_card(card)
     if card.card_id != layout.card_id or card.style.theme != layout.theme:
         raise PortError("SPEC_MISMATCH", "Card identity/theme differs from layout")
-    if [v.size for v in layout.variants] != ["2x2"]:
-        raise PortError("UNSUPPORTED_CAPABILITY", "Only 2x2 is implemented")
+    if {v.size for v in layout.variants} != set(card.sizes):
+        raise PortError("INVALID_LAYOUT", "Layout sizes must equal requested sizes")
     if check_layout_coverage(layout, card):
         raise PortError("INVALID_LAYOUT", "Layout does not satisfy information coverage")
     nodes: set[str] = set()
     covered: set[str] = set()
+    variant_count = 0
 
     def visit(node: Node, depth: int) -> None:
-        if depth > 6 or len(nodes) >= 64 or node.id in nodes:
+        nonlocal variant_count
+        if depth > 6 or variant_count >= 64 or node.id in nodes:
             raise PortError("INVALID_LAYOUT", "Node identity or layout limits violated")
         nodes.add(node.id)
+        variant_count += 1
         if node.action_id:
             raise PortError("UNSUPPORTED_CAPABILITY", "Node actions are unsupported")
         if isinstance(node, Column):
@@ -136,23 +142,25 @@ def _validate(card: CardSpec, layout: LayoutSpec) -> None:
         else:
             raise PortError("UNSUPPORTED_CAPABILITY", "Only column/text nodes are implemented")
 
-    if not isinstance(layout.variants[0].root, Column):
-        raise PortError("UNSUPPORTED_CAPABILITY", "Root must be a column")
-    visit(layout.variants[0].root, 1)
+    for variant in layout.variants:
+        variant_count = 0
+        if not isinstance(variant.root, Column):
+            raise PortError("UNSUPPORTED_CAPABILITY", "Root must be a column")
+        visit(variant.root, 1)
     for rule in card.acceptance:
         if rule.required and not (
             (rule.check == "field_present" and rule.target_id in covered)
-            or (rule.check == "size_covered" and rule.target_id == "2x2")
+            or (rule.check == "size_covered" and rule.target_id in card.sizes)
         ):
             raise PortError("UNSUPPORTED_ACCEPTANCE", "Required acceptance rule cannot be verified")
 
 
-def _emit(node: Node, card: CardSpec, level: int = 2) -> list[str]:
+def _emit(node: Node, card: CardSpec, size: Size, level: int = 2) -> list[str]:
     indent = "  " * level
     if isinstance(node, Column):
         lines = [indent + f"Column({{ space: {GAPS[node.gap]} }}) {{"]
         for child in node.children:
-            lines.extend(_emit(child, card, level + 1))
+            lines.extend(_emit(child, card, size, level + 1))
         align = (node.style.align if node.style and node.style.align else "start").title()
         lines += [
             indent + "}",
@@ -176,7 +184,7 @@ def _emit(node: Node, card: CardSpec, level: int = 2) -> list[str]:
     align = (node.style.align if node.style and node.style.align else "start").title()
     lines = [
         indent + "Text(" + json.dumps(value, ensure_ascii=True) + ")",
-        indent + f".fontSize({dict(title=16, hero=32, body=14, caption=12)[role]})",
+        indent + f".fontSize({font_size(size, role)})",
     ]
     lines += [
         indent + f".fontColor($r('app.color.{resource}'))",
@@ -226,17 +234,58 @@ def generate_project(
         files[file.path] = data
     if UI not in files:
         raise PortError("INVALID_TEMPLATE", "Template has no service card UI")
-    lines = ["@Entry", "@Component", "struct WidgetCard {", "  build() {"]
-    lines += _emit(layout.variants[0].root, card)
-    lines += [
-        "    .height('100%')",
-        "    .justifyContent(FlexAlign.Center)",
-        f"    .padding({PADDING[layout.variants[0].padding]})",
-        "    .backgroundColor($r('app.color.card_background'))",
-        "  }",
-        "}",
-        "",
-    ]
+    multi = len(layout.variants) > 1
+    dimension = {"2x2": 2, "2x4": 3, "4x4": 4}
+    lines = ["let storage = new LocalStorage();", "@Entry(storage)"] if multi else ["@Entry"]
+    lines += ["@Component", "struct WidgetCard {"]
+    if multi:
+        default_dimension = dimension[card.sizes[0]]
+        lines += [f"  @LocalStorageProp('dimension') dimension: number = {default_dimension};"]
+    lines += ["  build() {"]
+    for index, variant in enumerate(layout.variants):
+        if multi:
+            if index == len(layout.variants) - 1:
+                lines += ["    } else {"]
+            else:
+                prefix = "    if" if index == 0 else "    } else if"
+                lines += [f"{prefix} (this.dimension === {dimension[variant.size]}) {{"]
+        level = 3 if multi else 2
+        indent = "  " * level
+        if empty_data(card.data.sample):
+            # A wholly empty string snapshot is a defined business empty state.
+            lines += [indent + f"Column({{ space: {EMPTY_GAP} }}) {{"]
+            for text, font in (
+                (card.title, font_size(variant.size, "title")),
+                (variant.empty_state, font_size(variant.size, "body")),
+            ):
+                lines += [
+                    indent + "  Text(" + json.dumps(text, ensure_ascii=True) + ")",
+                    indent + f"    .fontSize({font})",
+                    indent + "    .fontColor($r('app.color.card_title'))",
+                    indent + "    .width('100%')",
+                ]
+            lines += [indent + "}", indent + ".width('100%')"]
+        else:
+            lines += _emit(variant.root, card, variant.size, level)
+        lines += [
+            indent + ".height('100%')",
+            indent + f".justifyContent(FlexAlign.{root_alignment(variant.size)})",
+            indent + f".padding({PADDING[variant.padding]})",
+            indent + ".backgroundColor($r('app.color.card_background'))",
+        ]
+    if multi:
+        lines += ["    }"]
+        ability = "entry/src/main/ets/entryformability/EntryFormAbility.ets"
+        old = "return formBindingData.createFormBindingData('');"
+        new = (
+            "const dimension = _want.parameters?.[formInfo.FormParam.DIMENSION_KEY] as number;\n"
+            f"    return formBindingData.createFormBindingData({{ dimension: dimension ?? "
+            f"{dimension[card.sizes[0]]} }});"
+        )
+        if files[ability].decode().count(old) != 1:
+            raise PortError("INVALID_TEMPLATE", "Missing dimension binding anchor")
+        files[ability] = files[ability].decode().replace(old, new).encode()
+    lines += ["  }", "}", ""]
     files[UI] = "\n".join(lines).encode()
     index_path = "entry/src/main/ets/pages/Index.ets"
     original_hint = "Text('请从桌面的服务卡片列表添加“今日任务”卡片。')"
@@ -279,6 +328,8 @@ def generate_project(
     files["entry/src/main/resources/base/element/string.json"] = _json(strings)
     form = json.loads(files["entry/src/main/resources/base/profile/form_config.json"])
     form["forms"][0]["name"] = card.card_id
+    form["forms"][0]["supportDimensions"] = [size.replace("x", "*") for size in card.sizes]
+    form["forms"][0]["defaultDimension"] = card.sizes[0].replace("x", "*")
     files["entry/src/main/resources/base/profile/form_config.json"] = _json(form)
     output.parent.mkdir(parents=True, exist_ok=True)
     pending = Path(tempfile.mkdtemp(prefix=".generate-", dir=output.parent))

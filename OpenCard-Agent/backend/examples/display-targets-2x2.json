@@ -1,0 +1,24 @@
+{
+  "sizes": [
+    "2x2"
+  ],
+  "profiles": [
+    {
+      "profileId": "oh20-2x2-min",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x2",
+      "widthVp": 132.0,
+      "heightVp": 132.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/preview-report.md"
+    }
+  ],
+  "dataCaseIds": [
+    "normal"
+  ],
+  "maxCases": 32
+}
