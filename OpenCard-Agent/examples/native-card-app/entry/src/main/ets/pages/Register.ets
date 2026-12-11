@@ -1,5 +1,7 @@
 import http from '@ohos.net.http';
 import router from '@ohos.router';
+import { StudioBanner, StudioNav, StudioNotice } from '../components/StudioChrome';
+import { StudioTheme } from '../model/StudioTheme';
 import { apiRequest } from '../services/ApiClient';
 
 @Entry
@@ -35,22 +37,45 @@ struct Register {
   }
 
   build() {
-    Scroll() {
-      Column({ space: 18 }) {
-        Text('创建账号').fontSize(30).fontWeight(FontWeight.Bold).fontColor('#241B3E')
-        Text('用户名不区分大小写；密码为 12～128 位。').fontSize(14).fontColor('#625976')
-        TextInput({ text: this.username, placeholder: '用户名' }).maxLength(32).enabled(!this.busy)
-          .onChange((value: string) => { this.username = value; })
-        TextInput({ text: this.password, placeholder: '密码' }).type(InputType.Password)
-          .maxLength(128).enabled(!this.busy).onChange((value: string) => { this.password = value; })
-        TextInput({ text: this.confirmation, placeholder: '确认密码' }).type(InputType.Password)
-          .maxLength(128).enabled(!this.busy).onChange((value: string) => { this.confirmation = value; })
-        if (this.problem.length > 0) { Text(this.problem).fontSize(14).fontColor('#973A2B') }
-        Button(this.busy ? '注册中…' : '注册').width('100%').backgroundColor('#5127D9')
-          .enabled(!this.busy).onClick(() => { this.register(); })
-        Button('返回登录').backgroundColor(Color.Transparent).fontColor('#5127D9')
-          .enabled(!this.busy).onClick(() => { router.back(); })
-      }.width('100%').constraintSize({ maxWidth: 440 }).padding(28)
-    }.width('100%').height('100%').backgroundColor('#F5F3FC')
+    Column() {
+      StudioNav({ title: '注册账号', onBack: () => { router.back(); } })
+      Scroll() {
+        Column({ space: 18 }) {
+          StudioBanner({ title: '创建账号', subtitle: '开启你的专属卡片创作空间。' })
+          Column({ space: 12 }) {
+            Text('填写账号信息').fontSize(20).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink).margin({ bottom: 4 })
+            Text('用户名').fontSize(14).fontWeight(FontWeight.Medium).fontColor(StudioTheme.ink)
+            TextInput({ text: this.username, placeholder: '设置用户名' }).maxLength(32)
+              .height(52).fontSize(15).fontColor(StudioTheme.ink).placeholderColor(StudioTheme.secondary)
+              .backgroundColor(StudioTheme.input).border({ width: 1, color: StudioTheme.border }).borderRadius(13)
+              .enabled(!this.busy).onChange((value: string) => { this.username = value; })
+            Text('4～32 位字母、数字或下划线。').fontSize(12).lineHeight(19).fontColor(StudioTheme.secondary)
+            Text('密码').fontSize(14).fontWeight(FontWeight.Medium).fontColor(StudioTheme.ink).margin({ top: 4 })
+            TextInput({ text: this.password, placeholder: '设置密码，12～128 位' }).type(InputType.Password).maxLength(128)
+              .height(52).fontSize(16).fontColor(StudioTheme.ink).placeholderColor(StudioTheme.secondary)
+              .backgroundColor(StudioTheme.input).border({ width: 1, color: StudioTheme.border }).borderRadius(13)
+              .enabled(!this.busy).onChange((value: string) => { this.password = value; })
+            Text('确认密码').fontSize(14).fontWeight(FontWeight.Medium).fontColor(StudioTheme.ink).margin({ top: 4 })
+            TextInput({ text: this.confirmation, placeholder: '再次输入密码' }).type(InputType.Password).maxLength(128)
+              .height(52).fontSize(16).fontColor(StudioTheme.ink).placeholderColor(StudioTheme.secondary)
+              .backgroundColor(StudioTheme.input).border({ width: 1, color: StudioTheme.border }).borderRadius(13)
+              .enabled(!this.busy).onChange((value: string) => { this.confirmation = value; })
+            Text('用户名不区分大小写。').fontSize(12).fontColor(StudioTheme.secondary)
+            if (this.problem.length > 0) { StudioNotice({ message: this.problem, kind: 'error' }) }
+            Button(this.busy ? '正在注册…' : '创建账号').width('100%').height(StudioTheme.actionHeight)
+              .fontSize(16).fontWeight(FontWeight.Medium).fontColor(Color.White).backgroundColor(StudioTheme.accent)
+              .borderRadius(14).margin({ top: 8 }).enabled(!this.busy).onClick(() => { this.register(); })
+            Row({ space: 4 }) {
+              Text('已经有账号？').fontSize(14).fontColor(StudioTheme.secondary)
+              Button('返回登录').height(44).padding({ left: 10, right: 10 }).fontSize(14)
+                .backgroundColor(Color.Transparent).fontColor(StudioTheme.accent).borderRadius(12)
+                .enabled(!this.busy).onClick(() => { router.back(); })
+            }.width('100%').justifyContent(FlexAlign.Center)
+          }.width('100%').padding(20).borderRadius(22).alignItems(HorizontalAlign.Start)
+            .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
+        }.width('100%').constraintSize({ maxWidth: StudioTheme.contentWidth })
+          .padding({ left: 16, right: 16, top: 8, bottom: 28 }).alignItems(HorizontalAlign.Start)
+      }.width('100%').layoutWeight(1).align(Alignment.Top).scrollBar(BarState.Auto)
+    }.width('100%').height('100%').justifyContent(FlexAlign.Start).backgroundColor(StudioTheme.page)
   }
 }

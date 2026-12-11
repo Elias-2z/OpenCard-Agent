@@ -112,6 +112,27 @@ test('detail clears account data and download is guarded on hidden pages', async
   state.change(); assert.equal(controller.data, null); controller.onPageShow(); await flush();
   assert.equal(controller.data.title, 'private'); await state.invalidateSession(); assert.equal(controller.data, null);
 });
+test('save, cancellation and failure feedback stay distinct and clear on account change', async () => {
+  for (const outcome of ['saved', 'cancelled', 'failed']) {
+    const state = auth();
+    const controller = page('pages/WorkDetail.ets', 'WorkDetail', { ...state,
+      router: { getParams: () => ({ workId }), replaceUrl() {} },
+      workDetail: async () => ({ workId, sizes: ['2x2'], sourceBundle: { status: 'AVAILABLE' } }),
+      saveWorkSource: async () => {
+        if (outcome === 'failed') throw new Error('保存失败');
+        return outcome === 'saved';
+      } });
+    controller.aboutToAppear(); controller.onPageShow(); await flush(); await controller.download();
+    if (outcome === 'failed') {
+      assert.equal(controller.problem, '保存失败'); assert.equal(controller.notice, '');
+    } else {
+      assert.equal(controller.problem, '');
+      assert.match(controller.notice, outcome === 'saved' ? /已保存/ : /已取消/);
+    }
+    state.change(); assert.equal(controller.problem, ''); assert.equal(controller.notice, '');
+  }
+});
+
 test('preview queue limits two active requests and safely drains stale waiters', async () => {
   const { previewSlot } = load('services/WorksClient.ets', {}, ['previewSlot']);
   const first = await previewSlot(() => true), second = await previewSlot(() => true); let started = false;
