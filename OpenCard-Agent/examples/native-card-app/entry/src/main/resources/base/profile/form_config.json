@@ -1,0 +1,16 @@
+{
+  "forms": [
+    {
+      "name": "reading_progress",
+      "displayName": "$string:reading_widget_name",
+      "description": "$string:reading_widget_description",
+      "src": "./ets/widget/pages/ReadingWidgetPage.ets",
+      "uiSyntax": "arkts",
+      "isDefault": true,
+      "isDynamic": true,
+      "updateEnabled": false,
+      "defaultDimension": "2*2",
+      "supportDimensions": ["2*2", "2*4", "4*4"]
+    }
+  ]
+}

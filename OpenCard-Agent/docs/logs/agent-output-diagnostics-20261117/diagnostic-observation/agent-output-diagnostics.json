@@ -1,0 +1,12 @@
+{
+  "kind": "agent_output_diagnostics",
+  "role": "requirements",
+  "stage": "semantics",
+  "issues": [
+    {
+      "keyword": "STATIC_CARD_ONLY",
+      "location": "/assumptions",
+      "schema_location": "/"
+    }
+  ]
+}

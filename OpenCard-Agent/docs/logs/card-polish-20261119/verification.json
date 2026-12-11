@@ -1,0 +1,100 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "paidModelCalls": 0,
+  "cases": {
+    "course": {
+      "id": "req_e57535b92eba4565b69f60810651235f",
+      "presentation": {
+        "2x2": "focus_hero",
+        "2x4": "two_zone",
+        "4x4": "paired"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "e9268c0fbbb0029222b02e6fc7554ffb603cac90d52e2d64b757b2c51242c9a3",
+        "hap_sha256": "7db9be86a2e8ee3b889a14f68bc2e038feb5e7c5b5ae0b0e69a0415499c31ba7"
+      },
+      "bundleIntegrity": "PASS",
+      "bundleSha256": "410585976686fea996819936bd360069cdd2a069b34d3f46db25db56a92e8be3",
+      "preview": {
+        "status": "PASS",
+        "viewportsVp": [
+          [
+            285,
+            293
+          ],
+          [
+            300,
+            312
+          ],
+          [
+            324,
+            340
+          ]
+        ],
+        "screenshot": "docs/images/card-polish-20261119/course-after.jpg",
+        "screenshotSha256": "69b217d8f358b121140132781f8ff0e148e9b1bed1a47925088d3ed6782311bd",
+        "previewManifestSha256": "cadd590cbc9c29121c1beac6ed7c3b2e4f6fd743c636e864e21054b8d05ce7e4"
+      },
+      "device": "NOT_RUN"
+    },
+    "reading": {
+      "id": "req_43bc24b3f9a44aaab9ae14f8e141f568",
+      "presentation": {
+        "2x2": "focus_hero",
+        "2x4": "two_zone_progress",
+        "4x4": "paired_progress"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "c0ce6d890daf5464997f56afe736e7acf6ef3e609f38d55bf94339561406f9fe",
+        "hap_sha256": "df79f3d0f2a733c7a49ccffcf7a3068a6d97baba9ea044d4dbf23decce543b30"
+      },
+      "bundleIntegrity": "PASS",
+      "bundleSha256": "b8b6c6da10d1caf5fac4c4e733d14f61f647996f924e3cf5b88a4c11cac0cf0d",
+      "preview": {
+        "status": "PASS",
+        "viewportsVp": [
+          [
+            285,
+            293
+          ],
+          [
+            300,
+            312
+          ],
+          [
+            324,
+            340
+          ]
+        ],
+        "screenshot": "docs/images/card-polish-20261119/reading-after.jpg",
+        "screenshotSha256": "54968ca0a4e6000ec3b89a753ce7bbf08bfbbf3f91567f39dfb941e02d5e23ad",
+        "previewManifestSha256": "5dde43aca7ba2f25514b279c8957750f46307a52d1dbe94ef7412a9afd5ed414"
+      },
+      "device": "NOT_RUN"
+    },
+    "long-course": {
+      "id": "req_abc3e7ff695e4b37bfe3541a403ec8b7",
+      "presentation": {
+        "2x2": "focus_title",
+        "4x4": "grouped"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "d07d08390ccf30a8f400f0a6d0f31316c2e371db28bab308546cc603878431e2",
+        "hap_sha256": "9490265949d4611f0ab6572a030c2251cd475446d656abc0087d67cd4fd8f71c"
+      },
+      "bundleIntegrity": "PASS",
+      "bundleSha256": "5962bc4e42c972b3c6a7b1f44ddcbd84ca95ad8e0a10e1c2379485c833a5dcf7",
+      "preview": "NOT_RUN",
+      "device": "NOT_RUN"
+    }
+  }
+}

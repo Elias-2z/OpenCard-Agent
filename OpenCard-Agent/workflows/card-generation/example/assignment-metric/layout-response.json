@@ -1,0 +1,234 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "warm_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无作业",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "待交作业"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 2,
+              "overflow": "wrap"
+            },
+            {
+              "id": "pending_2x2",
+              "type": "text",
+              "value": {
+                "field": "pending",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "pending"
+            },
+            {
+              "id": "scope_2x2",
+              "type": "text",
+              "value": {
+                "literal": "本周"
+              },
+              "style": {
+                "role": "caption",
+                "color": "secondary_text"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "first",
+            "reason": "用户指定该尺寸省略此项"
+          },
+          {
+            "informationId": "second",
+            "reason": "用户指定该尺寸省略此项"
+          }
+        ]
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无作业",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "本周待交作业"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 2,
+              "overflow": "wrap"
+            },
+            {
+              "id": "pending_2x4",
+              "type": "text",
+              "value": {
+                "field": "pending",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "pending"
+            },
+            {
+              "id": "deadline_label_2x4",
+              "type": "text",
+              "value": {
+                "literal": "最早截止"
+              },
+              "style": {
+                "role": "caption",
+                "color": "secondary_text"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "first_2x4",
+              "type": "text",
+              "value": {
+                "field": "first",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "first"
+            }
+          ]
+        },
+        "omittedInformation": [
+          {
+            "informationId": "second",
+            "reason": "用户指定该尺寸省略此项"
+          }
+        ]
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无作业",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "待交作业"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 2,
+              "overflow": "wrap"
+            },
+            {
+              "id": "pending_4x4",
+              "type": "text",
+              "value": {
+                "field": "pending",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "pending"
+            },
+            {
+              "id": "deadline_label_4x4",
+              "type": "text",
+              "value": {
+                "literal": "本周截止"
+              },
+              "style": {
+                "role": "caption",
+                "color": "secondary_text"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            },
+            {
+              "id": "first_4x4",
+              "type": "text",
+              "value": {
+                "field": "first",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "first"
+            },
+            {
+              "id": "second_4x4",
+              "type": "text",
+              "value": {
+                "field": "second",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "second"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "pending",
+        "decision": "按尺寸保留待交数量"
+      },
+      {
+        "informationId": "first",
+        "decision": "按尺寸保留最早截止"
+      },
+      {
+        "informationId": "second",
+        "decision": "按尺寸保留其他截止"
+      }
+    ]
+  }
+}

@@ -5,11 +5,12 @@ decision receipts. A process-wide OS lock permits one worker per task root.
 """
 
 import asyncio
-import fcntl
+import errno
 import hashlib
 import json
 import re
 import sqlite3
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
@@ -38,6 +39,11 @@ from opencard.validation.display_targets import require_model_scope, require_sta
 
 from .preview_link import attach_preview, attachment_refs, read_attachment
 from .publication import RequestArtifacts
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 _PHASES: dict[str, TaskState] = {
     "requirements": "SPECIFYING",
@@ -151,6 +157,10 @@ class LocalTaskService:
             db.execute("""CREATE TABLE IF NOT EXISTS model_calls (
                 request_id TEXT NOT NULL, ordinal INTEGER NOT NULL,
                 state TEXT NOT NULL, summary TEXT, PRIMARY KEY(request_id, ordinal))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS request_inputs (
+                request_id TEXT PRIMARY KEY REFERENCES tasks(request_id),
+                original_description TEXT NOT NULL, captured_at TEXT NOT NULL,
+                capture_version INTEGER NOT NULL)""")
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -162,13 +172,26 @@ class LocalTaskService:
     def _worker(self) -> Iterator[None]:
         with (self.root / ".worker.lock").open("a+b") as lock:
             try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise PortError("TASK_WORKER_BUSY", "Single task worker is occupied") from None
+                if sys.platform == "win32":
+                    # Lock byte zero even for an empty lock file created by an older version.
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                if isinstance(exc, BlockingIOError) or (
+                    sys.platform == "win32" and exc.errno == errno.EACCES
+                ):
+                    raise PortError("TASK_WORKER_BUSY", "Single task worker is occupied") from None
+                raise
             try:
                 yield
             finally:
-                fcntl.flock(lock, fcntl.LOCK_UN)
+                if sys.platform == "win32":
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
 
     @staticmethod
     def _get(db: sqlite3.Connection, request_id: str) -> TaskView:
@@ -189,6 +212,26 @@ class LocalTaskService:
     def submit(self, command: SubmitCommand) -> TaskView:
         with self._db() as db:
             return self._submit(db, command)
+
+    def submit_with_status(
+        self, command: SubmitCommand, *, original_description: str | None = None
+    ) -> tuple[TaskView, bool]:
+        """Atomically distinguish a new submission from an idempotent replay."""
+        with self._db() as db:
+            exists = db.execute(
+                "SELECT 1 FROM tasks WHERE idem=?", (command.idempotency_key,)
+            ).fetchone()
+            if original_description is not None and (
+                not isinstance(original_description, str)
+                or not original_description.strip() or len(original_description) > 8000
+            ):
+                raise ValueError("Invalid original description")
+            view = self._submit(db, command)
+            if exists is None and original_description is not None:
+                db.execute("INSERT INTO request_inputs VALUES (?,?,?,1)", (
+                    view.request_id, original_description, _now(),
+                ))
+            return view, exists is None
 
     def retry_capacity(
         self, request_id: str, *, description: str, idempotency_key: str
@@ -277,6 +320,38 @@ class LocalTaskService:
         with self._db() as db:
             view = self._get(db, request_id)
         return self._project_artifacts(view)
+
+    def find_submission(self, idempotency_key: str) -> str | None:
+        """Trusted gateway lookup inside this service's already isolated root."""
+        with self._db() as db:
+            row = db.execute(
+                "SELECT request_id FROM tasks WHERE idem=?", (idempotency_key,)
+            ).fetchone()
+        return str(row[0]) if row else None
+
+    def is_claimed(self, request_id: str) -> bool:
+        with self._db() as db:
+            self._get(db, request_id)
+            row = db.execute(
+                "SELECT claimed FROM tasks WHERE request_id=?", (request_id,)
+            ).fetchone()
+        return bool(row[0])
+
+    def recent(
+        self, limit: int = 20, before: int | None = None
+    ) -> tuple[list[TaskView], int | None]:
+        if not 1 <= limit <= 50 or (before is not None and before < 1):
+            raise ValueError("Invalid task page")
+        with self._db() as db:
+            rows = db.execute(
+                "SELECT rowid,view FROM tasks WHERE rowid < ? ORDER BY rowid DESC LIMIT ?",
+                (before if before is not None else 9223372036854775807, limit + 1),
+            ).fetchall()
+        page = rows[:limit]
+        return (
+            [TaskView.model_validate_json(row[1]) for row in page],
+            int(page[-1][0]) if len(rows) > limit else None,
+        )
 
     def _context(self, view: TaskView) -> RuntimeContext:
         return self.publications.context(view.task_id, view.request_id, view.input_revision)
@@ -473,6 +548,7 @@ class LocalTaskService:
                         self.config,
                         display_targets=command.display_targets,
                         requested_sizes=tuple(command.sizes),
+                        retry_invalid_output=command.max_model_calls >= 3,
                         cancellation=_Cancellation(self, request_id),
                         on_stage=lambda phase: self._phase(request_id, phase),
                         on_artifact=lambda kind, data: self._publish(

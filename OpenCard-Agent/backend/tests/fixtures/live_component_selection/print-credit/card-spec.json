@@ -1,0 +1,77 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "显示本月余额 47.50 元",
+      "id": "show_balance",
+      "required": true,
+      "targetId": "balance_info"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "static_balance",
+      "requiresConfirmation": false,
+      "text": "余额是用户提供的静态数值，不做实时更新"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_773ba8811b76b754",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "balance",
+        "label": "本月余额",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "balance": "47.50 元"
+    },
+    "source": {
+      "freshnessLabel": "用户提供的静态数据",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "balance"
+      ],
+      "id": "balance_info",
+      "kind": "text",
+      "label": "本月余额",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2"
+      ]
+    }
+  ],
+  "intent": "在 2x2 桌面小卡上突出显示实验室本月剩余的打印余额",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2"
+  ],
+  "style": {
+    "accent": "#1F5FA8",
+    "density": "comfortable",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "打印余额"
+}

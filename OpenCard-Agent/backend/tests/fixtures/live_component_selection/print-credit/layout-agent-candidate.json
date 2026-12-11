@@ -1,0 +1,83 @@
+{
+  "cardId": "card_773ba8811b76b754",
+  "cardSpecRef": {
+    "artifactId": "card_spec",
+    "kind": "card_spec",
+    "path": "artifacts/card_spec/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "c4db5e6945b716cf74c69672e0ea60bf85bc84ab2a14bc983227ad56893823d6"
+  },
+  "rationale": [
+    {
+      "decision": "余额作为唯一必需正文，用 hero 角色与主题强调色突出；上方 literal 标题保持用户要求的“打印余额”，下方 caption 说明“本月剩余”含义",
+      "informationId": "balance_info"
+    },
+    {
+      "decision": "字段为非空字符串，按 plain 原样展示“47.50 元”，不做数值派生或实时刷新",
+      "informationId": "balance_info"
+    }
+  ],
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "theme": "cool_light",
+  "variants": [
+    {
+      "emptyState": "暂无余额数据",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "v2x2_title",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "align": "start",
+              "color": "primary_text",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "打印余额"
+            }
+          },
+          {
+            "id": "v2x2_balance_text",
+            "informationId": "balance_info",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "align": "start",
+              "color": "accent",
+              "role": "hero"
+            },
+            "type": "text",
+            "value": {
+              "field": "balance",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "v2x2_note",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "align": "start",
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "literal": "本月剩余"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "v2x2_root",
+        "type": "column"
+      },
+      "size": "2x2"
+    }
+  ]
+}

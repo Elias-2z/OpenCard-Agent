@@ -1,0 +1,171 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "三种规格均显示目的地杭州",
+      "id": "show_destination",
+      "required": true,
+      "targetId": "destination_info"
+    },
+    {
+      "check": "field_present",
+      "description": "三种规格均显示车次G1234",
+      "id": "show_train",
+      "required": true,
+      "targetId": "train_info"
+    },
+    {
+      "check": "field_present",
+      "description": "三种规格均显示出发时间周六08:30",
+      "id": "show_depart",
+      "required": true,
+      "targetId": "depart_info"
+    },
+    {
+      "check": "field_present",
+      "description": "三种规格均显示集合点东站2号口",
+      "id": "show_meeting",
+      "required": true,
+      "targetId": "meeting_info"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "static_only",
+      "requiresConfirmation": false,
+      "text": "卡片仅使用用户提供的静态文字，不连接网络、不加载图片、不提供交互。"
+    },
+    {
+      "basis": "user_explicit",
+      "id": "all_sizes_required",
+      "requiresConfirmation": false,
+      "text": "四项信息在三种规格中均为必需，最小规格沿用标题16fp、正文14fp下限，不进一步缩小字号。"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_dcc0985ab3908b57",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "destination",
+        "label": "目的地",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "train_no",
+        "label": "车次",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "depart_time",
+        "label": "出发时间",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "meeting_point",
+        "label": "集合点",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "depart_time": "周六08:30",
+      "destination": "杭州",
+      "meeting_point": "东站2号口",
+      "train_no": "G1234"
+    },
+    "source": {
+      "freshnessLabel": "卡片内置静态文字",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "destination"
+      ],
+      "id": "destination_info",
+      "kind": "text",
+      "label": "目的地",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "train_no"
+      ],
+      "id": "train_info",
+      "kind": "text",
+      "label": "车次",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "depart_time"
+      ],
+      "id": "depart_info",
+      "kind": "text",
+      "label": "出发时间",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "meeting_point"
+      ],
+      "id": "meeting_info",
+      "kind": "text",
+      "label": "集合点",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "静态展示周末出行安排，包含目的地、车次、出发时间和集合点四项信息，并在2x2、2x4、4x4三种规格中全部保留。",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#1F6FB2",
+    "density": "compact",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "周末出行"
+}

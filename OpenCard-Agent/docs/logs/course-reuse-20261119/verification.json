@@ -1,0 +1,222 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "paidModelCalls": 0,
+  "samples": {
+    "normal": {
+      "requestId": "req_f6df847b5610441bad3c3ca05902ce7c",
+      "state": "COMPLETED",
+      "fixtureResponses": 2,
+      "requiredValues": {
+        "assignment": "课程设计报告",
+        "course": "软件工程",
+        "deadline": "周五18:00"
+      },
+      "presentation": {
+        "2x2": "focus_hero",
+        "2x4": "two_zone",
+        "4x4": "paired"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "a556072c28003c26e4c63c02030466a64bf2410499a9973bf8f725f537daaf61",
+        "hap_sha256": "85f01dbb5b6919568aa96783f8855be5401c30a964fb6edc062a6775fdf18b3a"
+      },
+      "bundle": {
+        "integrity": "PASS",
+        "sha256": "51afa5983e64ffa829bb9ecd33887562b88353721a074fd81694037d36442b3c",
+        "taskChecks": [
+          {
+            "checkId": "build",
+            "status": "PASS",
+            "summary": "Real build passed"
+          },
+          {
+            "checkId": "preview",
+            "status": "NOT_RUN",
+            "summary": "Not executed"
+          },
+          {
+            "checkId": "device_runtime",
+            "status": "NOT_RUN",
+            "summary": "Not executed"
+          }
+        ]
+      },
+      "previewReview": {
+        "2x2": {
+          "status": "PASS",
+          "observedViewportsVp": [
+            [
+              132,
+              132
+            ],
+            [
+              140,
+              140
+            ],
+            [
+              152,
+              152
+            ]
+          ],
+          "requiredValuesVisible": true,
+          "lockedSourceManifestSha256": "bf0ac3074254d24252602b587f72bede88dfcc7a3079882025baab6a9580e1ce",
+          "screenshot": "docs/images/course-reuse-20261119/2x2.jpg",
+          "screenshotSha256": "12c325d9711bea63be9a876ebcf9bcffbe3ba2aa3203c7f26fa00707c054b6c1"
+        },
+        "2x4": {
+          "status": "PASS",
+          "observedViewportsVp": [
+            [
+              285,
+              132
+            ],
+            [
+              300,
+              140
+            ],
+            [
+              324,
+              152
+            ]
+          ],
+          "requiredValuesVisible": true,
+          "lockedSourceManifestSha256": "02161c2c5c27c51f4598cae6365e451da897f9ed178a7739230b008c9e39edb0",
+          "screenshot": "docs/images/course-reuse-20261119/2x4.jpg",
+          "screenshotSha256": "4901f3e5adb0a39972ff17e976da156408d778a3cb47e1a9d4ad85b5d4688a59"
+        },
+        "4x4": {
+          "status": "PASS",
+          "observedViewportsVp": [
+            [
+              285,
+              293
+            ],
+            [
+              300,
+              312
+            ],
+            [
+              324,
+              340
+            ]
+          ],
+          "requiredValuesVisible": true,
+          "lockedSourceManifestSha256": "40595c209dec39a0b0a98aaf243d289e7d80f56a75e847d4b4cefdc058962855",
+          "screenshot": "docs/images/course-reuse-20261119/4x4.jpg",
+          "screenshotSha256": "2749686b1375a3bc6ff168faf3a7568cb8ea968fa7ec8b9e5a9f2965675c5569"
+        }
+      }
+    },
+    "long": {
+      "requestId": "req_8be65c04213d4aa6a1d4f0283fd2aae3",
+      "state": "COMPLETED",
+      "fixtureResponses": 2,
+      "requiredValues": {
+        "assignment": "软件架构设计与数据库迁移方案综合课程报告",
+        "course": "软件工程",
+        "deadline": "周五18:00"
+      },
+      "presentation": {
+        "2x2": "focus_title",
+        "4x4": "grouped"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "64ae2287c046e5df83c5e63b3b1a2bf3c1cdcbde627e23c9adbd28aefd2d4e24",
+        "hap_sha256": "fa4ca0ce6c0a0b9d61e66b37943648cf57da36665eba348962967eba5c2b3de8"
+      },
+      "bundle": {
+        "integrity": "PASS",
+        "sha256": "24dbbcd00ee9c78ac4d1d4ebebdd51f345086e1b12b61e3bdccb86b8c27ea4a7",
+        "taskChecks": [
+          {
+            "checkId": "build",
+            "status": "PASS",
+            "summary": "Real build passed"
+          },
+          {
+            "checkId": "preview",
+            "status": "NOT_RUN",
+            "summary": "Not executed"
+          },
+          {
+            "checkId": "device_runtime",
+            "status": "NOT_RUN",
+            "summary": "Not executed"
+          }
+        ]
+      },
+      "previewReview": {
+        "2x2": {
+          "status": "PASS",
+          "observedViewportsVp": [
+            [
+              132,
+              132
+            ],
+            [
+              140,
+              140
+            ],
+            [
+              152,
+              152
+            ]
+          ],
+          "requiredValuesVisible": true,
+          "lockedSourceManifestSha256": "cc46400d37265670d68362534787ee5a48a9df0d1ab7d405e1de9874fd16a6d6",
+          "screenshot": "docs/images/course-reuse-20261119/long-2x2.jpg",
+          "screenshotSha256": "a284cbc0bacc48aca8f2250314dea8e75d486a03542661a9c2ed7539bd0cc79d"
+        },
+        "2x4": {
+          "status": "PASS",
+          "observedViewportsVp": [
+            [
+              285,
+              132
+            ],
+            [
+              300,
+              140
+            ],
+            [
+              324,
+              152
+            ]
+          ],
+          "requiredValuesVisible": true,
+          "lockedSourceManifestSha256": "d95357b60b4ebddefbf337da2fb4beb00e1cfc13d82c53be4e1e5f35bcd817cc",
+          "screenshot": "docs/images/course-reuse-20261119/long-2x4.jpg",
+          "screenshotSha256": "efc246d744e77653ef92bf28dcd168b18bbfcfd7e419df85e94825d6f28bf29b"
+        },
+        "4x4": {
+          "status": "PASS",
+          "observedViewportsVp": [
+            [
+              285,
+              293
+            ],
+            [
+              300,
+              312
+            ],
+            [
+              324,
+              340
+            ]
+          ],
+          "requiredValuesVisible": true,
+          "lockedSourceManifestSha256": "2a5150b55e5e1baae3091d08af223a27f0459fb76eb588aee4148ea7664fb4e9",
+          "screenshot": "docs/images/course-reuse-20261119/long-4x4.jpg",
+          "screenshotSha256": "95ec69ca14176ebfb465f82c912fca94fe19d848b11ad189f275e3b89d849de5"
+        }
+      }
+    }
+  },
+  "baselineObservation": "Both samples reached source generation before the rule, with no selected presentation; SDK was not configured in that check."
+}

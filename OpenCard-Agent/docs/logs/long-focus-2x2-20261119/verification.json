@@ -1,0 +1,142 @@
+{
+  "previewTargetsVp": [
+    [
+      132,
+      132
+    ],
+    [
+      140,
+      140
+    ],
+    [
+      152,
+      152
+    ]
+  ],
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "paidModelCalls": 0,
+  "deviceRuntime": "NOT_RUN",
+  "cases": {
+    "reading": {
+      "requestId": "req_07ccf00055134765af8fbc611b347bc5",
+      "taskState": "COMPLETED",
+      "fixtureCalls": 2,
+      "requiredValues": {
+        "book_title": "深入理解计算机系统与程序设计实践",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读20页"
+      },
+      "presentation": {
+        "2x2": "focus_hero"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "21d2b57ac0497401ea6fd057c25b45c5d0bde0338bcd4c494164052a945db10a",
+        "hap_sha256": "a6ede721af37d90559a70d9d57e02c9df343e3c95f32033d8aef3615ca3c22fd",
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        }
+      },
+      "preview": {
+        "before": {
+          "status": "PASS",
+          "requiredValuesVisible": true,
+          "progressBarVisible": false,
+          "sourceManifestSha256": "bd5d058689dd8aa013a129c5e8e4be8026da8cb4f3b86a49493ecd24f362d6a9",
+          "screenshot": "docs/images/long-focus-2x2-20261119/reading-before.jpg",
+          "screenshotSha256": "6e8ec9f8bc577d7b221033e6d625556f1d43260646e113debf54fd6b99410ce2"
+        },
+        "after": {
+          "status": "PASS",
+          "requiredValuesVisible": true,
+          "progressBarVisible": false,
+          "sourceManifestSha256": "21d2b57ac0497401ea6fd057c25b45c5d0bde0338bcd4c494164052a945db10a",
+          "screenshot": "docs/images/long-focus-2x2-20261119/reading-after.jpg",
+          "screenshotSha256": "a5b962cc529d2c2166067c8c9453dd88553bdcc2f95b69ab760ad874327328de"
+        }
+      }
+    },
+    "meeting": {
+      "requestId": "req_66fb3ec909e4424c96ad04ca7d06c872",
+      "taskState": "COMPLETED",
+      "fixtureCalls": 2,
+      "requiredValues": {
+        "meeting_location": "线上会议",
+        "meeting_time": "今天15:00",
+        "meeting_topic": "跨部门项目阶段验收与下一季度交付计划评审会议"
+      },
+      "presentation": {
+        "2x2": "focus_title"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "ad9896421ba4a6d0b234fd7604a0aeaa0e307d7c0acc32b60f78001964ac2e76",
+        "hap_sha256": "10b624bf191f058b4d7b903ccdece08a2d607e7e022a865df4a0560044f6aaa2",
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        }
+      },
+      "preview": {
+        "before": {
+          "status": "PASS",
+          "requiredValuesVisible": true,
+          "progressBarVisible": false,
+          "sourceManifestSha256": "f519f51dd550a46bbdc5555fb98654c80d3923e8e8f5b5b1e78ad21a8f54e8da",
+          "screenshot": "docs/images/long-focus-2x2-20261119/meeting-before.jpg",
+          "screenshotSha256": "ad63d13dc5e0bc578869abfebe7a5e9c14b8b973921c3ca6c2ecbe23553059a6"
+        },
+        "after": {
+          "status": "PASS",
+          "requiredValuesVisible": true,
+          "progressBarVisible": false,
+          "sourceManifestSha256": "ad9896421ba4a6d0b234fd7604a0aeaa0e307d7c0acc32b60f78001964ac2e76",
+          "screenshot": "docs/images/long-focus-2x2-20261119/meeting-after.jpg",
+          "screenshotSha256": "a670817ed7fed2f0b06113ab582207ed84ea42b88adda410e39595f6ba10ce04"
+        }
+      }
+    },
+    "oversize": {
+      "requestId": "req_b19f04fe43b04e7293e055a45d79ade6",
+      "taskState": "WAITING_INPUT",
+      "fixtureCalls": 2,
+      "requiredValues": {
+        "book_title": "深入理解计算机系统与程序设计实践及面向复杂场景的软件工程架构与测试方法研究扩展版",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读20页"
+      },
+      "presentation": {},
+      "sourceGenerated": false,
+      "issues": [
+        {
+          "issueId": "issue_dadbf47b27f320bfd422876c",
+          "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+          "severity": "error",
+          "owner": "layout_agent",
+          "message": "2x2（132×132 vp）：第 2 项文字预计需要 6 行，最多允许 4 行。",
+          "location": "variants/0",
+          "evidenceRefs": [],
+          "fingerprint": "dadbf47b27f320bfd422876cb495478f7f6da6c9c83fb52756c061f7ec109abe"
+        }
+      ],
+      "preview": "NOT_RUN"
+    }
+  }
+}

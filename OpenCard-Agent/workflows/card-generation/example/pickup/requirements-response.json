@@ -1,0 +1,123 @@
+{
+  "status": "candidate",
+  "payload": {
+    "acceptance": [
+      {
+        "check": "field_present",
+        "description": "在全部尺寸中显示包裹",
+        "id": "show_parcel",
+        "required": true,
+        "targetId": "parcel_info"
+      },
+      {
+        "check": "field_present",
+        "description": "在全部尺寸中显示取件码",
+        "id": "show_code",
+        "required": true,
+        "targetId": "code_info"
+      },
+      {
+        "check": "field_present",
+        "description": "在全部尺寸中显示取件点",
+        "id": "show_station",
+        "required": true,
+        "targetId": "station_info"
+      }
+    ],
+    "actions": [],
+    "assumptions": [
+      {
+        "basis": "user_explicit",
+        "id": "static_sample",
+        "requiresConfirmation": false,
+        "text": "三个字段均为内联静态示例文本"
+      },
+      {
+        "basis": "user_explicit",
+        "id": "no_interaction",
+        "requiresConfirmation": false,
+        "text": "卡片不含点击、跳转或其他交互"
+      }
+    ],
+    "data": {
+      "source": {
+        "freshnessLabel": "静态示例数据",
+        "mode": "sample",
+        "refresh": "none"
+      },
+      "entries": [
+        {
+          "id": "parcel_name",
+          "label": "包裹",
+          "value": "校园快递"
+        },
+        {
+          "id": "pickup_code",
+          "label": "取件码",
+          "value": "681930"
+        },
+        {
+          "id": "pickup_station",
+          "label": "取件点",
+          "value": "东门服务站"
+        }
+      ]
+    },
+    "information": [
+      {
+        "fieldIds": [
+          "parcel_name"
+        ],
+        "id": "parcel_info",
+        "kind": "text",
+        "label": "包裹",
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "pickup_code"
+        ],
+        "id": "code_info",
+        "kind": "text",
+        "label": "取件码",
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "pickup_station"
+        ],
+        "id": "station_info",
+        "kind": "text",
+        "label": "取件点",
+        "priority": "tertiary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "intent": "静态展示包裹、取件码和取件点，突出取件码，所有规格保留三个字段。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "style": {
+      "accent": "#1F5FAF",
+      "density": "compact",
+      "theme": "cool_light"
+    },
+    "title": "取件提醒"
+  }
+}

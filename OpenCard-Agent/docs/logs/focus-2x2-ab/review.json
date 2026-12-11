@@ -1,0 +1,100 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "scope": "2x2 default font; same data and theme within both pairs",
+  "modelCalls": 0,
+  "realDevice": "NOT_RUN",
+  "captures": [
+    {
+      "scenario": "meeting",
+      "variant": "before",
+      "sourceManifestSha256": "831f3a825139482e4016da701f103650625f7780647425ae44e11f491097a048",
+      "screenshot": "docs/images/focus-2x2-ab/meeting-before.jpg",
+      "screenshotSha256": "7a3a7b0f8657cb11f899034db20050ac3c51a0f4622924bd699d336b00500b28",
+      "targets": [
+        {
+          "vp": [
+            132,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            140,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    },
+    {
+      "scenario": "meeting",
+      "variant": "after",
+      "sourceManifestSha256": "1663c2e6b0ae74d89766c0f5e6084ef9be2850ae72f2016d54bdb2ff3611ba3b",
+      "screenshot": "docs/images/focus-2x2-ab/meeting-after.jpg",
+      "screenshotSha256": "820d5c0ce0d8ad31ffecf4e93ca43d214cb6038b9f2fc0a8a2970c3134998c9a",
+      "targets": [
+        {
+          "vp": [
+            132,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            140,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    },
+    {
+      "scenario": "reading",
+      "variant": "before",
+      "sourceManifestSha256": "e4d2715ceb406cf2458b436f96f16a169462641c938f0076fe9867578e0e401a",
+      "screenshot": "docs/images/focus-2x2-ab/reading-before.jpg",
+      "screenshotSha256": "595f52ca0d741718452bb6c1954e61719f39697814722b042426e0fcf6cdfcbd",
+      "targets": [
+        {
+          "vp": [
+            132,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            140,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    },
+    {
+      "scenario": "reading",
+      "variant": "after",
+      "sourceManifestSha256": "fa8acce4b03f7eb83d49c95359d80729ad82f01c67f8048b884eec710c0e7cea",
+      "screenshot": "docs/images/focus-2x2-ab/reading-after.jpg",
+      "screenshotSha256": "93a22f7f3f09e95496e1e78de9d3d2aaa2f9b44237c7a6226e6d6836f904777b",
+      "targets": [
+        {
+          "vp": [
+            132,
+            132
+          ],
+          "requiredFieldsVisible": true
+        },
+        {
+          "vp": [
+            140,
+            140
+          ],
+          "requiredFieldsVisible": true
+        }
+      ]
+    }
+  ]
+}

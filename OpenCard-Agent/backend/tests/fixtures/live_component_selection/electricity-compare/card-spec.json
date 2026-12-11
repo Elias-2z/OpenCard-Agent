@@ -1,0 +1,167 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "三个尺寸均显示本周用量 12.40 千瓦时",
+      "id": "show_this_week",
+      "required": true,
+      "targetId": "this_week_cmp"
+    },
+    {
+      "check": "field_present",
+      "description": "三个尺寸均显示上周用量 15.80 千瓦时",
+      "id": "show_last_week",
+      "required": true,
+      "targetId": "last_week_cmp"
+    },
+    {
+      "check": "field_present",
+      "description": "大卡显示本周照明 4.30 千瓦时",
+      "id": "show_lighting",
+      "required": true,
+      "targetId": "detail_lighting"
+    },
+    {
+      "check": "field_present",
+      "description": "大卡显示本周空调 8.10 千瓦时",
+      "id": "show_ac",
+      "required": true,
+      "targetId": "detail_ac"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "unit_kwh",
+      "requiresConfirmation": false,
+      "text": "两周用量与分项明细单位均为千瓦时，数值按用户原文保留两位小数"
+    },
+    {
+      "basis": "user_explicit",
+      "id": "detail_only_large",
+      "requiresConfirmation": false,
+      "text": "照明与空调分项明细仅在大卡展示，三个尺寸均保留两周整周用量"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_91e5cdaaf77a7800",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "this_week",
+        "label": "本周",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "last_week",
+        "label": "上周",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "lighting",
+        "label": "照明",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "ac",
+        "label": "空调",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "ac": "8.10 千瓦时",
+      "last_week": "15.80 千瓦时",
+      "lighting": "4.30 千瓦时",
+      "this_week": "12.40 千瓦时"
+    },
+    "source": {
+      "freshnessLabel": "用户提供的静态用电数据",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "this_week"
+      ],
+      "id": "this_week_cmp",
+      "kind": "text",
+      "label": "对照数值",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "last_week"
+      ],
+      "id": "last_week_cmp",
+      "kind": "text",
+      "label": "对照数值",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "lighting"
+      ],
+      "id": "detail_lighting",
+      "kind": "text",
+      "label": "对照明细",
+      "priority": "tertiary",
+      "requiredIn": [
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "ac"
+      ],
+      "id": "detail_ac",
+      "kind": "text",
+      "label": "对照明细",
+      "priority": "tertiary",
+      "requiredIn": [
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "对比宿舍本周与上周整周用电量，三个尺寸均展示两周数值和两位小数；大卡额外列出本周照明与空调用电明细。",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#1F6FB2",
+    "density": "comfortable",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "宿舍用电对比"
+}

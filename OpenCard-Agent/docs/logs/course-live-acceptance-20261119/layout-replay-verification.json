@@ -1,0 +1,96 @@
+{
+  "original_request_id": "req_3c4adb6a103346afb23f736d8567d680",
+  "replay_request_id": "req_81cf1025ec4b418da04244df4a007684",
+  "task_checks": [
+    {
+      "checkId": "build",
+      "status": "PASS",
+      "summary": "Real build passed"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "offline-workflow-fixture",
+      "execution_kind": "test",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "offline-workflow-fixture",
+      "execution_kind": "test",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "attempts": 1
+    }
+  ],
+  "presentation": {
+    "2x2": "focus_hero",
+    "2x4": "two_zone",
+    "4x4": "paired"
+  },
+  "build": {
+    "status": "PASS",
+    "compiler_executed": true,
+    "exit_code": 0,
+    "source_manifest_sha256": "b7433e9f7144c04344390b11f9dc8e672a744c16e8859ba893116ff3ee236015",
+    "hap_sha256": "5bd45fbd6a6dc4ecb09ce8627905f1292102b0b1754571d21a49a289311fa86d",
+    "toolchain_versions": {
+      "ets": "6.0.0.47",
+      "js": "6.0.0.47",
+      "native": "6.0.0.47",
+      "previewer": "6.0.0.47",
+      "toolchains": "6.0.0.47",
+      "node": "v18.20.1",
+      "java": "21.0.8",
+      "hvigor": "6.23.7"
+    }
+  },
+  "bundle": {
+    "path": "runs/course-live-layout-replay-20261119/evidence.zip",
+    "sha256": "ba4402015060bd5b8f35bbdaf1440a8d1f0f672ca3bfe9b895bedbb40e6eeaa0",
+    "integrity": "PASS",
+    "preview_summaries": []
+  },
+  "manual_preview": {
+    "scope": "One sample, three artboards per size, default DevEco Previewer typography",
+    "all_required_text_visible": 9,
+    "reviewed": 9,
+    "observations": {
+      "2x2": "All three assignment values fit on one line",
+      "2x4": "Deadline in right column; minimum artboard wraps the final character 告",
+      "4x4": "Deadline and assignment in separate panels; maximum artboard wraps the final character 告"
+    },
+    "captures": {
+      "2x2": {
+        "path": "runs/course-live-layout-replay-20261119/preview-captures/2x2.jpg",
+        "sha256": "0ad4819c39fd513ff312a39f6582c4b63a6521daac6ce29b45819dbdf9dfe1e9",
+        "locked_manifest_sha256": "c4f994131250db85279ab7268aa267478675e7153b717fa84b779160702a4227"
+      },
+      "2x4": {
+        "path": "runs/course-live-layout-replay-20261119/preview-captures/2x4.jpg",
+        "sha256": "ca56090ed2ea5e87c88a2b9ca8c799f6add870c1036430d413debda9b08c2d07",
+        "locked_manifest_sha256": "73f9ace616e48c60c75f9cd374a793e63c283b7fd1e0bf1dadfc06a694d4d780"
+      },
+      "4x4": {
+        "path": "runs/course-live-layout-replay-20261119/preview-captures/4x4.jpg",
+        "sha256": "586f5da93206a3baddccb67a324bacef2b30b9f9b34f6443e0b667e613bf4897",
+        "locked_manifest_sha256": "884ea5e987fdd1bc0766cd4604fa66d354ec4887f251dbb6389a9122443f08cc"
+      }
+    }
+  }
+}

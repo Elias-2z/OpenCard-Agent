@@ -1,0 +1,170 @@
+{
+  "status": "candidate",
+  "payload": {
+    "theme": "cool_light",
+    "variants": [
+      {
+        "size": "2x2",
+        "padding": "sm",
+        "emptyState": "暂无余额",
+        "root": {
+          "id": "root_2x2",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x2",
+              "type": "text",
+              "value": {
+                "literal": "打印余额"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 2,
+              "overflow": "wrap"
+            },
+            {
+              "id": "balance_2x2",
+              "type": "text",
+              "value": {
+                "field": "balance",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "balance"
+            },
+            {
+              "id": "scope_2x2",
+              "type": "text",
+              "value": {
+                "literal": "本月"
+              },
+              "style": {
+                "role": "caption",
+                "color": "secondary_text"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      },
+      {
+        "size": "2x4",
+        "padding": "sm",
+        "emptyState": "暂无余额",
+        "root": {
+          "id": "root_2x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_2x4",
+              "type": "text",
+              "value": {
+                "literal": "打印余额"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 2,
+              "overflow": "wrap"
+            },
+            {
+              "id": "balance_2x4",
+              "type": "text",
+              "value": {
+                "field": "balance",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "balance"
+            },
+            {
+              "id": "scope_2x4",
+              "type": "text",
+              "value": {
+                "literal": "本月"
+              },
+              "style": {
+                "role": "caption",
+                "color": "secondary_text"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      },
+      {
+        "size": "4x4",
+        "padding": "sm",
+        "emptyState": "暂无余额",
+        "root": {
+          "id": "root_4x4",
+          "type": "column",
+          "gap": "sm",
+          "children": [
+            {
+              "id": "heading_4x4",
+              "type": "text",
+              "value": {
+                "literal": "打印余额"
+              },
+              "style": {
+                "role": "title"
+              },
+              "maxLines": 2,
+              "overflow": "wrap"
+            },
+            {
+              "id": "balance_4x4",
+              "type": "text",
+              "value": {
+                "field": "balance",
+                "format": "plain"
+              },
+              "style": {
+                "role": "body"
+              },
+              "maxLines": 2,
+              "overflow": "wrap",
+              "informationId": "balance"
+            },
+            {
+              "id": "scope_4x4",
+              "type": "text",
+              "value": {
+                "literal": "本月"
+              },
+              "style": {
+                "role": "caption",
+                "color": "secondary_text"
+              },
+              "maxLines": 1,
+              "overflow": "wrap"
+            }
+          ]
+        },
+        "omittedInformation": []
+      }
+    ],
+    "rationale": [
+      {
+        "informationId": "balance",
+        "decision": "按尺寸保留打印余额"
+      }
+    ]
+  }
+}

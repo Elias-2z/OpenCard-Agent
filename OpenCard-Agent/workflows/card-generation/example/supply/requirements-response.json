@@ -1,0 +1,123 @@
+{
+  "status": "candidate",
+  "payload": {
+    "acceptance": [
+      {
+        "check": "field_present",
+        "description": "在全部尺寸中显示物资",
+        "id": "show_supply",
+        "required": true,
+        "targetId": "supply_info"
+      },
+      {
+        "check": "field_present",
+        "description": "在全部尺寸中显示剩余数量",
+        "id": "show_quantity",
+        "required": true,
+        "targetId": "quantity_info"
+      },
+      {
+        "check": "field_present",
+        "description": "在全部尺寸中显示领取状态",
+        "id": "show_status",
+        "required": true,
+        "targetId": "status_info"
+      }
+    ],
+    "actions": [],
+    "assumptions": [
+      {
+        "basis": "user_explicit",
+        "id": "static_sample",
+        "requiresConfirmation": false,
+        "text": "三个字段均为内联静态示例文本"
+      },
+      {
+        "basis": "user_explicit",
+        "id": "no_interaction",
+        "requiresConfirmation": false,
+        "text": "卡片不含点击、跳转或其他交互"
+      }
+    ],
+    "data": {
+      "source": {
+        "freshnessLabel": "静态示例数据",
+        "mode": "sample",
+        "refresh": "none"
+      },
+      "entries": [
+        {
+          "id": "supply_name",
+          "label": "物资",
+          "value": "实验记录本"
+        },
+        {
+          "id": "remaining",
+          "label": "剩余数量",
+          "value": "36本"
+        },
+        {
+          "id": "claim_status",
+          "label": "领取状态",
+          "value": "可领取"
+        }
+      ]
+    },
+    "information": [
+      {
+        "fieldIds": [
+          "supply_name"
+        ],
+        "id": "supply_info",
+        "kind": "text",
+        "label": "物资",
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "remaining"
+        ],
+        "id": "quantity_info",
+        "kind": "text",
+        "label": "剩余数量",
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "fieldIds": [
+          "claim_status"
+        ],
+        "id": "status_info",
+        "kind": "text",
+        "label": "领取状态",
+        "priority": "tertiary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      }
+    ],
+    "intent": "静态展示物资、剩余数量和领取状态，突出剩余数量，所有规格保留三个字段。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "style": {
+      "accent": "#216853",
+      "density": "compact",
+      "theme": "neutral_light"
+    },
+    "title": "物资领取"
+  }
+}

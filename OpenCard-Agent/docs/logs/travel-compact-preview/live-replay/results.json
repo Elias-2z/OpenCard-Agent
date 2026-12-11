@@ -1,0 +1,28 @@
+[
+  {
+    "id": "travel",
+    "name": "旅行安排",
+    "requestId": "req_b7a8da70b3424a9b9991dac286a58deb",
+    "state": "COMPLETED",
+    "errorCode": null,
+    "modelCallsReserved": 2,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "bundleSha256": "8097ebaab69dd721e63bd535afb8691f1b6e4a2acd2bb25e81382179cb8f1b02"
+  }
+]

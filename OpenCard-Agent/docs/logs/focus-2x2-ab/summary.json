@@ -1,0 +1,24 @@
+{
+  "meeting": {
+    "focusField": "meeting_time",
+    "focusRole": "hero",
+    "fontFp": 22,
+    "data": {
+      "meeting_location": "线上会议",
+      "meeting_time": "今天15:00",
+      "meeting_topic": "项目评审"
+    },
+    "buildStatus": "PASS"
+  },
+  "reading": {
+    "focusField": "reading_progress",
+    "focusRole": "hero",
+    "fontFp": 22,
+    "data": {
+      "book_title": "人月神话",
+      "reading_progress": "80/200页",
+      "session_goal": "今晚读20页"
+    },
+    "buildStatus": "PASS"
+  }
+}

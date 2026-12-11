@@ -1,0 +1,154 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "2x2 显示第一站",
+      "id": "show_first_stop_small",
+      "required": true,
+      "targetId": "first_stop_info"
+    },
+    {
+      "check": "field_present",
+      "description": "2x4 显示完整三站安排",
+      "id": "show_schedule_wide",
+      "required": true,
+      "targetId": "visit_schedule_info"
+    },
+    {
+      "check": "field_present",
+      "description": "4x4 显示突出的第一站",
+      "id": "show_first_stop_large",
+      "required": true,
+      "targetId": "first_stop_info"
+    },
+    {
+      "check": "field_present",
+      "description": "4x4 显示完整三站安排",
+      "id": "show_schedule_large",
+      "required": true,
+      "targetId": "visit_schedule_info"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "first_stop_primary",
+      "requiresConfirmation": false,
+      "text": "大卡按用户要求将第一站作为唯一视觉重点"
+    },
+    {
+      "basis": "user_explicit",
+      "id": "small_card_first_only",
+      "requiresConfirmation": false,
+      "text": "小卡只显示第一站（09:05 东门集合）"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_41f62b0d50bda301",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "first_stop",
+        "label": "第一站",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "visit_schedule",
+        "itemFields": [
+          {
+            "id": "time",
+            "label": "时间",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "id": "event",
+            "label": "事项",
+            "nullable": false,
+            "type": "string"
+          }
+        ],
+        "label": "参观安排",
+        "nullable": false,
+        "type": "record_list"
+      }
+    ],
+    "sample": {
+      "first_stop": "09:05 · 东门集合",
+      "visit_schedule": [
+        {
+          "event": "东门集合",
+          "time": "09:05"
+        },
+        {
+          "event": "去校史馆",
+          "time": "10:20"
+        },
+        {
+          "event": "去北楼实验中心",
+          "time": "14:10"
+        }
+      ]
+    },
+    "source": {
+      "freshnessLabel": "用户提供的静态参观信息",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "first_stop"
+      ],
+      "id": "first_stop_info",
+      "kind": "text",
+      "label": "第一站",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "visit_schedule"
+      ],
+      "id": "visit_schedule_info",
+      "kind": "text",
+      "label": "参观安排",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "展示明日校内参观的三站安排：小卡仅显示第一站，横卡按顺序列全三站，大卡突出第一站",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#2A6BA3",
+    "density": "comfortable",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "明日校内参观安排"
+}

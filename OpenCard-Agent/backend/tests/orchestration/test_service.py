@@ -1,13 +1,16 @@
 import asyncio
+import errno
 import hashlib
 import io
 import json
+import os
 import sqlite3
 import subprocess
 import sys
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -18,6 +21,7 @@ from opencard.contracts.internal import BuildObservation, PortError, ToolchainCo
 from opencard.contracts.tasks import SubmitCommand
 from opencard.model_flow import FlowResult
 from opencard.orchestration import LocalTaskService
+from opencard.orchestration import service as service_module
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/smoke_static_2x2"
@@ -249,6 +253,25 @@ def test_invalid_model_output_fails_without_layout(tmp_path):
     final = asyncio.run(service.advance(first.request_id))
     assert final.state == "FAILED" and final.error_code == "INVALID_AGENT_OUTPUT"
     assert len(calls) == 1
+    assert final.model_calls_reserved == 1
+    flow = service.root / "requests" / first.request_id / "flow"
+    diagnostic = json.loads((flow / "agent-output-diagnostics.json").read_text())
+    report = json.loads((flow / "model-flow-report.json").read_text())
+    assert report["model_calls"][0]["total_tokens"] == 30
+    accepted = [
+        json.loads(service.read_artifact(first.request_id, ref.artifact_id, ref.revision))
+        for ref in final.latest_artifacts
+        if ref.kind == "raw_log"
+    ]
+    assert diagnostic in accepted
+    assert not {ref.kind for ref in final.latest_artifacts} & {
+        "card_spec",
+        "layout_spec",
+        "source_manifest",
+        "source_archive",
+        "hap",
+    }
+    assert asyncio.run(service.advance(first.request_id)) == final and len(calls) == 1
 
 
 def test_cancel_before_execution_never_creates_client(tmp_path):
@@ -300,6 +323,42 @@ def test_running_cancel_is_terminal_only_after_cleanup_and_worker_is_exclusive(t
         assert final.model_calls_reserved == 1
 
     asyncio.run(scenario())
+
+
+def test_windows_worker_locks_byte_zero_and_distinguishes_contention(tmp_path, monkeypatch):
+    service, _ = make_service(tmp_path)
+    lock_path = service.root / ".worker.lock"
+    lock_path.write_bytes(b"existing file")
+    calls = []
+    error = None
+
+    def locking(fd, mode, count):
+        calls.append((mode, os.lseek(fd, 0, os.SEEK_CUR), count))
+        if error is not None:
+            raise OSError(error, "locking error")
+
+    monkeypatch.setattr(service_module, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(
+        service_module,
+        "msvcrt",
+        SimpleNamespace(locking=locking, LK_NBLCK=2, LK_UNLCK=0),
+        raising=False,
+    )
+    with pytest.raises(RuntimeError, match="worker interrupted"), service._worker():
+        raise RuntimeError("worker interrupted")
+    assert calls == [(2, 0, 1), (0, 0, 1)]
+    assert lock_path.read_bytes() == b"existing file"
+
+    error = errno.EACCES
+    with pytest.raises(PortError) as busy, service._worker():
+        pytest.fail("Contended lock was acquired")
+    assert busy.value.code == "TASK_WORKER_BUSY"
+
+    error = errno.EINVAL
+    with pytest.raises(OSError) as invalid, service._worker():
+        pytest.fail("Invalid lock was acquired")
+    assert invalid.value.errno == errno.EINVAL
+    assert calls[2:] == [(2, 0, 1), (2, 0, 1)]
 
 
 def test_deadline_cancels_inflight_client_without_resetting_reservation(tmp_path):
@@ -619,6 +678,8 @@ def test_declared_small_target_stops_oversized_text_before_generation(tmp_path):
     assert final.error_code == "TEXT_LAYOUT_NEEDS_CLARIFICATION"
     assert len(calls) == 2 and final.model_calls_reserved == 2
     assert final.pending_questions[0].question_id == "text_capacity"
+    assert "132×132 vp" in final.pending_questions[0].reason
+    assert "最多允许 4 行" in final.pending_questions[0].reason
     flow = service.root / "requests" / first.request_id / "flow"
     assert not (flow / "source").exists() and not (flow / "build").exists()
     assert not any(
@@ -647,6 +708,24 @@ def test_declared_target_applies_feasible_repair_with_audit(tmp_path):
     assert applied["revision"] == original["revision"] + 1
     assert applied["cardSpecRef"] == original["cardSpecRef"]
     assert final.state != "COMPLETED"  # No SDK configured in this offline test.
+
+
+def test_2x2_wraps_whole_characters_using_compact_padding(tmp_path):
+    card, layout = candidate("card-spec"), candidate("layout-spec")
+    text = "完成软件工程课程项目需求分析模块设计数据库实现集成测试及提交"
+    card["payload"]["data"]["sample"]["task"] = text
+    layout["payload"]["variants"][0]["padding"] = "md"
+    service, calls = make_service(tmp_path, [card, layout])
+    first = service.submit(command(display_targets=display_targets()))
+    final = asyncio.run(service.advance(first.request_id))
+    assert len(calls) == 2 and final.state == "BLOCKED_ENVIRONMENT"
+    flow = service.root / "requests" / first.request_id / "flow"
+    applied = json.loads((flow / "layout-spec.json").read_text())["variants"][0]
+    assert applied["padding"] == applied["root"]["gap"] == "sm"
+    task = next(n for n in applied["root"]["children"] if n.get("informationId") == "task")
+    assert task["maxLines"] == 4 and task["overflow"] == "wrap"
+    source = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+    assert json.dumps(text) in source
 
 
 def test_unknown_capacity_structure_requests_review_instead_of_false_fit(tmp_path):

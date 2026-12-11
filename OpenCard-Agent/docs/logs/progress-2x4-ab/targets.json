@@ -1,0 +1,37 @@
+{
+  "sizes": [
+    "2x4"
+  ],
+  "profiles": [
+    {
+      "profileId": "oh20-2x4-minimum",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x4",
+      "widthVp": 285.0,
+      "heightVp": 132.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    },
+    {
+      "profileId": "oh20-2x4-default",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x4",
+      "widthVp": 300.0,
+      "heightVp": 140.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    }
+  ],
+  "dataCaseIds": [
+    "normal"
+  ],
+  "maxCases": 32
+}

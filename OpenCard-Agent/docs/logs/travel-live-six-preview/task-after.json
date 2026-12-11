@@ -1,0 +1,259 @@
+{
+  "taskId": "task_edd31d2d37e845a39ed9e05be57f4a15",
+  "requestId": "req_b7a8da70b3424a9b9991dac286a58deb",
+  "retryOfRequestId": null,
+  "inputRevision": 1,
+  "state": "COMPLETED",
+  "stage": "delivery",
+  "latestArtifacts": [
+    {
+      "artifactId": "capability_profile",
+      "kind": "capability_profile",
+      "revision": 1,
+      "path": "artifacts/capability_profile/r0001.data",
+      "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "hap",
+      "kind": "hap",
+      "revision": 1,
+      "path": "artifacts/hap/r0001.data",
+      "sha256": "64531efe2bc51f6459a4ee2510eb0799f663b94401774c58c800f58a31a0b491",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "layout_spec",
+      "kind": "layout_spec",
+      "revision": 1,
+      "path": "artifacts/layout_spec/r0001.data",
+      "sha256": "db74f7ac9c1bae27ed20afe388c8ea5359b7bf08fd6f9bb42fad79cc7a5e223b",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "a9865cdf6c1e50e4ecae5d6d1540d95bab28234375ab6524e0c9b9f221efdbfc",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "66e6bfd5efbf2fc3410096f63a5bf3e0d75528b792a69ce5db406c109bb9c18d",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 3,
+      "path": "artifacts/raw_log/r0003.data",
+      "sha256": "dd203f4823cb9483445741bfdba289fed51a38d7f2d3d244d758ac6f5a1103bc",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 4,
+      "path": "artifacts/raw_log/r0004.data",
+      "sha256": "d291a6c304ed8b46934387e6e0a6b640d316335c84543e7450c66292c4df81a6",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 5,
+      "path": "artifacts/raw_log/r0005.data",
+      "sha256": "e1eb33fb3a0906799359f419073b6643a64a3a040f1537e09524f1bfa3e54c7a",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 6,
+      "path": "artifacts/raw_log/r0006.data",
+      "sha256": "caf5d9d174b37b094ac4862d74979dc267d2343ab07d62423e937f9d24933aed",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 7,
+      "path": "artifacts/raw_log/r0007.data",
+      "sha256": "47233245bea656ef14a7ab1045dec39081552b8de8d7cdde16ddade849dadaf8",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 8,
+      "path": "artifacts/raw_log/r0008.data",
+      "sha256": "6982cfd0d752ce4d938fab1327ff2765f8f1de3776db114826c5718b5f4ce0a6",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 9,
+      "path": "artifacts/raw_log/r0009.data",
+      "sha256": "423f3572819f59cde5b4bf6d76be47b8a185202990150e7ec0ddced0426e7ec5",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 10,
+      "path": "artifacts/raw_log/r0010.data",
+      "sha256": "34339048d1888cf30a28ef102cbed42b6faf75c17b00260af1c27337a35e678b",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "6e92e2a9bd7c03a38106f804d7603d155b833becab550c2355e39782d3bae376",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "8d016e637bc91fb53d957fa53f6daf06643287fdd189ff6f7a9e17d0be2087b9",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 3,
+      "path": "artifacts/screenshot/r0003.data",
+      "sha256": "49236d7ee15a8c9bfe0790656f8bf69a467392b8e2ab3231f408169e40924ad8",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 4,
+      "path": "artifacts/screenshot/r0004.data",
+      "sha256": "f3d4abb5ae864cdf04c6b3e7eea3ae47eb49bc581fb38e87210be60f57b16ffc",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 5,
+      "path": "artifacts/screenshot/r0005.data",
+      "sha256": "73f7878f8fccd32e289a6ca82a5b6a6b99b14fe385aa68cc1f703b4ca0f3eee3",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 6,
+      "path": "artifacts/screenshot/r0006.data",
+      "sha256": "3b26e8ff8387ea277f1656c0c0eff03b8d4ad42e39b3cf522c248c0b16943084",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_archive",
+      "kind": "source_archive",
+      "revision": 1,
+      "path": "artifacts/source_archive/r0001.data",
+      "sha256": "bfb73bbda7ec5378c2ccb1a0256199d9601f3ba69b79daa33e158b7f2317a35f",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_manifest",
+      "kind": "source_manifest",
+      "revision": 1,
+      "path": "artifacts/source_manifest/r0001.data",
+      "sha256": "fa371a5a5a9714bddec33a8f1f79a5a8e2060cdd3b0b2a13560e5f00ae074c43",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_manifest",
+      "kind": "source_manifest",
+      "revision": 2,
+      "path": "artifacts/source_manifest/r0002.data",
+      "sha256": "d7b22adce6b40c554e7f5f5ef1b4fb020f47474b8a588d5f4151b513646cc27c",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_manifest",
+      "kind": "source_manifest",
+      "revision": 3,
+      "path": "artifacts/source_manifest/r0003.data",
+      "sha256": "b99e60ab3a343f7cfdf6aae3d25d2322adaddd8241da463f73f99bd1986a8def",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_manifest",
+      "kind": "source_manifest",
+      "revision": 4,
+      "path": "artifacts/source_manifest/r0004.data",
+      "sha256": "9514b2d65d997746d7f45d6f27ee746aaf51b4085410875e75d580902d727098",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 1,
+      "path": "artifacts/user_input/r0001.data",
+      "sha256": "8449079674c4c821c561660bbea886f1c545adb123d97778f65e2517d6efbabf",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 2,
+      "path": "artifacts/user_input/r0002.data",
+      "sha256": "46ea7902144c0969949938fc2734f4c77495fc85a4a244eb310168ff7e07ea9a",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "previewReports": [
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 10,
+      "path": "artifacts/raw_log/r0010.data",
+      "sha256": "34339048d1888cf30a28ef102cbed42b6faf75c17b00260af1c27337a35e678b",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "PASS",
+      "summary": "Real build passed"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [],
+  "updatedAt": "2026-11-18T01:59:38.437882+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 2,
+  "cancelRequested": false,
+  "errorCode": null
+}

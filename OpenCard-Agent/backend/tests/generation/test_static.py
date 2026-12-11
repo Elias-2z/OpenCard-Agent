@@ -166,16 +166,19 @@ def test_publication_failure_removes_only_its_new_output(tmp_path):
 
 def three_sizes():
     source = ROOT / "backend/tests/fixtures/static_three_sizes"
-    return (json.loads((source / "card-spec.json").read_text()),
-            json.loads((source / "layout-spec.json").read_text()))
+    return (
+        json.loads((source / "card-spec.json").read_text()),
+        json.loads((source / "layout-spec.json").read_text()),
+    )
 
 
 def test_three_sizes_have_real_distinct_branches_and_binding(tmp_path):
     card, layout = three_sizes()
     snapshot = generate(tmp_path, card, layout)
     verify_snapshot(snapshot)
-    form = json.loads((snapshot.path / "entry/src/main/resources/base/profile/form_config.json")
-                      .read_text())["forms"][0]
+    form = json.loads(
+        (snapshot.path / "entry/src/main/resources/base/profile/form_config.json").read_text()
+    )["forms"][0]
     assert form["supportDimensions"] == ["2*2", "2*4", "4*4"]
     assert form["defaultDimension"] == "2*2"
     code = (snapshot.path / UI).read_text()

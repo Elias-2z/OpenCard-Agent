@@ -1,0 +1,110 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "显示task",
+      "id": "show_task",
+      "required": true,
+      "targetId": "task"
+    },
+    {
+      "check": "field_present",
+      "description": "显示deadline",
+      "id": "show_deadline",
+      "required": true,
+      "targetId": "deadline"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "sample_data",
+      "requiresConfirmation": false,
+      "text": "使用明确标注的示例数据"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "oh_api20_static",
+    "kind": "capability_profile",
+    "path": "profile.json",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "5bc4fc7fcdfc0a31500c6143975f5a2d8628bc0fbea57eb23115a202ee546719"
+  },
+  "cardId": "weekly_study",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "task",
+        "label": "学习任务",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "deadline",
+        "label": "截止时间",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "note",
+        "label": "备注",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "deadline": "周五 20:00",
+      "note": "先核对验收要求，再整理数据模型与接口约束；完成实现后检查异常输入、长文本与空数据，并保留可复现的测试记录。",
+      "task": "完成软件工程课程项目需求分析模块设计数据库实现集成测试及提交"
+    },
+    "source": {
+      "freshnessLabel": "示例数据",
+      "mode": "sample",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "task"
+      ],
+      "id": "task",
+      "kind": "text",
+      "label": "task",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2"
+      ]
+    },
+    {
+      "fieldIds": [
+        "deadline"
+      ],
+      "id": "deadline",
+      "kind": "text",
+      "label": "deadline",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2"
+      ]
+    }
+  ],
+  "intent": "直观展示本周最重要的学习任务和截止时间",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2"
+  ],
+  "style": {
+    "accent": "#AD4E25",
+    "density": "comfortable",
+    "theme": "warm_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "本周学习"
+}

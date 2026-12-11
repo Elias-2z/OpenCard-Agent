@@ -1,0 +1,175 @@
+{
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "declaredTargetsVp": [
+    [
+      285,
+      293
+    ],
+    [
+      300,
+      312
+    ]
+  ],
+  "observedPreviewTargetsVp": [
+    [
+      285,
+      293
+    ],
+    [
+      300,
+      312
+    ],
+    [
+      324,
+      340
+    ]
+  ],
+  "paidModelCalls": 0,
+  "deviceRuntime": "NOT_RUN",
+  "samples": {
+    "long-book": {
+      "data": {
+        "book_title": "深入理解计算机系统与程序设计实践",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读20页"
+      },
+      "selection": {
+        "sample": "long-book",
+        "grouped": true,
+        "progressField": "reading_progress"
+      },
+      "builds": {
+        "before": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "edeadd1be8a4f4bcdbe179bea07e45788e368934c2cca884ed2778f4a4a3f900",
+          "hap_sha256": "b3be0350954d93a139ede643c8716b10b34190c81ec32ba1a8c2dfb87400248e"
+        },
+        "after": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "7c3a6dcc2a0fc91f1a72e86f2536c1b74f1f5338cffa7d42a86631ba1d34835b",
+          "hap_sha256": "f82e3b362cc80638628d41c6e88b5597deedd29640b47dda3b76955ae8a6f0be"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": true,
+        "sourceManifestSha256": "7c3a6dcc2a0fc91f1a72e86f2536c1b74f1f5338cffa7d42a86631ba1d34835b",
+        "screenshot": "docs/images/grouped-reading-edge-20261119/long-book.jpg",
+        "sha256": "89bca4561e3871fb102efb73d457906798639422bebde8cd756b4152a1fb8977"
+      }
+    },
+    "long-goal": {
+      "data": {
+        "book_title": "人月神话",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读完第三章并整理读书笔记，再复习上周划线的段落"
+      },
+      "selection": {
+        "sample": "long-goal",
+        "grouped": true,
+        "progressField": "reading_progress"
+      },
+      "builds": {
+        "before": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "7734b6b5bf8e754823ab874968a13af23ffc1d7ae8cb380f483dc7f4b8dc3a0e",
+          "hap_sha256": "771db6aaf87a4591e548cb81ee5e239dd684e62b7823d497d04a711fa7f41e0b"
+        },
+        "after": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "f6eba4ec8d4f044d8cd8998c7ff6ae8204a1500041884eed09e4d9fd6a592443",
+          "hap_sha256": "9d137a473e09c1c8a090ad860c27c0e029dbe46c429fcee02b0bec86372c7363"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": true,
+        "sourceManifestSha256": "f6eba4ec8d4f044d8cd8998c7ff6ae8204a1500041884eed09e4d9fd6a592443",
+        "screenshot": "docs/images/grouped-reading-edge-20261119/long-goal.jpg",
+        "sha256": "e38f79aa2bfbe3b58ad17f1baaff141bd67468980b211cd6ae977eb794f181a9"
+      }
+    },
+    "invalid-pages": {
+      "data": {
+        "book_title": "人月神话",
+        "reading_progress": "80/0页",
+        "session_goal": "今晚读20页"
+      },
+      "selection": {
+        "sample": "invalid-pages",
+        "grouped": true,
+        "progressField": null
+      },
+      "builds": {
+        "before": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "5f454787ee078f8fb85d424010812383df2450b0484fc6426c99593604f4d8bc",
+          "hap_sha256": "73cbc1a41ad69352ba2151eb98e7eccb50b7929216dbfad0ff0360f01af3cdba"
+        },
+        "after": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "aeb3e818c1174c3786eb6932f7b157e06aeb0eeaeff7cabe1d1fd2b855942ddd",
+          "hap_sha256": "e565ca93b857545360507f0c9b4677a8b48282ddcec7455d264310284bf9bdeb"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": false,
+        "sourceManifestSha256": "aeb3e818c1174c3786eb6932f7b157e06aeb0eeaeff7cabe1d1fd2b855942ddd",
+        "screenshot": "docs/images/grouped-reading-edge-20261119/invalid-pages.jpg",
+        "sha256": "d1e28cc9b46056a289bf1224049f33d0f9aa50f1f44c5964bfbbec73259f90e2"
+      }
+    },
+    "long-both": {
+      "data": {
+        "book_title": "深入理解计算机系统与程序设计实践",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读完第三章并整理读书笔记，再复习上周划线的段落"
+      },
+      "selection": {
+        "sample": "long-both",
+        "grouped": false,
+        "progressField": null
+      },
+      "builds": {
+        "before": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "6c67146d5ba235c9b2974e1f317be51f3d29c61ffbefd33ead7e7d5d63364dc8",
+          "hap_sha256": "887bc2a1626a6bdadea264754798614ceba51486b229af069d38032aa9a584c4"
+        },
+        "after": {
+          "status": "PASS",
+          "compiler_executed": true,
+          "exit_code": 0,
+          "source_manifest_sha256": "6c67146d5ba235c9b2974e1f317be51f3d29c61ffbefd33ead7e7d5d63364dc8",
+          "hap_sha256": "a7314d684892694b8a66d4d2ac50b11d9599d8a6c7de6c323a9f392cd638abb1"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": false,
+        "sourceManifestSha256": "6c67146d5ba235c9b2974e1f317be51f3d29c61ffbefd33ead7e7d5d63364dc8",
+        "screenshot": "docs/images/grouped-reading-edge-20261119/long-both.jpg",
+        "sha256": "65bfc921894e8845163dddfa5e3cec7fba3e161536e6ddb300769d26a11e7b3d"
+      }
+    }
+  }
+}

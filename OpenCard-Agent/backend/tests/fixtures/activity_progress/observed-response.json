@@ -1,0 +1,372 @@
+{
+  "description": "我要进行为期30天的体育训练！目前已经训练了11天，做个卡片记录我的进度",
+  "fixedResponses": [
+    {
+      "status": "candidate",
+      "payload": {
+        "acceptance": [
+          {
+            "check": "field_present",
+            "description": "显示训练进度",
+            "id": "show_progress",
+            "required": true,
+            "targetId": "progress_info"
+          },
+          {
+            "check": "field_present",
+            "description": "显示剩余天数",
+            "id": "show_remaining",
+            "required": true,
+            "targetId": "remaining_info"
+          }
+        ],
+        "actions": [],
+        "assumptions": [
+          {
+            "basis": "product_default",
+            "id": "static_progress",
+            "requiresConfirmation": false,
+            "text": "进度为静态记录，卡片不做实时刷新"
+          }
+        ],
+        "data": {
+          "assets": [],
+          "derived": [],
+          "fields": [
+            {
+              "id": "progress",
+              "label": "训练进度",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "remaining",
+              "label": "剩余天数",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "total",
+              "label": "训练周期",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "done",
+              "label": "已完成",
+              "nullable": false,
+              "type": "string"
+            }
+          ],
+          "sample": {
+            "done": "11 天",
+            "progress": "已训练 11 / 30 天",
+            "remaining": "19 天",
+            "total": "30 天"
+          },
+          "source": {
+            "freshnessLabel": "用户提供的训练记录",
+            "mode": "inline",
+            "refresh": "none"
+          }
+        },
+        "information": [
+          {
+            "fieldIds": [
+              "progress"
+            ],
+            "id": "progress_info",
+            "kind": "text",
+            "label": "训练进度",
+            "priority": "primary",
+            "requiredIn": [
+              "2x2",
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "remaining"
+            ],
+            "id": "remaining_info",
+            "kind": "text",
+            "label": "剩余天数",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "total"
+            ],
+            "id": "total_info",
+            "kind": "text",
+            "label": "训练周期",
+            "priority": "secondary",
+            "requiredIn": [
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "done"
+            ],
+            "id": "done_info",
+            "kind": "text",
+            "label": "已完成",
+            "priority": "tertiary",
+            "requiredIn": [
+              "4x4"
+            ]
+          }
+        ],
+        "intent": "记录为期30天体育训练的进度，突出已完成天数与总天数",
+        "sizes": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "style": {
+          "accent": "#1F7A5C",
+          "density": "comfortable",
+          "theme": "warm_light"
+        },
+        "title": "30天体育训练"
+      }
+    },
+    {
+      "status": "candidate",
+      "payload": {
+        "rationale": [
+          {
+            "decision": "作为主信息，2x2 用 accent 强调，4x4 升级为 hero 层级突出已训练天数",
+            "informationId": "progress_info"
+          },
+          {
+            "decision": "次级信息，2x4 用 caption 辅助，4x4 用 body 独立呈现剩余天数",
+            "informationId": "remaining_info"
+          },
+          {
+            "decision": "训练周期仅 4x4 展示，使用 caption 弱化避免与进度竞争",
+            "informationId": "total_info"
+          },
+          {
+            "decision": "已完成天数仅 4x4 展示，使用 caption 作为补充记录",
+            "informationId": "done_info"
+          }
+        ],
+        "theme": "warm_light",
+        "variants": [
+          {
+            "emptyState": "暂无训练记录",
+            "omittedInformation": [
+              {
+                "informationId": "remaining_info",
+                "reason": "2x2 规格空间受限，requiredBindings 指定省略，由 2x4/4x4 承载剩余天数"
+              },
+              {
+                "informationId": "total_info",
+                "reason": "4x4 专属信息，2x2 不展示训练周期"
+              },
+              {
+                "informationId": "done_info",
+                "reason": "4x4 专属信息，2x2 不展示已完成天数"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x2_title",
+                  "maxLines": 2,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "30天体育训练"
+                  }
+                },
+                {
+                  "id": "v2x2_progress",
+                  "informationId": "progress_info",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "progress",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x2_root",
+              "type": "column"
+            },
+            "size": "2x2"
+          },
+          {
+            "emptyState": "暂无训练记录",
+            "omittedInformation": [
+              {
+                "informationId": "total_info",
+                "reason": "4x4 专属信息，2x4 不展示训练周期"
+              },
+              {
+                "informationId": "done_info",
+                "reason": "4x4 专属信息，2x4 不展示已完成天数"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "30天体育训练"
+                  }
+                },
+                {
+                  "id": "v2x4_progress",
+                  "informationId": "progress_info",
+                  "maxLines": 1,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "progress",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_remaining",
+                  "informationId": "remaining_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "remaining",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x4_root",
+              "type": "column"
+            },
+            "size": "2x4"
+          },
+          {
+            "emptyState": "暂无训练记录",
+            "omittedInformation": [],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v4x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "30天体育训练"
+                  }
+                },
+                {
+                  "id": "v4x4_progress",
+                  "informationId": "progress_info",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "progress",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_remaining",
+                  "informationId": "remaining_info",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "remaining",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_total",
+                  "informationId": "total_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "total",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_done",
+                  "informationId": "done_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "done",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v4x4_root",
+              "type": "column"
+            },
+            "size": "4x4"
+          }
+        ]
+      }
+    }
+  ]
+}

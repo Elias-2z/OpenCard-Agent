@@ -4,6 +4,8 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -32,11 +34,14 @@ def tools(tmp_path, monkeypatch):
         return subprocess.CompletedProcess(
             command,
             0,
-            "v18.20.1" if str(command[0]).endswith("node") else 'openjdk version "21.0.8"',
+            "v18.20.1"
+            if Path(command[0]).name in ("node", "node.exe")
+            else 'openjdk version "21.0.8"',
             "",
         )
 
     monkeypatch.setattr("opencard.execution.hvigor.subprocess.run", version)
+    monkeypatch.setattr("opencard.execution.hvigor.windows_job_available", lambda env: True)
     return ToolchainConfig(contents, sdk), calls
 
 
@@ -66,6 +71,37 @@ def test_doctor_reuses_probe_without_build_model_or_filesystem_changes(tools, mo
         getattr(report, name) == "NOT_RUN"
         for name in ("build_status", "model_request_status", "preview_status", "device_status")
     )
+
+
+@pytest.mark.parametrize("node_path", ["tools/node/node.exe", "tools/node/bin/node.exe"])
+@pytest.mark.parametrize("job_available", [True, False])
+def test_doctor_checks_windows_runtimes_and_job_support(
+    tools, monkeypatch, node_path, job_available
+):
+    config, calls = tools
+    contents = config.deveco_contents
+    for relative in (node_path, "jbr/bin/java.exe"):
+        executable = contents / relative
+        executable.parent.mkdir(parents=True, exist_ok=True)
+        executable.touch()
+    monkeypatch.setattr("opencard.execution.hvigor.sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(
+        "opencard.execution.hvigor.windows_job_available", lambda env: job_available
+    )
+
+    report = inspect_environment(config)
+
+    assert report.status == ("PASS" if job_available else "BLOCKED")
+    assert [issue.code for issue in report.issues] == (
+        [] if job_available else ["WINDOWS_JOB_UNAVAILABLE"]
+    )
+    assert report.toolchain.versions["node"] == "v18.20.1"
+    assert report.toolchain.versions["java"] == "21.0.8"
+    assert [call[0] for call in calls] == [
+        [str(contents / node_path), "--version"],
+        [str(contents / "jbr/bin/java.exe"), "-version"],
+    ]
+    assert report.build_status == "NOT_RUN"
 
 
 @pytest.mark.parametrize("key", ["", " \t\n"])

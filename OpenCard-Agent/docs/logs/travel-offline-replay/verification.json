@@ -1,0 +1,12 @@
+{
+  "requestId": "req_9b951b02fc9649a595fac6759c708357",
+  "bundleIntegrity": "PASS",
+  "bundleSha256": "470d7f09992d883254fce37df8094b037b690f404e1da8280d98a15359796532",
+  "fixtureResponses": 2,
+  "paidModelCalls": 0,
+  "realBuild": "PASS",
+  "preview": "NOT_RUN",
+  "deviceRuntime": "NOT_RUN",
+  "widgetSourceSha256": "3a36e82b7bc51f472b67590485c37f0747af871f74ac6cdfedc3c514bb282851",
+  "widgetSourceMatchesTask": "req_b7a8da70b3424a9b9991dac286a58deb"
+}

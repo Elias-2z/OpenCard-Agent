@@ -1,0 +1,27 @@
+{
+  "scope": "DevEco OpenHarmony API20 Previewer, static 2x4 layout only",
+  "sourceManifestSha256": "18afcf411e9b5f592baca3a515b005417a07f4608fdecdee75f33be43548f7eb",
+  "previewManifestSha256": "70f769054381963a4215454b91833be47adb3d87de2d337440fd15733d2c4533",
+  "screenshot": "docs/images/travel-compact-2x4-preview.jpg",
+  "screenshotSha256": "c42db7febc6b7767af40af8c83b378bde565eb3e9e97f71adf3e1912a03e80ff",
+  "reviewed": [
+    {
+      "target": "Minimum",
+      "vp": [
+        285,
+        132
+      ],
+      "requiredTextVisible": true
+    },
+    {
+      "target": "Default",
+      "vp": [
+        300,
+        140
+      ],
+      "requiredTextVisible": true
+    }
+  ],
+  "previewOnlyDimension": 3,
+  "deviceRuntime": "NOT_RUN"
+}

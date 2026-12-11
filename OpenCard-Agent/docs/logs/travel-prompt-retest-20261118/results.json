@@ -1,0 +1,27 @@
+[
+  {
+    "id": "travel",
+    "name": "旅行安排",
+    "requestId": "req_fe5cf7b767c44a3b898dee75916d81dc",
+    "state": "FAILED",
+    "errorCode": "DATA_TYPE_MISMATCH",
+    "modelCallsReserved": 1,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "NOT_RUN",
+        "summary": "NOT_RUN"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ]
+  }
+]

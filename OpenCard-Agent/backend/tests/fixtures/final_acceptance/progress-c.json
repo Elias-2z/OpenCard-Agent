@@ -1,0 +1,396 @@
+{
+  "description": "做一张「吉他练习」卡，计划持续30天，今天是第11天，实际完成了多少天还没统计。三个尺寸都显示今天是第11天。",
+  "fixedResponses": [
+    {
+      "status": "candidate",
+      "payload": {
+        "acceptance": [
+          {
+            "check": "field_present",
+            "description": "三个尺寸均显示今天是第11天",
+            "id": "show_today_day",
+            "required": true,
+            "targetId": "today_day"
+          },
+          {
+            "check": "field_present",
+            "description": "显示计划周期30天",
+            "id": "show_plan_period",
+            "required": false,
+            "targetId": "plan_period"
+          },
+          {
+            "check": "field_present",
+            "description": "显示实际完成尚未统计",
+            "id": "show_actual_days",
+            "required": false,
+            "targetId": "actual_days"
+          }
+        ],
+        "actions": [],
+        "assumptions": [
+          {
+            "basis": "user_explicit",
+            "id": "no_progress_calc",
+            "requiresConfirmation": false,
+            "text": "实际完成天数未统计，按原文显示尚未统计，不做进度推算"
+          }
+        ],
+        "data": {
+          "assets": [],
+          "derived": [],
+          "fields": [
+            {
+              "id": "today_day",
+              "label": "今天是",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "plan_period",
+              "label": "计划周期",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "actual_days",
+              "label": "实际完成",
+              "nullable": false,
+              "type": "string"
+            }
+          ],
+          "sample": {
+            "actual_days": "尚未统计",
+            "plan_period": "30天",
+            "today_day": "第11天"
+          },
+          "source": {
+            "freshnessLabel": "用户提供的静态信息",
+            "mode": "inline",
+            "refresh": "none"
+          }
+        },
+        "information": [
+          {
+            "fieldIds": [
+              "today_day"
+            ],
+            "id": "today_day",
+            "kind": "text",
+            "label": "今天是",
+            "priority": "primary",
+            "requiredIn": [
+              "2x2",
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "plan_period"
+            ],
+            "id": "plan_period",
+            "kind": "text",
+            "label": "计划周期",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "actual_days"
+            ],
+            "id": "actual_days",
+            "kind": "text",
+            "label": "实际完成",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          }
+        ],
+        "intent": "展示吉他练习30天计划中今天是第11天，实际完成天数尚未统计，三个尺寸均显示当前第11天",
+        "sizes": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "style": {
+          "accent": "#8C5A2B",
+          "density": "comfortable",
+          "theme": "warm_light"
+        },
+        "title": "吉他练习"
+      }
+    },
+    {
+      "status": "candidate",
+      "payload": {
+        "rationale": [
+          {
+            "decision": "作为各尺寸的主视觉，使用hero样式突出第11天，满足三个尺寸均显示今天是第11天的要求",
+            "informationId": "today_day"
+          },
+          {
+            "decision": "2x2省略；2x4与4x4以小标签加正文展示计划周期30天",
+            "informationId": "plan_period"
+          },
+          {
+            "decision": "2x2省略；2x4与4x4直接显示原文尚未统计，不做进度推算",
+            "informationId": "actual_days"
+          }
+        ],
+        "theme": "warm_light",
+        "variants": [
+          {
+            "emptyState": "暂无练习进度",
+            "omittedInformation": [
+              {
+                "informationId": "plan_period",
+                "reason": "2x2规格空间有限，requiredBindings要求省略计划周期"
+              },
+              {
+                "informationId": "actual_days",
+                "reason": "2x2规格空间有限，requiredBindings要求省略实际完成"
+              }
+            ],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x2_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "吉他练习"
+                  }
+                },
+                {
+                  "id": "v2x2_today_text",
+                  "informationId": "today_day",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "today_day",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v2x2_root",
+              "type": "column"
+            },
+            "size": "2x2"
+          },
+          {
+            "emptyState": "暂无练习进度",
+            "omittedInformation": [],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "吉他练习"
+                  }
+                },
+                {
+                  "id": "v2x4_today_text",
+                  "informationId": "today_day",
+                  "maxLines": 1,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "today_day",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_period_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "计划周期"
+                  }
+                },
+                {
+                  "id": "v2x4_period_text",
+                  "informationId": "plan_period",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "plan_period",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_actual_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "实际完成"
+                  }
+                },
+                {
+                  "id": "v2x4_actual_text",
+                  "informationId": "actual_days",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "actual_days",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v2x4_root",
+              "type": "column"
+            },
+            "size": "2x4"
+          },
+          {
+            "emptyState": "暂无练习进度",
+            "omittedInformation": [],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v4x4_title",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "吉他练习"
+                  }
+                },
+                {
+                  "id": "v4x4_today_text",
+                  "informationId": "today_day",
+                  "maxLines": 1,
+                  "overflow": "wrap",
+                  "style": {
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "today_day",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_period_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "计划周期"
+                  }
+                },
+                {
+                  "id": "v4x4_period_text",
+                  "informationId": "plan_period",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "plan_period",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_actual_label",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "实际完成"
+                  }
+                },
+                {
+                  "id": "v4x4_actual_text",
+                  "informationId": "actual_days",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "actual_days",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "lg",
+              "id": "v4x4_root",
+              "type": "column"
+            },
+            "size": "4x4"
+          }
+        ]
+      }
+    }
+  ]
+}

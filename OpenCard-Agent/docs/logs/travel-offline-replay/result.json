@@ -1,0 +1,149 @@
+{
+  "kind": "fixed_response_reproduction",
+  "workflowVersion": 1,
+  "scope": "offline_responses_source_build",
+  "status": "PASS",
+  "environment": {
+    "kind": "workflow_environment_probe",
+    "probeVersion": 1,
+    "scope": "locked_source_build_prerequisites",
+    "status": "PASS",
+    "host": {
+      "system": "Darwin",
+      "release": "25.6.0",
+      "machine": "arm64",
+      "python": "3.11.16"
+    },
+    "toolchain": {
+      "available": true,
+      "versions": {
+        "ets": "6.0.0.47",
+        "js": "6.0.0.47",
+        "native": "6.0.0.47",
+        "previewer": "6.0.0.47",
+        "toolchains": "6.0.0.47",
+        "node": "v18.20.1",
+        "java": "21.0.8",
+        "hvigor": "6.23.7"
+      },
+      "issues": []
+    },
+    "modelKeyStatus": "NOT_CHECKED",
+    "issues": [],
+    "buildStatus": "NOT_RUN",
+    "modelRequestStatus": "NOT_RUN",
+    "previewStatus": "NOT_RUN",
+    "deviceStatus": "NOT_RUN"
+  },
+  "task": {
+    "taskId": "task_ac361d33772142fbaec95a813d20fcf6",
+    "requestId": "req_9b951b02fc9649a595fac6759c708357",
+    "retryOfRequestId": null,
+    "inputRevision": 1,
+    "state": "COMPLETED",
+    "stage": "delivery",
+    "latestArtifacts": [
+      {
+        "artifactId": "capability_profile",
+        "kind": "capability_profile",
+        "revision": 1,
+        "path": "artifacts/capability_profile/r0001.data",
+        "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "card_spec",
+        "kind": "card_spec",
+        "revision": 1,
+        "path": "artifacts/card_spec/r0001.data",
+        "sha256": "d15f308b18eac138553fd5ba68a9b6e43b621f98cb70ffb85d59983af332ba2f",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "hap",
+        "kind": "hap",
+        "revision": 1,
+        "path": "artifacts/hap/r0001.data",
+        "sha256": "599dffbc374131bae1392dfe3344d17097191f4049dc545f44d03915735ff7d9",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "layout_spec",
+        "kind": "layout_spec",
+        "revision": 1,
+        "path": "artifacts/layout_spec/r0001.data",
+        "sha256": "0cc6ec68d9f6d2362d6076a9aa42fdd6783cb54ba009445765f257fdd2cf9a3a",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "raw_log",
+        "kind": "raw_log",
+        "revision": 1,
+        "path": "artifacts/raw_log/r0001.data",
+        "sha256": "21290725de8ed6e384f5cded6c986b2415e7a07a09022c6f32d41cba6db7ddc2",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "raw_log",
+        "kind": "raw_log",
+        "revision": 2,
+        "path": "artifacts/raw_log/r0002.data",
+        "sha256": "43287d3e95878aee237eaefc003ae33058b4cbaab3518737b24796755565c7c8",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "source_archive",
+        "kind": "source_archive",
+        "revision": 1,
+        "path": "artifacts/source_archive/r0001.data",
+        "sha256": "dbb604719e12e0ef5497aa0655a320c7f8d36566e3d8a0c5ee0523daa6005961",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "source_manifest",
+        "kind": "source_manifest",
+        "revision": 1,
+        "path": "artifacts/source_manifest/r0001.data",
+        "sha256": "eea07787cb6ef1b027def5fd320820debd532b42eea96c204170e2d9ce57a290",
+        "schemaVersion": "0.1.0"
+      },
+      {
+        "artifactId": "user_input",
+        "kind": "user_input",
+        "revision": 1,
+        "path": "artifacts/user_input/r0001.data",
+        "sha256": "8449079674c4c821c561660bbea886f1c545adb123d97778f65e2517d6efbabf",
+        "schemaVersion": "0.1.0"
+      }
+    ],
+    "previewReports": [],
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "pendingQuestions": [],
+    "updatedAt": "2026-11-18T02:28:19.629749+00:00",
+    "maxModelCalls": 2,
+    "modelCallsReserved": 2,
+    "cancelRequested": false,
+    "errorCode": null
+  },
+  "fixtureCalls": [
+    "requirements",
+    "layout"
+  ],
+  "bundleSha256": "470d7f09992d883254fce37df8094b037b690f404e1da8280d98a15359796532"
+}

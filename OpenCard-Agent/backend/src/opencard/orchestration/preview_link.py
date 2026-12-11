@@ -1,6 +1,7 @@
 """Import attested evidence only when its input, target and preview source match."""
 
 import hashlib
+from collections.abc import Mapping
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -19,12 +20,18 @@ from .manual_preview import validate_png
 from .publication import RequestArtifacts
 
 
-def attachment_refs(pub: RequestArtifacts, ctx: RuntimeContext) -> list[ArtifactRef]:
+def attachment_refs(
+    pub: RequestArtifacts, ctx: RuntimeContext, *, read_limits: Mapping[str, int] | None = None
+) -> list[ArtifactRef]:
     refs = []
     for ref in pub.list_refs(ctx):
         if ref.kind != "raw_log":
             continue
-        raw = pub.files.read_verified(ctx, ref)
+        raw = (
+            pub.files.read_verified(ctx, ref)
+            if read_limits is None
+            else pub.files.read_verified(ctx, ref, max_bytes=read_limits.get(ref.kind))
+        )
         try:
             value = parse_json(raw)
         except ValueError:
@@ -36,19 +43,30 @@ def attachment_refs(pub: RequestArtifacts, ctx: RuntimeContext) -> list[Artifact
 
 
 def read_attachment(
-    pub: RequestArtifacts, ctx: RuntimeContext, ref: ArtifactRef
+    pub: RequestArtifacts,
+    ctx: RuntimeContext,
+    ref: ArtifactRef,
+    *,
+    read_limits: Mapping[str, int] | None = None,
 ) -> TaskPreviewAttachment:
+    def read(item: ArtifactRef) -> bytes:
+        if read_limits is None:
+            return pub.files.read_verified(ctx, item)
+        return pub.files.read_verified(ctx, item, max_bytes=read_limits.get(item.kind))
+
     accepted = pub.list_refs(ctx)
     if ref not in accepted or ref.kind != "raw_log":
         raise ValueError("Attachment must be locally accepted")
-    value = TaskPreviewAttachment.model_validate_json(pub.files.read_verified(ctx, ref))
+    value = TaskPreviewAttachment.model_validate_json(read(ref))
     if value.request_id != ctx.request_id:
         raise ValueError("Attachment belongs to another task")
     for item in (value.production_source, value.production_card, value.review_criteria):
         if item not in accepted:
             raise ValueError("Attachment dependency is not locally accepted")
-        pub.files.read_verified(ctx, item)
-    summary = report_registered_cases(pub, ctx, value.cases, value.observations)
+        read(item)
+    summary = report_registered_cases(
+        pub, ctx, value.cases, value.observations, read_limits=read_limits
+    )
     if summary != value.summary:
         raise ValueError("Stored preview summary differs from accepted observations")
     return value

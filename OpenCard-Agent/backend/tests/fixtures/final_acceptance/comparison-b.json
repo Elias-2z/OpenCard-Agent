@@ -1,0 +1,487 @@
+{
+  "description": "工作室上个月电费152.05元，这个月是135.60元，由照明42.30元和设备93.30元组成。卡片叫「工作室电费」，小卡关注这个月，中等大小看两月对比，大卡还要有本月分项，所有金额两位小数。",
+  "fixedResponses": [
+    {
+      "status": "candidate",
+      "payload": {
+        "acceptance": [
+          {
+            "check": "field_present",
+            "description": "2x2、2x4、4x4 均显示本月电费135.60元",
+            "id": "acc_this_month",
+            "required": true,
+            "targetId": "this_month_info"
+          },
+          {
+            "check": "field_present",
+            "description": "2x4 与 4x4 显示本月金额",
+            "id": "acc_current_total",
+            "required": true,
+            "targetId": "current_total_info"
+          },
+          {
+            "check": "field_present",
+            "description": "2x4 与 4x4 显示上月金额152.05元",
+            "id": "acc_last_total",
+            "required": true,
+            "targetId": "last_total_info"
+          },
+          {
+            "check": "field_present",
+            "description": "4x4 显示照明42.30元",
+            "id": "acc_lighting",
+            "required": true,
+            "targetId": "lighting_info"
+          },
+          {
+            "check": "field_present",
+            "description": "4x4 显示设备93.30元",
+            "id": "acc_equipment",
+            "required": true,
+            "targetId": "equipment_info"
+          }
+        ],
+        "actions": [],
+        "assumptions": [
+          {
+            "basis": "user_explicit",
+            "id": "month_scope",
+            "requiresConfirmation": false,
+            "text": "未提供具体月份，按本月与上月的相对表述直接展示"
+          },
+          {
+            "basis": "product_default",
+            "id": "no_derived",
+            "requiresConfirmation": false,
+            "text": "仅展示用户给出的金额，不计算差额或占比"
+          }
+        ],
+        "data": {
+          "assets": [],
+          "derived": [],
+          "fields": [
+            {
+              "id": "this_month",
+              "label": "本月电费",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "current_total",
+              "label": "对照数值",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "last_total",
+              "label": "对照数值",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "lighting",
+              "label": "对照明细",
+              "nullable": false,
+              "type": "string"
+            },
+            {
+              "id": "equipment",
+              "label": "对照明细",
+              "nullable": false,
+              "type": "string"
+            }
+          ],
+          "sample": {
+            "current_total": "本月 · 135.60 元",
+            "equipment": "本月 · 设备 · 93.30 元",
+            "last_total": "上月 · 152.05 元",
+            "lighting": "本月 · 照明 · 42.30 元",
+            "this_month": "135.60 元"
+          },
+          "source": {
+            "freshnessLabel": "用户提供的账期金额，非实时数据",
+            "mode": "inline",
+            "refresh": "none"
+          }
+        },
+        "information": [
+          {
+            "fieldIds": [
+              "this_month"
+            ],
+            "id": "this_month_info",
+            "kind": "text",
+            "label": "本月电费",
+            "priority": "primary",
+            "requiredIn": [
+              "2x2",
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "current_total"
+            ],
+            "id": "current_total_info",
+            "kind": "text",
+            "label": "本月",
+            "priority": "primary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "last_total"
+            ],
+            "id": "last_total_info",
+            "kind": "text",
+            "label": "上月",
+            "priority": "secondary",
+            "requiredIn": [
+              "2x4",
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "lighting"
+            ],
+            "id": "lighting_info",
+            "kind": "text",
+            "label": "照明分项",
+            "priority": "secondary",
+            "requiredIn": [
+              "4x4"
+            ]
+          },
+          {
+            "fieldIds": [
+              "equipment"
+            ],
+            "id": "equipment_info",
+            "kind": "text",
+            "label": "设备分项",
+            "priority": "tertiary",
+            "requiredIn": [
+              "4x4"
+            ]
+          }
+        ],
+        "intent": "展示工作室本月电费135.60元，小卡聚焦本月金额，横卡对比上月的152.05元，大卡额外给出本月照明与设备分项，金额均保留两位小数",
+        "sizes": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ],
+        "style": {
+          "accent": "#2F6B4F",
+          "density": "comfortable",
+          "theme": "neutral_light"
+        },
+        "title": "工作室电费"
+      }
+    },
+    {
+      "status": "candidate",
+      "payload": {
+        "rationale": [
+          {
+            "decision": "三个规格均以 hero 展示本月电费，仅绑定 this_month 字段，卡片层级最高，强调本月金额",
+            "informationId": "this_month_info"
+          },
+          {
+            "decision": "2x4 与 4x4 中以 body 文字整体绑定 current_total，保留其“本月 · 135.60 元”含义，文字作回退",
+            "informationId": "current_total_info"
+          },
+          {
+            "decision": "2x4 用 caption、4x4 用 body 次级色展示上月金额，形成两月对比而不计算差额",
+            "informationId": "last_total_info"
+          },
+          {
+            "decision": "仅 4x4 以 caption 展示照明分项，绑定 lighting 字段，不推导占比",
+            "informationId": "lighting_info"
+          },
+          {
+            "decision": "仅 4x4 以 caption 次级色展示设备分项，绑定 equipment 字段，位于照明之后",
+            "informationId": "equipment_info"
+          },
+          {
+            "decision": "标题使用 literal“工作室电费”，不替代任何 informationId；2x2 增加“本月电费”说明字以明确金额含义",
+            "informationId": "this_month_info"
+          }
+        ],
+        "theme": "neutral_light",
+        "variants": [
+          {
+            "emptyState": "暂无电费数据",
+            "omittedInformation": [
+              {
+                "informationId": "current_total_info",
+                "reason": "2x2 小卡规格仅保留本月金额，对照数值按规格省略"
+              },
+              {
+                "informationId": "last_total_info",
+                "reason": "2x2 小卡规格不含两月对比，按规格省略上月金额"
+              },
+              {
+                "informationId": "lighting_info",
+                "reason": "2x2 小卡规格不含分项，按规格省略照明分项"
+              },
+              {
+                "informationId": "equipment_info",
+                "reason": "2x2 小卡规格不含分项，按规格省略设备分项"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x2_heading",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "工作室电费"
+                  }
+                },
+                {
+                  "id": "v2x2_this_month",
+                  "informationId": "this_month_info",
+                  "maxLines": 2,
+                  "overflow": "wrap",
+                  "style": {
+                    "align": "start",
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "this_month",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x2_caption",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "本月电费"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x2_root",
+              "type": "column"
+            },
+            "size": "2x2"
+          },
+          {
+            "emptyState": "暂无电费数据",
+            "omittedInformation": [
+              {
+                "informationId": "lighting_info",
+                "reason": "2x4 中等卡规格未要求分项，按规格省略照明分项"
+              },
+              {
+                "informationId": "equipment_info",
+                "reason": "2x4 中等卡规格未要求分项，按规格省略设备分项"
+              }
+            ],
+            "padding": "md",
+            "root": {
+              "children": [
+                {
+                  "id": "v2x4_heading",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "工作室电费"
+                  }
+                },
+                {
+                  "id": "v2x4_this_month",
+                  "informationId": "this_month_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "this_month",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_current_total",
+                  "informationId": "current_total_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "current_total",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v2x4_last_total",
+                  "informationId": "last_total_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "last_total",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "sm",
+              "id": "v2x4_root",
+              "type": "column"
+            },
+            "size": "2x4"
+          },
+          {
+            "emptyState": "暂无电费数据",
+            "omittedInformation": [],
+            "padding": "lg",
+            "root": {
+              "children": [
+                {
+                  "id": "v4x4_heading",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "primary_text",
+                    "role": "title"
+                  },
+                  "type": "text",
+                  "value": {
+                    "literal": "工作室电费"
+                  }
+                },
+                {
+                  "id": "v4x4_this_month",
+                  "informationId": "this_month_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "accent",
+                    "role": "hero"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "this_month",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_current_total",
+                  "informationId": "current_total_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "primary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "current_total",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_last_total",
+                  "informationId": "last_total_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "secondary_text",
+                    "role": "body"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "last_total",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_lighting",
+                  "informationId": "lighting_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "primary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "lighting",
+                    "format": "plain"
+                  }
+                },
+                {
+                  "id": "v4x4_equipment",
+                  "informationId": "equipment_info",
+                  "maxLines": 1,
+                  "overflow": "ellipsis",
+                  "style": {
+                    "align": "start",
+                    "color": "secondary_text",
+                    "role": "caption"
+                  },
+                  "type": "text",
+                  "value": {
+                    "field": "equipment",
+                    "format": "plain"
+                  }
+                }
+              ],
+              "gap": "md",
+              "id": "v4x4_root",
+              "type": "column"
+            },
+            "size": "4x4"
+          }
+        ]
+      }
+    }
+  ]
+}

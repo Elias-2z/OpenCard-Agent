@@ -1,0 +1,133 @@
+{
+  "status": "candidate",
+  "payload": {
+    "title": "答辩准备",
+    "intent": "这三件是全部材料，还差 1 项：打印讲稿待准备，演示稿和转接头已备妥。小卡显示数量和缺项，大卡突出缺项，宽卡和大卡列全。",
+    "sizes": [
+      "2x2",
+      "2x4",
+      "4x4"
+    ],
+    "actions": [],
+    "assumptions": [],
+    "style": {
+      "theme": "warm_light",
+      "accent": "#914826",
+      "density": "compact"
+    },
+    "data": {
+      "source": {
+        "mode": "sample",
+        "refresh": "none",
+        "freshnessLabel": "静态示例数据"
+      },
+      "entries": [
+        {
+          "id": "first",
+          "label": "状态条目",
+          "value": "打印讲稿 · 待准备"
+        },
+        {
+          "id": "deck",
+          "label": "状态条目",
+          "value": "演示稿 · 已备妥"
+        },
+        {
+          "id": "adapter",
+          "label": "状态条目",
+          "value": "转接头 · 已备妥"
+        },
+        {
+          "id": "summary",
+          "label": "清单摘要",
+          "value": "还差 1 项"
+        }
+      ]
+    },
+    "information": [
+      {
+        "id": "first",
+        "kind": "text",
+        "label": "状态条目",
+        "fieldIds": [
+          "first"
+        ],
+        "priority": "primary",
+        "requiredIn": [
+          "2x2",
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "deck",
+        "kind": "text",
+        "label": "状态条目",
+        "fieldIds": [
+          "deck"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "adapter",
+        "kind": "text",
+        "label": "状态条目",
+        "fieldIds": [
+          "adapter"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x4",
+          "4x4"
+        ]
+      },
+      {
+        "id": "summary",
+        "kind": "text",
+        "label": "清单摘要",
+        "fieldIds": [
+          "summary"
+        ],
+        "priority": "secondary",
+        "requiredIn": [
+          "2x2",
+          "4x4"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "show_first",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "first",
+        "required": true
+      },
+      {
+        "id": "show_deck",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "deck",
+        "required": true
+      },
+      {
+        "id": "show_adapter",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "adapter",
+        "required": true
+      },
+      {
+        "id": "show_summary",
+        "description": "保留指定规格的信息",
+        "check": "field_present",
+        "targetId": "summary",
+        "required": true
+      }
+    ]
+  }
+}

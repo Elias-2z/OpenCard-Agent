@@ -1,0 +1,62 @@
+{
+  "kind": "text_capacity_estimate",
+  "method": "bounded_character_width_estimate",
+  "visualVerified": false,
+  "typography": {
+    "policyId": "static_type_v1",
+    "fontsFp": {
+      "2x2": {
+        "title": 16,
+        "hero": 32,
+        "body": 14,
+        "caption": 12
+      },
+      "2x4": {
+        "title": 20,
+        "hero": 36,
+        "body": 16,
+        "caption": 12
+      },
+      "4x4": {
+        "title": 24,
+        "hero": 40,
+        "body": 18,
+        "caption": 14
+      }
+    },
+    "gapsVp": {
+      "sm": 4,
+      "md": 8,
+      "lg": 12
+    },
+    "paddingVp": {
+      "sm": 8,
+      "md": 12,
+      "lg": 16
+    },
+    "rootAlignment": {
+      "2x2": "Center",
+      "2x4": "Center",
+      "4x4": "Start"
+    }
+  },
+  "inputLayoutSha256": "d9def43b5d6ecd227fb35fd2c4617e3f64dad32a15abbf2de7a1fa2ae06c3e51",
+  "proposedLayoutSha256": "4eaa660f12a8e10a8fa560014c1779823cfc5cf85b25c90ea058f25b165af237",
+  "status": "NEEDS_INPUT",
+  "changedSizes": [
+    "2x2",
+    "4x4"
+  ],
+  "issues": [
+    {
+      "issueId": "issue_cdf4023f41037439aa7a78ec",
+      "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+      "severity": "error",
+      "owner": "layout_agent",
+      "message": "2x4: required text exceeds the current line/space budget; preserve content and request a larger target or approved concise wording",
+      "location": "variants/1",
+      "evidenceRefs": [],
+      "fingerprint": "cdf4023f41037439aa7a78ecfb35f678efc1034273d4347647222abeb0ae07df"
+    }
+  ]
+}

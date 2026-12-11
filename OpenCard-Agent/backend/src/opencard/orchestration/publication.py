@@ -98,10 +98,11 @@ class RequestArtifacts:
             raise PortError("UNSUPPORTED_PUBLICATION", "Artifact kind not supported by this flow")
         if kind in _SCHEMAS:
             parse_contract(_SCHEMAS[kind], content)
-        media = {"source_archive": "application/zip", "hap": "application/octet-stream",
-                 "screenshot": "image/png"}.get(
-            kind, "application/json"
-        )
+        media = {
+            "source_archive": "application/zip",
+            "hap": "application/octet-stream",
+            "screenshot": "image/png",
+        }.get(kind, "application/json")
         stored = self.files.put_proposed(context, ArtifactDraft(kind, "0.1.0", content, media))
         if stored.state not in ("proposed", "accepted"):
             raise PortError("ARTIFACT_NOT_CURRENT", "Cannot republish a terminal artifact")

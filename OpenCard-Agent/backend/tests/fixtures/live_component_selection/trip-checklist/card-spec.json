@@ -1,0 +1,195 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "小卡与大卡显示缺项摘要（打印行程单待准备）",
+      "id": "show_missing_summary",
+      "required": true,
+      "targetId": "missing_summary"
+    },
+    {
+      "check": "field_present",
+      "description": "各规格显示缺项数（还差 1 项）",
+      "id": "show_missing_count",
+      "required": true,
+      "targetId": "missing_count"
+    },
+    {
+      "check": "field_present",
+      "description": "横卡与大卡显示身份证已备妥",
+      "id": "show_id_card",
+      "required": true,
+      "targetId": "id_card"
+    },
+    {
+      "check": "field_present",
+      "description": "横卡与大卡显示演示电脑已备妥",
+      "id": "show_demo_laptop",
+      "required": true,
+      "targetId": "demo_laptop"
+    },
+    {
+      "check": "field_present",
+      "description": "横卡与大卡显示打印行程单待准备，大卡作为突出重点",
+      "id": "show_itinerary",
+      "required": true,
+      "targetId": "itinerary"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "missing_fixed",
+      "requiresConfirmation": false,
+      "text": "缺项摘要与缺项数按用户给出的静态文字展示，不随状态变化计算。"
+    },
+    {
+      "basis": "inferred",
+      "id": "card_title_fixed",
+      "requiresConfirmation": false,
+      "text": "卡片标题「出差准备」由需求概括而来，仅作静态标题。"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_e957a085514abd25",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "missing_summary",
+        "label": "缺项摘要",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "missing_count",
+        "label": "缺项数",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "id_card",
+        "label": "准备条目",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "demo_laptop",
+        "label": "准备条目",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "itinerary",
+        "label": "准备条目",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "demo_laptop": "演示电脑 · 已备妥",
+      "id_card": "身份证 · 已备妥",
+      "itinerary": "打印行程单 · 待准备",
+      "missing_count": "还差 1 项",
+      "missing_summary": "打印行程单待准备"
+    },
+    "source": {
+      "freshnessLabel": "用户在需求中提供的静态清单",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "missing_summary"
+      ],
+      "id": "missing_summary",
+      "kind": "text",
+      "label": "缺项",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "missing_count"
+      ],
+      "id": "missing_count",
+      "kind": "text",
+      "label": "还差几项",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "id_card"
+      ],
+      "id": "id_card",
+      "kind": "text",
+      "label": "身份证",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "demo_laptop"
+      ],
+      "id": "demo_laptop",
+      "kind": "text",
+      "label": "演示电脑",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "itinerary"
+      ],
+      "id": "itinerary",
+      "kind": "text",
+      "label": "打印行程单",
+      "priority": "primary",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "展示出差准备清单的三项状态与缺项数；小卡仅看缺项和缺项数，横卡列出完整三项状态，大卡突出未准备项。",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#1F6FB2",
+    "density": "comfortable",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "出差准备"
+}

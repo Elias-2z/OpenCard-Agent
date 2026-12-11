@@ -1,0 +1,12 @@
+[
+  {
+    "issueId": "issue_dadbf47b27f320bfd422876c",
+    "code": "TEXT_LAYOUT_NEEDS_CLARIFICATION",
+    "severity": "error",
+    "owner": "layout_agent",
+    "message": "2x2（132×132 vp）：第 2 项文字预计需要 6 行，最多允许 4 行。",
+    "location": "variants/0",
+    "evidenceRefs": [],
+    "fingerprint": "dadbf47b27f320bfd422876cb495478f7f6da6c9c83fb52756c061f7ec109abe"
+  }
+]

@@ -1,0 +1,127 @@
+{
+  "request_id": "req_3c4adb6a103346afb23f736d8567d680",
+  "sample": {
+    "assignment": "事务隔离实验报告",
+    "course": "数据库系统",
+    "deadline": "周日21:30"
+  },
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 3305,
+      "completion_tokens": 489,
+      "total_tokens": 3794,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 5928,
+      "completion_tokens": 758,
+      "total_tokens": 6686,
+      "attempts": 1
+    }
+  ],
+  "total_tokens": 10480,
+  "build": {
+    "status": "PASS",
+    "compiler_executed": true,
+    "execution_kind": "tool",
+    "exit_code": 0,
+    "toolchain_versions": {
+      "ets": "6.0.0.47",
+      "js": "6.0.0.47",
+      "native": "6.0.0.47",
+      "previewer": "6.0.0.47",
+      "toolchains": "6.0.0.47",
+      "node": "v18.20.1",
+      "java": "21.0.8",
+      "hvigor": "6.23.7"
+    },
+    "source_manifest_sha256": "79d86702ca0756f55b40e00d3596d11befd7c95d13f4334ed761b8d35ef0a8a2",
+    "log_sha256": "9a9a8a375045ece0cdecdc76c421c0b3e4acf1a8c915411f01c1f8ad4be67aa3",
+    "hap_sha256": "e78cf47c8174098d6b921d0ebf5c5b96a92520f1e7ca87230942d1206f1d89fa"
+  },
+  "bundle": {
+    "path": "runs/course-live-acceptance-20261119/evidence.zip",
+    "sha256": "e5e7f75ab4ed2c3df4921793ce8e7b845b726c3570a7ee55fb745741cf30c943",
+    "integrity": "PASS",
+    "artifacts": 9,
+    "preview_summaries": []
+  },
+  "manual_preview": {
+    "host": "DevEco Studio Previewer",
+    "scope": "One sample at the default typography and theme, using size-locked snapshots derived from the built source",
+    "reviewed": 9,
+    "all_required_text_visible": 9,
+    "observations": [
+      "2x2 Minimum wraps the final character 告 onto its own line",
+      "2x4 displays the three fields in a single column with substantial unused horizontal space",
+      "4x4 displays the three fields in a single column at the top with substantial unused space below"
+    ],
+    "captures": {
+      "2x2": {
+        "viewports_vp": [
+          [
+            132,
+            132
+          ],
+          [
+            140,
+            140
+          ],
+          [
+            152,
+            152
+          ]
+        ],
+        "path": "runs/course-live-acceptance-20261119/preview-captures/2x2.jpg",
+        "sha256": "797e5897390f26a8ed6df3b542eb853a87d033cfa1c1bfde19943fcf369ae757",
+        "locked_manifest_sha256": "01fcb19b42f29e56bf1b53b26387b52a3e40eeb54ec3bdbaf069762523f5a349"
+      },
+      "2x4": {
+        "viewports_vp": [
+          [
+            285,
+            132
+          ],
+          [
+            300,
+            140
+          ],
+          [
+            324,
+            152
+          ]
+        ],
+        "path": "runs/course-live-acceptance-20261119/preview-captures/2x4.jpg",
+        "sha256": "33731e0d8171680d9f0748fc8485886af5ee2d6e11ba754ad780cea99324a733",
+        "locked_manifest_sha256": "d2ee70204bebdb5407c2742b4ddff6a5d3183e654163b6d97b755bdac09a6db6"
+      },
+      "4x4": {
+        "viewports_vp": [
+          [
+            285,
+            293
+          ],
+          [
+            300,
+            312
+          ],
+          [
+            324,
+            340
+          ]
+        ],
+        "path": "runs/course-live-acceptance-20261119/preview-captures/4x4.jpg",
+        "sha256": "4c70614294f1577f25416e785a4819c60501a27237fad7e801e88bf3f890f48f",
+        "locked_manifest_sha256": "2c53a7d0b3de47d03a41c8a08b5a804cbb4025f23f5919b643d42617f38fed06"
+      }
+    }
+  },
+  "task_preview_check": "NOT_RUN",
+  "device_runtime": "NOT_RUN"
+}

@@ -1,0 +1,127 @@
+{
+  "requestId": "req_d65a46e3066146ec85b2ddab0c7b2172",
+  "phase": "COMPLETED",
+  "fixtureCalls": 2,
+  "paidModelCalls": 0,
+  "data": {
+    "book_title": "人月神话",
+    "reading_progress": "80/200页",
+    "session_goal": "今晚读20页"
+  },
+  "presentation": {
+    "2x2": "focus_hero",
+    "2x4": "two_zone_progress",
+    "4x4": "paired_progress"
+  },
+  "readingProgressSizes": [
+    "2x4",
+    "4x4"
+  ],
+  "build": {
+    "status": "PASS",
+    "compiler_executed": true,
+    "exit_code": 0,
+    "source_manifest_sha256": "7c0e41a28c69db914b1b80a2b5e9e0801c5ce232b9c77445e060b55ff5bd718d",
+    "hap_sha256": "76bfde5a6a64bd660da143b6350eecbde9b7cabb4f0b900bc17dad021bdbed73",
+    "toolchain_versions": {
+      "ets": "6.0.0.47",
+      "js": "6.0.0.47",
+      "native": "6.0.0.47",
+      "previewer": "6.0.0.47",
+      "toolchains": "6.0.0.47",
+      "node": "v18.20.1",
+      "java": "21.0.8",
+      "hvigor": "6.23.7"
+    }
+  },
+  "bundle": {
+    "integrity": "PASS",
+    "sha256": "becf20a710a1e0db6ad73ee496d58791408ceb256bb9207e924e96a2a482a250",
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "previewSummaries": []
+  },
+  "previewReview": {
+    "2x2": {
+      "status": "PASS",
+      "viewportsVp": [
+        [
+          132,
+          132
+        ],
+        [
+          140,
+          140
+        ],
+        [
+          152,
+          152
+        ]
+      ],
+      "requiredValuesVisible": true,
+      "progressBarVisible": false,
+      "lockedPreviewManifestSha256": "ce4f283d07493f0960a49cf486a082c1a962c3efc15387b0fcd1d60324c23053",
+      "screenshot": "docs/images/reading-three-auto-20261119/2x2.jpg",
+      "screenshotSha256": "6e61fc87febc99190615176e70c9ef3ea73f8682b7b962e581cc89a57812206e"
+    },
+    "2x4": {
+      "status": "PASS",
+      "viewportsVp": [
+        [
+          285,
+          132
+        ],
+        [
+          300,
+          140
+        ],
+        [
+          324,
+          152
+        ]
+      ],
+      "requiredValuesVisible": true,
+      "progressBarVisible": true,
+      "lockedPreviewManifestSha256": "7b8a9deaedaac4382e55d35565ea6115df10d8fee3435cde0c3204e57e11a433",
+      "screenshot": "docs/images/reading-three-auto-20261119/2x4.jpg",
+      "screenshotSha256": "b859261be8b17a42462c469dee58874b03eab18fdc9ccc5684afad2a99f68d65"
+    },
+    "4x4": {
+      "status": "PASS",
+      "viewportsVp": [
+        [
+          285,
+          293
+        ],
+        [
+          300,
+          312
+        ],
+        [
+          324,
+          340
+        ]
+      ],
+      "requiredValuesVisible": true,
+      "progressBarVisible": true,
+      "lockedPreviewManifestSha256": "966d574727fb0429de25539891e0cae54b3539165f76f997936bf24538e9af27",
+      "screenshot": "docs/images/reading-three-auto-20261119/4x4.jpg",
+      "screenshotSha256": "59e14717db757074bd519ade7eb524e388e5ba6378d80653c2be72329747bc79"
+    }
+  }
+}

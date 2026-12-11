@@ -1,0 +1,140 @@
+{
+  "declaredTargetsVp": [
+    [
+      285,
+      132
+    ],
+    [
+      300,
+      140
+    ]
+  ],
+  "observedPreviewTargetsVp": [
+    [
+      285,
+      132
+    ],
+    [
+      300,
+      140
+    ],
+    [
+      324,
+      152
+    ]
+  ],
+  "renderer": "OpenHarmony SDK Previewer 6.0.0.47",
+  "paidModelCalls": 0,
+  "deviceRuntime": "NOT_RUN",
+  "cases": {
+    "meeting-dual": {
+      "requestId": "req_88dc39654cf941da96c32ddd8f0bc55e",
+      "taskState": "COMPLETED",
+      "fixtureCalls": 2,
+      "requiredValues": {
+        "meeting_location": "上海总部研发中心三楼会议室",
+        "meeting_time": "今天15:00",
+        "meeting_topic": "项目评审"
+      },
+      "presentation": {
+        "2x4": "two_zone"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "258c2ebfc3a055b180800ef67f54556a3e987f9f3ac90915a1f3fb24983e91b5",
+        "hap_sha256": "92566c05006d5a49b55be595d0f0fcd041195f7c6a10d8b18e6ad8c99f188e83",
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": false,
+        "screenshot": "docs/images/long-wide-2x4-20261119/meeting-dual.jpg",
+        "screenshotSha256": "2a9e3f29db0f348b0567ec613ab34920a5aefdd9d50328f83b68e95399f8189c"
+      }
+    },
+    "reading-no-bar": {
+      "requestId": "req_d347e9ff804e4180a51b71d599c92151",
+      "taskState": "COMPLETED",
+      "fixtureCalls": 2,
+      "requiredValues": {
+        "book_title": "人月神话",
+        "reading_progress": "80/200页",
+        "session_goal": "今晚读完第三章并整理读书笔记"
+      },
+      "presentation": {
+        "2x4": "two_zone"
+      },
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "112dea2a60d9630dca2cdd246a89a77963729992dadea9bbac627e4a4c7ea5a7",
+        "hap_sha256": "0372446033a8dc66ca5d7067ddd73e66f9b80bc514202ea5da811abf99dfc400",
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": false,
+        "screenshot": "docs/images/long-wide-2x4-20261119/reading-no-bar.jpg",
+        "screenshotSha256": "3bb4c2a19436927ce790e09fe6d9904dcad4e7390ff98e5b06b8ef8cef8ec55b"
+      }
+    },
+    "meeting-column": {
+      "requestId": "req_ee8f01b989074a0e8bc0121ae20af420",
+      "taskState": "COMPLETED",
+      "fixtureCalls": 2,
+      "requiredValues": {
+        "meeting_location": "上海总部研发中心三楼东侧跨部门联合评审视频会议室",
+        "meeting_time": "今天15:00",
+        "meeting_topic": "项目评审"
+      },
+      "presentation": {},
+      "build": {
+        "status": "PASS",
+        "compiler_executed": true,
+        "exit_code": 0,
+        "source_manifest_sha256": "8ac6a24e8c6b62117086fd0efcd1801ee804b9048fef856fe5ba7715f08f5b58",
+        "hap_sha256": "a37b22c8f3acb3bbb3d852803350d691dbf1054b289fc26dd4f6d2d70de201bf",
+        "toolchain_versions": {
+          "ets": "6.0.0.47",
+          "js": "6.0.0.47",
+          "native": "6.0.0.47",
+          "previewer": "6.0.0.47",
+          "toolchains": "6.0.0.47",
+          "node": "v18.20.1",
+          "java": "21.0.8",
+          "hvigor": "6.23.7"
+        }
+      },
+      "preview": {
+        "status": "PASS",
+        "requiredValuesVisible": true,
+        "progressBarVisible": false,
+        "screenshot": "docs/images/long-wide-2x4-20261119/meeting-column.jpg",
+        "screenshotSha256": "21c9332c101c9599138fb6465ff4fc8c514fa38f416f79f596f2652662a707e3"
+      }
+    }
+  }
+}
