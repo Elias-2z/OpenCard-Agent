@@ -1,0 +1,43 @@
+{
+  "kind": "workflow_environment_probe",
+  "probeVersion": 1,
+  "scope": "locked_source_build_prerequisites",
+  "status": "BLOCKED",
+  "host": {
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64",
+    "python": "3.11.16"
+  },
+  "toolchain": {
+    "available": true,
+    "versions": {
+      "ets": "6.0.0.47",
+      "js": "6.0.0.47",
+      "native": "6.0.0.47",
+      "previewer": "6.0.0.47",
+      "toolchains": "6.0.0.47",
+      "node": "v18.20.1",
+      "java": "21.0.8",
+      "hvigor": "6.23.7"
+    },
+    "issues": []
+  },
+  "modelKeyStatus": "MISSING",
+  "issues": [
+    {
+      "issueId": "issue_15fac44b2dfc3fd27f7f3e65",
+      "code": "MISSING_API_KEY",
+      "severity": "error",
+      "owner": "user",
+      "message": "Configure DEEPSEEK_API_KEY in the execution process",
+      "location": "/environment/model",
+      "evidenceRefs": [],
+      "fingerprint": "15fac44b2dfc3fd27f7f3e650bf24424c20a99475ec25caae0ccd759abb2da6c"
+    }
+  ],
+  "buildStatus": "NOT_RUN",
+  "modelRequestStatus": "NOT_RUN",
+  "previewStatus": "NOT_RUN",
+  "deviceStatus": "NOT_RUN"
+}
