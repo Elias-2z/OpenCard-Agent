@@ -1,0 +1,79 @@
+[
+  {
+    "id": "meeting",
+    "name": "会议日程",
+    "requestId": "req_6e87dbb8b36b4a43a2f18d82369a32b8",
+    "state": "COMPLETED",
+    "errorCode": null,
+    "modelCallsReserved": 2,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "bundleSha256": "1df96a72afa698de611fe37679adecfc261b22f5222a54c6bb30704a3da2de28"
+  },
+  {
+    "id": "reading",
+    "name": "阅读计划",
+    "requestId": "req_efb9cab87bb2410395c511970e3bcf6f",
+    "state": "COMPLETED",
+    "errorCode": null,
+    "modelCallsReserved": 2,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "bundleSha256": "005b9604c55631266755f0fd87fda5037c19aac8e4858ed21296febe6605b83d"
+  },
+  {
+    "id": "travel",
+    "name": "旅行安排",
+    "requestId": "req_b5f25d2f100b43e7b47d0e9575de8435",
+    "state": "FAILED",
+    "errorCode": "INVALID_AGENT_OUTPUT",
+    "modelCallsReserved": 1,
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "NOT_RUN",
+        "summary": "NOT_RUN"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ]
+  }
+]

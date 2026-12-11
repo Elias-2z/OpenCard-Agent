@@ -1,0 +1,143 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "三规格均显示课程字段",
+      "id": "show_course",
+      "required": true,
+      "targetId": "course"
+    },
+    {
+      "check": "field_present",
+      "description": "三规格均显示作业字段",
+      "id": "show_assignment",
+      "required": true,
+      "targetId": "assignment"
+    },
+    {
+      "check": "field_present",
+      "description": "三规格均显示截止时间字段",
+      "id": "show_deadline",
+      "required": true,
+      "targetId": "deadline"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "static_only",
+      "requiresConfirmation": false,
+      "text": "仅使用用户给定的静态示例数据，不连接实时数据、不添加交互"
+    },
+    {
+      "basis": "user_explicit",
+      "id": "all_fields_required",
+      "requiresConfirmation": false,
+      "text": "三个规格均完整显示课程、作业与截止时间，不做字段删减"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_aa75dd111a4bec78",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "course",
+        "label": "课程",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "assignment",
+        "label": "作业",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "deadline",
+        "label": "截止时间",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "assignment": "课程设计报告",
+      "course": "软件工程",
+      "deadline": "周五18:00"
+    },
+    "source": {
+      "freshnessLabel": "示例数据（用户提供的测试数据）",
+      "mode": "sample",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "course"
+      ],
+      "id": "course",
+      "kind": "text",
+      "label": "课程",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "assignment"
+      ],
+      "id": "assignment",
+      "kind": "text",
+      "label": "作业",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "deadline"
+      ],
+      "id": "deadline",
+      "kind": "text",
+      "label": "截止时间",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "以静态文字展示课程作业的课程、作业与截止时间，三规格均完整保留三个字段，并通过层级与留白区分主次",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#2F6DB5",
+    "density": "comfortable",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "课程作业"
+}

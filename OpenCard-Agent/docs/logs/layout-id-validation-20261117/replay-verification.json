@@ -1,0 +1,27 @@
+{
+  "sourceFilesSha256": {
+    "requirements": "2a22899db816a524744879009c9bc94a263cd923c1d5812fff9a56b18e88ac40",
+    "layout": "5d380765e704eb33162a3e1b88aa95f01426717f95f14b8902438315dc379760"
+  },
+  "responseProvenance": "previous real responses replayed locally as execution_kind=test",
+  "paidApiCalls": 0,
+  "fixtureCalls": [
+    "requirements",
+    "layout"
+  ],
+  "diagnosticRefs": [
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "359b67a07043f6de3a34218c6ded6ee26ecb346dc6e074e000ce8bf1f203b22b",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "duplicateLocations": 10,
+  "sourceCreated": false,
+  "capacityStageEntered": false,
+  "newHapBuilds": 0,
+  "originalTaskState": "FAILED/INVALID_LAYOUT retained"
+}
