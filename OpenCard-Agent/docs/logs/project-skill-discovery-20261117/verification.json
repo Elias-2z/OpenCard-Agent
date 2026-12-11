@@ -1,0 +1,24 @@
+{
+  "hostVersion": "codex-cli 0.169.0-alpha.11.1",
+  "repositoryEntry": ".agents/skills/opencard-agent",
+  "relativeTarget": "../../OpenCard-Agent/skills/opencard-agent",
+  "source": "OpenCard-Agent/skills/opencard-agent",
+  "hostMetadataDiscovery": "PASS",
+  "checkedWorkingDirectories": [
+    "repository root",
+    "backend subdirectory",
+    "temporary copied repository root",
+    "temporary copied backend subdirectory"
+  ],
+  "defaultInvocationPolicyChanged": false,
+  "modelTurnsStarted": 0,
+  "newModelCalls": 0,
+  "newHapBuilds": 0,
+  "uiTriggerVerification": {
+    "status": "BLOCKED",
+    "reason": "Computer Use is not allowed to use the app com.openai.codex for safety reasons",
+    "attempts": 1
+  },
+  "automaticRoutingEvaluation": "NOT_RUN",
+  "globalSkillInstallPerformed": false
+}

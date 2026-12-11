@@ -1,0 +1,146 @@
+[
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 2,
+    "path": "artifacts/raw_log/r0002.data",
+    "sha256": "da7d0680e1e76cc3d38cbe7dbeaa17702bf613487d3ee9f64f6bbebd4e475b30",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 3,
+    "path": "artifacts/raw_log/r0003.data",
+    "sha256": "27e8d35f1772a74bfd37885cb2c608edfcd432f97135c4d025946897adf9f5e4",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 4,
+    "path": "artifacts/raw_log/r0004.data",
+    "sha256": "9bd8270e2dac17c88846830ff6ea4786b7d4af34717a20ca2197a4f793fad596",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 5,
+    "path": "artifacts/raw_log/r0005.data",
+    "sha256": "df341c4de2bb0d4731034fd03cb097784a47d3da05e7cd650a64bada9a060840",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 6,
+    "path": "artifacts/raw_log/r0006.data",
+    "sha256": "881ad7ff70fc9e99e174867f72d492064ec836dfe5a789c5f6db35ad549deb7b",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 7,
+    "path": "artifacts/raw_log/r0007.data",
+    "sha256": "7e292f06d51acdafbb4e9631d2c843f3d3f9651595c5b2f01d91c04f7276d741",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 8,
+    "path": "artifacts/raw_log/r0008.data",
+    "sha256": "b5fc28fba8edc89aad3a00e00f33171435510272dc199006890717cf2876c458",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 9,
+    "path": "artifacts/raw_log/r0009.data",
+    "sha256": "8b242c2c86dd156dbc7be2004aa06c8c49ea3c607bf497700078779c1fe788fb",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 10,
+    "path": "artifacts/raw_log/r0010.data",
+    "sha256": "7b34d658a5ad1b0cacf4f78b9a4f3b3457bfb44d9b4320b9849ae37a24da3aa6",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 11,
+    "path": "artifacts/raw_log/r0011.data",
+    "sha256": "c5a2650074a647f13e7983dc385368eb13ab991ba73e60b0b3d2067dded6bf5f",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 12,
+    "path": "artifacts/raw_log/r0012.data",
+    "sha256": "a5ad270f2f7acce4c2ba87f027463828d5a36106b9684e9cffe73a7eea12e438",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 13,
+    "path": "artifacts/raw_log/r0013.data",
+    "sha256": "c6e27076273e6c5a24e4d021e65f3bb0fe442ae3bc978ef608c4b4cd13e4eb06",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 14,
+    "path": "artifacts/raw_log/r0014.data",
+    "sha256": "098ac691636fe06c6fae6202c8b59c7f2738af3d6e06fbe8dd1a740ebd4137ad",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 15,
+    "path": "artifacts/raw_log/r0015.data",
+    "sha256": "4c1811331c7a8c7e5b03a10b67cbd4ed048d1888b03f09b5a299c492678db99b",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 16,
+    "path": "artifacts/raw_log/r0016.data",
+    "sha256": "31da687b7e2718d920c4adfb41b11b71344f418584ae6982eeeccabfb41d2020",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 17,
+    "path": "artifacts/raw_log/r0017.data",
+    "sha256": "6b050bbab499a794ba92d2775f7283066f28997741832493241053572846031b",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 18,
+    "path": "artifacts/raw_log/r0018.data",
+    "sha256": "e02ca5ffb61f2b44678d4402a85e406f66f15caeec0d53fc06ecff31728f640a",
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 19,
+    "path": "artifacts/raw_log/r0019.data",
+    "sha256": "205eee87ab688dea8a267a484c19459bb42a720c5f19bd72c677dfb65c64180c",
+    "schemaVersion": "0.1.0"
+  }
+]

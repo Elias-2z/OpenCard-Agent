@@ -1,0 +1,20 @@
+{
+  "forms": [
+    {
+      "uiSyntax": "arkts",
+      "isDefault": true,
+      "isDynamic": false,
+      "src": "./ets/widget/pages/WidgetCard.ets",
+      "defaultDimension": "2*2",
+      "displayName": "$string:16777219",
+      "name": "card_045259f27ed92dd3",
+      "description": "$string:16777218",
+      "supportDimensions": [
+        "2*2",
+        "2*4",
+        "4*4"
+      ],
+      "updateEnabled": false
+    }
+  ]
+}
