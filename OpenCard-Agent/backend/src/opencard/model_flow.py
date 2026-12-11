@@ -24,7 +24,9 @@ from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
 from opencard.generation.text_repair import propose_text_repair
+from opencard.generation.typography import type_context
 from opencard.validation.display_targets import require_model_scope
+from opencard.validation.layout_identity import LayoutIdentityError
 
 
 class ModelSummary(Contract):
@@ -187,6 +189,7 @@ async def run_model_flow(
                         "kind": "text_capacity_estimate",
                         "method": "bounded_character_width_estimate",
                         "visualVerified": False,
+                        "typography": type_context(requested_sizes),
                         "inputLayoutSha256": hashlib.sha256(serialize_contract(layout)).hexdigest(),
                         "proposedLayoutSha256": hashlib.sha256(
                             serialize_contract(proposal.layout)
@@ -257,6 +260,22 @@ async def run_model_flow(
                             build_status=build.status,
                             source=snapshot.path,
                         )
+    except LayoutIdentityError as exc:
+        diagnostics = (
+            json.dumps(
+                {
+                    "kind": "layout_identity_diagnostics",
+                    "issues": [issue.model_dump(by_alias=True) for issue in exc.issues],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n"
+        ).encode()
+        (root / "layout-id-diagnostics.json").write_bytes(diagnostics)
+        if on_artifact:
+            on_artifact("raw_log", diagnostics)
+        result = FlowResult(status="FAIL", error_code=exc.code)
     except PortError as exc:
         blocked = exc.code in {
             "MODEL_AUTH_FAILED",

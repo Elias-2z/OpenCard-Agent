@@ -1,0 +1,185 @@
+{
+  "kind": "workflow_environment_probe",
+  "probeVersion": 1,
+  "scope": "locked_source_build_prerequisites",
+  "status": "BLOCKED",
+  "host": {
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64",
+    "python": "3.11.16"
+  },
+  "toolchain": {
+    "available": false,
+    "versions": {},
+    "issues": [
+      {
+        "issueId": "issue_89764cac2cf7cfb2f451a856",
+        "code": "SDK_MISSING_OR_MISMATCH",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "SDK component unavailable: ets",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "89764cac2cf7cfb2f451a8568cbecf8d305284a7e145dce1ddbdd66ebffa5d7b"
+      },
+      {
+        "issueId": "issue_df680a205da7b45cf6695227",
+        "code": "SDK_MISSING_OR_MISMATCH",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "SDK component unavailable: js",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "df680a205da7b45cf669522713f02279fe0310ad0a096b99d89b86617dd3157e"
+      },
+      {
+        "issueId": "issue_7a1f530da2b61f05d1658fff",
+        "code": "SDK_MISSING_OR_MISMATCH",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "SDK component unavailable: native",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "7a1f530da2b61f05d1658fffc959caea2ba851233683553996658ad610f237c8"
+      },
+      {
+        "issueId": "issue_1ced959de37e02ffd7218fac",
+        "code": "SDK_MISSING_OR_MISMATCH",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "SDK component unavailable: previewer",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "1ced959de37e02ffd7218faca9855850f1dd49c7f0b49c4d37d92d7a4403f184"
+      },
+      {
+        "issueId": "issue_2d42ea3bf7fc589a17b9cba8",
+        "code": "SDK_MISSING_OR_MISMATCH",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "SDK component unavailable: toolchains",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "2d42ea3bf7fc589a17b9cba857075e641e91b9451d1f971e82c14aa1a5794cc9"
+      },
+      {
+        "issueId": "issue_78a6b0fabfe2999986d59013",
+        "code": "TOOL_UNAVAILABLE",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "Missing or mismatched node",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "78a6b0fabfe2999986d590136584878a42d4e07573c3d01b492baf2139f2b06f"
+      },
+      {
+        "issueId": "issue_e7f75365cc3221320dea0fc9",
+        "code": "TOOL_UNAVAILABLE",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "Missing or mismatched java",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "e7f75365cc3221320dea0fc9f58b662616f85f76aa090b8dbdad68801363c78b"
+      },
+      {
+        "issueId": "issue_c0c0c39633dcbc6e6450569a",
+        "code": "TOOL_UNAVAILABLE",
+        "severity": "error",
+        "owner": "orchestrator",
+        "message": "Missing or mismatched Hvigor",
+        "location": "/build",
+        "evidenceRefs": [],
+        "fingerprint": "c0c0c39633dcbc6e6450569a72cab66148d7b42f578fdf71634df7aab9267d5e"
+      }
+    ]
+  },
+  "modelKeyStatus": "NOT_CHECKED",
+  "issues": [
+    {
+      "issueId": "issue_89764cac2cf7cfb2f451a856",
+      "code": "SDK_MISSING_OR_MISMATCH",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "SDK component unavailable: ets",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "89764cac2cf7cfb2f451a8568cbecf8d305284a7e145dce1ddbdd66ebffa5d7b"
+    },
+    {
+      "issueId": "issue_df680a205da7b45cf6695227",
+      "code": "SDK_MISSING_OR_MISMATCH",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "SDK component unavailable: js",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "df680a205da7b45cf669522713f02279fe0310ad0a096b99d89b86617dd3157e"
+    },
+    {
+      "issueId": "issue_7a1f530da2b61f05d1658fff",
+      "code": "SDK_MISSING_OR_MISMATCH",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "SDK component unavailable: native",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "7a1f530da2b61f05d1658fffc959caea2ba851233683553996658ad610f237c8"
+    },
+    {
+      "issueId": "issue_1ced959de37e02ffd7218fac",
+      "code": "SDK_MISSING_OR_MISMATCH",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "SDK component unavailable: previewer",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "1ced959de37e02ffd7218faca9855850f1dd49c7f0b49c4d37d92d7a4403f184"
+    },
+    {
+      "issueId": "issue_2d42ea3bf7fc589a17b9cba8",
+      "code": "SDK_MISSING_OR_MISMATCH",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "SDK component unavailable: toolchains",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "2d42ea3bf7fc589a17b9cba857075e641e91b9451d1f971e82c14aa1a5794cc9"
+    },
+    {
+      "issueId": "issue_78a6b0fabfe2999986d59013",
+      "code": "TOOL_UNAVAILABLE",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "Missing or mismatched node",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "78a6b0fabfe2999986d590136584878a42d4e07573c3d01b492baf2139f2b06f"
+    },
+    {
+      "issueId": "issue_e7f75365cc3221320dea0fc9",
+      "code": "TOOL_UNAVAILABLE",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "Missing or mismatched java",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "e7f75365cc3221320dea0fc9f58b662616f85f76aa090b8dbdad68801363c78b"
+    },
+    {
+      "issueId": "issue_c0c0c39633dcbc6e6450569a",
+      "code": "TOOL_UNAVAILABLE",
+      "severity": "error",
+      "owner": "orchestrator",
+      "message": "Missing or mismatched Hvigor",
+      "location": "/build",
+      "evidenceRefs": [],
+      "fingerprint": "c0c0c39633dcbc6e6450569a72cab66148d7b42f578fdf71634df7aab9267d5e"
+    }
+  ],
+  "buildStatus": "NOT_RUN",
+  "modelRequestStatus": "NOT_RUN",
+  "previewStatus": "NOT_RUN",
+  "deviceStatus": "NOT_RUN"
+}

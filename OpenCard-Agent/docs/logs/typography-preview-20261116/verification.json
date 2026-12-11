@@ -1,0 +1,33 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--locked",
+    "python",
+    "-m",
+    "opencard.orchestration.report_cli",
+    "--root",
+    "../runs/typography-evidence-20261116",
+    "--task-id",
+    "task_typography",
+    "--request-id",
+    "req_preview",
+    "--matrix",
+    "../docs/logs/typography-preview-20261116/matrix.json",
+    "--observations",
+    "../docs/logs/typography-preview-20261116/observation-refs.json"
+  ],
+  "exitCode": 0,
+  "stdout": {
+    "status": "PASS",
+    "planned": 8,
+    "rendered": 8,
+    "passed": 8,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "plannedPassRate": 1.0,
+    "executionCoverage": 1.0
+  },
+  "stderr": ""
+}
