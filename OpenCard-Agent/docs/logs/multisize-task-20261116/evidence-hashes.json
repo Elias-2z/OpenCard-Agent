@@ -1,0 +1,14 @@
+{
+  "source-manifest.json": "08a78a35643b7dd6d3124ed92670c3915ce26654c589ba95a395da2c0566f22c",
+  "layout-spec.json": "5578fd064c88904c4539c8a9d1d1e29b8a19897b00c15daa0db989bd1e9b8d0a",
+  "final-task.json": "2829f35be582f5467c03087dce5ccb86df4845ec3f6eb1abf664bc564991fd9d",
+  "reproduce.py": "dd7e2acf1a996f43cdc1f9841e50f0a13aed79367bdb6f6d499fb63e240109e9",
+  "hap-form-config.json": "275a6bf6d41e7a9df22f4f7e7e426562c4c8f7edd7eac290ef311cbdbe853608",
+  "fixture-model-calls.json": "1d2dbdd462cbf5a2bc47d0c9c0ab383d36b990ec522d720d68db65403e6f429c",
+  "delivered-source.zip": "ff141ffb9fb17398141273ab4571911abac2dbbf90875022475e9e6bb80be7cb",
+  "delivered.hap": "5ecbbe177230f4e8147580ea533612381dd3570f7a5efcaba02c52c4d828a0e9",
+  "text-capacity.json": "5643e1e37d1639107235d6ae80609e0869d09edcc87bdba761b36b299acb9d44",
+  "card-spec.json": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886",
+  "build-report.json": "faf53582faa58badd9e5b94e7584c3a02237f3da0da922ef30c36af9a196af44",
+  "build.log": "bd96d3371e0ce096332b30da172dc00d708940bdd46328766021c05a42a34576"
+}

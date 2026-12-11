@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "compiler_executed": true,
+  "project": "runs/generation-smoke-v2/project",
+  "log": "generated-build-20261111-155554.log",
+  "command": [
+    "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw",
+    "--mode",
+    "module",
+    "-p",
+    "product=default",
+    "-p",
+    "module=entry@default",
+    "-p",
+    "buildMode=debug",
+    "assembleHap"
+  ],
+  "source_manifest_sha256": "e9e38f73109286cd650be417c7b0167b3f205b2e6743e7783ee8bd2e837c02d4",
+  "exit_code": 0,
+  "hap": "runs/generation-smoke-v2/project/entry/build/default/outputs/default/entry-default-unsigned.hap",
+  "bytes": 92336,
+  "hap_sha256": "a95564f1ab6147538efa3fad63cd47e5aed9ee78d0b422bbb5a51a79fb8928b5"
+}

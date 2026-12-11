@@ -1,0 +1,82 @@
+{
+  "cardId": "card_acb7fc731698c4c8",
+  "cardSpecRef": {
+    "artifactId": "card_acb7fc731698c4c8",
+    "kind": "card_spec",
+    "path": "card-spec.json",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "ec5d1eedd92b8da9700c8fe84c609dbd967910e96b1ecc7f7b49d83182f97984"
+  },
+  "rationale": [
+    {
+      "decision": "任务作为主体以正文展示，两层换行保证小卡片可读",
+      "informationId": "task"
+    },
+    {
+      "decision": "截止时间置于底部以次要将文字呈现，与任务形成时间层级",
+      "informationId": "deadline"
+    }
+  ],
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "theme": "warm_light",
+  "variants": [
+    {
+      "emptyState": "暂无学习任务",
+      "omittedInformation": [],
+      "padding": "lg",
+      "root": {
+        "children": [
+          {
+            "id": "heading",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "accent",
+              "role": "title"
+            },
+            "type": "text",
+            "value": {
+              "literal": "本周学习"
+            }
+          },
+          {
+            "id": "task_text",
+            "informationId": "task",
+            "maxLines": 2,
+            "overflow": "wrap",
+            "style": {
+              "color": "primary_text",
+              "role": "body"
+            },
+            "type": "text",
+            "value": {
+              "field": "task",
+              "format": "plain"
+            }
+          },
+          {
+            "id": "deadline_text",
+            "informationId": "deadline",
+            "maxLines": 1,
+            "overflow": "ellipsis",
+            "style": {
+              "color": "secondary_text",
+              "role": "caption"
+            },
+            "type": "text",
+            "value": {
+              "field": "deadline",
+              "format": "plain"
+            }
+          }
+        ],
+        "gap": "md",
+        "id": "root",
+        "type": "column"
+      },
+      "size": "2x2"
+    }
+  ]
+}

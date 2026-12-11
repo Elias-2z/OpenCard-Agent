@@ -1,0 +1,558 @@
+{
+  "items": [
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_fefa375da9138d17cb69996c5fee8e15",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_fefa375da9138d17cb69996c5fee8e15",
+        "causationId": null,
+        "idempotencyKey": "result_fefa375da9138d17cb69996c5fee8e15",
+        "createdAt": "2026-11-11T14:14:34.503451Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "requirements",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "capability_profile",
+              "kind": "capability_profile",
+              "revision": 1,
+              "path": "artifacts/capability_profile/r0001.data",
+              "sha256": "d17037863f056151292e47182785130f60cd1008970ee8669033bacfadb2bdc2",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: capability_profile"
+        }
+      },
+      "sequence": 1,
+      "recordedAt": "2026-11-11T14:14:34.504812Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_fefa375da9138d17cb69996c5fee8e15",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_fefa375da9138d17cb69996c5fee8e15",
+        "causationId": "result_fefa375da9138d17cb69996c5fee8e15",
+        "idempotencyKey": "accept_fefa375da9138d17cb69996c5fee8e15",
+        "createdAt": "2026-11-11T14:14:34.503451Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "requirements",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "capability_profile",
+              "kind": "capability_profile",
+              "revision": 1,
+              "path": "artifacts/capability_profile/r0001.data",
+              "sha256": "d17037863f056151292e47182785130f60cd1008970ee8669033bacfadb2bdc2",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 2,
+      "recordedAt": "2026-11-11T14:14:34.506777Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_2d7c13a1dce334798c2f20a283a7a565",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_2d7c13a1dce334798c2f20a283a7a565",
+        "causationId": null,
+        "idempotencyKey": "result_2d7c13a1dce334798c2f20a283a7a565",
+        "createdAt": "2026-11-11T14:14:34.509188Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "requirements",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "user_input",
+              "kind": "user_input",
+              "revision": 1,
+              "path": "artifacts/user_input/r0001.data",
+              "sha256": "486ab7329387c9c043415e8962a2df70626f31aeeaad89e1520bd56d5f07ddc4",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: user_input"
+        }
+      },
+      "sequence": 3,
+      "recordedAt": "2026-11-11T14:14:34.510327Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_2d7c13a1dce334798c2f20a283a7a565",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_2d7c13a1dce334798c2f20a283a7a565",
+        "causationId": "result_2d7c13a1dce334798c2f20a283a7a565",
+        "idempotencyKey": "accept_2d7c13a1dce334798c2f20a283a7a565",
+        "createdAt": "2026-11-11T14:14:34.509188Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "requirements",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "user_input",
+              "kind": "user_input",
+              "revision": 1,
+              "path": "artifacts/user_input/r0001.data",
+              "sha256": "486ab7329387c9c043415e8962a2df70626f31aeeaad89e1520bd56d5f07ddc4",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 4,
+      "recordedAt": "2026-11-11T14:14:34.511941Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_15ce409de3018c87c9f2ce70578933ff",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_15ce409de3018c87c9f2ce70578933ff",
+        "causationId": null,
+        "idempotencyKey": "result_15ce409de3018c87c9f2ce70578933ff",
+        "createdAt": "2026-11-11T14:14:34.520026Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "requirements",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "card_spec",
+              "kind": "card_spec",
+              "revision": 1,
+              "path": "artifacts/card_spec/r0001.data",
+              "sha256": "8b042e485dbe0dac184f0673a78326a9f5f15c94a2b10da8b3b70c89bfa16ec8",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: card_spec"
+        }
+      },
+      "sequence": 5,
+      "recordedAt": "2026-11-11T14:14:34.521150Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_15ce409de3018c87c9f2ce70578933ff",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_15ce409de3018c87c9f2ce70578933ff",
+        "causationId": "result_15ce409de3018c87c9f2ce70578933ff",
+        "idempotencyKey": "accept_15ce409de3018c87c9f2ce70578933ff",
+        "createdAt": "2026-11-11T14:14:34.520026Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "requirements",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "card_spec",
+              "kind": "card_spec",
+              "revision": 1,
+              "path": "artifacts/card_spec/r0001.data",
+              "sha256": "8b042e485dbe0dac184f0673a78326a9f5f15c94a2b10da8b3b70c89bfa16ec8",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 6,
+      "recordedAt": "2026-11-11T14:14:34.523158Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "causationId": null,
+        "idempotencyKey": "result_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "createdAt": "2026-11-11T14:14:34.547666Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "layout",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "layout_spec",
+              "kind": "layout_spec",
+              "revision": 1,
+              "path": "artifacts/layout_spec/r0001.data",
+              "sha256": "d04e6bba321ed822df3b7c8d6d0b0186f05100b48bb35bedc1f2bed2daa5d461",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: layout_spec"
+        }
+      },
+      "sequence": 7,
+      "recordedAt": "2026-11-11T14:14:34.548940Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "causationId": "result_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "idempotencyKey": "accept_a5fc0ca7e56cafb4ffa7bcf896e88587",
+        "createdAt": "2026-11-11T14:14:34.547666Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "layout",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "layout_spec",
+              "kind": "layout_spec",
+              "revision": 1,
+              "path": "artifacts/layout_spec/r0001.data",
+              "sha256": "d04e6bba321ed822df3b7c8d6d0b0186f05100b48bb35bedc1f2bed2daa5d461",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 8,
+      "recordedAt": "2026-11-11T14:14:34.551556Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_0b6e5fc0b12e7887813aba294bbeee6e",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_0b6e5fc0b12e7887813aba294bbeee6e",
+        "causationId": null,
+        "idempotencyKey": "result_0b6e5fc0b12e7887813aba294bbeee6e",
+        "createdAt": "2026-11-11T14:14:34.555124Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "codegen",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "source_manifest",
+              "kind": "source_manifest",
+              "revision": 1,
+              "path": "artifacts/source_manifest/r0001.data",
+              "sha256": "c969efb5608f3682a4c1dc1a06f62787b9651fb4151a2d0137aceb79209bafd7",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: source_manifest"
+        }
+      },
+      "sequence": 9,
+      "recordedAt": "2026-11-11T14:14:34.556147Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_0b6e5fc0b12e7887813aba294bbeee6e",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_0b6e5fc0b12e7887813aba294bbeee6e",
+        "causationId": "result_0b6e5fc0b12e7887813aba294bbeee6e",
+        "idempotencyKey": "accept_0b6e5fc0b12e7887813aba294bbeee6e",
+        "createdAt": "2026-11-11T14:14:34.555124Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "codegen",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "source_manifest",
+              "kind": "source_manifest",
+              "revision": 1,
+              "path": "artifacts/source_manifest/r0001.data",
+              "sha256": "c969efb5608f3682a4c1dc1a06f62787b9651fb4151a2d0137aceb79209bafd7",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 10,
+      "recordedAt": "2026-11-11T14:14:34.557979Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_c25d04879169649096e785e058431baf",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_c25d04879169649096e785e058431baf",
+        "causationId": null,
+        "idempotencyKey": "result_c25d04879169649096e785e058431baf",
+        "createdAt": "2026-11-11T14:14:34.568157Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "codegen",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "source_archive",
+              "kind": "source_archive",
+              "revision": 1,
+              "path": "artifacts/source_archive/r0001.data",
+              "sha256": "322062918ec72a9f4f11086b0a7417ab477dc36ef036ee880a9f4d5b61849470",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: source_archive"
+        }
+      },
+      "sequence": 11,
+      "recordedAt": "2026-11-11T14:14:34.572942Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_c25d04879169649096e785e058431baf",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_c25d04879169649096e785e058431baf",
+        "causationId": "result_c25d04879169649096e785e058431baf",
+        "idempotencyKey": "accept_c25d04879169649096e785e058431baf",
+        "createdAt": "2026-11-11T14:14:34.568157Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "codegen",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "source_archive",
+              "kind": "source_archive",
+              "revision": 1,
+              "path": "artifacts/source_archive/r0001.data",
+              "sha256": "322062918ec72a9f4f11086b0a7417ab477dc36ef036ee880a9f4d5b61849470",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 12,
+      "recordedAt": "2026-11-11T14:14:34.575225Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_1a7501d19e5c420914d6d146bddd569b",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_1a7501d19e5c420914d6d146bddd569b",
+        "causationId": null,
+        "idempotencyKey": "result_1a7501d19e5c420914d6d146bddd569b",
+        "createdAt": "2026-11-11T14:14:38.289510Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "delivery",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "hap",
+              "kind": "hap",
+              "revision": 1,
+              "path": "artifacts/hap/r0001.data",
+              "sha256": "866f828e5f57e2ad4e21a942c44cf3f2f896d168b28151af5d55d44100c49118",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: hap"
+        }
+      },
+      "sequence": 13,
+      "recordedAt": "2026-11-11T14:14:38.290775Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_1a7501d19e5c420914d6d146bddd569b",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_1a7501d19e5c420914d6d146bddd569b",
+        "causationId": "result_1a7501d19e5c420914d6d146bddd569b",
+        "idempotencyKey": "accept_1a7501d19e5c420914d6d146bddd569b",
+        "createdAt": "2026-11-11T14:14:38.289510Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "delivery",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "hap",
+              "kind": "hap",
+              "revision": 1,
+              "path": "artifacts/hap/r0001.data",
+              "sha256": "866f828e5f57e2ad4e21a942c44cf3f2f896d168b28151af5d55d44100c49118",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 14,
+      "recordedAt": "2026-11-11T14:14:38.292666Z"
+    },
+    {
+      "eventType": "result",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "result_579a8fef933d9e7c5683244c56a52c59",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_579a8fef933d9e7c5683244c56a52c59",
+        "causationId": null,
+        "idempotencyKey": "result_579a8fef933d9e7c5683244c56a52c59",
+        "createdAt": "2026-11-11T14:14:38.296621Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "validation",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "result",
+        "payload": {
+          "outputs": [
+            {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 1,
+              "path": "artifacts/raw_log/r0001.data",
+              "sha256": "f68f32c5fec122ea9756311e5f791023ccc567bf11e80c9542c6ed6a03335632",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "summary": "Program-validated artifact: raw_log"
+        }
+      },
+      "sequence": 15,
+      "recordedAt": "2026-11-11T14:14:38.297697Z"
+    },
+    {
+      "eventType": "decision",
+      "message": {
+        "protocolVersion": "0.1.0",
+        "messageId": "accept_579a8fef933d9e7c5683244c56a52c59",
+        "taskId": "task_cdaedf88b575404d8180dad236859b89",
+        "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+        "correlationId": "publish_579a8fef933d9e7c5683244c56a52c59",
+        "causationId": "result_579a8fef933d9e7c5683244c56a52c59",
+        "idempotencyKey": "accept_579a8fef933d9e7c5683244c56a52c59",
+        "createdAt": "2026-11-11T14:14:38.296621Z",
+        "sender": "orchestrator",
+        "recipient": "orchestrator",
+        "stage": "validation",
+        "attempt": 1,
+        "inputRevision": 1,
+        "kind": "decision",
+        "payload": {
+          "decision": "accept",
+          "outputRefs": [
+            {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 1,
+              "path": "artifacts/raw_log/r0001.data",
+              "sha256": "f68f32c5fec122ea9756311e5f791023ccc567bf11e80c9542c6ed6a03335632",
+              "schemaVersion": "0.1.0"
+            }
+          ],
+          "reason": "Local artifact checks passed; this is not an overall delivery verdict"
+        }
+      },
+      "sequence": 16,
+      "recordedAt": "2026-11-11T14:14:38.299540Z"
+    }
+  ],
+  "nextCursor": 16,
+  "hasMore": false
+}

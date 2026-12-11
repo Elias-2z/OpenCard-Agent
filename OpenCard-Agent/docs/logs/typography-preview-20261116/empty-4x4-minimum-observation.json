@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_047ec876a4ca4bce788cbbe4",
+    "dataCaseId": "empty",
+    "inputSha256": "fc896690680ecef26ceb148b95ee4d5b95fe21eecda33f8aab8e04ecbdbffaf4",
+    "sourceSha256": "0e0f5cf24e4e0df77e6ec4126864edd496bebfd12cbc5af7145cfe3e979bfe9c",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 293.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-minimum",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "unit": "vp",
+      "widthVp": 285.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741; static_type_v1, empty/4x4/minimum, 285.0x293.0 vp: all size-selected required text complete, including deadline and 4x4 note; empty case has title and explicit empty-state only. No visible clipping, overlap or corner conflict. Uses 20/16/12fp (2x4) or 24/18/14fp (4x4); canvas zoom for inspection only, system font unchanged. Current theme only; not runtime/aesthetic certification.",
+  "recordedAt": "2026-11-16T12:25:56.919633+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer 6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0008.data",
+    "revision": 8,
+    "schemaVersion": "0.1.0",
+    "sha256": "40f37d32be5a22f0290349b05ee16366ae82cf347515ed64f9d164d9e5325dcd"
+  },
+  "visualStatus": "PASS"
+}
