@@ -1,0 +1,15 @@
+{
+  "source-manifest.json": "a41249735b4deb5950c1d6a6cc9df1a72eaa82915635f76760315281287d58e9",
+  "layout-spec.json": "cbd9fe0346aff580fbbd833c5688d69326b6341f09b3f8cfff4c39c3dcbb1061",
+  "final-task.json": "903d6387eec001d9db92b5b6659c095349cf1237ee7d230b1904e7ddd32909e0",
+  "submitted-task.json": "35840d5ae2f5cbd5b85d01daef72458b71092af3e798a8fd9f9f69f93154abca",
+  "model-flow-report.json": "24ae131ec5a504353593e6f2fcd5b1952730bb0e395e484f3f746eed4263a8dd",
+  "layout-agent-candidate.json": "79c855446c00edb18a87d9f05a5fe5ba8f66d62f0e397df64b3b5af3705b31b4",
+  "bundle-verification.json": "3c85dae6ac587c5d215aa0eab8f07e55deca6af2c68b936914f7c64af803dddb",
+  "text-capacity.json": "1e8a6bbec74d52346180294a56ee41170d8b4abb345fa5d16ab91dc49cbc5829",
+  "bundle-manifest.json": "842fec9dd9aefa7ac13c1988fd3869855271fda2443952f21f7e81987c2d7d99",
+  "card-spec.json": "b913444ff0e8c954db00d18f07f56381c1a70cc55799e023ccfbb656c71a3bd5",
+  "environment.json": "c13584e57ac51f023337483b223ef4e8c95dbdb940a6a2b53e8d33196c7e0ce9",
+  "build-report.json": "56fd1250f33307a3e8e7a75a93df14f210e15f168dc007ce00c2832d7507d2e9",
+  "build.log": "afca7cece2684fe74e0ba0fe00b1ecb93cc30938fd7b2a615f7b0adf36f6c228"
+}
