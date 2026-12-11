@@ -20,12 +20,16 @@ from .internal import (
 from .internal import (
     CancellationToken as CancellationToken,
 )
+from .model import ModelClient as ModelClient
+from .tasks import TaskService as TaskService
 
 
 class ArtifactStore(Protocol):
     def put_proposed(self, context: RuntimeContext, draft: ArtifactDraft) -> StoredArtifact: ...
 
     def read_verified(self, context: RuntimeContext, ref: ArtifactRef) -> bytes: ...
+
+    def list_accepted(self, context: RuntimeContext) -> list[StoredArtifact]: ...
 
     def set_decision(
         self, context: RuntimeContext, ref: ArtifactRef, decision: Decision
@@ -42,6 +46,8 @@ class EventStore(Protocol):
 
 class DecisionJournal(Protocol):
     def commit_decision(self, context: RuntimeContext, event: NewEvent) -> EventRecord: ...
+
+    def committed_message_ids(self, context: RuntimeContext) -> set[str]: ...
 
 
 class BuildRunner(Protocol):

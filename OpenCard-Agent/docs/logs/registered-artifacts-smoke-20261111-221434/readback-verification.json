@@ -1,0 +1,12 @@
+{
+  "taskState": "COMPLETED",
+  "artifactsVerified": 8,
+  "auditEvents": 16,
+  "atomicAcceptanceReceipts": 8,
+  "modelExecutionKind": "test",
+  "buildExecutionKind": "tool",
+  "buildStatus": "PASS",
+  "previewStatus": "NOT_RUN",
+  "deviceRuntimeStatus": "NOT_RUN",
+  "paidModelCallsThisRun": 0
+}

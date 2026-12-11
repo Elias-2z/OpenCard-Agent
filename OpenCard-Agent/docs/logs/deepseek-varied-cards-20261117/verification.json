@@ -1,0 +1,94 @@
+[
+  {
+    "id": "meeting",
+    "name": "会议日程",
+    "requestId": "req_6e87dbb8b36b4a43a2f18d82369a32b8",
+    "state": "COMPLETED",
+    "errorCode": null,
+    "preview": "NOT_RUN",
+    "device": "NOT_RUN",
+    "title": "今日会议",
+    "data": {
+      "meeting_location": "线上会议",
+      "meeting_time": "今天15:00",
+      "meeting_topic": "项目评审"
+    },
+    "declaredTextsBySize": {
+      "2x2": [
+        "今日会议",
+        "项目评审",
+        "今天15:00",
+        "线上会议"
+      ],
+      "2x4": [
+        "今日会议",
+        "项目评审",
+        "今天15:00",
+        "线上会议"
+      ],
+      "4x4": [
+        "今日会议",
+        "项目评审",
+        "今天15:00",
+        "线上会议"
+      ]
+    },
+    "criticalTextDeclaredPerSize": true,
+    "build": "PASS",
+    "compilerExitCode": 0,
+    "hapSha256": "383b2f499169b4311d9156df85160c0af5e7ff1778c8b691ad9ff37d631584a9",
+    "bundleIntegrity": "PASS"
+  },
+  {
+    "id": "reading",
+    "name": "阅读计划",
+    "requestId": "req_efb9cab87bb2410395c511970e3bcf6f",
+    "state": "COMPLETED",
+    "errorCode": null,
+    "preview": "NOT_RUN",
+    "device": "NOT_RUN",
+    "title": "阅读计划",
+    "data": {
+      "book_title": "人月神话",
+      "reading_progress": "80/200页",
+      "session_goal": "今晚读20页"
+    },
+    "declaredTextsBySize": {
+      "2x2": [
+        "阅读计划",
+        "人月神话",
+        "80/200页",
+        "今晚读20页"
+      ],
+      "2x4": [
+        "阅读计划",
+        "人月神话",
+        "80/200页",
+        "今晚读20页"
+      ],
+      "4x4": [
+        "阅读计划",
+        "人月神话",
+        "80/200页",
+        "今晚读20页"
+      ]
+    },
+    "criticalTextDeclaredPerSize": true,
+    "build": "PASS",
+    "compilerExitCode": 0,
+    "hapSha256": "96046b2b4764d36d3944b5eb518f188b48e94894323452fdcfd8f61afa9ce2c6",
+    "bundleIntegrity": "PASS"
+  },
+  {
+    "id": "travel",
+    "name": "旅行安排",
+    "requestId": "req_b5f25d2f100b43e7b47d0e9575de8435",
+    "state": "FAILED",
+    "errorCode": "INVALID_AGENT_OUTPUT",
+    "preview": "NOT_RUN",
+    "device": "NOT_RUN",
+    "build": "NOT_RUN",
+    "specificInvalidField": "not captured by current generic INVALID_AGENT_OUTPUT diagnostic",
+    "rawInvalidResponseStored": false
+  }
+]

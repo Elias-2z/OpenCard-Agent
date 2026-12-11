@@ -1,0 +1,13 @@
+{
+  "originalRequestId": "req_3334c2f01ed243bcb52b28e79299a9cf",
+  "originalTaskState": "FAILED",
+  "originalErrorCode": "INVALID_LAYOUT",
+  "specificGeneratorReason": "Node identity or layout limits violated",
+  "cause": "Repeated node IDs across different size variants; design requires whole-LayoutSpec uniqueness, role prompt currently says within each variant",
+  "originalBuild": "NOT_RUN",
+  "localRepair": "Prefix only node IDs with size; increment derived layout revision; no changes to business text",
+  "localRepairBuild": "PASS",
+  "additionalModelCalls": 0,
+  "preview": "Actual 2x2 Minimum 132x132 viewed in DevEco Previewer; screenshot displayed in conversation but not saved/registered; no formal matrix or adaptation PASS",
+  "deviceRuntime": "NOT_RUN"
+}
