@@ -1,0 +1,17 @@
+{
+  "command": "uv run --locked python -m opencard.orchestration.report_cli --root ../runs/regression-evidence-20261116 --task-id task_regression --request-id req_r1 --matrix ../docs/logs/final-matrix-20261116/matrix.json --observations ../docs/logs/final-matrix-20261116/observation-refs.json",
+  "exitCode": 1,
+  "stdout": {
+    "status": "FAIL",
+    "planned": 18,
+    "rendered": 18,
+    "passed": 16,
+    "failed": 2,
+    "blocked": 0,
+    "notRun": 0,
+    "plannedPassRate": 0.8888888888888888,
+    "executionCoverage": 1.0
+  },
+  "stderr": "",
+  "expected": "FAIL due to the two observed 2x2 long-text completeness failures"
+}

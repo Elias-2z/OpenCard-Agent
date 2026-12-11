@@ -3,9 +3,11 @@
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
+from .artifacts import SourceManifest
 from .base import ArtifactKind, ArtifactRef, Contract, Issue, Status
+from .messages import Message
 
 Decision = Literal["accept", "reject", "supersede"]
 ArtifactState = Literal["proposed", "accepted", "rejected", "superseded"]
@@ -67,3 +69,75 @@ def make_issue(
         evidence_refs=[],
         fingerprint=fingerprint,
     )
+
+
+# Event payloads retain the existing message envelope; storage owns sequence/time.
+
+EventType = Literal["dispatch", "result", "clarification", "error", "decision", "cancel"]
+
+
+class NewEvent(Contract):
+    event_type: EventType
+    message: Message
+
+
+class EventRecord(NewEvent):
+    sequence: int
+    recorded_at: str
+
+
+class EventPage(Contract):
+    items: list[EventRecord]
+    next_cursor: int
+    has_more: bool
+
+
+@dataclass(frozen=True)
+class WorkspaceSnapshot:
+    path: Path
+    manifest: SourceManifest
+
+
+@dataclass(frozen=True)
+class ToolchainConfig:
+    deveco_contents: Path
+    sdk_root: Path
+    timeout_seconds: float = 180
+
+
+class ToolchainProbe(Contract):
+    available: bool
+    versions: dict[str, str]
+    issues: list[Issue]
+
+
+class BuildObservation(Contract):
+    run_id: str
+    status: Status
+    compiler_executed: bool
+    toolchain_versions: dict[str, str]
+    execution_kind: Literal["tool", "test"]
+    exit_code: int | None
+    source_manifest_sha256: str
+    started_at: str
+    finished_at: str
+    duration_ms: int
+    command: list[str]
+    log_path: Path
+    log_sha256: str
+    workspace: Path
+    hap_path: Path | None
+    hap_sha256: str | None
+    issues: list[Issue]
+
+
+class CancellationToken(Protocol):
+    def is_cancelled(self) -> bool: ...
+
+
+@dataclass(frozen=True)
+class RunContext:
+    run_id: str
+    output_dir: Path
+    cancellation: CancellationToken | None = None
+    deadline_monotonic: float | None = None

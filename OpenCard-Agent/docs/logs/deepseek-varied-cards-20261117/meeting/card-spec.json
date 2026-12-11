@@ -1,0 +1,143 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "在全部尺寸中显示会议主题",
+      "id": "show_topic",
+      "required": true,
+      "targetId": "topic_info"
+    },
+    {
+      "check": "field_present",
+      "description": "在全部尺寸中显示开始时间",
+      "id": "show_time",
+      "required": true,
+      "targetId": "time_info"
+    },
+    {
+      "check": "field_present",
+      "description": "在全部尺寸中显示会议地点",
+      "id": "show_location",
+      "required": true,
+      "targetId": "location_info"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "static_sample",
+      "requiresConfirmation": false,
+      "text": "三个字段均为内联静态示例文本，不连接日历或网络"
+    },
+    {
+      "basis": "user_explicit",
+      "id": "no_interaction",
+      "requiresConfirmation": false,
+      "text": "卡片不含点击、跳转或其他交互"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "capability_profile",
+    "kind": "capability_profile",
+    "path": "artifacts/capability_profile/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "575b466c5bfd7119b0cf3596cb9575afbddad96f85805a82bc2c1852c64fe6a3"
+  },
+  "cardId": "card_0800d4b3649a7549",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "meeting_topic",
+        "label": "会议主题",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "meeting_time",
+        "label": "开始时间",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "meeting_location",
+        "label": "会议地点",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "meeting_location": "线上会议",
+      "meeting_time": "今天15:00",
+      "meeting_topic": "项目评审"
+    },
+    "source": {
+      "freshnessLabel": "静态示例数据，非实时日程",
+      "mode": "sample",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "meeting_topic"
+      ],
+      "id": "topic_info",
+      "kind": "text",
+      "label": "会议主题",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "meeting_time"
+      ],
+      "id": "time_info",
+      "kind": "text",
+      "label": "开始时间",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    {
+      "fieldIds": [
+        "meeting_location"
+      ],
+      "id": "location_info",
+      "kind": "text",
+      "label": "会议地点",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    }
+  ],
+  "intent": "静态展示今日一场会议的主题、开始时间和地点，在三个尺寸中都完整呈现，突出主题与开始时间。",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "style": {
+    "accent": "#1F5FAF",
+    "density": "compact",
+    "theme": "cool_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "今日会议"
+}

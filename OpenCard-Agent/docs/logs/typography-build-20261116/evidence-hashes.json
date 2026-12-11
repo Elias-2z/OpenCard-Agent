@@ -1,0 +1,12 @@
+{
+  "source-manifest.json": "3c7e69a222f3eeaf378b3815cba07084da1a6d0373ec30d6c2c0cb4fb66cb971",
+  "layout-spec.json": "02b4e9689e8985f900fc301e52340bca8057d941bdd98562936ed4f578ff0502",
+  "final-task.json": "d9856e3587d766abc042a15af4e82a3ff7dcb820dba05ba119a99c953732ee39",
+  "fixture-model-calls.json": "3995249411eb0430b2aeaa1a705fd08daca10fc0c7f987e511e7729c84dbd578",
+  "delivered-source.zip": "6a509ede9c161e8a02af8a3949950a4a5fc68abcff554fe3577174a46279b5e4",
+  "delivered.hap": "9bb3518d21b49202275d6b43d1a98746389ef9ed21489558a729840068dd086a",
+  "text-capacity.json": "255761a685a0840dbb375d97dcd330ee59e142b0e685023e995c49253045806b",
+  "card-spec.json": "a0df9e426cba7f4f62efffacdfbda48229199933baccc07de289313600dad507",
+  "build-report.json": "27b80ec438f9383118bd6590a825e6f85173bf17a360ecfd86b78231dd3b21fa",
+  "build.log": "c18ba757e193efd0126dda9165a88d2a478508945762bb08bbea83b610512114"
+}

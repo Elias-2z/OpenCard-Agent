@@ -1,0 +1,93 @@
+{
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "profiles": [
+    {
+      "profileId": "oh20-2x2-minimum",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x2",
+      "widthVp": 132.0,
+      "heightVp": 132.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    },
+    {
+      "profileId": "oh20-2x2-default",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x2",
+      "widthVp": 140.0,
+      "heightVp": 140.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    },
+    {
+      "profileId": "oh20-2x4-minimum",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x4",
+      "widthVp": 285.0,
+      "heightVp": 132.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    },
+    {
+      "profileId": "oh20-2x4-default",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "2x4",
+      "widthVp": 300.0,
+      "heightVp": 140.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    },
+    {
+      "profileId": "oh20-4x4-minimum",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "4x4",
+      "widthVp": 285.0,
+      "heightVp": 293.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    },
+    {
+      "profileId": "oh20-4x4-default",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "apiVersion": 20,
+      "host": "Previewer",
+      "size": "4x4",
+      "widthVp": 300.0,
+      "heightVp": 312.0,
+      "unit": "vp",
+      "provenance": "sdk_previewer",
+      "evidence": "docs/development/real-preview-report.md"
+    }
+  ],
+  "dataCaseIds": [
+    "normal",
+    "long",
+    "empty"
+  ],
+  "maxCases": 18
+}

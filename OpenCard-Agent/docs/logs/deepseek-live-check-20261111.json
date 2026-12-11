@@ -1,0 +1,6 @@
+{
+  "status": "BLOCKED",
+  "code": "MISSING_API_KEY",
+  "exit_code": 2,
+  "real_api_executed": false
+}

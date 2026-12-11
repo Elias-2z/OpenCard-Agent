@@ -1,0 +1,20 @@
+{
+  "normal-4x4-minimum-observation.json": "11fe9bbdfd67e8151b3d4c1aa7c1c091935c9e20a240b5a432d09c0a9e9ae892",
+  "normal-2x4-source-manifest.json": "87ea2b1bcb54d67c97a7500c7c976ffa464f1eed63580e082de1ac2e2048f098",
+  "long-4x4-minimum-observation.json": "b0329fb20ffe801452e934fa81373cd1329bd7427fe8b7c1bd3da05cdab0f212",
+  "normal-2x4-minimum-observation.json": "4f9ebdecc9a3dd8f75bf1d884129eb272b0401c819a98a78e9cc2375c69f785f",
+  "normal-4x4-source-manifest.json": "549c5e6d378e99f20e6e0340afbfee0ba5765bb982a87015f6a8295037865670",
+  "long-2x4-minimum-observation.json": "3e6892cdc89955988035c03dcd01bae997e4f96b0dd29bd91e5ad5993587faf7",
+  "long-2x4-source-manifest.json": "ffebe61ac05edb571baf2710ee3b4c298ce268711b075e76a189ec58fefce85c",
+  "registered-references.json": "7d216842e1ac5fb313ca9821eebe8dc50289115372f5f5f94c58ae7cb9bb3de5",
+  "empty-4x4-source-manifest.json": "0e0f5cf24e4e0df77e6ec4126864edd496bebfd12cbc5af7145cfe3e979bfe9c",
+  "matrix.json": "1e49cb682ee6429682e128a1d663f194254bc7b70dd2ccff96ba1c7e8f508b9a",
+  "observation-refs.json": "1fffe0a5b2b96b0957a1cba93c551df320fff694fe35a2fca308921abe777840",
+  "normal-4x4-default-observation.json": "951969723e53e7cd8b8ccc27f8cef532b905cd7fa562f20e888e533e138303de",
+  "empty-4x4-minimum-observation.json": "73ec908f4c795a9f97724aaf74fab6689579ecd8a122be81a905920211738cc0",
+  "verification.json": "e7c5975e0c11443e4179b118074d01d3ab63cff22400379e1b5e1e28227117ec",
+  "empty-2x4-source-manifest.json": "7c3c3701db557e07560f5676e82c9f51d50361dd0cf9c92294809c0a86e6502c",
+  "empty-2x4-minimum-observation.json": "acef181b23083ad54001d5cb8f0d7bd38fa13bae3e676b03835ce9bcafd7c9ce",
+  "normal-2x4-default-observation.json": "1a04df6340dd1d1c7b17debd2f8524da701dbdd23c05c5289c6e5a86aea0b713",
+  "long-4x4-source-manifest.json": "a486301235d1007cc31c0f45831d6074b88d906e2a603fc86de98a35ef8900ac"
+}

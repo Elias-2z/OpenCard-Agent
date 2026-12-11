@@ -1,8 +1,12 @@
 # 布局与视觉规范：LayoutSpec
 
+2026-11-12：适配由扩展功能提升为主验收目标。仍按每规格一个variant表达设计；相同规格的多个可用视口是测试条件，不制造重复size变体。目标profile/案例模型由[代码调整计划A0/A1](../development/08-adaptation-code-change-plan.md)确定，当前Schema未变。
+
+优先保留核心信息，再按空间重排、调整可选内容数量、换行与间距；不把等比拉伸或无限缩字当作适配。字号下限和允许省略项要在评测前冻结。布局声明正确仍需[实际视觉验证](07-adaptation-evaluation.md)。
+
 ## 1. 设计目标
 
-卡片应在短暂注视时表达核心信息。布局 Agent 输出语义组件树；代码 Agent 将其转成 ArkUI。首版不设计任意 CSS/像素坐标语言，不允许嵌入脚本、HTML 或自由 ArkTS 片段。
+卡片应在短暂注视时表达核心信息。布局Agent输出语义组件树；当前确定性生成器将支持的Column/Text映射为ArkUI，代码Agent仍是后续可选扩展。首版不设计任意 CSS/像素坐标语言，不允许嵌入脚本、HTML 或自由 ArkTS 片段。
 
 布局输入：accepted CardSpec、能力快照、设计 token、少量真实验证的布局例子。输出：LayoutSpec，包含 cardSpecRef、各尺寸变体和简短 rationale。rationale 只说明设计决定，不要求或存储模型隐式推理过程。
 

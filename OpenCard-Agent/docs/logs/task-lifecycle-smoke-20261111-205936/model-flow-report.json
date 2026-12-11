@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "build_status": "PASS",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "offline-task-fixture",
+      "execution_kind": "test",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "offline-task-fixture",
+      "execution_kind": "test",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "attempts": 1
+    }
+  ],
+  "error_code": null,
+  "source": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/task-lifecycle-smoke-20261111-205936/requests/req_c0a5f9ace8754e63bd453479a83e8a5e/flow/source"
+}
