@@ -32,6 +32,7 @@ from opencard.generation.presentation import (
     Presentation,
     select_presentation,
 )
+from opencard.generation.static import UI
 from opencard.generation.temporal_arkts import temporal_face
 from opencard.generation.text_context import preserve_text_context
 from opencard.generation.text_fallback import text_fallback
@@ -41,6 +42,7 @@ from opencard.generation.trend import chart_field, chart_requested
 from opencard.generation.typography import type_context
 from opencard.validation.display_targets import require_model_scope
 from opencard.validation.layout_identity import LayoutIdentityError
+from opencard.validation.source_display import audit_source_display
 
 
 class ModelSummary(Contract):
@@ -474,13 +476,34 @@ async def run_model_flow(
                         ),
                         trend_sizes=native_trend_sizes,
                     )
+                    specialized_sizes = (
+                        set(requested_sizes)
+                        if has_records
+                        else {
+                            size
+                            for size, mode in presentation.modes.items()
+                            if mode != "text_fallback"
+                        }
+                        | presentation.metric_fields.keys()
+                    )
+                    display_audit = audit_source_display(
+                        card,
+                        layout,
+                        (snapshot.path / UI).read_bytes(),
+                        specialized_sizes=specialized_sizes,
+                    )
+                    audit_bytes = (
+                        json.dumps(display_audit, ensure_ascii=False, indent=2) + "\n"
+                    ).encode("utf-8")
+                    (root / "source-display-audit.json").write_bytes(audit_bytes)
                     (root / "source-manifest.json").write_bytes(
                         serialize_contract(snapshot.manifest)
                     )
                     if on_artifact:
-                        # generate_project has now checked semantic bindings too.
                         on_artifact("layout_spec", layout_path.read_bytes())
                         on_artifact("source_manifest", serialize_contract(snapshot.manifest))
+                        if display_audit["status"] == "FAIL":
+                            on_artifact("raw_log", audit_bytes)
                     result = FlowResult(status="GENERATED", source=snapshot.path)
                     if config is not None:
                         stage("validation")

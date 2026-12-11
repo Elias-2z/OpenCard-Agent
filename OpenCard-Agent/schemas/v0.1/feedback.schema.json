@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencard.local/schemas/0.1.0/feedback.schema.json",
+  "title": "feedback",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "feedbackId": {
+      "type": "string",
+      "pattern": "^fb_[0-9a-f]{24}$"
+    },
+    "taskId": {
+      "type": "string",
+      "pattern": "^task_[0-9a-f]{32}$"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^req_[0-9a-f]{32}$"
+    },
+    "createdAt": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/utcTime"
+    },
+    "category": {
+      "enum": [
+        "text_truncated",
+        "wrong_component",
+        "missing_required",
+        "layout_density",
+        "other"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "blocking",
+        "major",
+        "minor"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "expected": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "actual": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "reporter": {
+      "enum": [
+        "user",
+        "reviewer",
+        "assistant"
+      ]
+    },
+    "size": {
+      "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/size"
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "unit": {
+          "const": "vp"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "unit"
+      ]
+    },
+    "informationIds": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      }
+    },
+    "nodeIds": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      }
+    },
+    "artifactRefs": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "https://opencard.local/schemas/0.1.0/common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "feedbackId",
+    "taskId",
+    "requestId",
+    "createdAt",
+    "category",
+    "severity",
+    "description",
+    "reporter",
+    "artifactRefs"
+  ]
+}

@@ -18,6 +18,7 @@ from opencard.contracts import CardSpec, LayoutSpec, parse_contract
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
 from opencard.contracts.tasks import SubmitCommand
+from opencard.generation import static as static_generation
 from opencard.generation.text_repair import propose_text_repair
 from opencard.orchestration import LocalTaskService
 
@@ -379,6 +380,75 @@ def test_generic_three_size_adaptation_preserves_values_and_priority(tmp_path, a
     assert ui.replace(r"\u2060", "").count(json.dumps(location, ensure_ascii=True)) == 3
     assert ui.count(json.dumps("取件码", ensure_ascii=True)) == (0 if ambiguous else 2)
     assert "Progress({" not in ui
+
+
+@pytest.mark.parametrize("wide_change", [None, "label", "value", "title"])
+def test_text_fallback_keeps_task_labels_when_deadlines_match(
+    tmp_path, monkeypatch, wide_change
+):
+    fixture = ROOT / "workflows/card-generation/example/pickup"
+    bodies = [
+        json.loads((fixture / f"{role}-response.json").read_bytes())
+        for role in ("requirements", "layout")
+    ]
+    requirements = bodies[0]["payload"]
+    requirements["title"] = "三周学习计划"
+    plan, first, second = requirements["data"]["entries"]
+    plan.update(label="学习计划", value=requirements["title"])
+    first.update(label="数据库实验截止", value="第三周周五20:00")
+    second.update(label="课程设计截止", value=first["value"])
+    for item, entry in zip(requirements["information"], (plan, first, second), strict=True):
+        item["label"] = entry["label"]
+    for variant in bodies[1]["payload"]["variants"]:
+        variant["root"]["children"][0]["value"]["literal"] = requirements["title"]
+    if wide_change:
+        emit = static_generation.emit_text_fallback
+
+        def emit_changed_text(plan, size, level):
+            lines = emit(plan, size, level)
+            if size != "2x4":
+                return lines
+            if wide_change == "title":
+                return [*lines, f"Text({json.dumps(requirements['title'])})"]
+            removed = second["label"] if wide_change == "label" else first["value"]
+            literal = json.dumps(removed)[1:-1]
+            return [line.replace(literal, "") for line in lines]
+
+        monkeypatch.setattr(static_generation, "emit_text_fallback", emit_changed_text)
+    service, _ = service_at(tmp_path / "tasks", bodies=bodies)
+    request = service.submit(command(description="三周计划，分别显示两个任务和截止时间。"))
+    final = asyncio.run(service.advance(request.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT"
+
+    flow = service.root / "requests" / request.request_id / "flow"
+    audit = json.loads((flow / "source-display-audit.json").read_bytes())
+    assert audit["visualVerified"] is False
+    by_size = {item["size"]: item for item in audit["sizes"]}
+    assert by_size["2x2"]["status"] == by_size["4x4"]["status"] == "PASS"
+    if wide_change:
+        assert by_size["2x4"]["status"] == "FAIL"
+        expected = {
+            "label": [{"code": "REQUIRED_TEXT_LABEL_MISSING", "fieldId": second["id"]}],
+            "value": [
+                {"code": "REQUIRED_TEXT_VALUE_MISSING", "fieldId": entry["id"]}
+                for entry in (first, second)
+            ],
+            "title": [{"code": "DUPLICATE_CARD_TITLE"}],
+        }
+        assert by_size["2x4"]["issues"] == expected[wide_change]
+        reports = [
+            json.loads(service.read_artifact(request.request_id, ref.artifact_id, ref.revision))
+            for ref in final.latest_artifacts
+            if ref.kind == "raw_log"
+        ]
+        assert audit in reports
+    else:
+        assert by_size["2x4"]["status"] == "PASS"
+        ui = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text()
+        wide = ui.split("} else if (this.dimension === 3) {")[1].split("} else {")[0]
+        assert wide.count(json.dumps(requirements["title"])) == 1
+        assert wide.count(json.dumps(first["value"])[1:-1]) == 2
+        assert all(json.dumps(entry["label"])[1:-1] in wide for entry in (first, second))
 
 
 @pytest.mark.parametrize("focus", ["book", "deadline"])

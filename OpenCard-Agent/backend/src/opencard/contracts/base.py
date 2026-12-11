@@ -33,6 +33,7 @@ ArtifactKind = Literal[
     "source_archive",
     "user_input",
     "change_request",
+    "feedback",
 ]
 
 

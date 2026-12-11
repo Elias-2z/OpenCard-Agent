@@ -7,10 +7,11 @@ from pathlib import Path
 
 from opencard.agents import DeepSeekClient
 from opencard.contracts.display import DisplayTargets
+from opencard.contracts.feedback import FeedbackDraft
 from opencard.contracts.internal import PortError, ToolchainConfig
 from opencard.contracts.io import parse_json
 from opencard.contracts.preview_link import PreviewSelection
-from opencard.contracts.tasks import SubmitCommand
+from opencard.contracts.tasks import ModifyCommand, SubmitCommand
 
 from .bundle import export_bundle
 from .service import LocalTaskService
@@ -39,6 +40,31 @@ def main() -> int:
     retry.add_argument("request_id")
     retry.add_argument("--description", required=True)
     retry.add_argument("--idempotency-key", required=True)
+    modify = commands.add_parser(
+        "modify",
+        help="Create the next version of an editable work; does not call the model",
+    )
+    modify.add_argument("request_id")
+    modify.add_argument("--description", required=True)
+    modify.add_argument("--idempotency-key", required=True)
+    modify.add_argument("--max-calls", type=int, default=2)
+    modify.add_argument("--max-active-seconds", type=int, default=360)
+    lineage = commands.add_parser(
+        "lineage", help="List versions from the root work to the given request"
+    )
+    lineage.add_argument("request_id")
+    compare = commands.add_parser(
+        "compare", help="Compare accepted artifacts of two versions without re-running work"
+    )
+    compare.add_argument("left_request_id")
+    compare.add_argument("right_request_id")
+    feedback_add = commands.add_parser(
+        "feedback-add", help="Attach feedback to an existing work; never changes its verdict"
+    )
+    feedback_add.add_argument("request_id")
+    feedback_add.add_argument("--file", type=Path, required=True)
+    feedback_list = commands.add_parser("feedback-list", help="List feedback attached to a work")
+    feedback_list.add_argument("request_id")
     for name in (
         "get",
         "advance",
@@ -107,6 +133,51 @@ def main() -> int:
                 description=args.description,
                 idempotency_key=args.idempotency_key,
             )
+        elif args.command == "modify":
+            view = service.modify(
+                args.request_id,
+                ModifyCommand(
+                    description=args.description,
+                    idempotency_key=args.idempotency_key,
+                    max_model_calls=args.max_calls,
+                    max_active_seconds=args.max_active_seconds,
+                ),
+            )
+        elif args.command == "lineage":
+            print(
+                json.dumps(
+                    service.lineage(args.request_id).model_dump(mode="json", by_alias=True)
+                )
+            )
+            return 0
+        elif args.command == "compare":
+            print(
+                json.dumps(
+                    service.compare_versions(
+                        args.left_request_id, args.right_request_id
+                    ).model_dump(mode="json", by_alias=True)
+                )
+            )
+            return 0
+        elif args.command == "feedback-add":
+            with args.file.open("rb") as stream:
+                raw = stream.read(2 * 1024 * 1024 + 1)
+            parse_json(raw)  # Reject duplicate keys and oversized/deep input.
+            ref = service.add_feedback(
+                args.request_id, FeedbackDraft.model_validate_json(raw)
+            )
+            print(ref.model_dump_json(by_alias=True))
+            return 0
+        elif args.command == "feedback-list":
+            print(
+                json.dumps(
+                    [
+                        item.model_dump(mode="json", by_alias=True)
+                        for item in service.feedback(args.request_id)
+                    ]
+                )
+            )
+            return 0
         elif args.command == "attach-preview":
             with args.selection.open("rb") as stream:
                 raw = stream.read(2 * 1024 * 1024 + 1)

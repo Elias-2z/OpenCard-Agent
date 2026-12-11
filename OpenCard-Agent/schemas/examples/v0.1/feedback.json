@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.1.0",
+  "feedbackId": "fb_0123456789abcdef01234567",
+  "taskId": "task_0123456789abcdef0123456789abcdef",
+  "requestId": "req_0123456789abcdef0123456789abcdef",
+  "createdAt": "2026-11-28T02:00:00Z",
+  "category": "text_truncated",
+  "severity": "blocking",
+  "description": "2x2 下书名被截断成两行并吞掉了作者",
+  "expected": "书名完整显示在一行内",
+  "actual": "《数据库系统概论》显示为「数据库系统概…」",
+  "reporter": "user",
+  "size": "2x2",
+  "viewport": {
+    "width": 140,
+    "height": 140,
+    "unit": "vp"
+  },
+  "informationIds": [
+    "title_info"
+  ],
+  "nodeIds": [
+    "v2x2_title"
+  ],
+  "artifactRefs": [
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "schemaVersion": "0.1.0"
+    }
+  ]
+}

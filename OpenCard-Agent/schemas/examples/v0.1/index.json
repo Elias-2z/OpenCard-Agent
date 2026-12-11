@@ -34,6 +34,10 @@
       "schema": "change-request.schema.json"
     },
     {
+      "path": "feedback.json",
+      "schema": "feedback.schema.json"
+    },
+    {
       "path": "validation-failure-fixture.json",
       "schema": "validation-report.schema.json"
     },

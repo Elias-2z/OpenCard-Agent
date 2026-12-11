@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from opencard.contracts.base import Size
@@ -52,6 +53,7 @@ class TextFallback:
     width: float
     tied_focus: TextField | None = None
     dense_lines: tuple[int, ...] = ()
+    dense_fonts: tuple[int, int] | None = None
 
 
 def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> TextFallback | None:
@@ -115,22 +117,31 @@ def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> 
         (primary if item.priority == "primary" else extras).append(row)
 
     explicit_names = {labels[field] for field in explicit_labels}
-    primary = [TextField(row.label, row.value, row.label in explicit_names) for row in primary]
-    extras = [TextField(row.label, row.value, row.label in explicit_names) for row in extras]
-    normal = _plan_text(card.title, size, width, height, primary, extras)
-    if not any(labels[identity] in ENTRY_LABELS for identity in seen):
-        return normal
+    value_counts = Counter(row.value for row in (*primary, *extras))
+    shared_values = {value for value, count in value_counts.items() if count > 1}
+
+    def with_context(row: TextField) -> TextField:
+        return TextField(
+            row.label, row.value, row.label in explicit_names or row.value in shared_values
+        )
+
+    primary = [with_context(row) for row in primary]
+    extras = [with_context(row) for row in extras]
+    # The fallback always displays card.title, so an unlabeled copy adds no information.
+    extras = [row for row in extras if row.value != card.title or row.needs_label]
+    entry_card = any(labels[identity] in ENTRY_LABELS for identity in seen)
     # Entry cards keep sequence, including when the final renderer is text-only.
-    if not first_is_primary or len(primary) != 1:
+    if entry_card and (not first_is_primary or len(primary) != 1):
         return None
-    if normal:
+    normal = _plan_text(card.title, size, width, height, primary, extras)
+    if normal or not (entry_card or shared_values):
         return normal
-    if len(extras) > 3:
+    if len(primary) != 1 or len(extras) > 3:
         return None
     focus = primary[0]
     if size == "2x4":
         height += 2 * (INSETS[size] - DENSE_WIDE_VERTICAL)
-    fp = DENSE_FONTS[size]
+    fp = (12, 12) if shared_values and size == "2x2" else DENSE_FONTS[size]
     counts: list[int] = []
     used_height = TITLE_FP[size] * 1.3 + 10
     for index, row in enumerate((focus, *extras)):
@@ -143,7 +154,14 @@ def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> 
     if used_height > height:
         return None
     return TextFallback(
-        card.title, focus, tuple(extras), False, None, width, dense_lines=tuple(counts)
+        card.title,
+        focus,
+        tuple(extras),
+        False,
+        None,
+        width,
+        dense_lines=tuple(counts),
+        dense_fonts=fp,
     )
 
 
@@ -291,7 +309,7 @@ def emit_text_fallback(plan: TextFallback, size: Size, level: int) -> list[str]:
         emit(0, "Column() {")
         text(1, plan.title, TITLE_FP[size], "secondary", 600)
         emit(1, f"Column({{ space: {3 if size != '4x4' else 8} }}) {{")
-        font = DENSE_FONTS[size]
+        font = plan.dense_fonts or DENSE_FONTS[size]
         for index, (row, count) in enumerate(
             zip((plan.focus, *plan.extra), plan.dense_lines, strict=True)
         ):
