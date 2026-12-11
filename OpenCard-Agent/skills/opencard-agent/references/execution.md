@@ -99,12 +99,14 @@ The draft file is a `FeedbackDraft`:
 }
 ```
 
-Optional `artifactRefs` must be accepted artifact references copied verbatim from that request (`task get` / `export-bundle` output), never hand-edited hashes. `viewport` accepts `{width, height, unit: "vp"}`.
+Use the selected version's request ID and set `size` to bind feedback to its accepted layout. If you supply `nodeIds`, copy them from the selected variant. When size is omitted, all supplied nodes must belong to one variant and its size is recorded. Optional `artifactRefs` must match accepted references from that request. An explicit layout reference pins that accepted revision. `viewport` accepts `{width, height, unit: "vp"}`.
 
 ```sh
 task feedback-add "$OPENCARD_REQUEST_ID" --file "$OPENCARD_FEEDBACK_FILE"
 task feedback-list "$OPENCARD_REQUEST_ID"
 ```
+
+To reopen the exact layout after a newer work version exists, read the feedback's `requestId`, `size` and `layout_spec` reference in `artifactRefs`. Run `task export <requestId> <artifactId> --revision <revision> --output <layout.json>`, then find the recorded size in `variants`.
 
 Enforced behavior: at least one accepted artifact is required (`FEEDBACK_WITHOUT_BASELINE`); forged, cross-request or previous-version references are rejected (`FEEDBACK_UNKNOWN_ANCHOR`); the identical draft is idempotent; concurrent writers are serialized per request and can return `FEEDBACK_BUSY` (retry later, the record is not lost). Never anchor feedback to another work to bypass the check, and never describe feedback as a PASS/FAIL result or as adaptation evidence.
 

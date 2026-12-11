@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import cast
 from uuid import uuid4
 
-from opencard.contracts import parse_contract, serialize_contract
+from opencard.contracts import LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
 from opencard.contracts.base import ArtifactKind, ArtifactRef, Stage
 from opencard.contracts.feedback import CardFeedback, FeedbackDraft
@@ -32,6 +32,7 @@ from opencard.contracts.internal import (
     WorkspaceSnapshot,
 )
 from opencard.contracts.io import parse_json
+from opencard.contracts.layout import Column, Grid, Node, Row
 from opencard.contracts.model import ModelClient, ModelRequest, ModelResponse
 from opencard.contracts.ports import CancellationToken
 from opencard.contracts.preview_link import PreviewSelection, TaskPreviewAttachment
@@ -78,6 +79,17 @@ def _latest_by_kind(refs: list[ArtifactRef]) -> dict[ArtifactKind, ArtifactRef]:
         if current is None or ref.revision > current.revision:
             latest[ref.kind] = ref
     return latest
+
+
+def _contains_nodes(root: Node, node_ids: set[str]) -> bool:
+    remaining = node_ids.copy()
+    stack = [root]
+    while stack and remaining:
+        node = stack.pop()
+        remaining.discard(node.id)
+        if isinstance(node, (Column, Grid, Row)):
+            stack.extend(node.children)
+    return not remaining
 
 
 def _now() -> str:
@@ -524,15 +536,14 @@ class LocalTaskService:
                     "FEEDBACK_WITHOUT_BASELINE",
                     "Feedback requires at least one accepted artifact of this request",
                 )
-            accepted = {
-                (ref.kind, ref.revision, ref.sha256, ref.path) for ref in view.latest_artifacts
-            }
             for ref in draft.artifact_refs:
-                if (ref.kind, ref.revision, ref.sha256, ref.path) not in accepted:
+                if ref not in view.latest_artifacts:
                     raise PortError(
                         "FEEDBACK_UNKNOWN_ANCHOR",
                         "Feedback anchor is not an accepted artifact of this request",
                     )
+            if draft.size is not None or draft.node_ids:
+                draft = self._bind_feedback_layout(view, draft)
             identity = hashlib.sha256(
                 json.dumps(
                     {
@@ -567,6 +578,39 @@ class LocalTaskService:
                 + "\n"
             ).encode("utf-8")
             return self.publications.publish(self._context(view), "feedback", content)
+
+    def _bind_feedback_layout(self, view: TaskView, draft: FeedbackDraft) -> FeedbackDraft:
+        explicit = [ref for ref in draft.artifact_refs if ref.kind == "layout_spec"]
+        if explicit and any(ref != explicit[0] for ref in explicit[1:]):
+            raise PortError(
+                "FEEDBACK_AMBIGUOUS_LAYOUT", "Feedback can target only one layout revision"
+            )
+        layout_ref = (
+            explicit[0] if explicit else _latest_by_kind(view.latest_artifacts).get("layout_spec")
+        )
+        if layout_ref is None:
+            raise PortError("FEEDBACK_LAYOUT_MISSING", "This version has no accepted layout")
+
+        layout = LayoutSpec.model_validate_json(self._payload(view, layout_ref))
+        variants = [v for v in layout.variants if draft.size is None or v.size == draft.size]
+        if not variants:
+            raise PortError(
+                "FEEDBACK_SIZE_NOT_IN_LAYOUT", "The accepted layout does not contain this size"
+            )
+        node_ids = set(draft.node_ids)
+        variant = next((v for v in variants if _contains_nodes(v.root, node_ids)), None)
+        if variant is None:
+            raise PortError(
+                "FEEDBACK_NODE_NOT_IN_LAYOUT",
+                "All feedback node IDs must belong to the same targeted layout size",
+            )
+
+        refs = draft.artifact_refs
+        if not explicit:
+            refs = [*refs, layout_ref]
+        return FeedbackDraft.model_validate(
+            draft.model_dump() | {"size": variant.size, "artifact_refs": refs}
+        )
 
     def feedback(self, request_id: str) -> list[CardFeedback]:
         view = self.get(request_id)

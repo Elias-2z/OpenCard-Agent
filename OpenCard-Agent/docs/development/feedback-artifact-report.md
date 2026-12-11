@@ -48,6 +48,10 @@ python -m opencard.orchestration.cli --root <任务根> --profile <profile> \
 python -m opencard.orchestration.cli ... feedback-list <请求ID>
 ```
 
+提交时使用所选作品版本的请求 ID，并填写 `size`。服务会将该请求已接受的 `layout_spec` 引用写入 `artifactRefs`。如已提供该请求的布局引用，则使用指定的布局修订。填写 `nodeIds` 时，所有节点必须属于同一目标尺寸。省略尺寸时，服务会从节点所在的尺寸推断。没有已接受布局、尺寸不存在、组件不在对应布局时会拒绝提交。
+
+查看旧反馈时，用反馈内的 `requestId`、布局产物的 `artifactId` 和 `revision` 执行 `export`，再按反馈内的 `size` 找到对应的布局变体。有新作品版本时，旧反馈仍可用这组引用定位。既有反馈记录按原样保留。
+
 导出证据包时，反馈作为该请求的已接受产物自动进入 `latest_artifacts`（`export-bundle` 仍要求任务 `COMPLETED`，与既有规则一致）。
 
 ## 6. 验收证据

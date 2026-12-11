@@ -86,6 +86,7 @@ task feedback-list "$OPENCARD_REQUEST_ID"
 Rules the CLI enforces:
 
 - The request needs at least one accepted artifact (`FEEDBACK_WITHOUT_BASELINE`).
+- For card feedback, pass the selected version's request ID and set `size`. The service records the accepted layout reference automatically. If `nodeIds` are supplied, each must exist in that layout variant.
 - Each `artifactRef` must equal an accepted artifact of that same request; a fabricated hash, another work's artifact or the previous version's artifact is rejected (`FEEDBACK_UNKNOWN_ANCHOR`).
 - The same draft submitted twice is idempotent; concurrent writers are serialized per request (`FEEDBACK_BUSY` after a short wait means retry later, not that the record was lost).
 - Feedback does not change task state, checks, error codes, HAP eligibility or preview conclusions. Never present a feedback record as a PASS/FAIL verdict, and never treat a delivered card's feedback count as adaptation evidence.

@@ -5,6 +5,7 @@ never touches task state, checks or the HAP delivery gate.
 """
 
 import asyncio
+import hashlib
 import json
 import subprocess
 import sys
@@ -16,7 +17,8 @@ import pytest
 from pydantic import ValidationError
 
 from opencard.agents import DeepSeekClient
-from opencard.contracts import ContractError
+from opencard.contracts import ContractError, LayoutSpec
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.feedback import CardFeedback, FeedbackDraft
 from opencard.contracts.internal import PortError
 from opencard.contracts.tasks import ModifyCommand, SubmitCommand
@@ -27,13 +29,14 @@ ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "backend/tests/fixtures/smoke_static_2x2"
 EXAMPLES = ROOT / "backend/src/opencard/agents/examples"
 SCHEMA_EXAMPLES = ROOT / "schemas/examples/v0.1"
+THREE_SIZE_PROFILE = ROOT / "backend/examples/profile-static-three-sizes.json"
 
 
 def candidate(kind):
     return {"status": "candidate", "payload": json.loads((EXAMPLES / f"{kind}.json").read_text())}
 
 
-def make_service(tmp_path, bodies=None):
+def make_service(tmp_path, bodies=None, *, profile=FIXTURE / "profile.json"):
     requests = []
     bodies = [candidate("card-spec"), candidate("layout-spec")] if bodies is None else bodies
 
@@ -51,7 +54,7 @@ def make_service(tmp_path, bodies=None):
 
     service = LocalTaskService(
         tmp_path / "tasks",
-        profile=FIXTURE / "profile.json",
+        profile=profile,
         template=ROOT / "examples/baseline-card",
         template_manifest=ROOT / "schemas/examples/v0.1/source-manifest.json",
         client_factory=lambda: DeepSeekClient(
@@ -93,13 +96,75 @@ def accepted(parent, kind):
     return next(ref for ref in parent.latest_artifacts if ref.kind == kind)
 
 
+def three_size_service(tmp_path, heading):
+    candidates = ROOT / "backend/tests/fixtures/adaptation_candidates"
+    card = json.loads((candidates / "normal-card.json").read_bytes())
+    layout = json.loads((candidates / "normal-layout.json").read_bytes())
+    for variant in layout["payload"]["variants"]:
+        variant["root"]["children"][0]["value"]["literal"] = heading
+    service, _ = make_service(tmp_path, [card, layout], profile=THREE_SIZE_PROFILE)
+    return service
+
+
+def test_feedback_still_locates_v2_wide_layout_after_v3_is_generated(tmp_path):
+    service = three_size_service(tmp_path, "本周学习")
+    targets = ROOT / "backend/examples/display-targets-three-sizes.json"
+    v1 = service.submit(
+        command(
+            sizes=["2x2", "2x4", "4x4"],
+            display_targets=DisplayTargets.model_validate_json(targets.read_bytes()),
+        )
+    )
+    asyncio.run(service.advance(v1.request_id))
+
+    service = three_size_service(tmp_path, "两周计划")
+    v2 = service.modify(v1.request_id, ModifyCommand(description="两周计划", idempotency_key="v2"))
+    v2 = asyncio.run(service.advance(v2.request_id))
+    v2_layout = accepted(v2, "layout_spec")
+    with pytest.raises(PortError) as error:
+        service.add_feedback(v2.request_id, draft(size="2x4", node_ids=["heading_2_2"]))
+    assert error.value.code == "FEEDBACK_NODE_NOT_IN_LAYOUT"
+    with pytest.raises(PortError) as error:
+        service.add_feedback(
+            v2.request_id, draft(size=None, node_ids=["heading_2_2", "heading_2_4"])
+        )
+    assert error.value.code == "FEEDBACK_NODE_NOT_IN_LAYOUT"
+    assert service.feedback(v2.request_id) == []
+
+    feedback = draft(size="2x4", node_ids=["heading_2_4"])
+    feedback_ref = service.add_feedback(v2.request_id, feedback)
+    assert service.feedback(v2.request_id)[0].artifact_refs == [v2_layout]
+
+    service = three_size_service(tmp_path, "三周计划")
+    v3 = service.modify(v2.request_id, ModifyCommand(description="三周计划", idempotency_key="v3"))
+    v3 = asyncio.run(service.advance(v3.request_id))
+    assert [node.version for node in service.lineage(v3.request_id).nodes] == [1, 2, 3]
+    assert accepted(v3, "layout_spec").sha256 != v2_layout.sha256
+
+    restarted, _ = make_service(tmp_path, profile=THREE_SIZE_PROFILE)
+    assert restarted.feedback(v3.request_id) == []
+    assert restarted.add_feedback(v2.request_id, feedback) == feedback_ref
+    explicit = draft(size="2x4", node_ids=["heading_2_4"], artifact_refs=[v2_layout])
+    assert restarted.add_feedback(v2.request_id, explicit) == feedback_ref
+    [record] = restarted.feedback(v2.request_id)
+    [layout_ref] = record.artifact_refs
+    assert record.request_id == v2.request_id and record.size == "2x4"
+    assert record.node_ids == ["heading_2_4"]
+    raw = restarted.read_artifact(record.request_id, layout_ref.artifact_id, layout_ref.revision)
+    assert hashlib.sha256(raw).hexdigest() == layout_ref.sha256 == v2_layout.sha256
+    layout = LayoutSpec.model_validate_json(raw)
+    wide = next(variant for variant in layout.variants if variant.size == record.size)
+    assert wide.root.id == "root_2_4"
+    assert "两周计划" in wide.model_dump_json()
+
+
 def test_feedback_is_published_immutably_and_anchored_to_accepted_artifacts(tmp_path):
     service, parent = baseline(tmp_path)
     card = accepted(parent, "card_spec")
 
     ref = service.add_feedback(
         parent.request_id,
-        draft(information_ids=["title_info"], node_ids=["v2x2_title"], artifact_refs=[card]),
+        draft(information_ids=["task"], node_ids=["task_text"], artifact_refs=[card]),
     )
     assert ref.kind == "feedback" and ref.schema_version == "0.1.0"
     stored = CardFeedback.model_validate_json(
@@ -107,14 +172,14 @@ def test_feedback_is_published_immutably_and_anchored_to_accepted_artifacts(tmp_
     )
     assert stored.request_id == parent.request_id and stored.task_id == parent.task_id
     assert stored.feedback_id.startswith("fb_")
-    assert stored.artifact_refs == [card]
-    assert stored.information_ids == ["title_info"] and stored.node_ids == ["v2x2_title"]
+    assert stored.artifact_refs == [card, accepted(parent, "layout_spec")]
+    assert stored.information_ids == ["task"] and stored.node_ids == ["task_text"]
 
     # Repeating the identical draft is idempotent: no second revision.
     assert (
         service.add_feedback(
             parent.request_id,
-            draft(information_ids=["title_info"], node_ids=["v2x2_title"], artifact_refs=[card]),
+            draft(information_ids=["task"], node_ids=["task_text"], artifact_refs=[card]),
         )
         == ref
     )
@@ -132,11 +197,26 @@ def test_feedback_is_published_immutably_and_anchored_to_accepted_artifacts(tmp_
 
 def test_feedback_without_artifact_anchor_still_records_the_request(tmp_path):
     service, parent = baseline(tmp_path)
-    ref = service.add_feedback(parent.request_id, draft())
+    ref = service.add_feedback(parent.request_id, draft(size=None))
     stored = CardFeedback.model_validate_json(
         service.read_artifact(parent.request_id, "feedback", ref.revision)
     )
     assert stored.artifact_refs == [] and stored.request_id == parent.request_id
+
+
+def test_feedback_rejects_size_missing_from_accepted_layout(tmp_path):
+    service, parent = baseline(tmp_path)
+    with pytest.raises(PortError) as error:
+        service.add_feedback(parent.request_id, draft(size="2x4"))
+    assert error.value.code == "FEEDBACK_SIZE_NOT_IN_LAYOUT"
+    assert service.feedback(parent.request_id) == []
+
+
+def test_feedback_infers_size_from_node_when_omitted(tmp_path):
+    service, parent = baseline(tmp_path)
+    service.add_feedback(parent.request_id, draft(size=None, node_ids=["task_text"]))
+    [stored] = service.feedback(parent.request_id)
+    assert stored.size == "2x2" and stored.artifact_refs == [accepted(parent, "layout_spec")]
 
 
 def test_feedback_rejects_forged_or_foreign_anchors(tmp_path):
@@ -281,10 +361,10 @@ def test_cli_feedback_add_and_list(tmp_path, monkeypatch):
         json.dumps(
             {
                 "category": "wrong_component",
-                "description": "2x4 用了时间轴，应该是进度条",
+                "description": "2x2 用了时间轴，应该是进度条",
                 "expected": "显示进度条",
                 "actual": "显示了时间轴",
-                "size": "2x4",
+                "size": "2x2",
                 "informationIds": ["progress_info"],
             },
             ensure_ascii=False,
@@ -320,5 +400,8 @@ def test_cli_feedback_add_and_list(tmp_path, monkeypatch):
     assert listed.returncode == 0
     items = json.loads(listed.stdout)
     assert [item["category"] for item in items] == ["wrong_component"]
-    assert items[0]["size"] == "2x4"
+    assert items[0]["size"] == "2x2"
+    assert items[0]["artifactRefs"] == [
+        accepted(parent, "layout_spec").model_dump(mode="json", by_alias=True)
+    ]
 
