@@ -11,6 +11,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Thread
 
 import httpx
 import pytest
@@ -156,6 +157,62 @@ def test_feedback_still_locates_v2_wide_layout_after_v3_is_generated(tmp_path):
     wide = next(variant for variant in layout.variants if variant.size == record.size)
     assert wide.root.id == "root_2_4"
     assert "两周计划" in wide.model_dump_json()
+
+
+def test_work_detail_opens_an_older_version_and_continues_it(tmp_path):
+    from opencard.work_detail import make_work_server
+
+    service, first = baseline(tmp_path)
+    second = service.modify(
+        first.request_id, ModifyCommand(description="两周学习", idempotency_key="older-page")
+    )
+    service, _ = make_service(tmp_path)
+    final = asyncio.run(service.advance(second.request_id))
+    service, _ = make_service(tmp_path)
+    with make_work_server(service, 0) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        origin = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with httpx.Client(base_url=origin, headers={"Origin": origin}, timeout=30) as client:
+                assert "作品详情" in client.get("/").text
+                assert client.get("/app.js").status_code == 200
+                index = client.get("/api/works").raise_for_status().json()
+                assert [work["requestId"] for work in index] == [first.request_id]
+                older = f"/api/versions/{first.request_id}"
+                detail = client.get(older).raise_for_status().json()
+                assert detail["task"]["requestId"] == first.request_id
+                assert [v["requestId"] for v in detail["versions"]] == [
+                    first.request_id, second.request_id,
+                ]
+                assert detail["layout"]["variants"][0]["size"] == "2x2"
+                assert detail["sourceText"]["2x2"]
+                assert client.get(f"/api/versions/{second.request_id}").json()["description"] == (
+                    "两周学习"
+                )
+                payload = {"size": "2x2", "category": "other", "description": "在旧版提交反馈"}
+                assert client.post(
+                    older + "/feedback", json=payload, headers={"Origin": "https://example.com"}
+                ).status_code == 403
+                saved = client.post(older + "/feedback", json=payload).raise_for_status().json()
+                assert saved["requestId"] == first.request_id
+                assert saved["artifactRefs"][0]["sha256"] == accepted(first, "layout_spec").sha256
+                wrong = client.post(older + "/feedback", json=payload | {"size": "2x4"})
+                assert wrong.json()["code"] == "FEEDBACK_SIZE_NOT_IN_LAYOUT"
+                revised = client.post(
+                    older + "/modify",
+                    json={"description": "三周计划", "idempotencyKey": "via-work-page"},
+                ).raise_for_status().json()
+                assert revised["version"] == 2 and revised["modifyOfRequestId"] == first.request_id
+                new_path = f"/api/versions/{revised['requestId']}"
+                generated = client.post(new_path + "/advance", json={}).raise_for_status().json()
+                assert any(ref["kind"] == "layout_spec" for ref in generated["latestArtifacts"])
+                assert service.get(second.request_id) == final
+                assert len(service.feedback(first.request_id)) == 1
+                assert not service.feedback(second.request_id)
+        finally:
+            server.shutdown()
+            worker.join()
 
 
 def test_feedback_is_published_immutably_and_anchored_to_accepted_artifacts(tmp_path):

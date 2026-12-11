@@ -423,6 +423,14 @@ class LocalTaskService:
             view = self._get(db, request_id)
         return self._project_artifacts(view)
 
+    def list_work_requests(self) -> list[tuple[TaskView, SubmitCommand]]:
+        """Read persisted version identities and their original input for the local workspace."""
+        with self._db() as db:
+            return [
+                (TaskView.model_validate_json(view), SubmitCommand.model_validate_json(body))
+                for view, body in db.execute("SELECT view,body FROM tasks ORDER BY rowid")
+            ]
+
     def _context(self, view: TaskView) -> RuntimeContext:
         return self.publications.context(view.task_id, view.request_id, view.input_revision)
 
@@ -437,9 +445,10 @@ class LocalTaskService:
     ) -> ArtifactRef:
         with self._worker():
             view = self.get(request_id)
-            if view.state != "COMPLETED" or view.cancel_requested:
+            if view.state not in {"COMPLETED", "BLOCKED_ENVIRONMENT"} or view.cancel_requested:
                 raise PortError(
-                    "PREVIEW_LINK_NOT_ALLOWED", "A completed source/build task is required"
+                    "PREVIEW_LINK_NOT_ALLOWED",
+                    "A completed or environment-blocked task is required",
                 )
             # Refuse nonexistent or symlinked evidence contexts instead of creating them.
             context_path = (

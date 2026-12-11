@@ -28,13 +28,25 @@ def _literal_text(source: str) -> list[str]:
     previous = ""
     for match in _TEXT.finditer(source):
         kind, literal = match.groups()
-        value = _normalize(json.loads(literal))
+        value = json.loads(literal)
         if kind == previous == "Span":
             values[-1] += value
         else:
             values.append(value)
         previous = kind
     return values
+
+
+def source_text_by_size(layout: LayoutSpec, source: bytes) -> dict[Size, list[str]]:
+    """Extract emitted literal Text/Span content, keeping the original visible wording."""
+    arkts = source.decode()
+    branches = _SIZE_BRANCH.split(arkts)[1:] if len(layout.variants) > 1 else [arkts]
+    if len(branches) != len(layout.variants):
+        return {}
+    return {
+        variant.size: _literal_text(branch)
+        for variant, branch in zip(layout.variants, branches, strict=True)
+    }
 
 
 def _required_plain_fields(card: CardSpec, variant: Variant) -> dict[str, set[str]]:
@@ -101,18 +113,17 @@ def audit_source_display(
     specialized_sizes: Collection[Size] = (),
 ) -> dict[str, object]:
     """Check literal Text/Span output. This does not measure rendering or clipping."""
-    arkts = source.decode()
-    branches = _SIZE_BRANCH.split(arkts)[1:] if len(layout.variants) > 1 else [arkts]
+    views = source_text_by_size(layout, source)
     sizes: list[dict[str, object]] = []
-    for index, variant in enumerate(layout.variants):
+    for variant in layout.variants:
         fields = _required_plain_fields(card, variant)
         issues: list[dict[str, str]] = []
         if variant.size in specialized_sizes or not fields:
             status = "NOT_RUN"
             fields = {}
         else:
-            if len(branches) == len(layout.variants):
-                issues = _text_issues(card, fields, _literal_text(branches[index]))
+            if variant.size in views:
+                issues = _text_issues(card, fields, [_normalize(s) for s in views[variant.size]])
             else:
                 issues = [{"code": "SIZE_TEXT_BRANCH_MISSING"}]
             status = "FAIL" if issues else "PASS"

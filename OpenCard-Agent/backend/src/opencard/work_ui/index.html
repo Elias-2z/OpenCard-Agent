@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>作品详情 · OpenCard</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="frame brand">OpenCard <span>作品工作台</span></div></header>
+  <main class="frame">
+    <div class="heading">
+      <div><h1>作品详情</h1><p id="work-title"></p></div>
+      <form id="open-work" class="open-work">
+        <label for="work-list">打开旧作品</label>
+        <select id="work-list"></select>
+        <details><summary>按请求 ID 打开</summary>
+          <div class="inline"><input id="request-id" aria-label="请求 ID" placeholder="req_…" required>
+          <button type="submit">打开</button></div>
+        </details>
+      </form>
+    </div>
+    <p id="page-status" class="notice" role="status"></p>
+    <div id="workspace" class="workspace" hidden>
+      <section class="panel comparison" aria-labelledby="compare-title">
+        <header class="panel-head"><h2 id="compare-title">版本对比</h2><span id="version-state" class="status-chip"></span></header>
+        <div class="selectors">
+          <label>当前版本<select id="current-version"></select></label>
+          <label>对比版本<select id="compare-version"></select></label>
+          <label>卡片尺寸<select id="card-size"></select></label>
+        </div>
+        <p id="preview-mode" class="muted"></p>
+        <div class="previews">
+          <article><h3 id="current-caption">当前版本</h3><div id="current-preview" class="preview-canvas"></div></article>
+          <article><h3 id="compare-caption">对比版本</h3><div id="compare-preview" class="preview-canvas"></div></article>
+        </div>
+        <p id="request-meta" class="muted metadata"></p>
+      </section>
+      <aside class="sidebar">
+        <section class="panel">
+          <header class="panel-head"><h2>继续编辑</h2></header>
+          <form id="edit-form">
+            <label for="description">作品需求</label>
+            <textarea id="description" required maxlength="8000" rows="5"></textarea>
+            <button id="generate" type="submit">重新生成新版本</button>
+            <button id="resume" type="button" hidden>开始生成</button>
+            <p id="edit-status" class="notice" role="status"></p>
+          </form>
+        </section>
+        <section class="panel">
+          <header class="panel-head"><h2>提交反馈</h2></header>
+          <p id="feedback-scope" class="muted"></p>
+          <form id="feedback-form">
+            <label for="feedback-category">问题类型</label>
+            <select id="feedback-category">
+              <option value="text_truncated">文字截断</option>
+              <option value="wrong_component">组件选错</option>
+              <option value="missing_required">缺少必需内容</option>
+              <option value="layout_density">布局过密</option>
+              <option value="other">其他</option>
+            </select>
+            <label for="feedback-node">组件（可选）</label>
+            <select id="feedback-node"></select>
+            <label for="feedback-text">问题描述</label>
+            <textarea id="feedback-text" required maxlength="2000" rows="3"></textarea>
+            <button id="send-feedback" type="submit">保存反馈</button>
+            <p id="feedback-status" class="notice" role="status"></p>
+          </form>
+          <ul id="feedback-history" class="feedback-history"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

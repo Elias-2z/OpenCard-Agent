@@ -6,7 +6,7 @@
 
 任务CLI新增attach-preview与preview-reports；get的TaskView新增previewReports引用列表。关联完成后，原有export可导出对应raw_log版本，并按报告中的引用导出任务内截图。没有网页、自动截图或自动视觉判定。
 
-关联只允许已完成source_build且声明了displayTargets的任务。本轮支持一个已声明的数据案例，且必须对应任务实际接受的CardSpec输入；多数据案例任务需后续显式建立输入映射，当前拒绝，不把一份生产输入冒充多种数据。
+预览关联要求任务状态为 `COMPLETED` 或 `BLOCKED_ENVIRONMENT`，并且已登记生产源码、CardSpec 和显示目标。环境受限的任务可以记录已查验的渲染证据，构建状态和 HAP 交付条件仍按原记录判断。每个任务只关联一个已声明的数据用例，且必须对应任务接受的 CardSpec 输入。
 
 PreviewSelection包含证据库的task/request ID、已接受的规则引用和观察引用，路径通过CLI单独提供。程序执行以下检查：
 
