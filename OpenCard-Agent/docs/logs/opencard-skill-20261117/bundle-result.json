@@ -1,0 +1,25 @@
+{
+  "integrity": "PASS",
+  "verificationScope": "copied_bytes_and_report_consistency",
+  "requestId": "req_b48c36112b6a4b638e18af6f60f0af71",
+  "taskState": "COMPLETED",
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "PASS",
+      "summary": "Real build passed"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "artifacts": 9,
+  "previewSummaries": []
+}

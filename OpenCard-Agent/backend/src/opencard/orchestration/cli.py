@@ -12,6 +12,7 @@ from opencard.contracts.io import parse_json
 from opencard.contracts.preview_link import PreviewSelection
 from opencard.contracts.tasks import SubmitCommand
 
+from .bundle import export_bundle
 from .service import LocalTaskService
 
 
@@ -46,6 +47,7 @@ def main() -> int:
         "cancel",
         "events",
         "export",
+        "export-bundle",
         "attach-preview",
         "preview-reports",
     ):
@@ -54,6 +56,8 @@ def main() -> int:
         if name == "attach-preview":
             command.add_argument("--evidence-root", type=Path, required=True)
             command.add_argument("--selection", type=Path, required=True)
+        if name == "export-bundle":
+            command.add_argument("--output", type=Path, required=True)
         if name == "cancel":
             command.add_argument("--reason", required=True)
         if name == "events":
@@ -132,6 +136,21 @@ def main() -> int:
             print(
                 service.events(args.request_id, args.after, args.limit).model_dump_json(
                     by_alias=True
+                )
+            )
+            return 0
+        elif args.command == "export-bundle":
+            bundle = export_bundle(service, args.request_id, args.output)
+            print(
+                json.dumps(
+                    {
+                        "exported": str(args.output),
+                        "artifacts": len(bundle.artifacts),
+                        "previewSummaries": [
+                            r.summary.model_dump(by_alias=True) for r in bundle.preview_reports
+                        ],
+                        "verificationScope": bundle.verification_scope,
+                    }
                 )
             )
             return 0

@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+    "-I",
+    "-m",
+    "opencard.orchestration.bundle_cli",
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/workflow-reproduce-20261117/evidence.zip"
+  ],
+  "exitCode": 0,
+  "result": {
+    "integrity": "PASS",
+    "verificationScope": "copied_bytes_and_report_consistency",
+    "requestId": "req_b48c36112b6a4b638e18af6f60f0af71",
+    "taskState": "COMPLETED",
+    "checks": [
+      {
+        "checkId": "build",
+        "status": "PASS",
+        "summary": "Real build passed"
+      },
+      {
+        "checkId": "preview",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      },
+      {
+        "checkId": "device_runtime",
+        "status": "NOT_RUN",
+        "summary": "Not executed"
+      }
+    ],
+    "artifacts": 9,
+    "previewSummaries": []
+  },
+  "bundleSha256": "ca5f690c4984272cf91e58c636164013ec8d927f2a57bc8662fcec07a3f68cad",
+  "bundleBytes": 29594,
+  "workingDirectory": "second clean temporary directory"
+}
