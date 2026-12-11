@@ -1,5 +1,6 @@
 """First local task-service boundary; modification/resume are not implemented yet."""
 
+from pathlib import Path
 from typing import Literal, Protocol
 
 from pydantic import Field, field_validator, model_validator
@@ -8,6 +9,7 @@ from .base import ArtifactRef, Contract, Size, Stage, Status
 from .display import DisplayTargets
 from .internal import EventPage
 from .messages import Question
+from .preview_link import PreviewSelection, TaskPreviewAttachment
 
 TaskState = Literal[
     "RECEIVED",
@@ -69,6 +71,7 @@ class TaskView(Contract):
     state: TaskState
     stage: Stage | None = None
     latest_artifacts: list[ArtifactRef] = Field(default_factory=list)
+    preview_reports: list[ArtifactRef] = Field(default_factory=list)
     checks: list[TaskCheck] = Field(default_factory=list)
     pending_questions: list[Question] = Field(default_factory=list)
     updated_at: str
@@ -86,6 +89,12 @@ class TaskService(Protocol):
     ) -> TaskView: ...
 
     def get(self, request_id: str) -> TaskView: ...
+
+    def attach_preview(
+        self, request_id: str, evidence_root: Path, selection: PreviewSelection
+    ) -> ArtifactRef: ...
+
+    def preview_reports(self, request_id: str) -> list[TaskPreviewAttachment]: ...
 
     async def advance(self, request_id: str) -> TaskView: ...
 

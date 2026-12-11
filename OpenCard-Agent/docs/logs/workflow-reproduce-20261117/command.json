@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/backend/.venv/bin/python",
+    "-I",
+    "-m",
+    "opencard.workflows.reproduce",
+    "--project-root",
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent",
+    "--output",
+    "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/workflow-reproduce-20261117",
+    "--deveco-contents",
+    "/Applications/DevEco-Studio.app/Contents",
+    "--sdk-root",
+    "/Users/2zelias/Library/OpenHarmony/Sdk"
+  ],
+  "workingDirectory": "external clean temporary directory",
+  "modelKeyRemoved": true,
+  "exitCode": 0,
+  "stderr": ""
+}

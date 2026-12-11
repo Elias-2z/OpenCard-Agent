@@ -1,0 +1,36 @@
+{
+  "case": {
+    "caseId": "case_fb86e989b225bc4afb64db4e",
+    "dataCaseId": "normal",
+    "inputSha256": "a0df9e426cba7f4f62efffacdfbda48229199933baccc07de289313600dad507",
+    "sourceSha256": "64bc7c6cb592b8e5ca4d00b375a2e3c29ae8f43d50c7f7fa4ff66dd5b12621b0",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/development/real-preview-report.md",
+      "heightVp": 140.0,
+      "host": "Previewer",
+      "profileId": "oh20-2x2-default",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "2x2",
+      "unit": "vp",
+      "widthVp": 140.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "R1 criteria SHA256 57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741; source task req_cff5fe10ba9f413aa846df0a59f84496, normal/2x2/default (140.0x140.0 vp): title, required task and deadline complete; no visible clipping, overlap or corner conflict; 16/14/12fp and current theme retained. Canvas zoom only, default system font. Not runtime/aesthetic certification.",
+  "recordedAt": "2026-11-16T13:59:26.546226+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer 6.0.0.47",
+  "reviewer": "Codex R1 manual inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0014.data",
+    "revision": 14,
+    "schemaVersion": "0.1.0",
+    "sha256": "fa8bb364c78d11dc1cfc4c0f36a6d97abed7b613b3b57c971bceeef140db2ae5"
+  },
+  "visualStatus": "PASS"
+}
