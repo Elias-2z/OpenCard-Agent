@@ -1,0 +1,170 @@
+[
+  {
+    "caseId": "case_efce8d639d57cf426565ec86",
+    "capture": "docs/images/typography-preview-20261116/normal-2x4-minimum.png",
+    "criteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 1,
+      "path": "artifacts/screenshot/r0001.data",
+      "sha256": "6ebfc82be173fc4c1f1f2e7e3e253680f4286c7df0ec509515bb59d43f4e27b8",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 2,
+      "path": "artifacts/raw_log/r0002.data",
+      "sha256": "4f9ebdecc9a3dd8f75bf1d884129eb272b0401c819a98a78e9cc2375c69f785f",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_fca67837898202f5a6542321",
+    "capture": "docs/images/typography-preview-20261116/normal-2x4-default.png",
+    "criteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 2,
+      "path": "artifacts/screenshot/r0002.data",
+      "sha256": "969de778db9913e28727e6dd353a49d9a844bc0d028ed1cf6c56fd74a2ef9a07",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 3,
+      "path": "artifacts/raw_log/r0003.data",
+      "sha256": "1a04df6340dd1d1c7b17debd2f8524da701dbdd23c05c5289c6e5a86aea0b713",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_99549601d7db324eaad738a6",
+    "capture": "docs/images/typography-preview-20261116/normal-4x4-minimum.png",
+    "criteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 3,
+      "path": "artifacts/screenshot/r0003.data",
+      "sha256": "059b9c7dd9663573b209a495c7f2f9e28f7799269ff2efcc18a4c96c4d44faa9",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 4,
+      "path": "artifacts/raw_log/r0004.data",
+      "sha256": "11fe9bbdfd67e8151b3d4c1aa7c1c091935c9e20a240b5a432d09c0a9e9ae892",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_0b7c12d5bf8dbc2454081f16",
+    "capture": "docs/images/typography-preview-20261116/normal-4x4-default.png",
+    "criteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 4,
+      "path": "artifacts/screenshot/r0004.data",
+      "sha256": "b778308868ba178ec6b9559153ff4a4c958f86b291c9ed60713e8038e55d50e5",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 5,
+      "path": "artifacts/raw_log/r0005.data",
+      "sha256": "951969723e53e7cd8b8ccc27f8cef532b905cd7fa562f20e888e533e138303de",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_6b801a57e50f078981d896d3",
+    "capture": "docs/images/task-six-view-20261116/normal-2x2-minimum.png",
+    "criteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 13,
+      "path": "artifacts/screenshot/r0013.data",
+      "sha256": "f216e09a844be4b5ec0cfe2fb34b178ed4a48be53b9a0bd04e88a57cf458e595",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 14,
+      "path": "artifacts/raw_log/r0014.data",
+      "sha256": "b4ce93f78a51294bcc79d4a4729e02abfe4347737d736a806e91e19a22050a78",
+      "schemaVersion": "0.1.0"
+    }
+  },
+  {
+    "caseId": "case_fb86e989b225bc4afb64db4e",
+    "capture": "docs/images/task-six-view-20261116/normal-2x2-default.png",
+    "criteriaRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+      "schemaVersion": "0.1.0"
+    },
+    "screenshotRef": {
+      "artifactId": "screenshot",
+      "kind": "screenshot",
+      "revision": 14,
+      "path": "artifacts/screenshot/r0014.data",
+      "sha256": "fa8bb364c78d11dc1cfc4c0f36a6d97abed7b613b3b57c971bceeef140db2ae5",
+      "schemaVersion": "0.1.0"
+    },
+    "observationRef": {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 15,
+      "path": "artifacts/raw_log/r0015.data",
+      "sha256": "901d928a356aec8c08a251a5325bfb879aa9fe4ca1549af338e81d26e6cde8a9",
+      "schemaVersion": "0.1.0"
+    }
+  }
+]

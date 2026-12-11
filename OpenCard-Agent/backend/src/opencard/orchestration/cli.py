@@ -9,8 +9,10 @@ from opencard.agents import DeepSeekClient
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError, ToolchainConfig
 from opencard.contracts.io import parse_json
+from opencard.contracts.preview_link import PreviewSelection
 from opencard.contracts.tasks import SubmitCommand
 
+from .bundle import export_bundle
 from .service import LocalTaskService
 
 
@@ -27,6 +29,7 @@ def main() -> int:
     submit.add_argument("--description", required=True)
     submit.add_argument("--display-targets", type=Path, help="Internal display-target JSON file")
     submit.add_argument("--idempotency-key", required=True)
+    submit.add_argument("--sizes", nargs="+", choices=("2x2", "2x4", "4x4"), default=["2x2"])
     submit.add_argument("--max-calls", type=int, default=2)
     submit.add_argument("--max-active-seconds", type=int, default=360)
     retry = commands.add_parser(
@@ -36,9 +39,25 @@ def main() -> int:
     retry.add_argument("request_id")
     retry.add_argument("--description", required=True)
     retry.add_argument("--idempotency-key", required=True)
-    for name in ("get", "advance", "history", "recover", "cancel", "events", "export"):
+    for name in (
+        "get",
+        "advance",
+        "history",
+        "recover",
+        "cancel",
+        "events",
+        "export",
+        "export-bundle",
+        "attach-preview",
+        "preview-reports",
+    ):
         command = commands.add_parser(name)
         command.add_argument("request_id")
+        if name == "attach-preview":
+            command.add_argument("--evidence-root", type=Path, required=True)
+            command.add_argument("--selection", type=Path, required=True)
+        if name == "export-bundle":
+            command.add_argument("--output", type=Path, required=True)
         if name == "cancel":
             command.add_argument("--reason", required=True)
         if name == "events":
@@ -76,6 +95,7 @@ def main() -> int:
                 SubmitCommand(
                     description=args.description,
                     display_targets=display_targets,
+                    sizes=args.sizes,
                     idempotency_key=args.idempotency_key,
                     max_model_calls=args.max_calls,
                     max_active_seconds=args.max_active_seconds,
@@ -87,6 +107,24 @@ def main() -> int:
                 description=args.description,
                 idempotency_key=args.idempotency_key,
             )
+        elif args.command == "attach-preview":
+            with args.selection.open("rb") as stream:
+                raw = stream.read(2 * 1024 * 1024 + 1)
+            parse_json(raw)
+            selection = PreviewSelection.model_validate_json(raw)
+            ref = service.attach_preview(args.request_id, args.evidence_root, selection)
+            print(ref.model_dump_json(by_alias=True))
+            return 0
+        elif args.command == "preview-reports":
+            print(
+                json.dumps(
+                    [
+                        r.model_dump(mode="json", by_alias=True)
+                        for r in service.preview_reports(args.request_id)
+                    ]
+                )
+            )
+            return 0
         elif args.command == "history":
             print(
                 json.dumps([v.model_dump(by_alias=True) for v in service.history(args.request_id)])
@@ -98,6 +136,21 @@ def main() -> int:
             print(
                 service.events(args.request_id, args.after, args.limit).model_dump_json(
                     by_alias=True
+                )
+            )
+            return 0
+        elif args.command == "export-bundle":
+            bundle = export_bundle(service, args.request_id, args.output)
+            print(
+                json.dumps(
+                    {
+                        "exported": str(args.output),
+                        "artifacts": len(bundle.artifacts),
+                        "previewSummaries": [
+                            r.summary.model_dump(by_alias=True) for r in bundle.preview_reports
+                        ],
+                        "verificationScope": bundle.verification_scope,
+                    }
                 )
             )
             return 0

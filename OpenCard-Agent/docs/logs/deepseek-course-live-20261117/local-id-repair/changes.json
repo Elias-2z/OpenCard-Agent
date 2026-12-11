@@ -1,0 +1,83 @@
+{
+  "method": "manual_diagnostic_namespace_only",
+  "originalTaskRemainsFailed": true,
+  "businessTextUnchanged": true,
+  "extraModelCalls": 0,
+  "nodeIds": [
+    {
+      "path": "/variants/0/root/id",
+      "old": "root",
+      "new": "v2x2_root"
+    },
+    {
+      "path": "/variants/0/root/children/0/id",
+      "old": "title",
+      "new": "v2x2_title"
+    },
+    {
+      "path": "/variants/0/root/children/1/id",
+      "old": "course_text",
+      "new": "v2x2_course_text"
+    },
+    {
+      "path": "/variants/0/root/children/2/id",
+      "old": "assignment_text",
+      "new": "v2x2_assignment_text"
+    },
+    {
+      "path": "/variants/0/root/children/3/id",
+      "old": "deadline_text",
+      "new": "v2x2_deadline_text"
+    },
+    {
+      "path": "/variants/1/root/id",
+      "old": "root",
+      "new": "v2x4_root"
+    },
+    {
+      "path": "/variants/1/root/children/0/id",
+      "old": "title",
+      "new": "v2x4_title"
+    },
+    {
+      "path": "/variants/1/root/children/1/id",
+      "old": "course_text",
+      "new": "v2x4_course_text"
+    },
+    {
+      "path": "/variants/1/root/children/2/id",
+      "old": "assignment_text",
+      "new": "v2x4_assignment_text"
+    },
+    {
+      "path": "/variants/1/root/children/3/id",
+      "old": "deadline_text",
+      "new": "v2x4_deadline_text"
+    },
+    {
+      "path": "/variants/2/root/id",
+      "old": "root",
+      "new": "v4x4_root"
+    },
+    {
+      "path": "/variants/2/root/children/0/id",
+      "old": "title",
+      "new": "v4x4_title"
+    },
+    {
+      "path": "/variants/2/root/children/1/id",
+      "old": "course_text",
+      "new": "v4x4_course_text"
+    },
+    {
+      "path": "/variants/2/root/children/2/id",
+      "old": "assignment_text",
+      "new": "v4x4_assignment_text"
+    },
+    {
+      "path": "/variants/2/root/children/3/id",
+      "old": "deadline_text",
+      "new": "v4x4_deadline_text"
+    }
+  ]
+}

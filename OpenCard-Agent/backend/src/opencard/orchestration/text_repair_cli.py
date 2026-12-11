@@ -9,6 +9,7 @@ from opencard.contracts import CardSpec, LayoutSpec, parse_contract, serialize_c
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError
 from opencard.generation.text_repair import propose_text_repair
+from opencard.generation.typography import type_context
 
 from .preview_cli import read_bounded, read_model
 
@@ -34,6 +35,7 @@ def main() -> int:
         (args.output / "layout.json").write_bytes(payload)
         report = {
             "changedSizes": proposal.changed_sizes,
+            "typography": type_context(tuple(card.sizes)),
             "issues": [i.model_dump(by_alias=True) for i in proposal.issues],
             "status": "PARTIAL" if proposal.issues else "PROPOSED",
         }
