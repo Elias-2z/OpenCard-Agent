@@ -1,0 +1,96 @@
+{
+  "taskId": "task_cdaedf88b575404d8180dad236859b89",
+  "requestId": "req_3cb0277170464ac3af1da0aee9d01d47",
+  "inputRevision": 1,
+  "state": "COMPLETED",
+  "stage": "delivery",
+  "latestArtifacts": [
+    {
+      "artifactId": "capability_profile",
+      "kind": "capability_profile",
+      "revision": 1,
+      "path": "artifacts/capability_profile/r0001.data",
+      "sha256": "d17037863f056151292e47182785130f60cd1008970ee8669033bacfadb2bdc2",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "card_spec",
+      "kind": "card_spec",
+      "revision": 1,
+      "path": "artifacts/card_spec/r0001.data",
+      "sha256": "8b042e485dbe0dac184f0673a78326a9f5f15c94a2b10da8b3b70c89bfa16ec8",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "hap",
+      "kind": "hap",
+      "revision": 1,
+      "path": "artifacts/hap/r0001.data",
+      "sha256": "866f828e5f57e2ad4e21a942c44cf3f2f896d168b28151af5d55d44100c49118",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "layout_spec",
+      "kind": "layout_spec",
+      "revision": 1,
+      "path": "artifacts/layout_spec/r0001.data",
+      "sha256": "d04e6bba321ed822df3b7c8d6d0b0186f05100b48bb35bedc1f2bed2daa5d461",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "raw_log",
+      "kind": "raw_log",
+      "revision": 1,
+      "path": "artifacts/raw_log/r0001.data",
+      "sha256": "f68f32c5fec122ea9756311e5f791023ccc567bf11e80c9542c6ed6a03335632",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_archive",
+      "kind": "source_archive",
+      "revision": 1,
+      "path": "artifacts/source_archive/r0001.data",
+      "sha256": "322062918ec72a9f4f11086b0a7417ab477dc36ef036ee880a9f4d5b61849470",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "source_manifest",
+      "kind": "source_manifest",
+      "revision": 1,
+      "path": "artifacts/source_manifest/r0001.data",
+      "sha256": "c969efb5608f3682a4c1dc1a06f62787b9651fb4151a2d0137aceb79209bafd7",
+      "schemaVersion": "0.1.0"
+    },
+    {
+      "artifactId": "user_input",
+      "kind": "user_input",
+      "revision": 1,
+      "path": "artifacts/user_input/r0001.data",
+      "sha256": "486ab7329387c9c043415e8962a2df70626f31aeeaad89e1520bd56d5f07ddc4",
+      "schemaVersion": "0.1.0"
+    }
+  ],
+  "checks": [
+    {
+      "checkId": "build",
+      "status": "PASS",
+      "summary": "Real build passed"
+    },
+    {
+      "checkId": "preview",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    },
+    {
+      "checkId": "device_runtime",
+      "status": "NOT_RUN",
+      "summary": "Not executed"
+    }
+  ],
+  "pendingQuestions": [],
+  "updatedAt": "2026-11-11T14:14:38.301715+00:00",
+  "maxModelCalls": 2,
+  "modelCallsReserved": 2,
+  "cancelRequested": false,
+  "errorCode": null
+}

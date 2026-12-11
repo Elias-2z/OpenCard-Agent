@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "build_status": "PASS",
+  "preview_status": "NOT_RUN",
+  "questions": [],
+  "model_calls": [
+    {
+      "role": "requirements",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 2808,
+      "completion_tokens": 337,
+      "total_tokens": 3145,
+      "attempts": 1
+    },
+    {
+      "role": "layout",
+      "model": "deepseek-flash",
+      "execution_kind": "tool",
+      "prompt_tokens": 4149,
+      "completion_tokens": 254,
+      "total_tokens": 4403,
+      "attempts": 1
+    }
+  ],
+  "error_code": null,
+  "source": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/deepseek-live-20261111-195237/source"
+}

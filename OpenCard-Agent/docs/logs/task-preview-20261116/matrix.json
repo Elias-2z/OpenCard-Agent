@@ -1,0 +1,142 @@
+{
+  "sourceRequestId": "req_15e647a840374f81acd76a6abaf53930",
+  "reviewProtocol": "R1",
+  "scope": "New task normal data only; separate from historical 18-case matrix",
+  "criteriaSha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+  "criteriaRef": {
+    "artifactId": "raw_log",
+    "kind": "raw_log",
+    "revision": 1,
+    "path": "artifacts/raw_log/r0001.data",
+    "sha256": "57583db790162635af5a1081da872595ef71a0959e8a487c0b6030549e9cb741",
+    "schemaVersion": "0.1.0"
+  },
+  "cases": [
+    {
+      "caseId": "case_0c47286d2ccc90730d01f3d6",
+      "target": {
+        "profileId": "oh20-2x2-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x2",
+        "widthVp": 132.0,
+        "heightVp": 132.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "be9e189a0abdd10d17cea2f5a9d19eb49ce7125e17b8dc42b5d1327c3174ed7b",
+      "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886"
+    },
+    {
+      "caseId": "case_88550dc046dd33d5fa89656e",
+      "target": {
+        "profileId": "oh20-2x2-default",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x2",
+        "widthVp": 140.0,
+        "heightVp": 140.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "be9e189a0abdd10d17cea2f5a9d19eb49ce7125e17b8dc42b5d1327c3174ed7b",
+      "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886"
+    },
+    {
+      "caseId": "case_5f65a83dd7d9a39d17e9afac",
+      "target": {
+        "profileId": "oh20-2x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x4",
+        "widthVp": 285.0,
+        "heightVp": 132.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "0f07390873a7b58aad4479cd4cc5cc7a8f1504d0bdf2045133bdb1c5ba9e5054",
+      "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886"
+    },
+    {
+      "caseId": "case_c0feef259faed5113a2b954f",
+      "target": {
+        "profileId": "oh20-2x4-default",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "2x4",
+        "widthVp": 300.0,
+        "heightVp": 140.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "0f07390873a7b58aad4479cd4cc5cc7a8f1504d0bdf2045133bdb1c5ba9e5054",
+      "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886"
+    },
+    {
+      "caseId": "case_7342ee0d01aba66dff016ef0",
+      "target": {
+        "profileId": "oh20-4x4-minimum",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "4x4",
+        "widthVp": 285.0,
+        "heightVp": 293.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "1d7591050ccf90c9d854ce7678eb1e8a8655bd490f90cea6cf7dd5187ab6fbf7",
+      "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886"
+    },
+    {
+      "caseId": "case_8e383b01bb9905d49b65c2b5",
+      "target": {
+        "profileId": "oh20-4x4-default",
+        "revision": 1,
+        "runtimeOs": "OpenHarmony",
+        "apiVersion": 20,
+        "host": "Previewer",
+        "size": "4x4",
+        "widthVp": 300.0,
+        "heightVp": 312.0,
+        "unit": "vp",
+        "provenance": "sdk_previewer",
+        "evidence": "docs/development/real-preview-report.md"
+      },
+      "dataCaseId": "normal",
+      "sourceSha256": "1d7591050ccf90c9d854ce7678eb1e8a8655bd490f90cea6cf7dd5187ab6fbf7",
+      "inputSha256": "ac1dd35cc54aa395c6d45c908a54a0429a0329e9ee5585fcacbfc4820aec6886"
+    }
+  ],
+  "summary": {
+    "status": "PASS",
+    "planned": 6,
+    "rendered": 6,
+    "passed": 6,
+    "failed": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "plannedPassRate": 1.0,
+    "executionCoverage": 1.0
+  },
+  "productionSourceManifestSha256": "08a78a35643b7dd6d3124ed92670c3915ce26654c589ba95a395da2c0566f22c"
+}

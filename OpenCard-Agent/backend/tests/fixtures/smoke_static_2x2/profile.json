@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "0.1.0",
+  "profileId": "oh_api20_static",
+  "revision": 1,
+  "runtimeOS": "OpenHarmony",
+  "apiVersion": 20,
+  "sdkVersion": "6.0.0.47",
+  "ideVersion": "6.1.0.860",
+  "hvigorVersion": "6.23.7",
+  "cardMode": "static",
+  "components": [
+    {
+      "id": "text",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "note": "现有静态基线范围"
+    },
+    {
+      "id": "column",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ],
+      "note": "现有静态基线范围"
+    },
+    {
+      "id": "row",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "grid",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "metric",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "progress",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "image",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    },
+    {
+      "id": "list",
+      "status": "candidate",
+      "evidencePaths": [],
+      "note": "协议支持表达；适配器和边界数据尚未验证"
+    }
+  ],
+  "sizes": [
+    {
+      "size": "2x2",
+      "status": "verified",
+      "evidencePaths": [
+        "docs/preview-report.md"
+      ]
+    },
+    {
+      "size": "2x4",
+      "status": "candidate",
+      "evidencePaths": []
+    },
+    {
+      "size": "4x4",
+      "status": "candidate",
+      "evidencePaths": []
+    }
+  ],
+  "dataModes": [
+    "sample",
+    "inline"
+  ],
+  "actions": [],
+  "limits": {
+    "maxNodes": 64,
+    "maxDepth": 6,
+    "maxSourceFiles": 32,
+    "maxSourceBytes": 1048576,
+    "maxRepairRounds": 3,
+    "maxBuildSeconds": 180,
+    "maxTaskSeconds": 600
+  },
+  "notes": [
+    "设计输入快照；verified 不覆盖本规范新增的全部属性和派生运算。",
+    "evidencePaths 相对仓库 OpenCard-Agent 根目录，ArtifactRef.path 则相对本示例目录。",
+    "2x2 之外的尺寸与所有高级组件均需后续验证。"
+  ]
+}

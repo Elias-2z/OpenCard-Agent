@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "0.1.0",
+  "kind": "execution_evidence",
+  "flow": {
+    "status": "PASS",
+    "buildStatus": "PASS",
+    "previewStatus": "NOT_RUN",
+    "questions": [],
+    "modelCalls": [
+      {
+        "role": "requirements",
+        "model": "offline-registration-fixture",
+        "executionKind": "test",
+        "promptTokens": null,
+        "completionTokens": null,
+        "totalTokens": null,
+        "attempts": 1
+      },
+      {
+        "role": "layout",
+        "model": "offline-registration-fixture",
+        "executionKind": "test",
+        "promptTokens": null,
+        "completionTokens": null,
+        "totalTokens": null,
+        "attempts": 1
+      }
+    ],
+    "errorCode": null,
+    "source": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/registered-artifacts-smoke-20261111-221434/requests/req_3cb0277170464ac3af1da0aee9d01d47/flow/source"
+  },
+  "buildObservation": {
+    "run_id": "model_generated_build",
+    "status": "PASS",
+    "compiler_executed": true,
+    "toolchain_versions": {
+      "ets": "6.0.0.47",
+      "js": "6.0.0.47",
+      "native": "6.0.0.47",
+      "previewer": "6.0.0.47",
+      "toolchains": "6.0.0.47",
+      "node": "v18.20.1",
+      "java": "21.0.8",
+      "hvigor": "6.23.7"
+    },
+    "execution_kind": "tool",
+    "exit_code": 0,
+    "source_manifest_sha256": "c969efb5608f3682a4c1dc1a06f62787b9651fb4151a2d0137aceb79209bafd7",
+    "started_at": "2026-11-11T14:14:34.577792+00:00",
+    "finished_at": "2026-11-11T14:14:38.280581+00:00",
+    "duration_ms": 3702,
+    "command": [
+      "/Applications/DevEco-Studio.app/Contents/tools/node/bin/node",
+      "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw.js",
+      "--mode",
+      "module",
+      "-p",
+      "product=default",
+      "-p",
+      "module=entry@default",
+      "-p",
+      "buildMode=debug",
+      "--no-daemon",
+      "--no-incremental",
+      "assembleHap"
+    ],
+    "log_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/registered-artifacts-smoke-20261111-221434/requests/req_3cb0277170464ac3af1da0aee9d01d47/flow/build/build.log",
+    "log_sha256": "de683cd44c54bfdd375de79c816570d65c786dacb7a2e96402a786952951af70",
+    "workspace": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/registered-artifacts-smoke-20261111-221434/requests/req_3cb0277170464ac3af1da0aee9d01d47/flow/build/workspace",
+    "hap_path": "/Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/registered-artifacts-smoke-20261111-221434/requests/req_3cb0277170464ac3af1da0aee9d01d47/flow/build/workspace/entry/build/default/outputs/default/entry-default-unsigned.hap",
+    "hap_sha256": "866f828e5f57e2ad4e21a942c44cf3f2f896d168b28151af5d55d44100c49118",
+    "issues": []
+  },
+  "buildLog": "OpenCard isolated Hvigor build\n> hvigor \u001b[32mFinished :entry:clean... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@PreBuild... after 57 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@CreateModuleInfo... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@GenerateMetadata... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ConfigureCmake... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@MergeProfile... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@CreateBuildProfile... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@PreCheckSyscap... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@GeneratePkgContextInfo... after 4 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@GeneratePkgSdkInfo... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@BuildNativeWithCmake... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@MakePackInfo... after 2 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@SyscapTransform... after 8 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessProfile... after 46 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessRouterMap... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessShareConfig... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessStartupConfig... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@BuildNativeWithNinja... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessResource... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@GenerateLoaderJson... after 2 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessLibs... after 2 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@CompileResource... after 55 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@DoNativeStrip... after 1 ms \u001b[39m\n> hvigor \u001b[33mWARN: \u001b[33mWARN: \u001b[33m\u001b[33mArkTS:WARN File: /Users/2zelias/Documents/ChatGPT/OpenCard/OpenCard-Agent/runs/registered-artifacts-smoke-20261111-221434/requests/req_3cb0277170464ac3af1da0aee9d01d47/flow/build/workspace/entry/src/main/ets/entryformability/EntryFormAbility.ets:9:12\n Function may throw exceptions. Special handling is required.\n\u001b[39m\u001b[39m\n\u001b[39m\n> hvigor \u001b[32mFinished :entry:default@CompileArkTS... after 1 s 993 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@BuildJS... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@CacheNativeLibs... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@GeneratePkgModuleJson... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@ProcessCompiledResources... after 1 ms \u001b[39m\n> hvigor \u001b[33mWARN: 2026/11/11 22:14:38.129 - Ohos BundleTool [Warning]: --pkg-sdk-info-path is invalid!\n\u001b[39m\n> hvigor \u001b[32mFinished :entry:default@PackageHap... after 160 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@PackingCheck... after 2 ms \u001b[39m\n> hvigor \u001b[33mWARN: No signingConfig found for product default\u001b[39m\n> hvigor \u001b[32mFinished :entry:default@SignHap... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:default@CollectDebugSymbol... after 1 ms \u001b[39m\n> hvigor \u001b[32mFinished :entry:assembleHap... after 1 ms \u001b[39m\n> hvigor \u001b[32mBUILD SUCCESSFUL in 3 s 42 ms \u001b[39m\n"
+}
