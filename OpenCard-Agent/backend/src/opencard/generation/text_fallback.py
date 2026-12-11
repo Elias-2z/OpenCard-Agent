@@ -53,6 +53,7 @@ class TextFallback:
     width: float
     tied_focus: TextField | None = None
     dense_lines: tuple[int, ...] = ()
+    dense_fonts: tuple[int, int] | None = None
 
 
 def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> TextFallback | None:
@@ -140,7 +141,7 @@ def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> 
     focus = primary[0]
     if size == "2x4":
         height += 2 * (INSETS[size] - DENSE_WIDE_VERTICAL)
-    fp = DENSE_FONTS[size]
+    fp = (12, 12) if shared_values and size == "2x2" else DENSE_FONTS[size]
     counts: list[int] = []
     used_height = TITLE_FP[size] * 1.3 + 10
     for index, row in enumerate((focus, *extras)):
@@ -153,7 +154,14 @@ def text_fallback(card: CardSpec, variant: Variant, targets: DisplayTargets) -> 
     if used_height > height:
         return None
     return TextFallback(
-        card.title, focus, tuple(extras), False, None, width, dense_lines=tuple(counts)
+        card.title,
+        focus,
+        tuple(extras),
+        False,
+        None,
+        width,
+        dense_lines=tuple(counts),
+        dense_fonts=fp,
     )
 
 
@@ -301,7 +309,7 @@ def emit_text_fallback(plan: TextFallback, size: Size, level: int) -> list[str]:
         emit(0, "Column() {")
         text(1, plan.title, TITLE_FP[size], "secondary", 600)
         emit(1, f"Column({{ space: {3 if size != '4x4' else 8} }}) {{")
-        font = DENSE_FONTS[size]
+        font = plan.dense_fonts or DENSE_FONTS[size]
         for index, (row, count) in enumerate(
             zip((plan.focus, *plan.extra), plan.dense_lines, strict=True)
         ):

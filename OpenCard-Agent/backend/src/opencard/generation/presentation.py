@@ -565,8 +565,16 @@ def select_presentation(
         if reading_page_counts(card, design_fields):
             selection.reading_design_fields = design_fields
     targets = targets or DEFAULT_SMALL_TARGET
+    shared_value_title_card = (
+        scenario == "generic"
+        and card.data.sample[main_field] == card.title
+        and card.data.sample[focus_field] == card.data.sample[detail_field]
+    )
     for index, original in enumerate(baseline.variants):
         size = original.size
+        if shared_value_title_card and text_fallback(card, original, targets):
+            selection.modes[size] = "text_fallback"
+            continue
         reading_fields = selection.reading_design_fields
         if (
             size != "2x2"

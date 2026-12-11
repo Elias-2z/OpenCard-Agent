@@ -82,6 +82,10 @@ DeepSeek入口：`python -m opencard.model_flow`。需要在运行命令的同�
 
 带displayTargets的任务现在在生成源码前检查文字容量估计。超预算或结构需要人工核验时进入WAITING_INPUT；可行的有限调整会保存审计记录并继续原构建门禁。等待任务不自动重放或恢复，旧无目标任务行为保留。范围及297项测试结果见[接线报告](../docs/development/task-text-capacity-report.md)。
 
+## 生成源码的必需文字检查
+
+模型工作流生成卡片后，在任务的 `flow/source-display-audit.json` 逐规格记录源码检查。报告列出已核对的必需纯文字字段，能定位缺失的值、共享值缺少区分标签和重复标题。出现问题时，报告也登记为 `raw_log`，可用任务 CLI 导出。源码检查独立于构建状态，专用渲染器会标为 `NOT_RUN`。文字是否截断或重叠仍需查看实际预览。
+
 容量失败任务可用`retry-capacity <request_id> --description <精简描述> --idempotency-key <新键>`创建独立新任务，继承显示约束、能力快照与预算上限，创建时不调用模型。原任务与已用预算不变，新请求只有显式advance才执行；不支持一般澄清恢复或自动摘要。用法、幂等规则与311项测试结果见[容量重提报告](../docs/development/capacity-resubmission-report.md)。历史适配矩阵仍为16通过、2失败，不因提供重提路径变为PASS。
 
 A4角色层已支持显式`requested_sizes`规划目标，需求/布局Agent共享显示约束并检查完整变体与必需信息。326项离线测试通过；三规格测试能力为内存测试快照，正式能力状态、任务和model_flow准入仍限2×2。具体范围与后续接线见[角色目标接线报告](../docs/development/agent-target-context-report.md)。未调用付费API。
