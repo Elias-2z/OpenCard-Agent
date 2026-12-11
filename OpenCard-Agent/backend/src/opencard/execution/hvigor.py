@@ -33,6 +33,19 @@ def _issue(code: str, message: str) -> Issue:
     return make_issue(code, "/build", message, owner="orchestrator")
 
 
+def _tool_environment() -> dict[str, str]:
+    env = dict(os.environ)
+    for key in (
+        "NODE_OPTIONS",
+        "NODE_PATH",
+        "JAVA_TOOL_OPTIONS",
+        "JDK_JAVA_OPTIONS",
+        "DEEPSEEK_API_KEY",
+    ):
+        env.pop(key, None)
+    return env
+
+
 class HvigorBuildRunner:
     def __init__(
         self, verify: Callable[[WorkspaceSnapshot], None], process: ProcessRunner | None = None
@@ -71,7 +84,11 @@ class HvigorBuildRunner:
         for executable, args, expected, label in tools:
             try:
                 result = subprocess.run(
-                    [str(executable), *args], capture_output=True, text=True, timeout=5
+                    [str(executable), *args],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    env=_tool_environment(),
                 )
                 output = result.stdout + result.stderr
                 match = re.search(r'version "([^"\n]+)"', output)
@@ -174,14 +191,7 @@ class HvigorBuildRunner:
                     (workspace / "local.properties").write_text(
                         "sdk.dir=" + str(config.sdk_root.resolve()) + "\n"
                     )
-                    env = dict(os.environ)
-                    for key in (
-                        "NODE_OPTIONS",
-                        "NODE_PATH",
-                        "JAVA_TOOL_OPTIONS",
-                        "JDK_JAVA_OPTIONS",
-                    ):
-                        env.pop(key, None)
+                    env = _tool_environment()
                     contents = config.deveco_contents
                     env.update(
                         JAVA_HOME=str(contents / "jbr/Contents/Home"),

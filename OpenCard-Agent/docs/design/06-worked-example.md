@@ -1,5 +1,7 @@
 # 一次请求如何流转：读书卡示例
 
+阅读提示（2026-11-12）：本文为0.1.0协议的设计推演，示例中三规格、代码/修复角色和修改恢复不代表已实现。当前开发目标与顺序以[项目方向](../project-direction.md)、[代码调整计划](../development/08-adaptation-code-change-plan.md)为准；实际适配演示按[评测规范](07-adaptation-evaluation.md)补足源码与矩阵证据。
+
 本文是流程推演，不是模型调用或构建的实际记录。可读取的 JSON 对照在 schemas/examples/v0.1；所有示例明确为 fixture。
 
 ## 1. 正常路径

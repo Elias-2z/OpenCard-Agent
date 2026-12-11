@@ -1,8 +1,10 @@
 # 模块结构与依赖边界
 
+当前交付目标是[卡片生成与适配工作流](../project-direction.md)。A0～A6表示开发顺序，M01～M09表示模块归属，两者不冲突。
+
 ## 1. 九个模块，一个代码仓库
 
-以下是未来目标目录，当前除了占位目录和既有文件外均**未创建实现**。不移动 examples/baseline-card；它是稳定基准，生成任务写入独立 runs 目录。
+更新：2026-11-12。继续沿用九模块归属，新增适配职责，不重建工程。下图混合现有目录与目标位置：contracts、validation、artifacts、generation、execution、agents、orchestration已有实现；api/frontend仍待开发。实际模块状态以代码和[进度](../PROGRESS.md)为准。基准只读，生成任务写独立工作目录。
 
 ```text
 OpenCard-Agent/
@@ -11,7 +13,7 @@ OpenCard-Agent/
   docs/development/                # 本套协作文档与提示词
   examples/baseline-card/           # 已验证基准，普通模块任务只读
   backend/
-    pyproject.toml                 # M00/M01 创建；统一 Python 依赖声明
+    pyproject.toml                 # 已有；统一 Python 依赖声明
     uv.lock                        # 实际解析生成并提交，禁止手写
     .env.example                   # 变量名称与无秘密示例
     src/opencard/
@@ -20,22 +22,22 @@ OpenCard-Agent/
       artifacts/                   # M03 文件产物、事件与源码快照
       generation/                  # M04 模板、组件映射、变更应用
       execution/                   # M05 构建/预览适配器
-      agents/                      # M06 LLM 适配与四种角色
+      agents/                      # M06 已有供应商与需求/布局两角色
       orchestration/               # M07 状态机、预算、调度、恢复
-      api/                         # M08 本地 HTTP 服务
-      bootstrap.py                 # 负责人接线；唯一组装具体实现的地方
+      api/                         # M08 目标目录；尚未实现，暂缓
+      bootstrap.py                 # 已有固定输入组合入口；另有模型/任务CLI
     tests/
       contracts/ validation/ artifacts/ generation/
       execution/ agents/ orchestration/ api/
       integration/                 # 负责人维护跨模块验收
       fixtures/                    # M01 管理公共样例；模块私有样例放自己测试目录
-  frontend/                        # M09 简单网页与 API client
+  frontend/                        # M09 占位；可选网页，暂缓
   tests/                           # 已有基准/设计检查，继续保留
   scripts/                         # 已有构建脚本；新增跨模块入口由负责人维护
-  runs/                            # 运行产物，后续加入忽略规则，不进入 Git
+  runs/                            # 本地运行产物，已忽略，不进入 Git
 ```
 
-保留单一 Python 包，首版不拆九个 PyPI 包、不分别发布模块、不引入子模块仓库。Python 项目根为 backend；前端保留自己的依赖锁文件。路径说明均相对 OpenCard-Agent，不得把开发者用户名写进业务代码。
+保留单一 Python 包，首版不拆九个 PyPI 包、不分别发布模块、不引入子模块仓库。Python 项目根为 backend；未来如启动前端，再冻结其依赖和锁文件。路径说明均相对 OpenCard-Agent，不得把开发者用户名写进业务代码。
 
 ## 2. 责任与可独立工作范围
 
@@ -51,7 +53,7 @@ OpenCard-Agent/
 | M08 api | 请求/状态/澄清/产物 HTTP 映射 | 业务状态机、在请求线程直接编译 | 可以，用 FakeTaskService |
 | M09 frontend | 输入、进度、报告、截图、下载、修改 | 直接访问 SDK/模型密钥、根据 UI 推断成功 | 可以，用 Mock HTTP |
 
-M02 负责“规则”，M03 负责“保存事实”，M07 负责“何时检查并接受”。这三者不要相互越界。M04 的确定性生成与 M06 的代码 Agent 互补：常规布局可直接生成，确需模型的源码候选仍受相同文件所有权限制。
+M02 负责“规则”，M03 负责“保存事实”，M07 负责“何时检查并接受”。这三者不要相互越界。当前M04确定性生成与M06需求/布局角色构成主链。代码Agent尚未实现；后续确需模型源码候选时仍受相同文件所有权限制。
 
 ## 3. 依赖方向
 
@@ -74,7 +76,7 @@ flowchart TD
   B --> L
 ```
 
-M07 在运行时调用注入的具体端口对象，但源码只导入 contracts 中的协议，不导入 `generation.internal` 等实现。模块内文件如何组织由实现者决定；跨模块不能导入私有 helpers。contracts 不依赖 FastAPI、ArkTS SDK、模型 SDK 或任何业务模块。
+上图是目标依赖方向；现有任务服务/组合入口仍有对公开具体实现的接线，不宣称已完全符合依赖倒置。新增适配逻辑优先通过contracts端口注入；不为本次适配进行无关的全仓重构，不导入 `generation.internal` 等私有实现。模块内文件如何组织由实现者决定；跨模块不能导入私有 helpers。contracts 不依赖 FastAPI、ArkTS SDK、模型 SDK 或任何业务模块。
 
 所有公开入口集中在各模块 `__init__.py` / `service.py`；内部类型不自动变成公共接口。禁止为了方便新建一个承载全部职责的 utils.py、manager.py 或全局可变单例。少量重复私有工具不需要立刻抽成公共框架。
 
@@ -95,3 +97,18 @@ M07 在运行时调用注入的具体端口对象，但源码只导入 contracts
 ## 6. 进一步拆分的触发条件
 
 只有实际出现独立部署、多人高并发构建、不同安全域或版本发布需求时，才考虑将 execution 变成独立 worker 服务。届时保留 BuildRunner/PreviewRunner 端口，用网络实现替换本机实现。现阶段跨电脑协作通过 Git 分支与契约实现，不通过暴露本机 SDK 服务实现。
+
+## 7. 适配职责如何落入现有模块
+
+| 职责 | 归属 | 独立开发边界 |
+|---|---|---|
+| 显示目标/案例/观察接口 | M01 | A0先冻结；A1实现兼容，不复制CardSpec |
+| 必需信息、规格集合、适配结果汇总 | M02 | 纯规则，以带来源的观察为输入 |
+| 多规格布局映射、空间和文字策略 | M04 | 固定输入生成，不自行推断平台能力 |
+| 实际视口探测、构建/预览采集 | M05 | 提供工具事实，不自定业务通过标准 |
+| 基于目标的信息组织与布局候选 | M06 | 同一目标上下文和预算，不写执行证据 |
+| 案例矩阵、调度、状态和交付 | M07 | 复用任务服务，区分构建与适配完成 |
+| 保存截图/报告及不可变引用 | M03 | 复用登记机制，新增类型按契约演进 |
+| Skill/CLI封装 | 组合入口 | 薄调用层，不新建第十个业务服务 |
+
+具体文件与验收见[代码调整计划](08-adaptation-code-change-plan.md)。HTTP/网页不是适配模块之间的通信前提。
