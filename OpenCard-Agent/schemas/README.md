@@ -1,6 +1,8 @@
 # OpenCard Agent 结构化契约
 
-版本：0.1.0，设计基线，尚未接入后端。先阅读 [设计入口](../docs/design/README.md)。规范文件使用 JSON Schema Draft 2020-12，`$id` 的 opencard.local 是本地解析的标识，不是需要访问的网站。
+版本：0.1.0。10种独立契约已接入后端Pydantic及离线Schema校验，但不是所有协议都已有完整运行时执行。先阅读 [设计入口](../docs/design/README.md)。规范文件使用 JSON Schema Draft 2020-12，`$id` 的 opencard.local 是本地解析的标识，不是需要访问的网站。
+
+2026-11-12的文档计划0.2不是协议升级。本轮不修改Schema/fixtures，三规格可表达不代表当前生成器支持。目标显示条件、适配案例与报告的拟议类型需先经[代码调整计划A0/A1](../docs/development/08-adaptation-code-change-plan.md)决定归属及兼容策略，不能直接塞入0.1.0严格载荷。
 
 ## 文件映射
 
@@ -44,4 +46,4 @@ Schema 主要校验结构；跨产物 ID、类型绑定、角色权限、能力�
 
 其他机器可提供 `OPENCARD_AJV2020_MODULE` 指向已安装的 Ajv 8 的 `dist/2020.js`。脚本只读取 Schema/示例，输出检查结果；不调用模型、不启动构建或预览、不写入应用工程。
 
-格式正确的 Schema、实例正反例与局部语义验证已执行；具体范围见 [设计验证报告](../docs/design/validation-report.md)。未来使用 Pydantic 时还需验证生成 Schema 与这些契约一致。
+格式正确的 Schema、实例正反例与局部语义验证已执行；具体范围见 [设计验证报告](../docs/design/validation-report.md)。后端已有Pydantic与Schema一致性检查；新增字段/版本须继续同步模型、Schema、样例和语义测试。

@@ -162,3 +162,40 @@ def test_publication_failure_removes_only_its_new_output(tmp_path):
             generate(tmp_path)
     assert not (tmp_path / "project").exists()
     assert not list(tmp_path.glob(".generate-*"))
+
+
+def three_sizes():
+    source = ROOT / "backend/tests/fixtures/static_three_sizes"
+    return (json.loads((source / "card-spec.json").read_text()),
+            json.loads((source / "layout-spec.json").read_text()))
+
+
+def test_three_sizes_have_real_distinct_branches_and_binding(tmp_path):
+    card, layout = three_sizes()
+    snapshot = generate(tmp_path, card, layout)
+    verify_snapshot(snapshot)
+    form = json.loads((snapshot.path / "entry/src/main/resources/base/profile/form_config.json")
+                      .read_text())["forms"][0]
+    assert form["supportDimensions"] == ["2*2", "2*4", "4*4"]
+    assert form["defaultDimension"] == "2*2"
+    code = (snapshot.path / UI).read_text()
+    assert "this.dimension === 2" in code and "this.dimension === 3" in code
+    assert code.count(".height('100%')") == 3
+    assert code.count(json.dumps(card["data"]["sample"]["note"], ensure_ascii=True)) == 1
+    ability_path = snapshot.path / "entry/src/main/ets/entryformability/EntryFormAbility.ets"
+    ability = ability_path.read_text()
+    assert "FormParam.DIMENSION_KEY" in ability and "{ dimension:" in ability
+
+
+@pytest.mark.parametrize("change", ["missing_variant", "missing_required", "duplicate_node"])
+def test_multi_size_does_not_hide_errors_in_later_variants(tmp_path, change):
+    card, layout = three_sizes()
+    if change == "missing_variant":
+        layout["variants"].pop()
+    elif change == "missing_required":
+        layout["variants"][-1]["root"]["children"].pop()
+    else:
+        layout["variants"][-1]["root"]["id"] = layout["variants"][0]["root"]["id"]
+    with pytest.raises(PortError):
+        generate(tmp_path, card, layout)
+    assert not (tmp_path / "project").exists()

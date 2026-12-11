@@ -1,0 +1,103 @@
+{
+  "acceptance": [
+    {
+      "check": "field_present",
+      "description": "显示任务“完成数据库实验”",
+      "id": "show_task",
+      "required": true,
+      "targetId": "task"
+    },
+    {
+      "check": "field_present",
+      "description": "显示截止时间“周五 20:00”",
+      "id": "show_deadline",
+      "required": true,
+      "targetId": "deadline"
+    }
+  ],
+  "actions": [],
+  "assumptions": [
+    {
+      "basis": "user_explicit",
+      "id": "static_inline",
+      "requiresConfirmation": false,
+      "text": "仅使用用户提供的静态内容，不接入实时数据"
+    }
+  ],
+  "capabilityProfileRef": {
+    "artifactId": "oh_api20_static",
+    "kind": "capability_profile",
+    "path": "profile.json",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "d17037863f056151292e47182785130f60cd1008970ee8669033bacfadb2bdc2"
+  },
+  "cardId": "card_acb7fc731698c4c8",
+  "data": {
+    "assets": [],
+    "derived": [],
+    "fields": [
+      {
+        "id": "task",
+        "label": "学习任务",
+        "nullable": false,
+        "type": "string"
+      },
+      {
+        "id": "deadline",
+        "label": "截止时间",
+        "nullable": false,
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "deadline": "周五 20:00",
+      "task": "完成数据库实验"
+    },
+    "source": {
+      "freshnessLabel": "用户提供的静态数据",
+      "mode": "inline",
+      "refresh": "none"
+    }
+  },
+  "information": [
+    {
+      "fieldIds": [
+        "task"
+      ],
+      "id": "task",
+      "kind": "text",
+      "label": "学习任务",
+      "priority": "primary",
+      "requiredIn": [
+        "2x2"
+      ]
+    },
+    {
+      "fieldIds": [
+        "deadline"
+      ],
+      "id": "deadline",
+      "kind": "text",
+      "label": "截止时间",
+      "priority": "secondary",
+      "requiredIn": [
+        "2x2"
+      ]
+    }
+  ],
+  "intent": "用暖色风格展示本周最重要的学习任务与截止时间",
+  "locale": "zh-CN",
+  "revision": 1,
+  "schemaVersion": "0.1.0",
+  "sizes": [
+    "2x2"
+  ],
+  "style": {
+    "accent": "#AD4E25",
+    "density": "comfortable",
+    "theme": "warm_light"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "本周学习"
+}

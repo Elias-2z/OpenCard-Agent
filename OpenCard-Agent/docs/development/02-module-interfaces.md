@@ -1,6 +1,6 @@
 # 内部模块接口与前后端边界
 
-状态：拟定接口，M00/M01 冻结并落为 Protocol/DTO 后才作为可调用接口。现阶段函数名称和形状用于避免各模块自行发明 API；对外 Agent JSON Schema 维持 0.1.0 不变。
+状态：本文保留目标接口设计，其中部分已实现、部分仍是草案；不能整表视为现有API。当前精确签名以backend/src/opencard/contracts和各公开实现为准，差异需在对应任务中明确，不照抄文档覆盖已落地代码。对外JSON Schema仍为0.1.0。2026-11-12新增适配方向，下一步按[代码调整计划A0/A1](08-adaptation-code-change-plan.md)冻结最小增量。
 
 ## 1. 共同约定
 
@@ -8,13 +8,13 @@
 - I/O/供应商故障使用定义好的 `PortError(code, message, retryable, details)`，由 M07 映射到既有 error/状态。details 不含密钥。
 - 纯函数同步；LLM、构建、预览及流程推进使用 async。文件存储初期同步但受大小限制；M07/M08 必须在合适执行上下文调用，不阻塞 HTTP 主循环。
 - 不用 `Any` 或任意 dict 作为所有模块的共同接口。业务实体使用已有契约模型；确需 JSON 时使用明确定义的 JsonValue 递归联合。
-- RuntimeContext 提供 task_id/request_id/input_revision、任务根目录、预算截止时间和取消标记。它不携带模型密钥，不允许 Agent 输出覆盖它。
+- RuntimeContext保留任务身份、输入版本与根路径；现有RunContext负责执行截止时间/取消，任务预算由任务服务持久管理。下表中目标接口需要核对实际实现，不为适配重复创建上下文。它不携带模型密钥，不允许 Agent 输出覆盖它。
 - 模型输出是 proposed payload；ArtifactRef 的 hash、ID、revision 和路径由程序登记。程序内部候选对象不需要伪造 ArtifactRef。
 - 同一进程同时只推进一个构建/预览任务；请求可排队。并行开发与产品运行并行是不同概念。
 
 ## 2. 内部类型表
 
-这些类型由 M01 统一定义，不能由每位开发者各写一份。不会自动成为新外部 JSON Schema。
+以下是目标类型表，不是所有类型都存在。由M01统一维护，不能由每位开发者各写一份，也不会自动成为外部JSON Schema。新增TargetDisplayProfile、AdaptationCase、适配预览观察和AdaptationResult的字段/归属须经A0确定；当前不要直接导入这些拟议类型或向0.1.0载荷添加未知字段。
 
 | 类型 | 必需内容 |
 |---|---|
@@ -173,3 +173,16 @@ M01 提供 Protocol 与 DTO；每个模块在自己的测试目录实现最小 F
 FakeBuildRunner 的测试 Observation 必须标注来源 test，不能被生产 bootstrap 注册；生产证据登记拒绝测试路径/来源。这个来源标记属于内部DTO登记元信息，不擅自修改外部 Schema。
 
 借助 Python Protocol 可以约束结构化接口，但类型标注本身不能代替运行时校验或行为测试。[Python 官方说明](https://docs.python.org/3.11/library/typing.html#typing.Protocol)
+
+## 已落地增量：任务产物与导出（2026-11-11）
+
+以上章节保留完整目标接口；当前实现以contracts.tasks/ports为准，尚未实现answer/modify。TaskService现有submit/get/advance/cancel与两个读取端口：
+
+```python
+events(request_id: str, after: int = 0, limit: int = 100) -> EventPage
+read_artifact(request_id: str, artifact_id: str, revision: int = 1) -> bytes
+```
+
+M03新增ArtifactStore.list_accepted(context) -> list[StoredArtifact]（只列当前输入代数的接受元数据），DecisionJournal.committed_message_ids(context) -> set[str]（实际原子提交凭据）。读取端组合接受状态、accept事件和原子凭据，再调用read_verified；HAP还需要任务COMPLETED。TaskView.latestArtifacts从此权威记录重建，不依赖跨库事务或重发模型。
+
+M04新增archive_source(snapshot) -> bytes，导出manifest限定的可移交源码ZIP。M07登记通过model_flow可选on_artifact(kind, bytes) -> ArtifactRef回调接线，回调仅由程序提供；CardSpec/LayoutSpec的上游引用使用正式登记值。完整边界与验收见[登记与导出报告](registered-artifacts-report.md)。这没有更改v0.1 JSON Schema或模型输出协议。

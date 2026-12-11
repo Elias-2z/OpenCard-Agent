@@ -1,0 +1,35 @@
+{
+  "case": {
+    "caseId": "normal-4x4-original",
+    "dataCaseId": "normal",
+    "inputSha256": "7b7c69cc3b4828eb67c7ad07b3d7db2bf2847eae124944dc030f13f589ab33df",
+    "sourceSha256": "bcdda5aee0a45e82ce3e2b86dd931934731d276834c4952c083b4461d7dd521f",
+    "target": {
+      "apiVersion": 20,
+      "evidence": "docs/images/preview-20261116/4x4-before.png",
+      "heightVp": 293.0,
+      "host": "Previewer",
+      "profileId": "oh20-4x4-min",
+      "provenance": "sdk_previewer",
+      "revision": 1,
+      "runtimeOs": "OpenHarmony",
+      "size": "4x4",
+      "widthVp": 285.0
+    }
+  },
+  "executionKind": "manual",
+  "note": "Original 4x4 Minimum 285x293 lacks the required note. Preview lifecycle dimension injection not observed.",
+  "recordedAt": "2026-11-16T05:50:47.064873+00:00",
+  "renderStatus": "PASS",
+  "renderer": "OpenHarmony Previewer6.0.0.47 / DevEco6.1.0.860",
+  "reviewer": "Codex screenshot inspection",
+  "screenshot": {
+    "artifactId": "screenshot",
+    "kind": "screenshot",
+    "path": "artifacts/screenshot/r0001.data",
+    "revision": 1,
+    "schemaVersion": "0.1.0",
+    "sha256": "df115691fbac8f92f229260b609c74dba3740698dbc94a96a84eaf162cfa0cb9"
+  },
+  "visualStatus": "FAIL"
+}
