@@ -41,7 +41,7 @@ task submit --description "$OPENCARD_DESCRIPTION" \
   --max-calls "$OPENCARD_MAX_CALLS" --max-active-seconds 360
 ```
 
-Submit/get do not request the model. Save the returned requestId. The first execution with `task advance "$OPENCARD_REQUEST_ID"` is the paid boundary: use only the user's authorization and remaining budget for this run. Prior historical API calls or a configured key do not grant new spend. If that authorization is missing, prepare the request and explain that advance requires it; do not execute it. Once this run is authorized, do not repeatedly ask the same permission.
+Submit/get do not request the model. Save the returned requestId. The first execution with `task advance "$OPENCARD_REQUEST_ID"` is the paid boundary: use only the user's authorization and remaining budget for this run. Prior historical API calls or a configured key do not grant new spend. If that authorization is missing, prepare the request and explain that advance requires it; do not execute it. A current standing authorization from this user for this project and their credentials also counts; read the project AGENTS.md and do not ask again for each ordinary run within that scope. Standing authorization does not reset task budgets or authorize unlimited retries. Once this run is authorized, do not repeatedly ask the same permission.
 
 Have the user configure `DEEPSEEK_API_KEY` in the execution process environment, rather than chatting or committing it. `doctor --require-model-key` optionally checks nonblank presence only, not validity or balance. Do not instantiate another provider client outside task.advance, reset the budget per size, or add supplier retries.
 
