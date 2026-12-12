@@ -121,7 +121,7 @@ struct WorksList {
                 Text(item.descriptionSummary).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
                   .fontSize(14).lineHeight(21).fontColor(StudioTheme.secondary).width('100%')
               }
-              WorkPreview({ workId: item.workId, size: item.sizes[0], compact: true, enabled: this.active })
+              WorkPreview({ workId: item.workId, cardSize: item.sizes[0], compact: true, previewEnabled: this.active })
               Row({ space: 10 }) {
                 Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center }) {
                   ForEach(item.sizes, (size: string) => {

@@ -30,7 +30,7 @@ struct Register {
         JSON.stringify({ username: this.username, password: this.password }), false);
       this.password = ''; this.confirmation = '';
       this.getUIContext().getPromptAction().showToast({ message: '注册成功，请登录' });
-      router.back({ params: { registeredUsername: this.username.trim() } });
+      router.back({ url: 'pages/Login', params: { registeredUsername: this.username.trim() } });
     } catch (error) {
       this.problem = error instanceof Error ? error.message : '注册未完成，请重试。';
     } finally { this.busy = false; }

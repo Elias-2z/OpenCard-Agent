@@ -54,9 +54,13 @@ def seed(
     description="  原始需求 %_  ",
     proof="tool",
     reading=False,
+    revision=None,
 ):
     _, gateway, library, user, _, _ = system
-    view, _ = gateway.submit(user, description, key)
+    if revision is None:
+        view, _ = gateway.submit(user, description, key)
+    else:
+        view = library.tasks.get(revision)
     tasks, pub = library.tasks, library.tasks.publications
     ctx = tasks._context(view)
     card = json.loads((ROOT / "schemas/examples/v0.1/card-spec.json").read_bytes())

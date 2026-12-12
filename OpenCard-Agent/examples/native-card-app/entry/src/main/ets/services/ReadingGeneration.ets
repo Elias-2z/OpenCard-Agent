@@ -24,7 +24,7 @@ export async function generateReadingCard(description: string): Promise<ReadingC
     if (!/^req_[0-9a-f]{32}$/.test(request.requestId)) { throw new Error('任务标识不正确。'); }
   }
   const path = '/v1/tasks/' + request.requestId;
-  const run = JSON.parse(await apiRequest(path + '/run', http.RequestMethod.POST)) as TaskReply;
+  const run = JSON.parse(await apiRequest(path + '/run', http.RequestMethod.POST, '{}')) as TaskReply;
   if (run.task.state !== 'COMPLETED') {
     throw new Error('任务尚未完成。再次点击会读取原任务；如需重新生成，请修改需求。');
   }

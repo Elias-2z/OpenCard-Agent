@@ -339,7 +339,10 @@ class LocalTaskService:
                 raise PortError("CAPACITY_INPUT_UNCHANGED", "Provide revised concise wording")
             return self._submit(db, command, retry_of=request_id, profile=bytes(row[1]))
 
-    def modify(self, parent_request_id: str, command: ModifyCommand) -> TaskView:
+    def modify(
+        self, parent_request_id: str, command: ModifyCommand, *,
+        original_description: str | None = None,
+    ) -> TaskView:
         """Create the next version as a separate, durable request.
 
         The parent directory, registry and accepted payloads are never written:
@@ -372,13 +375,22 @@ class LocalTaskService:
                     "max_active_seconds": command.max_active_seconds,
                 }
             )
-            return self._submit(
+            view = self._submit(
                 db,
                 effective,
                 modify_of=parent_request_id,
                 profile=bytes(row[1]),
                 version=parent.version + 1,
             )
+            if original_description is not None:
+                if not original_description.strip() or len(original_description) > 8000:
+                    raise ValueError("Invalid original description")
+                db.execute(
+                    "INSERT INTO request_inputs VALUES (?,?,?,1) "
+                    "ON CONFLICT(request_id) DO NOTHING",
+                    (view.request_id, original_description, _now()),
+                )
+            return view
 
     def _submit(
         self,

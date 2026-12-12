@@ -12,7 +12,7 @@ from opencard.contracts import CardSpec
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import ToolchainConfig
 from opencard.contracts.model import ModelClient
-from opencard.contracts.tasks import SubmitCommand, TaskView
+from opencard.contracts.tasks import ModifyCommand, SubmitCommand, TaskView
 from opencard.library.service import LibraryService
 from opencard.mobile_preview import READING_HINT, reading_preview
 from opencard.orchestration.service import LocalTaskService
@@ -71,6 +71,20 @@ class UserTaskGateway:
             original_description=description,
         )
         return view, created
+
+    def revise(self, user: User, work_id: str, description: str, key: str) -> TaskView:
+        library = self.library(user)
+        work = library.get(work_id)
+        if not self.enabled and library.tasks.find_submission(key) is None:
+            raise AuthError("GENERATION_UNAVAILABLE", 503)
+        return library.tasks.modify(
+            work.request_id,
+            ModifyCommand(
+                description=description.strip() + READING_HINT,
+                idempotency_key=key, max_model_calls=2, max_active_seconds=150,
+            ),
+            original_description=description,
+        )
 
     def run(self, user: User, request_id: str) -> TaskView:
         service = self.service(user)

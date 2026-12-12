@@ -8,9 +8,9 @@ import { CaptureInfo, previewSlot, workPath, workPreview, WorkPreviewData } from
 
 @Component
 export struct WorkPreview {
-  @Prop workId: string = '';
-  @Prop @Watch('changed') size: string = '2x2';
-  @Prop @Watch('changed') enabled: boolean = true;
+  @Prop @Watch('changed') workId: string = '';
+  @Prop @Watch('changed') cardSize: string = '2x2';
+  @Prop @Watch('changed') previewEnabled: boolean = true;
   @Prop compact: boolean = false;
   @State private descriptor: WorkPreviewData | null = null;
   @State private pixels: image.PixelMap | null = null;
@@ -30,15 +30,15 @@ export struct WorkPreview {
     const old = this.pixels; this.pixels = null;
     if (old !== null) { old.release().catch(() => {}); }
   }
-  private changed(): void { this.clear(); if (this.visible && this.enabled) { this.load(); } }
+  private changed(): void { this.clear(); if (this.visible && this.previewEnabled) { this.load(); } }
   private async load(index: number = 0): Promise<void> {
     const seq = ++this.sequence; const epoch = sessionEpoch();
-    const valid = (): boolean => seq === this.sequence && this.visible && this.enabled && epoch === sessionEpoch() && session() !== null;
+    const valid = (): boolean => seq === this.sequence && this.visible && this.previewEnabled && epoch === sessionEpoch() && session() !== null;
     this.releasePixels(); this.message = '正在读取预览…';
     let release: (() => void) | null = null;
     try {
       release = await previewSlot(valid);
-      const data = await workPreview(this.workId, this.size);
+      const data = await workPreview(this.workId, this.cardSize);
       if (!valid()) { return; }
       this.descriptor = data; this.selected = index;
       if (data.kind === 'SDK_CAPTURE' && data.items !== undefined && data.items.length > index) {
@@ -73,13 +73,13 @@ export struct WorkPreview {
     Column({ space: 10 }) {
       Column({ space: 10 }) {
         if (this.pixels !== null) {
-          Image(this.pixels).width('100%').height(this.compact ? 132 : this.size === '4x4' ? 285 : 164)
+          Image(this.pixels).width('100%').height(this.compact ? 132 : this.cardSize === '4x4' ? 285 : 164)
             .objectFit(ImageFit.Contain).accessibilityText('当前尺寸的卡片预览')
         } else if (this.descriptor?.kind === 'APP_RENDER' && this.descriptor.card !== undefined) {
           Column() {
-            ReadingPreview({ card: this.descriptor.card, previewSize: this.size.replace('x', '×') as CardSize, fillHost: true })
-          }.width('100%').constraintSize({ maxWidth: this.size === '2x2' ? 132 : 285 })
-            .height(this.size === '4x4' ? 285 : 132)
+            ReadingPreview({ card: this.descriptor.card, previewSize: this.cardSize.replace('x', '×') as CardSize, fillHost: true })
+          }.width('100%').constraintSize({ maxWidth: this.cardSize === '2x2' ? 132 : 285 })
+            .height(this.cardSize === '4x4' ? 285 : 132)
         } else {
           Column() {
             if (this.message === '正在读取预览…' || this.message === '预览待加载') {
@@ -109,7 +109,7 @@ export struct WorkPreview {
         }.width('100%').scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
       }
     }.width('100%').onVisibleAreaChange([0.0, 0.1], (visible: boolean) => {
-      if (visible && !this.visible) { this.visible = true; if (this.enabled) { this.load(); } }
+      if (visible && !this.visible) { this.visible = true; if (this.previewEnabled) { this.load(); } }
       else if (!visible) { this.visible = false; this.clear(); }
     })
   }

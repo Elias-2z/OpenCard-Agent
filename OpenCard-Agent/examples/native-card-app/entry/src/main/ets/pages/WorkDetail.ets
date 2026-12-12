@@ -12,7 +12,7 @@ interface WorkParams { workId?: string; }
 @Component
 struct WorkDetail {
   @State private data: WorkData | null = null;
-  @State private size: string = '2x2';
+  @State private cardSize: string = '2x2';
   @State private problem: string = '';
   @State private notice: string = '';
   @State private busy: boolean = false;
@@ -41,7 +41,7 @@ struct WorkDetail {
     const seq = ++this.sequence; this.busy = true; this.problem = ''; this.notice = '';
     try {
       const data = await workDetail(this.workId);
-      if (this.valid(seq)) { this.data = data; this.size = data.sizes[0]; }
+      if (this.valid(seq)) { this.data = data; this.cardSize = data.sizes[0]; }
     } catch (error) {
       if (this.valid(seq)) { this.problem = error instanceof Error ? error.message : '作品暂不可用。'; }
       if (this.active && session() === null) { router.replaceUrl({ url: 'pages/Login' }); }
@@ -69,6 +69,13 @@ struct WorkDetail {
     return bytes < 1024 * 1024 ? Math.max(1, Math.ceil(bytes / 1024)).toString() + ' KB · ZIP' :
       (bytes / (1024 * 1024)).toFixed(1) + ' MB · ZIP';
   }
+  private openTools(tab: number): void {
+    if (!this.valid(this.sequence) || !this.data || this.saving || this.busy) { return; }
+    router.pushUrl({ url: 'pages/WorkActions', params: {
+      workId: this.data.workId, cardSize: this.cardSize, tab: tab
+    } });
+  }
+
   build() {
     Column() {
       StudioNav({ title: '作品详情', onBack: () => { router.back(); } })
@@ -86,25 +93,33 @@ struct WorkDetail {
               }.width('100%')
               Text(this.data.title).width('100%').fontSize(25).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink)
               Text(workTime(this.data.createdAt)).fontSize(13).fontColor(StudioTheme.secondary)
-              Text('已保存生成结果，视觉效果以实际预览为准。').fontSize(13).lineHeight(20).fontColor(StudioTheme.secondary)
+              Row({ space: 6 }) {
+                ForEach(['继续编辑', '历史版本', '问题反馈'], (label: string, index: number) => {
+                  Button(label).layoutWeight(1).height(44).borderRadius(12).fontSize(14)
+                    .padding({ left: 2, right: 2 })
+                    .fontColor(index === 0 ? Color.White : StudioTheme.accent)
+                    .backgroundColor(index === 0 ? StudioTheme.accent : StudioTheme.accentSoft)
+                    .onClick(() => this.openTools(index))
+                })
+              }.width('100%')
             }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
               .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
 
             Column({ space: 14 }) {
               Row() {
                 Text('卡片预览').fontSize(18).fontWeight(FontWeight.Bold).fontColor(StudioTheme.ink).layoutWeight(1)
-                Text(this.size.replace('x', '×')).fontSize(13).fontColor(StudioTheme.secondary)
+                Text(this.cardSize.replace('x', '×')).fontSize(13).fontColor(StudioTheme.secondary)
               }.width('100%')
               Row({ space: 4 }) {
                 ForEach(this.data.sizes, (size: string) => {
                   Button(size.replace('x', '×')).layoutWeight(1).height(44).borderRadius(10).fontSize(14)
-                    .fontWeight(FontWeight.Medium).fontColor(size === this.size ? StudioTheme.accent : StudioTheme.secondary)
-                    .backgroundColor(size === this.size ? Color.White : Color.Transparent)
-                    .accessibilityText('预览尺寸 ' + size.replace('x', '×')).accessibilitySelected(size === this.size)
-                    .onClick(() => { this.size = size; })
+                    .fontWeight(FontWeight.Medium).fontColor(size === this.cardSize ? StudioTheme.accent : StudioTheme.secondary)
+                    .backgroundColor(size === this.cardSize ? Color.White : Color.Transparent)
+                    .accessibilityText('预览尺寸 ' + size.replace('x', '×')).accessibilitySelected(size === this.cardSize)
+                    .onClick(() => { this.cardSize = size; })
                 }, (size: string) => size)
               }.width('100%').padding(4).borderRadius(14).backgroundColor(StudioTheme.accentSoft)
-              WorkPreview({ workId: this.data.workId, size: this.size, enabled: this.active })
+              WorkPreview({ workId: this.data.workId, cardSize: this.cardSize, previewEnabled: this.active })
             }.width('100%').padding(16).alignItems(HorizontalAlign.Start).borderRadius(22)
               .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
 

@@ -15,6 +15,7 @@ from opencard.auth import AuthError, AuthService, User
 from opencard.auth.types import Credentials
 from opencard.contracts.internal import PortError
 from opencard.contracts.io import parse_json
+from opencard.library import versions
 from opencard.library.routes import register_routes
 from opencard.library.types import LibraryError
 
@@ -205,16 +206,20 @@ def create_app(auth: AuthService, gateway: UserTaskGateway) -> FastAPI:
             "nextCursor": cursor,
         }
 
-    @app.post("/v1/tasks")
-    async def submit(request: Request) -> JSONResponse:
-        user = await current(request)
+    async def submission(request: Request) -> tuple[str, str]:
         value = Description.model_validate(await body(request))
         if not value.description.strip():
             raise AuthError("INVALID_INPUT", 422)
         key = request.headers.get("idempotency-key", "")
         if not re.fullmatch(r"[\x21-\x7e]{1,128}", key):
             raise AuthError("INVALID_INPUT", 422)
-        view, created = await run_in_threadpool(gateway.submit, user, value.description, key)
+        return value.description, key
+
+    @app.post("/v1/tasks")
+    async def submit(request: Request) -> JSONResponse:
+        user = await current(request)
+        description, key = await submission(request)
+        view, created = await run_in_threadpool(gateway.submit, user, description, key)
         return JSONResponse(
             {"ownerUserId": user.id, "task": view.model_dump(mode="json", by_alias=True)},
             status_code=201 if created else 200,
@@ -261,6 +266,34 @@ def create_app(auth: AuthService, gateway: UserTaskGateway) -> FastAPI:
         raw = await run_in_threadpool(service.read_artifact, request_id, artifact_id, revision)
         kind = "application/zip" if artifact_id == "source_archive" else "application/octet-stream"
         return Response(content=raw, media_type=kind, headers={"X-Content-Type-Options": "nosniff"})
+
+    @app.post("/v1/works/{work_id}/versions")
+    async def revise(request: Request, work_id: str) -> dict[str, object]:
+        user = await current(request)
+        description, key = await submission(request)
+        view = await run_in_threadpool(gateway.revise, user, work_id, description, key)
+        return {"requestId": view.request_id, "version": view.version, "state": view.state}
+
+    @app.get("/v1/works/{work_id}/versions")
+    async def history(request: Request, work_id: str, before: int | None = None) -> dict[str, Any]:
+        library = await run_in_threadpool(gateway.library, await current(request))
+        return await run_in_threadpool(versions.history, library, work_id, before)
+
+    @app.get("/v1/works/{work_id}/compare/{other_id}")
+    async def compare(request: Request, work_id: str, other_id: str) -> dict[str, Any]:
+        library = await run_in_threadpool(gateway.library, await current(request))
+        return await run_in_threadpool(versions.compare, library, work_id, other_id)
+
+    @app.post("/v1/works/{work_id}/feedback", status_code=201)
+    async def report(request: Request, work_id: str) -> dict[str, Any]:
+        library = await run_in_threadpool(gateway.library, await current(request))
+        data = versions.Report.model_validate(await body(request))
+        return await run_in_threadpool(versions.report, library, work_id, data)
+
+    @app.get("/v1/works/{work_id}/feedback")
+    async def reports(request: Request, work_id: str) -> dict[str, Any]:
+        library = await run_in_threadpool(gateway.library, await current(request))
+        return await run_in_threadpool(versions.reports, library, work_id)
 
     register_routes(app, current, gateway.library)
     return app

@@ -95,7 +95,7 @@ struct MySpace {
     this.busy = true;
     try {
       if (!localOnly) {
-        try { await apiRequest('/v1/auth/logout', http.RequestMethod.POST); }
+        try { await apiRequest('/v1/auth/logout', http.RequestMethod.POST, '{}'); }
         catch (error) {
           if (session() !== null) {
             this.offlineLogout = true;
