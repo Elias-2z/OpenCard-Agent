@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="300" viewBox="0 0 1600 300" role="img" aria-labelledby="title desc">
+  <title id="title">OpenCard Agent 生成流程</title>
+  <desc id="desc">从自然语言需求开始，经需求 Agent、结构化结果、布局 Agent、工程生成和 OpenHarmony API 20 SDK 编译，交付源码、HAP 与构建证据。</desc>
+  <rect width="1600" height="300" rx="24" fill="#F3F7FB"/>
+  <text x="64" y="56" fill="#17324D" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="22" font-weight="700">从自然语言到可构建的服务卡片</text>
+  <text x="1536" y="56" text-anchor="end" fill="#64748B" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15">OpenHarmony API 20</text>
+  <g font-family="Segoe UI, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="64" y="100" width="176" height="136" rx="16" fill="#FFFFFF" stroke="#D5E1EC" stroke-width="2"/>
+      <circle cx="88" cy="124" r="14" fill="#177E89"/><text x="88" y="130" fill="#FFFFFF" font-size="14" font-weight="700">1</text>
+      <text x="152" y="166" fill="#17324D" font-size="19" font-weight="700">需求输入</text><text x="152" y="198" fill="#64748B" font-size="15">自然语言描述</text>
+    </g>
+    <g>
+      <rect x="284" y="100" width="176" height="136" rx="16" fill="#FFFFFF" stroke="#D5E1EC" stroke-width="2"/>
+      <circle cx="308" cy="124" r="14" fill="#177E89"/><text x="308" y="130" fill="#FFFFFF" font-size="14" font-weight="700">2</text>
+      <text x="372" y="166" fill="#17324D" font-size="19" font-weight="700">需求 Agent</text><text x="372" y="198" fill="#64748B" font-size="15">提取卡片内容</text>
+    </g>
+    <g>
+      <rect x="504" y="100" width="176" height="136" rx="16" fill="#FFFFFF" stroke="#D5E1EC" stroke-width="2"/>
+      <circle cx="528" cy="124" r="14" fill="#177E89"/><text x="528" y="130" fill="#FFFFFF" font-size="14" font-weight="700">3</text>
+      <text x="592" y="166" fill="#17324D" font-size="19" font-weight="700">结构化结果</text><text x="592" y="198" fill="#64748B" font-size="15">需求与字段</text>
+    </g>
+    <g>
+      <rect x="724" y="100" width="176" height="136" rx="16" fill="#FFFFFF" stroke="#D5E1EC" stroke-width="2"/>
+      <circle cx="748" cy="124" r="14" fill="#177E89"/><text x="748" y="130" fill="#FFFFFF" font-size="14" font-weight="700">4</text>
+      <text x="812" y="166" fill="#17324D" font-size="19" font-weight="700">布局 Agent</text><text x="812" y="198" fill="#64748B" font-size="15">选择呈现方案</text>
+    </g>
+    <g>
+      <rect x="944" y="100" width="176" height="136" rx="16" fill="#FFFFFF" stroke="#D5E1EC" stroke-width="2"/>
+      <circle cx="968" cy="124" r="14" fill="#177E89"/><text x="968" y="130" fill="#FFFFFF" font-size="14" font-weight="700">5</text>
+      <text x="1032" y="166" fill="#17324D" font-size="19" font-weight="700">工程生成</text><text x="1032" y="198" fill="#64748B" font-size="15">2×2 · 2×4 · 4×4</text>
+    </g>
+    <g>
+      <rect x="1164" y="100" width="176" height="136" rx="16" fill="#FFFFFF" stroke="#D5E1EC" stroke-width="2"/>
+      <circle cx="1188" cy="124" r="14" fill="#177E89"/><text x="1188" y="130" fill="#FFFFFF" font-size="14" font-weight="700">6</text>
+      <text x="1252" y="166" fill="#17324D" font-size="19" font-weight="700">SDK 编译</text><text x="1252" y="198" fill="#64748B" font-size="15">OpenHarmony</text>
+    </g>
+    <g>
+      <rect x="1384" y="100" width="176" height="136" rx="16" fill="#E7F5F4" stroke="#83C7C1" stroke-width="2"/>
+      <circle cx="1408" cy="124" r="14" fill="#177E89"/><text x="1408" y="130" fill="#FFFFFF" font-size="14" font-weight="700">7</text>
+      <text x="1472" y="166" fill="#17324D" font-size="19" font-weight="700">构建交付</text><text x="1472" y="198" fill="#47736F" font-size="15">源码 · HAP · 证据</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#7C9AAC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M246 168h28m-8-8 8 8-8 8"/><path d="M466 168h28m-8-8 8 8-8 8"/>
+    <path d="M686 168h28m-8-8 8 8-8 8"/><path d="M906 168h28m-8-8 8 8-8 8"/>
+    <path d="M1126 168h28m-8-8 8 8-8 8"/><path d="M1346 168h28m-8-8 8 8-8 8"/>
+  </g>
+</svg>

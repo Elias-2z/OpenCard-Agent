@@ -23,15 +23,9 @@ OpenCard Agent 面向 OpenHarmony 服务卡片生成：输入自然语言描述�
 
 ## 生成流程
 
-```mermaid
-flowchart LR
-    A[自然语言需求] --> B[需求 Agent]
-    B --> C[结构化需求]
-    C --> D[布局 Agent]
-    D --> E[卡片工程生成]
-    E --> F[OpenHarmony SDK 编译]
-    F --> G[源码、HAP 与构建证据]
-```
+<div align="center">
+  <img src=".github/assets/generation-flow.svg" alt="OpenCard Agent 从自然语言需求到可构建服务卡片的生成流程" width="100%">
+</div>
 
 ## 项目入口
 
