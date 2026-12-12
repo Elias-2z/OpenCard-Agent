@@ -60,11 +60,12 @@ class AgentOutcome:
 
 def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
     kind = "card-spec" if role == "requirements" else "layout-spec"
-    schema = json.loads((schema_directory() / f"{kind}.schema.json").read_text())
+    schema = json.loads((schema_directory() / f"{kind}.schema.json").read_text(encoding="utf-8"))
     schema.pop("$id", None)
     schema["properties"] = {k: v for k, v in schema["properties"].items() if k not in OWNED[role]}
     schema["required"] = [k for k in schema["required"] if k not in OWNED[role]]
-    example = json.loads((Path(__file__).parent / "examples" / f"{kind}.json").read_text())
+    example_path = Path(__file__).parent / "examples" / f"{kind}.json"
+    example = json.loads(example_path.read_text(encoding="utf-8"))
     if role == "requirements":
         # Keep references local to the combined prompt schema.
         data_schema = RequirementsData.model_json_schema(by_alias=True)

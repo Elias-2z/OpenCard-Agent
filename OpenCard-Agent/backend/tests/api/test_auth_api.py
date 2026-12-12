@@ -21,6 +21,25 @@ ROOT = Path(__file__).resolve().parents[3]
 PASSWORD = "correct horse battery staple"
 
 
+def test_trend_task_route_preserves_budget_and_user_isolation(environment):
+    client, auth, gateway, now, calls = environment
+    headers, token = account(client)
+    description = "睡眠时长折线：周一6.5、周二7.2、周三6.8、周四7.6、周五8小时"
+    response = client.post('/v1/trend-tasks', json={"description": description},
+                           headers=headers | {"Idempotency-Key": "trend-1"})
+    assert response.status_code == 201
+    request_id = response.json()["task"]["requestId"]
+    view = gateway.service(auth.authenticate(token)).get(request_id)
+    assert view.max_model_calls == 2
+    assert client.get(f'/v1/tasks/{request_id}/trend-preview', headers=headers).status_code == 409
+    other, _ = account(client, "bobby")
+    assert client.get(f'/v1/tasks/{request_id}/trend-preview', headers=other).status_code == 404
+    again = client.post('/v1/trend-tasks', json={"description": description},
+                        headers=headers | {"Idempotency-Key": "trend-1"})
+    assert again.status_code == 200 and again.json()["task"]["requestId"] == request_id
+    assert not calls
+
+
 @pytest.fixture
 def environment(tmp_path):
     now = [1800000000.0]

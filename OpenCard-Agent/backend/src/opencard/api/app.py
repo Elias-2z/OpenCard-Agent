@@ -39,6 +39,10 @@ def failure(code: str, status: int, retry: int | None = None) -> JSONResponse:
         "LIBRARY_UNAVAILABLE": "作品库暂不可用，请稍后重试。",
         "RESOURCE_TOO_LARGE": "资源超过当前下载大小限制。",
         "PREVIEW_NOT_FOUND": "预览不存在。",
+        "TREND_PREVIEW_UNSUPPORTED": (
+            "此结果暂不适合App折线卡。支持3至7个等间隔时间点、单条数列；"
+            "请到作品库查看生成产物。"
+        ),
     }
     headers = {"Cache-Control": "no-store"}
     if status == 401:
@@ -224,6 +228,22 @@ def create_app(auth: AuthService, gateway: UserTaskGateway) -> FastAPI:
             {"ownerUserId": user.id, "task": view.model_dump(mode="json", by_alias=True)},
             status_code=201 if created else 200,
         )
+
+    @app.post("/v1/trend-tasks")
+    async def submit_trend(request: Request) -> JSONResponse:
+        user = await current(request)
+        description, key = await submission(request)
+        view, created = await run_in_threadpool(gateway.submit_trend, user, description, key)
+        return JSONResponse(
+            {"ownerUserId": user.id, "task": view.model_dump(mode="json", by_alias=True)},
+            status_code=201 if created else 200,
+        )
+
+    @app.get("/v1/tasks/{request_id}/trend-preview")
+    async def preview_trend(request: Request, request_id: str) -> dict[str, object]:
+        user = await current(request)
+        value = await run_in_threadpool(gateway.trend_preview, user, request_id)
+        return {"requestId": request_id, "card": value}
 
     @app.get("/v1/tasks/{request_id}")
     async def get_task(request: Request, request_id: str) -> dict[str, object]:

@@ -12,7 +12,7 @@ function load(file, injected, names) {
   const source = readFileSync(join(root, file), 'utf8').replace(/^\uFEFF/, '')
     .replace(/^import[\s\S]*?;\s*/gm, '');
   const js = stripTypeScriptTypes(source, { mode: 'strip' }).replace(/\bexport\s+/g, '');
-  const context = vm.createContext({ ...injected });
+  const context = vm.createContext({ clearTrendWidgets: async () => 0, ...injected });
   vm.runInContext(js + `\nglobalThis.result = {${names.join(',')}};`, context);
   return context.result;
 }
@@ -200,7 +200,7 @@ test('cached creator clears A immediately on invalidation and checks every page 
     'formatReadingCard','parseReadingCard']);
   const page = pageController('pages/Index.ets', {
     ...auth, ...model, router: { replaceUrl: async route => { routes.push(route.url); } },
-    loadReadingWidget: () => model.NEUTRAL_READING_CARD,
+    loadReadingViewport: () => ({ width: 0, height: 0 }), loadReadingWidget: () => model.NEUTRAL_READING_CARD,
     applyReadingWidget: async (context, card) => { applied.push(card.title); return 0; }
   }, 'Index');
   page.aboutToAppear(); page.onPageShow();

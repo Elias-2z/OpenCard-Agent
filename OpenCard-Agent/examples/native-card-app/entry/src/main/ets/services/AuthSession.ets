@@ -1,5 +1,6 @@
 import common from '@ohos.app.ability.common';
 import { clearReadingWidgets } from './ReadingWidget';
+import { clearTrendWidgets } from './TrendWidget';
 
 export interface AccountUser { id: string; username: string; createdAt: string; }
 export interface LoginReply {
@@ -42,7 +43,8 @@ export function retryWidgetCleanup(): void {
   const revision = ++cleanupRevision;
   pendingCleanup = true;
   failedCleanup = false;
-  clearReadingWidgets(host).then((failed: number) => {
+  Promise.all([clearReadingWidgets(host), clearTrendWidgets(host)]).then((counts: number[]) => {
+    const failed = counts[0] + counts[1];
     if (revision !== cleanupRevision) { return; }
     pendingCleanup = false;
     cleanupProblem = failed > 0 ? '部分桌面卡片未刷新，请检查并移除旧卡片。' : '';

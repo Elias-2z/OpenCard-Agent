@@ -16,6 +16,7 @@ from opencard.contracts.tasks import ModifyCommand, SubmitCommand, TaskView
 from opencard.library.service import LibraryService
 from opencard.mobile_preview import READING_HINT, reading_preview
 from opencard.orchestration.service import LocalTaskService
+from opencard.trend_preview import TREND_HINT, trend_preview
 
 from .locking import exclusive
 
@@ -51,7 +52,9 @@ class UserTaskGateway:
             config=self.config,
         )
 
-    def submit(self, user: User, description: str, key: str) -> tuple[TaskView, bool]:
+    def submit(
+        self, user: User, description: str, key: str, hint: str = READING_HINT
+    ) -> tuple[TaskView, bool]:
         service = self.service(user)
         previous = service.find_submission(key)
         if not self.enabled and previous is None:
@@ -61,7 +64,7 @@ class UserTaskGateway:
         )
         view, created = service.submit_with_status(
             SubmitCommand(
-                description=description.strip() + READING_HINT,
+                description=description.strip() + hint,
                 idempotency_key=key,
                 sizes=list(targets.sizes),
                 display_targets=targets,
@@ -71,6 +74,20 @@ class UserTaskGateway:
             original_description=description,
         )
         return view, created
+
+    def submit_trend(self, user: User, description: str, key: str) -> tuple[TaskView, bool]:
+        return self.submit(user, description, key, TREND_HINT)
+
+    def trend_preview(self, user: User, request_id: str) -> dict[str, object]:
+        service = self.service(user)
+        task = service.get(request_id)
+        if task.state != "COMPLETED":
+            raise AuthError("TASK_NOT_COMPLETED", 409)
+        card = CardSpec.model_validate_json(service.read_artifact(request_id, "card_spec"))
+        value = trend_preview(card)
+        if value is None:
+            raise AuthError("TREND_PREVIEW_UNSUPPORTED", 422)
+        return value
 
     def revise(self, user: User, work_id: str, description: str, key: str) -> TaskView:
         library = self.library(user)

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="142" viewBox="0 0 300 142" preserveAspectRatio="none">
+  <!-- Vertical axis spans 6–9 hours. Points: 6.5, 7.2, 6.8, 7.6, 8.0. -->
+  <path d="M0 5H300 M0 49H300 M0 93H300 M0 137H300" fill="none" stroke="#C9DED5"/>
+  <path d="M9 115L79.5 84.2L150 101.8L220.5 66.6L291 49V137H9Z" fill="#D7EEE4"/>
+  <path d="M9 115L79.5 84.2L150 101.8L220.5 66.6L291 49" fill="none" stroke="#17806C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#FFFFFF" stroke="#17806C" stroke-width="2">
+    <circle cx="9" cy="115" r="4"/><circle cx="79.5" cy="84.2" r="4"/>
+    <circle cx="150" cy="101.8" r="4"/><circle cx="220.5" cy="66.6" r="4"/>
+    <circle cx="291" cy="49" r="5" fill="#17806C"/>
+  </g>
+</svg>

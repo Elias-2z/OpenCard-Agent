@@ -5,7 +5,7 @@ import { CardSize, NEUTRAL_READING_CARD, formatReadingCard, parseReadingCard,
   READING_EXAMPLE, ReadingCard } from '../model/ReadingCard';
 import { ReadingPreview } from '../components/ReadingPreview';
 import { saveCardPng } from '../services/CardImageExport';
-import { applyReadingWidget, loadReadingWidget } from '../services/ReadingWidget';
+import { applyReadingWidget, loadReadingViewport, loadReadingWidget, ReadingViewport } from '../services/ReadingWidget';
 import { generateReadingCard } from '../services/ReadingGeneration';
 
 const CARD_SNAPSHOT_ID: string = 'reading-preview-snapshot';
@@ -22,6 +22,7 @@ struct Index {
   @State private description: string = READING_EXAMPLE;
   @State private card: ReadingCard | null = parseReadingCard(READING_EXAMPLE);
   @State private previewSize: CardSize = '2×4';
+  @State private desktopViewport: ReadingViewport = { width: 0, height: 0 };
   @State private problem: string = '';
   @State private result: string = '';
   @State private busy: boolean = false;
@@ -35,7 +36,7 @@ struct Index {
     this.ensureCurrentSession();
   }
 
-  onPageShow(): void { this.ensureCurrentSession(); }
+  onPageShow(): void { this.ensureCurrentSession(); this.readDesktopViewport(); }
 
   aboutToBeDeleted(): void {
     if (this.releaseInvalidation !== null) { this.releaseInvalidation(); }
@@ -72,6 +73,28 @@ struct Index {
       }
     }
     return true;
+  }
+
+  private readDesktopViewport(): void {
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
+    if (context) {
+      const dimension = this.previewSize === '2×2' ? 2 : this.previewSize === '2×4' ? 3 : 4;
+      this.desktopViewport = loadReadingViewport(context, dimension);
+    }
+  }
+
+  private previewWidth(): number {
+    if (this.desktopViewport.width > 0) {
+      return this.getUIContext().px2vp(this.desktopViewport.width);
+    }
+    return this.previewSize === '2×2' ? 132 : 285;
+  }
+
+  private previewAspectRatio(): number {
+    if (this.desktopViewport.width > 0) {
+      return this.desktopViewport.width / this.desktopViewport.height;
+    }
+    return this.previewWidth() / (this.previewSize === '4×4' ? 293 : 132);
   }
 
   private preparePreview(): void {
@@ -125,8 +148,8 @@ struct Index {
         () => session() !== null && epoch === sessionEpoch());
       if (epoch !== sessionEpoch()) { return; }
       this.result = updated === 0
-        ? '内容已保存。请在系统桌面长按 OpenCard Studio，选择「阅读进度」卡片。'
-        : '已更新 ' + updated + ' 个桌面阅读卡片。';
+        ? '内容已保存。请在系统桌面长按 OpenCard Studio，选择「阅读进度」及所需尺寸（当前预览 ' + this.previewSize + '）。'
+        : '已更新 ' + updated + ' 个桌面阅读卡片，保留各自尺寸。';
     } catch {
       if (epoch !== sessionEpoch()) { return; }
       this.result = '桌面卡片操作未完成，请在系统桌面检查卡片后重试。';
@@ -248,18 +271,28 @@ struct Index {
             .backgroundColor(this.previewSize === size ? Color.White : Color.Transparent)
             .borderRadius(10).enabled(!this.busy).onClick(() => {
               this.previewSize = size;
+              this.readDesktopViewport();
               this.result = '';
             })
         }, (size: CardSize) => size)
       }.width('100%').padding(4).borderRadius(14).backgroundColor(ACCENT_SURFACE)
 
+      Text(this.desktopViewport.width > 0
+        ? '按桌面尺寸预览 · ' + this.previewSize
+        : '标准预览 · ' + this.previewSize + '。添加同规格桌面卡片后可预览其实际尺寸。')
+        .fontSize(12).fontColor(SECONDARY).width('100%')
+
       Column() {
         Column() {
           if (this.card !== null) {
-            ReadingPreview({ card: this.card, previewSize: this.previewSize, fillHost: true })
+            ReadingPreview({
+              card: this.card, previewSize: this.previewSize, fillHost: true,
+              initialHostWidth: this.desktopViewport.width, initialHostHeight: this.desktopViewport.height,
+              desktopPreview: this.desktopViewport.width > 0
+            })
           }
-        }.width('100%').constraintSize({ maxWidth: this.previewSize === '2×2' ? 132 : 285 })
-          .height(this.previewSize === '4×4' ? 293 : 132)
+        }.width('100%').constraintSize({ maxWidth: this.previewWidth() })
+          .aspectRatio(this.previewAspectRatio())
           .id(CARD_SNAPSHOT_ID).renderGroup(true)
       }.width('100%')
         .padding({ top: 16, bottom: 16, left: 8, right: 8 })
@@ -291,6 +324,8 @@ struct Index {
         Button('我的空间').fontColor(ACCENT).backgroundColor(ACCENT_SURFACE)
           .onClick(() => { router.pushUrl({ url: 'pages/MySpace' }); })
         this.pageHeading()
+        Button('创作折线卡 · 4×4').width('100%').height(46).fontColor(ACCENT)
+          .backgroundColor(ACCENT_SURFACE).onClick(() => { router.pushUrl({ url: 'pages/TrendCreator' }); })
         this.requestEditor()
         if (this.card !== null) {
           this.cardPreview()

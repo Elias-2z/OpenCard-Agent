@@ -11,6 +11,18 @@
       "updateEnabled": false,
       "defaultDimension": "2*2",
       "supportDimensions": ["2*2", "2*4", "4*4"]
+    },
+    {
+      "name": "sleep_trend",
+      "displayName": "$string:sleep_widget_name",
+      "description": "$string:sleep_widget_description",
+      "src": "./ets/widget/pages/SleepTrendWidgetPage.ets",
+      "uiSyntax": "arkts",
+      "isDefault": false,
+      "isDynamic": true,
+      "updateEnabled": false,
+      "defaultDimension": "4*4",
+      "supportDimensions": ["4*4"]
     }
   ]
 }

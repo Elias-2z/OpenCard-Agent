@@ -6,6 +6,38 @@ import fs from '@ohos.file.fs';
 import { NEUTRAL_READING_CARD, formatReadingCard, parseReadingCard, ReadingCard } from '../model/ReadingCard';
 
 const INSTANCE_PREFIX: string = 'reading-widget-instance-';
+const VIEWPORT_PREFIX: string = 'reading-desktop-viewport-';
+
+export interface ReadingViewport {
+  width: number;
+  height: number;
+}
+
+export function loadReadingViewport(context: common.Context, dimension: number): ReadingViewport {
+  try {
+    const path = context.getApplicationContext().filesDir + '/' + VIEWPORT_PREFIX + dimension;
+    const values = fs.readTextSync(path).split(',');
+    const width = Number(values[0]);
+    const height = Number(values[1]);
+    if (validViewport(width, height)) {
+      return { width, height };
+    }
+  } catch {
+    // No desktop viewport has been recorded for this size yet.
+  }
+  return { width: 0, height: 0 };
+}
+
+function validViewport(width: number, height: number): boolean {
+  return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0;
+}
+
+export function saveReadingViewport(context: common.Context, dimension: number, width: number, height: number): void {
+  if ((dimension === 2 || dimension === 3 || dimension === 4) && validViewport(width, height)) {
+    const path = context.getApplicationContext().filesDir + '/' + VIEWPORT_PREFIX + dimension;
+    writeSnapshot(path, width.toString() + ',' + height.toString());
+  }
+}
 
 function snapshotPath(context: common.Context): string {
   return context.getApplicationContext().filesDir + '/reading-widget.txt';
@@ -19,13 +51,31 @@ export function loadReadingWidget(context: common.Context): ReadingCard {
   }
 }
 
-export function widgetBinding(card: ReadingCard, dimension: number): formBindingData.FormBindingData {
-  return formBindingData.createFormBindingData({
+interface ReadingWidgetPayload {
+  dimension: number;
+  bookTitle: string;
+  completedPages: number;
+  totalPages: number;
+  hostWidth?: number;
+  hostHeight?: number;
+}
+
+export function widgetBinding(
+  card: ReadingCard, dimension: number, width: number = 0, height: number = 0
+): formBindingData.FormBindingData {
+  const payload: ReadingWidgetPayload = {
     dimension,
     bookTitle: card.title,
     completedPages: card.completed,
     totalPages: card.total
-  });
+  };
+  // This board does not dispatch onSizeChange in the form renderer. Pass the host's
+  // own initial dimensions too. Content-only updates must not erase that metadata.
+  if (validViewport(width, height)) {
+    payload.hostWidth = width;
+    payload.hostHeight = height;
+  }
+  return formBindingData.createFormBindingData(payload);
 }
 
 function writeSnapshot(path: string, content: string): void {

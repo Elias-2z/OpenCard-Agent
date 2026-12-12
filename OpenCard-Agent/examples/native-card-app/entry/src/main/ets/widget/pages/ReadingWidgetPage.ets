@@ -7,6 +7,8 @@ const storage: LocalStorage = new LocalStorage();
 @Component
 struct ReadingWidgetPage {
   @LocalStorageProp('dimension') private dimension: number = 2;
+  @LocalStorageProp('hostWidth') private hostWidth: number = 0;
+  @LocalStorageProp('hostHeight') private hostHeight: number = 0;
   @LocalStorageProp('bookTitle') private bookTitle: string = NEUTRAL_READING_CARD.title;
   @LocalStorageProp('completedPages') private completedPages: number = NEUTRAL_READING_CARD.completed;
   @LocalStorageProp('totalPages') private totalPages: number = NEUTRAL_READING_CARD.total;
@@ -23,7 +25,9 @@ struct ReadingWidgetPage {
       ReadingPreview({
         card: { title: this.bookTitle, completed: this.completedPages, total: this.totalPages },
         previewSize: this.cardSize(),
-        fillHost: true
+        fillHost: true,
+        initialHostWidth: this.hostWidth,
+        initialHostHeight: this.hostHeight
       })
     }.width('100%').height('100%')
   }
