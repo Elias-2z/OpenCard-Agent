@@ -84,3 +84,20 @@ def register_routes(
                 "X-Content-Type-Options": "nosniff",
             },
         )
+
+
+    @app.get("/v1/works/{work_id}/hap")
+    async def hap(request: Request, work_id: str) -> Response:
+        user = await current(request)
+        query_keys(request, set())
+        library = await run_in_threadpool(factory, user)
+        work = await run_in_threadpool(library.get, work_id)
+        raw = await run_in_threadpool(library.source, work, "hap")
+        return Response(
+            raw, media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f'attachment; filename="OpenCard-{work.work_id}.hap"',
+                "X-Content-SHA256": work.refs["hap"].sha256,
+                "X-Content-Type-Options": "nosniff",
+            },
+        )

@@ -75,6 +75,19 @@ class UserTaskGateway:
         )
         return view, created
 
+    def submit_card(self, user: User, description: str, key: str) -> tuple[TaskView, bool]:
+        return self.submit(user, description, key, "")
+
+    def delivery(self, user: User, request_id: str) -> dict[str, object]:
+        service = self.service(user)
+        task = service.get(request_id)
+        if task.state != "COMPLETED":
+            raise AuthError("TASK_NOT_COMPLETED", 409)
+        work = self.library(user).index(request_id)
+        if work is None:
+            raise AuthError("WORK_RESOURCE_UNAVAILABLE", 409)
+        return {"requestId": request_id, "workId": work.work_id}
+
     def submit_trend(self, user: User, description: str, key: str) -> tuple[TaskView, bool]:
         return self.submit(user, description, key, TREND_HINT)
 
@@ -97,7 +110,7 @@ class UserTaskGateway:
         return library.tasks.modify(
             work.request_id,
             ModifyCommand(
-                description=description.strip() + READING_HINT,
+                description=description.strip(),
                 idempotency_key=key, max_model_calls=2, max_active_seconds=150,
             ),
             original_description=description,

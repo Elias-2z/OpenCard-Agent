@@ -47,14 +47,15 @@ struct WorkDetail {
       if (this.active && session() === null) { router.replaceUrl({ url: 'pages/Login' }); }
     } finally { if (this.valid(seq)) { this.busy = false; } }
   }
-  private async download(): Promise<void> {
+  private async download(hap: boolean = false): Promise<void> {
     const seq = this.sequence; const data = this.data;
-    if (this.saving || data === null || data.sourceBundle.status !== 'AVAILABLE' || !this.valid(seq)) { return; }
+    const bundle = hap ? data?.hapBundle : data?.sourceBundle;
+    if (this.saving || data === null || bundle === undefined || bundle.status !== 'AVAILABLE' || !this.valid(seq)) { return; }
     this.saving = true; this.problem = ''; this.notice = '';
     try {
       const saved = await saveWorkSource(this.getUIContext().getHostContext() as common.UIAbilityContext,
-        data.workId, data.sourceBundle, () => this.valid(seq));
-      if (this.valid(seq)) { this.notice = saved ? '源码 ZIP 已保存。' : '已取消保存。'; }
+        data.workId, bundle, () => this.valid(seq), hap);
+      if (this.valid(seq)) { this.notice = saved ? hap ? 'HAP 已保存。' : '源码 ZIP 已保存。' : '已取消保存。'; }
     } catch (error) {
       if (this.valid(seq)) { this.problem = error instanceof Error ? error.message : '源码保存失败，请重试。'; }
     } finally { if (this.valid(seq)) { this.saving = false; } }
@@ -159,6 +160,9 @@ struct WorkDetail {
           .padding({ left: 8, right: 8 })
           .fontColor(StudioTheme.accent).backgroundColor(StudioTheme.accentSoft).enabled(!this.busy && !this.saving)
           .onClick(() => { this.load(); })
+        Button('下载 HAP').height(StudioTheme.actionHeight).fontColor(StudioTheme.accent)
+          .enabled(!this.saving && this.data?.hapBundle?.status === 'AVAILABLE')
+          .onClick(() => { this.download(true); })
         Button(this.saving ? '正在保存…' : '下载源码 ZIP').layoutWeight(2).height(StudioTheme.actionHeight)
           .padding({ left: 8, right: 8 })
           .borderRadius(14).fontSize(15).fontWeight(FontWeight.Medium).fontColor(Color.White)

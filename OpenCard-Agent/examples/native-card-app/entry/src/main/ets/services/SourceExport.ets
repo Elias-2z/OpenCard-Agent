@@ -6,17 +6,17 @@ import { sessionEpoch } from './AuthSession';
 import { SourceBundle, workPath } from './WorksClient';
 
 export async function saveWorkSource(context: common.UIAbilityContext, workId: string,
-  expected: SourceBundle, valid: () => boolean): Promise<boolean> {
+  expected: SourceBundle, valid: () => boolean, hap: boolean = false): Promise<boolean> {
   const epoch = sessionEpoch();
   const current = (): boolean => valid() && epoch === sessionEpoch();
   // Private bounded buffer, fully verified before presenting any save destination.
-  const reply = await binaryRequest(workPath(workId) + '/source', false, current);
+  const reply = await binaryRequest(workPath(workId) + (hap ? '/hap' : '/source'), false, current, hap);
   if (reply.data.byteLength !== expected.bytes || reply.sha256 !== expected.sha256 || !current()) {
     throw new Error('作品文件信息已变化，请刷新后重试。');
   }
   const options = new picker.DocumentSaveOptions();
-  options.newFileNames = ['OpenCard-' + workId + '.zip'];
-  options.fileSuffixChoices = ['ZIP | .zip'];
+  options.newFileNames = ['OpenCard-' + workId + (hap ? '.hap' : '.zip')];
+  options.fileSuffixChoices = [hap ? 'HAP | .hap' : 'ZIP | .zip'];
   const locations = await new picker.DocumentViewPicker(context).save(options);
   if (!current()) { throw new Error('页面或登录已变化，未保存文件。'); }
   if (locations.length === 0) { return false; }

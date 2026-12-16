@@ -271,10 +271,12 @@ class LibraryService:
             "hasNewWorks": maximum > anchor,
         }
 
-    def source(self, work: Work) -> bytes:
+    def source(self, work: Work, kind: str = "source_archive") -> bytes:
+        if kind not in {"source_archive", "hap"}:
+            raise ValueError("Unsupported download kind")
         try:
             return read_ref(
-                self.tasks.publications, self.context(work), work.refs["source_archive"], ZIP_LIMIT
+                self.tasks.publications, self.context(work), work.refs[kind], ZIP_LIMIT
             )
         except PortError as exc:
             raise LibraryError(
@@ -298,4 +300,11 @@ class LibraryService:
         except LibraryError as exc:
             bundle = {"status": "UNAVAILABLE", "code": exc.code}
         data["sourceBundle"] = bundle
+        try:
+            hap = self.source(work, "hap")
+            data["hapBundle"] = {
+                "status": "AVAILABLE", "bytes": len(hap), "sha256": work.refs["hap"].sha256
+            }
+        except LibraryError as exc:
+            data["hapBundle"] = {"status": "UNAVAILABLE", "code": exc.code}
         return data

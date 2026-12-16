@@ -14,7 +14,7 @@ export interface WorkSync { state: string; pending: number; errors: number; }
 export interface SourceBundle { status: string; bytes?: number; sha256?: string; code?: string; }
 export interface WorkDetail {
   workId: string; title: string; description: string | null; descriptionSource: string;
-  createdAt: string; sizes: string[]; buildStatus: string; sourceBundle: SourceBundle;
+  createdAt: string; sizes: string[]; buildStatus: string; sourceBundle: SourceBundle; hapBundle?: SourceBundle;
 }
 export interface CaptureInfo {
   previewId: string; widthVp: number; heightVp: number; renderStatus: string; visualStatus: string;

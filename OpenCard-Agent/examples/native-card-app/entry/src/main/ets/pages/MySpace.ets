@@ -139,7 +139,7 @@ struct MySpace {
                 .onClick(() => { if (session() !== null) { router.pushUrl({ url: 'pages/WorksList' }); } })
               Button('继续创作').layoutWeight(1).height(StudioTheme.actionHeight).fontSize(15).fontColor(StudioTheme.accent)
                 .backgroundColor(StudioTheme.accentSoft).borderRadius(14).enabled(!this.busy && this.creatorReady)
-                .onClick(() => { router.pushUrl({ url: 'pages/Index' }); })
+                .onClick(() => { router.pushUrl({ url: 'pages/CardCreator' }); })
             }.width('100%')
           }.width('100%').padding(18).alignItems(HorizontalAlign.Start).borderRadius(22)
             .backgroundColor(Color.White).border({ width: 1, color: StudioTheme.border })
