@@ -10,6 +10,7 @@ from opencard.contracts.internal import PortError
 from opencard.mobile_preview import reading_preview
 from opencard.orchestration.manual_preview import validate_png
 from opencard.orchestration.preview_link import attachment_refs, read_attachment
+from opencard.trend_preview import trend_preview
 
 from .evidence import read_ref
 from .service import LibraryService
@@ -104,6 +105,14 @@ def preview(library: LibraryService, work: Work, size: str) -> dict[str, object]
                 "kind": "APP_RENDER",
                 "size": size,
                 "card": value,
+                "resourceStatus": "PARTIAL" if damaged else "AVAILABLE",
+            }
+        trend = trend_preview(card)
+        if trend is not None:
+            return {
+                "kind": "APP_RENDER",
+                "size": size,
+                "trend": trend,
                 "resourceStatus": "PARTIAL" if damaged else "AVAILABLE",
             }
     except (ValueError, OSError, KeyError, PortError, LibraryError):

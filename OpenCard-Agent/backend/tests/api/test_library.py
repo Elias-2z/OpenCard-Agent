@@ -54,6 +54,7 @@ def seed(
     description="  原始需求 %_  ",
     proof="tool",
     reading=False,
+    card_payload=None,
     revision=None,
 ):
     _, gateway, library, user, _, _ = system
@@ -65,6 +66,8 @@ def seed(
     ctx = tasks._context(view)
     card = json.loads((ROOT / "schemas/examples/v0.1/card-spec.json").read_bytes())
     card["title"] = title
+    if card_payload is not None:
+        card.update(card_payload)
     if reading:
         card["data"]["fields"] = [
             {"id": "completed", "label": "书名", "type": "string", "nullable": False},

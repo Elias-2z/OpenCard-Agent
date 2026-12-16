@@ -2,7 +2,7 @@ import router from '@ohos.router';
 import { StudioNav } from '../components/StudioChrome';
 import { StudioTheme } from '../model/StudioTheme';
 import { session, sessionEpoch, onSessionInvalidated } from '../services/AuthSession';
-import { CardTask, submitCard, runCard, cancelCard, cardTask, cardWork } from '../services/CardGeneration';
+import { CardTask, cardDraft, submitCard, runCard, cancelCard, cardTask, cardWork } from '../services/CardGeneration';
 
 @Entry
 @Component
@@ -26,7 +26,13 @@ struct CardCreator {
   }
   onPageShow(): void {
     this.active = true; this.epoch = sessionEpoch();
-    if (session() === null) { router.replaceUrl({ url: 'pages/Login' }); }
+    if (session() === null) { router.replaceUrl({ url: 'pages/Login' }); return; }
+    const draft = cardDraft();
+    if (draft !== null && (this.description.length === 0 ||
+      (this.description === draft.description && this.requestId.length === 0))) {
+      this.description = draft.description; this.requestId = draft.requestId;
+    }
+    if (this.requestId.length > 0) { this.refresh(false, false); }
   }
   onPageHide(): void { this.active = false; this.sequence++; this.busy = false; this.checking = false; }
   aboutToBeDeleted(): void { this.onPageHide(); if (this.unsubscribe !== null) { this.unsubscribe(); } }
@@ -34,6 +40,7 @@ struct CardCreator {
     return this.active && seq === this.sequence && this.epoch === sessionEpoch() && session() !== null;
   }
   private async generate(): Promise<void> {
+    if (this.busy || this.checking || !this.active || session() === null || this.description.trim().length === 0) { return; }
     const seq = ++this.sequence; this.busy = true; this.message = '正在创建任务';
     try {
       const task = await submitCard(this.description);
@@ -53,11 +60,15 @@ struct CardCreator {
       if (this.valid(seq)) { router.pushUrl({ url: 'pages/WorkDetail', params: { workId } }); }
     }
   }
-  private async refresh(cancel: boolean): Promise<void> {
+  private async refresh(cancel: boolean, openResult: boolean = true): Promise<void> {
+    if (this.checking || this.requestId.length === 0 || !this.active || session() === null) { return; }
     const seq = this.sequence; this.checking = true;
     try {
       const task = cancel ? await cancelCard(this.requestId) : await cardTask(this.requestId);
-      if (this.valid(seq)) { await this.showResult(task, seq); }
+      if (this.valid(seq)) {
+        if (openResult) { await this.showResult(task, seq); }
+        else { this.state = task.state; this.message = task.state === 'COMPLETED' ? '生成已完成，点击查询生成结果查看作品。' : '任务状态：' + task.state; }
+      }
     } catch (error) {
       if (this.valid(seq)) { this.message = error instanceof Error ? error.message : '状态读取失败'; }
     } finally { if (this.valid(seq)) { this.checking = false; } }
