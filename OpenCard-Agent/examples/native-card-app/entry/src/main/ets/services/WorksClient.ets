@@ -2,6 +2,7 @@ import http from '@ohos.net.http';
 import { apiRequest } from './ApiClient';
 import { ReadingCard } from '../model/ReadingCard';
 import { TrendCard } from '../model/TrendCard';
+import { MobileFace } from '../model/MobileFace';
 
 export interface WorkSummary {
   workId: string; title: string; descriptionSummary: string; createdAt: string;
@@ -21,7 +22,7 @@ export interface CaptureInfo {
   previewId: string; widthVp: number; heightVp: number; renderStatus: string; visualStatus: string;
 }
 export interface WorkPreviewData {
-  kind: string; size: string; resourceStatus: string; card?: ReadingCard; trend?: TrendCard; items?: CaptureInfo[];
+  kind: string; size: string; resourceStatus: string; card?: ReadingCard; trend?: TrendCard; face?: MobileFace; items?: CaptureInfo[];
 }
 export function workTime(value: string): string {
   const date = new Date(value);

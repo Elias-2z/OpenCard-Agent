@@ -2,6 +2,8 @@ import image from '@ohos.multimedia.image';
 import { ReadingPreview } from './ReadingPreview';
 import { TrendPreview } from './TrendPreview';
 import { validTrend } from '../model/TrendCard';
+import { UniversalPreview } from './UniversalPreview';
+import { validMobileFace } from '../model/MobileFace';
 import { CardSize } from '../model/ReadingCard';
 import { StudioTheme } from '../model/StudioTheme';
 import { onSessionInvalidated, session, sessionEpoch } from '../services/AuthSession';
@@ -42,7 +44,8 @@ export struct WorkPreview {
       release = await previewSlot(valid);
       const data = await workPreview(this.workId, this.cardSize);
       if (!valid()) { return; }
-      if (data.size !== this.cardSize || (data.trend !== undefined && !validTrend(data.trend))) {
+      if (data.size !== this.cardSize || (data.trend !== undefined && !validTrend(data.trend)) ||
+        (data.face !== undefined && !validMobileFace(data.face, this.cardSize))) {
         throw new Error('预览数据无效，请重新加载。');
       }
       this.descriptor = data; this.selected = index;
@@ -80,6 +83,10 @@ export struct WorkPreview {
         if (this.pixels !== null) {
           Image(this.pixels).width('100%').height(this.compact ? 132 : this.cardSize === '4x4' ? 285 : 164)
             .objectFit(ImageFit.Contain).accessibilityText('当前尺寸的卡片预览')
+        } else if (this.descriptor?.kind === 'APP_RENDER' && this.descriptor.face !== undefined) {
+          Column() { UniversalPreview({ card: this.descriptor.face }) }
+            .width('100%').constraintSize({ maxWidth: this.cardSize === '2x2' ? 132 : 285 })
+            .height(this.cardSize === '4x4' ? 285 : 132)
         } else if (this.descriptor?.kind === 'APP_RENDER' && this.descriptor.card !== undefined) {
           Column() {
             ReadingPreview({ card: this.descriptor.card, previewSize: this.cardSize.replace('x', '×') as CardSize, fillHost: true })
