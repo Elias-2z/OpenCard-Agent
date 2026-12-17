@@ -1,0 +1,54 @@
+{
+  "dataPolicy": "synthetic_or_redacted",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "source": "CourseManager",
+  "title": "下一节课",
+  "description": "展示下一节课的课程名称和上课时间，横卡加教室，大卡加教师。",
+  "data": {
+    "course": {
+      "name": "数据库",
+      "time": "14:00",
+      "room": "教302",
+      "teacher": "周老师"
+    }
+  },
+  "fields": {
+    "/course/name": {
+      "id": "course_name",
+      "label": "课程名称",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    "/course/time": {
+      "id": "class_time",
+      "label": "上课时间",
+      "requiredIn": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ]
+    },
+    "/course/room": {
+      "id": "classroom",
+      "label": "教室",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    },
+    "/course/teacher": {
+      "id": "teacher",
+      "label": "教师",
+      "requiredIn": [
+        "4x4"
+      ]
+    }
+  }
+}

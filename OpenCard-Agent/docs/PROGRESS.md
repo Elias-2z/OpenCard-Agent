@@ -1,5 +1,9 @@
 ﻿# 当前进度与续接入口
 
+## 2026-12-17 · 开发者外部数据接入
+
+分支 `feature/developer-data-interface` 已接入本地 JSON 快照、Python、CLI 和 Skill。五种模拟输入已通过离线三规格源码生成。真实 SDK 与模型验收按 [开发接力交接](developer-integration/HANDOFF.md) 执行，详细门禁见 [测试报告](developer-integration/TEST_REPORT.md)。
+
 ## 2026-12-16 · 手机端统一生成与多类型数据预览
 
 工作分支 `codex/mobile-unified-generation` 接通通用原话生成、稳定作品交付、源码/HAP 下载、同一登录内任务恢复。新增 hash 绑定生成决策的关键数值、条目/清单、通用进度 App 数据预览，保留真实 SDK 截图优先级与旧阅读/趋势兼容。App API 20 实际编译通过；客户端 39 项逻辑回归通过。数据预览不等同于 SDK 截图，界面及设备运行尚未验收，手机端尚未覆盖 Skill 的全部能力。

@@ -1,0 +1,31 @@
+{
+  "dataPolicy": "synthetic_or_redacted",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "source": "TaskList",
+  "title": "任务清单",
+  "description": "小卡显示首项待办，横卡和大卡显示全部任务，保留每项状态及截止时间。",
+  "data": {
+    "tasks": [
+      {
+        "name": "提交周报",
+        "status": "待完成",
+        "due": "周五17:00"
+      },
+      {
+        "name": "整理资料",
+        "status": "已完成",
+        "due": "周四18:00"
+      }
+    ]
+  },
+  "fields": {
+    "/tasks": {
+      "type": "checklist",
+      "description": "数组顺序代表展示顺序，状态与截止时间必须和事项对应。"
+    }
+  }
+}

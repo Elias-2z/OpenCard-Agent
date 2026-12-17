@@ -27,10 +27,12 @@ def main() -> int:
     parser.add_argument("--sdk-root", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     submit = commands.add_parser("submit")
-    submit.add_argument("--description", required=True)
+    source = submit.add_mutually_exclusive_group(required=True)
+    source.add_argument("--description")
+    source.add_argument("--data-file", type=Path, help="External snapshot JSON file")
     submit.add_argument("--display-targets", type=Path, help="Internal display-target JSON file")
     submit.add_argument("--idempotency-key", required=True)
-    submit.add_argument("--sizes", nargs="+", choices=("2x2", "2x4", "4x4"), default=["2x2"])
+    submit.add_argument("--sizes", nargs="+", choices=("2x2", "2x4", "4x4"))
     submit.add_argument("--max-calls", type=int, default=2)
     submit.add_argument("--max-active-seconds", type=int, default=360)
     retry = commands.add_parser(
@@ -117,16 +119,29 @@ def main() -> int:
                     raw = stream.read(2 * 1024 * 1024 + 1)
                 parse_json(raw)  # Reject duplicate keys and oversized/deep input.
                 display_targets = DisplayTargets.model_validate_json(raw)
-            view = service.submit(
-                SubmitCommand(
-                    description=args.description,
+            if args.data_file is not None:
+                if args.sizes is not None:
+                    parser.error("Declare sizes inside --data-file")
+                with args.data_file.open("rb") as stream:
+                    raw = stream.read(64 * 1024 + 1)
+                view = service.submit_external(
+                    raw,
                     display_targets=display_targets,
-                    sizes=args.sizes,
                     idempotency_key=args.idempotency_key,
                     max_model_calls=args.max_calls,
                     max_active_seconds=args.max_active_seconds,
                 )
-            )
+            else:
+                view = service.submit(
+                    SubmitCommand(
+                        description=args.description,
+                        display_targets=display_targets,
+                        sizes=args.sizes or ["2x2"],
+                        idempotency_key=args.idempotency_key,
+                        max_model_calls=args.max_calls,
+                        max_active_seconds=args.max_active_seconds,
+                    )
+                )
         elif args.command == "retry-capacity":
             view = service.retry_capacity(
                 args.request_id,
@@ -145,9 +160,7 @@ def main() -> int:
             )
         elif args.command == "lineage":
             print(
-                json.dumps(
-                    service.lineage(args.request_id).model_dump(mode="json", by_alias=True)
-                )
+                json.dumps(service.lineage(args.request_id).model_dump(mode="json", by_alias=True))
             )
             return 0
         elif args.command == "compare":
@@ -163,9 +176,7 @@ def main() -> int:
             with args.file.open("rb") as stream:
                 raw = stream.read(2 * 1024 * 1024 + 1)
             parse_json(raw)  # Reject duplicate keys and oversized/deep input.
-            ref = service.add_feedback(
-                args.request_id, FeedbackDraft.model_validate_json(raw)
-            )
+            ref = service.add_feedback(args.request_id, FeedbackDraft.model_validate_json(raw))
             print(ref.model_dump_json(by_alias=True))
             return 0
         elif args.command == "feedback-list":
@@ -242,7 +253,10 @@ def main() -> int:
         return {"FAILED": 1, "BLOCKED_ENVIRONMENT": 2, "WAITING_INPUT": 3}.get(view.state, 0)
     except (PortError, ValueError, OSError) as exc:
         # Do not print adapter exception text, local credentials or stack traces.
-        print(json.dumps({"error": {"code": getattr(exc, "code", "TASK_SETUP_ERROR")}}))
+        error: dict[str, object] = {"code": getattr(exc, "code", "TASK_SETUP_ERROR")}
+        if isinstance(exc, PortError) and exc.code == "INVALID_EXTERNAL_DATA":
+            error.update(message=str(exc), diagnostics=[item.as_dict() for item in exc.diagnostics])
+        print(json.dumps({"error": error}))
         return 2
 
 

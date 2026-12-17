@@ -2,6 +2,23 @@
 
 Use only the section needed for the current request. Paths below are task-local variables, not presets; set them to absolute paths before changing working directory. The full repository is required for templates, locked dependencies and examples. Do not search for or read stored credentials to fill in missing setup.
 
+## External business data
+
+From the developer's supplied schema and display request, select only the values the card needs. Write a bounded JSON snapshot using the [external data protocol](../../../docs/developer-integration/DESIGN.md) and the examples in `backend/examples/developer-integration`. Use source field names and JSON Pointers for units, field semantics and required sizes. Set `dataPolicy` to `synthetic_or_redacted` only after checking the input. Remove credentials, personal data and private values before submission. The local CLI stores the submitted sample. Configured external model services receive sample data during advance.
+
+Use the same `task()` wrapper below, with the verified display-target file matching the sizes declared in JSON:
+
+```sh
+task submit --data-file "$OPENCARD_DATA_FILE" \
+  --display-targets "$OPENCARD_DISPLAY_TARGETS" \
+  --idempotency-key "$OPENCARD_IDEMPOTENCY_KEY" --max-calls 2
+task advance "$OPENCARD_REQUEST_ID"
+task get "$OPENCARD_REQUEST_ID"
+task export-bundle "$OPENCARD_REQUEST_ID" --output "$OPENCARD_BUNDLE"
+```
+
+Keep the returned request ID, check the actual build status and inspect registered artifacts. Follow the existing authorization, model budget and artifact delivery rules. The generated source represents a static snapshot for the developer's own integration.
+
 ## Natural-language generation
 
 Capture the user's description/static data, size subset, real display targets and budget. Reuse verified target profiles from `backend/examples` only when the intended platform and viewports match. Unknown device specifications are unresolved targets, not dimensions to invent. Keep one production data case for the current task-preview association.

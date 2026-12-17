@@ -6,6 +6,8 @@
 
 OpenCard Agent 将自然语言需求生成可实际编译的 OpenHarmony API 20 静态 ArkTS 服务卡片。需求与布局两个 Agent 交换结构化结果，生成器根据内容和视口选择排版，输出 2×2、2×4、4×4 工程及构建证据。
 
+OpenHarmony 开发者可通过本地 JSON 快照、Python API、CLI 或 Skill 接入静态业务样例。[接入指南](docs/developer-integration/DESIGN.md) · [开发交接](docs/developer-integration/HANDOFF.md)
+
 ## 演示和交付
 
 - [离线演示与复现](workflows/card-generation/demos.md)提供阅读和课程作业等案例。固定响应可以复现三种尺寸、执行真实编译并导出交接包，无需模型密钥。

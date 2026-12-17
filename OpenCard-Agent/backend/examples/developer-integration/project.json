@@ -1,0 +1,39 @@
+{
+  "dataPolicy": "synthetic_or_redacted",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "source": "ProjectManager",
+  "title": "项目进度",
+  "description": "展示当前项目已完成与总任务数的进度，横卡和大卡给出项目名称。",
+  "data": {
+    "project": "客户端改版",
+    "done": 7,
+    "total": 12
+  },
+  "fields": {
+    "/project": {
+      "label": "项目名称",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    },
+    "/done": {
+      "type": "integer",
+      "label": "已完成"
+    },
+    "/total": {
+      "type": "integer",
+      "label": "任务总数"
+    }
+  },
+  "progress": {
+    "value": "/done",
+    "total": "/total",
+    "label": "任务进度",
+    "unit": "项"
+  }
+}

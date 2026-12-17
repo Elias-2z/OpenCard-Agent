@@ -18,6 +18,7 @@ from opencard.contracts.internal import PortError
 from opencard.contracts.io import ContractError, diagnostic_keys, parse_json, schema_directory
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
+from opencard.external_data import ExternalSnapshot, check_external_card, check_external_layout
 from opencard.generation import validate_static_card
 from opencard.generation.typography import type_context
 from opencard.validation import check_layout_coverage
@@ -58,7 +59,7 @@ class AgentOutcome:
     response: ModelResponse
 
 
-def _prompt(role: AgentRole, sizes: tuple[Size, ...]) -> str:
+def _prompt(role: AgentRole, sizes: tuple[Size, ...], *, external: bool = False) -> str:
     kind = "card-spec" if role == "requirements" else "layout-spec"
     schema = json.loads((schema_directory() / f"{kind}.schema.json").read_text(encoding="utf-8"))
     schema.pop("$id", None)
@@ -225,6 +226,23 @@ JSON 中每个对象的键只写一次。使用双引号和合法转义，输出
     rules += "displayTargets包含真实可用vp宽高；字号保持title16/body14/caption12fp下限。\n"
     rules += "实际字号按上下文typography策略计算。\n"
     rules += "只输出候选设计；空间不够时先澄清，不宣称容量、预览、编译或适配已通过。\n"
+    if external and role == "requirements":
+        for key in ("data", "title"):
+            schema["properties"].pop(key)
+            schema["required"].remove(key)
+            example.pop(key, None)
+        rules += (
+            "\n外部快照规则优先于上面的普通原话数据规则。data 和 title 由程序注入，二者都不要输出。"
+            "只用 externalSnapshot.fields 中已有的字段ID和样值；不要重写、猜测或重复数据。"
+            "每条信息使用 kind=text。每个字段至少有一个规格必显，显式 requiredIn 必须满足。"
+            "进度组合字段可同时覆盖来源字段，无需在卡片里重复显示分子分母。"
+            "constraints 是展示需求，指定 theme 时保持一致。\n"
+        )
+    elif external:
+        rules += (
+            "\n外部快照只从 CardSpec 绑定数据。literal 仅允许完整 cardSpec.title，"
+            "其它事实通过字段绑定展示。遵循 externalSnapshot.constraints 和 requiredBindings。\n"
+        )
     return (
         rules
         + "\npayload JSON Schema:\n"
@@ -251,6 +269,7 @@ class AgentRunner:
         card_ref: ArtifactRef | None = None,
         cancellation: CancellationToken | None = None,
         correction: bool = False,
+        external_data: ExternalSnapshot | None = None,
     ) -> AgentOutcome:
         if role not in ("requirements", "layout"):
             raise PortError(
@@ -280,7 +299,9 @@ class AgentRunner:
             context["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
         if card is not None:
             context["cardSpec"] = json.loads(serialize_contract(card))
-        prompt = _prompt(role, requested_sizes)
+        if external_data is not None:
+            context["externalSnapshot"] = external_data.context()
+        prompt = _prompt(role, requested_sizes, external=external_data is not None)
         if correction:
             prompt += (
                 "\n上次输出未通过协议校验。重新生成完整 JSON 对象，"
@@ -382,7 +403,20 @@ class AgentRunner:
                 kind = "layout-spec"
             payload = wire.payload
             data = payload.get("data")
-            if role == "requirements" and isinstance(data, dict) and "entries" in data:
+            if role == "requirements" and external_data is not None:
+                if "data" in payload:
+                    raise ValueError("External snapshot data is program-owned")
+                payload = {
+                    **payload,
+                    "data": external_data.data.model_dump(
+                        mode="json", by_alias=True, exclude_none=True
+                    ),
+                    "title": external_data.title,
+                }
+                style = payload.get("style")
+                if external_data.request.theme is not None and isinstance(style, dict):
+                    payload["style"] = {**style, "theme": external_data.request.theme}
+            elif role == "requirements" and isinstance(data, dict) and "entries" in data:
                 parse_stage = "requirements_data"
                 payload = {**payload, "data": RequirementsData.model_validate(data).to_card_data()}
             parse_stage = "contract"
@@ -399,6 +433,8 @@ class AgentRunner:
                         diagnostics=(ContractDiagnostic("REQUESTED_SIZES", "/sizes"),),
                     )
                 validate_static_card(value)
+                if external_data is not None:
+                    check_external_card(external_data, value)
                 information_ids = {item.id for item in value.information}
                 if any(
                     item.required
@@ -425,6 +461,8 @@ class AgentRunner:
                     )
             else:
                 assert card is not None
+                if external_data is not None:
+                    check_external_layout(external_data, value)
                 identity_issues = check_layout_identity(value)
                 if identity_issues:
                     raise LayoutIdentityError(identity_issues)
