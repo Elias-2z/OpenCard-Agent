@@ -7,7 +7,7 @@
 ## 下一位优先做什么
 
 1. 按 [TEST_REPORT.md](TEST_REPORT.md) 运行外部接入及旧入口回归。具体失败和预期状态见测试报告。
-2. 在已有 DevEco 6.1.0.860 与 API 20 SDK 6.0.0.47 的成员机器上设置 `OPENCARD_DEVECO_CONTENTS` 和 `OPENCARD_SDK_ROOT`。优先运行课程三规格固定响应实编，再运行其他四例。用新目录保留任务、输入、CardSpec、LayoutSpec、构建日志、模型调用记录以及 HAP。核对交接包完整性。
+2. 真实编译由已有 DevEco 6.1.0.860 与 API 20 SDK 6.0.0.47 的成员接手。设置 `OPENCARD_DEVECO_CONTENTS` 和 `OPENCARD_SDK_ROOT`，按 [实编命令](TEST_REPORT.md#真实编译接续) 先跑课程三规格固定响应实编，再运行其他四例。用新目录保留任务、输入、CardSpec、LayoutSpec、构建日志、模型调用记录以及 HAP。核对交接包完整性。
 3. 在进程环境中配置已有授权的 `DEEPSEEK_API_KEY`，对预算或运动样例用正常 CLI advance 验证。默认预算两次。重点复核真实模型是否保留字段标签和必显尺寸，以及进度条、折线图和清单的实际生成结果。不要把离线替身或旧版证据作为本分支的实编或真实模型结果。
 4. 更新本目录进度、测试和交接记录，提交下一阶段 Git Commit。
 
