@@ -1,5 +1,9 @@
 ﻿# 当前进度与续接入口
 
+## 2026-12-17 · 开发者接口 Windows SDK 与 Skill 验收
+
+五个静态 JSON 固定响应样例均通过 API 20 实编，HAP 与证据 ZIP 已校验。修复快照校验误遍历 SDK 缓存的问题，补齐 Windows 项目 Skill 入口安装脚本，仓库及独立项目的宿主发现和 CLI 提交/查询已验证。定向离线 70 项通过。真实模型受进程缺少密钥阻塞，当前接续点见 [开发者交接](developer-integration/HANDOFF.md)。
+
 ## 2026-12-17 · 开发者外部数据接入
 
 分支 `feature/developer-data-interface` 已接入本地 JSON 快照、Python、CLI 和 Skill。五种模拟输入已通过离线三规格源码生成。真实 SDK 与模型验收按 [开发接力交接](developer-integration/HANDOFF.md) 执行，详细门禁见 [测试报告](developer-integration/TEST_REPORT.md)。

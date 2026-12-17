@@ -141,11 +141,18 @@ def test_layout_must_reference_exact_card_bytes(tmp_path):
     assert exc.value.code == "SPEC_REFERENCE_MISMATCH"
 
 
-def test_snapshot_excludes_only_known_build_outputs_and_local_sdk_config(tmp_path):
+def test_snapshot_excludes_only_known_build_outputs_and_local_sdk_config(tmp_path, monkeypatch):
     snapshot = generate(tmp_path)
     cache = snapshot.path / "entry/build/cache.txt"
     cache.parent.mkdir(parents=True)
     cache.write_text("generated build output")
+    original = Path.iterdir
+
+    def reject_build_walk(directory):
+        assert directory != cache.parent, "SDK build caches must be pruned before traversal"
+        return original(directory)
+
+    monkeypatch.setattr(Path, "iterdir", reject_build_walk)
     (snapshot.path / "local.properties").write_text("sdk.dir=/local/sdk")
     verify_snapshot(snapshot)
     (snapshot.path / "entry/src/main/ets/extra.ets").write_text("unexpected source")

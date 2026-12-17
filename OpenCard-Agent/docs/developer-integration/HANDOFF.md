@@ -4,7 +4,15 @@
 
 关键文件包括 `backend/src/opencard/contracts/external.py`、`external_data.py`、`orchestration/service.py`、`orchestration/cli.py`、`agents/roles.py` 和 `model_flow.py`。五个输入文件在 `backend/examples/developer-integration/`。测试入口是 `backend/tests/orchestration/test_external_data.py`。
 
-## 下一位优先做什么
+## 2026-12-17 当前接续点
+
+Windows 上已完成五个固定响应样例的真实 API 20 实编、HAP 校验和证据包独立核验，并修复 SDK 缓存遍历问题。项目级 Skill 的 Windows 入口及独立项目提交/查询也已验证。请先读 TEST_REPORT.md 的 Windows 接续段落。
+
+当前最高优先级是预算或运动样例的真实模型验收，受执行进程缺少 DEEPSEEK_API_KEY 阻塞。配置已有授权的进程环境后，沿用正常 CLI 的 submit --data-file、advance、get、export-bundle，每任务最多两次模型调用。此前通过的五例为固定响应，不需要为接续重复执行。新的视觉、真机与独立机器验收仍需各自证据。
+
+Windows Git 未保留符号链接时，可在 OpenCard-Agent 项目目录运行 scripts/install-project-skill.ps1，再用宿主 skills/list 核对。当前验证包括仓库根、backend 和独立项目目录的发现，界面选择和隐式路由尚待验证。
+
+## 原始接力任务记录
 
 1. 先核对 [TEST_REPORT.md](TEST_REPORT.md) 的已测范围。提交 `5231f74` 接入外部 JSON，`8570b44` 完善组件选型，`a7156c6` 记录离线回归和实编交接。检查之后的提交是否已有新的验收结果。
 2. 真实编译由已有 DevEco 6.1.0.860 与 API 20 SDK 6.0.0.47 的成员接手。设置 `OPENCARD_DEVECO_CONTENTS` 和 `OPENCARD_SDK_ROOT`，按 [实编命令](TEST_REPORT.md#真实编译接续) 先跑课程三规格固定响应实编，再运行其他四例。用新目录保留任务、输入、CardSpec、LayoutSpec、构建日志、模型调用记录以及 HAP。核对交接包完整性。
