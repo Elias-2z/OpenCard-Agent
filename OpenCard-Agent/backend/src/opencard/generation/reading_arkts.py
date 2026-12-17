@@ -167,10 +167,13 @@ def activity_progress_face(
         elif label in {"本月目标", "待审核", "未审核", "报名材料"}:
             details.append(f"{label} · {quantity[1]} {unit}")
     title = card.title
-    if external and progress_field == EXTERNAL_PROGRESS_ID and len(supplemental) == 1:
-        detail_id = supplemental[0]
-        label, value = fields[detail_id], bound[detail_id]
-        details.append(value if label in value else f"{label} · {value}")
+    if external and progress_field == EXTERNAL_PROGRESS_ID:
+        # External snapshots may retain both the ratio and its source amounts.
+        # Preserve every bound detail; the capacity check below decides whether
+        # the native presentation fits instead of silently dropping fields.
+        for detail_id in supplemental:
+            label, value = fields[detail_id], bound[detail_id]
+            details.append(value if label in value else f"{label} · {value}")
     elif supplemental:
         if split_counts:
             return None

@@ -1,5 +1,22 @@
 # 测试与真实编译记录
 
+## 2026-12-17 真实 DeepSeek 预算验收
+
+用户指示复用此前保存的配置后，读取既有凭据至任务子进程环境，未写入仓库、命令参数或日志。使用仓库合成预算样例，经正式 CLI submit --data-file → advance → get → export-bundle。两轮任务各限 2 次模型调用、360 秒活动时限，均完成三规格源码和真实 API 20 构建。两轮是独立任务，首轮产物和预算没有重置。
+
+| 轮次 | requestId | 状态 / 构建 / ZIP | 实际模型调用 | token 总量 | 组件结果 |
+|---|---|---|---|---|---|
+| R1 | req_4a16f6250b3144f6a82da1efaf98ffa4 | COMPLETED / PASS / integrity PASS | deepseek-flash，2 次，均 tool / SUCCEEDED / attempts=1 | 11159 | 三规格文字，发现多项金额明细的选型缺口 |
+| R2 | req_d2b845e8e2454de1abb87ec8d5b2c426 | COMPLETED / PASS / integrity PASS | deepseek-flash，2 次，均 tool / SUCCEEDED / attempts=1 | 10987 | 2x4、4x4 为 native_activity_progress；2x2 为文字 |
+
+R1 的输入值和尺寸约束均正确，但原生外部进度仅接受单个补充字段；保留月份、已支出、预算时会回退文字。修复为保留全部已绑定的字段标签和值，再沿用原有最小视口与文字容量校验选择组件，超出容量仍回退。新增回归覆盖横卡的月份和支出、大卡另含总预算，断言源码保留全部明细及小卡容量回退。最新定向离线 external_data、static、reading_progress、entries、trend_preview 为 **71 passed，6 deselected**（五项既有 SDK 用例已另行通过，一项 Windows 符号链接权限测试未运行）。修改文件 Ruff 和 reading_arkts.py 的 Mypy 通过。
+
+R2 业务值为 12月、1280 元、2000 元、1280/2000元；规范化来源仍为 sample / 开发者静态样例 / refresh=none。月份必显于横卡和大卡，进度三规格必显。任务包含 2x2、2x4、4x4，两个模型记录均为真实 tool，而非固定替身。每份 evidence.zip 均含 9 个已登记产物，通过独立 verify_bundle，构建为 PASS，preview 和 device_runtime 均为 NOT_RUN。此结论不包含 SDK 截图、人工视觉或设备运行。
+
+产物目录：`D:/Doc/OpenCard-Toolchain/developer-live-budget-20261217/` 与 `D:/Doc/OpenCard-Toolchain/developer-live-budget-r2-20261217/`。各目录包含 submitted.json、advance.json、final-task.json、verification.json、evidence.zip；模型审计、源码及构建日志在 requests/<requestId>/flow/。R2 证据包 SHA-256 为 `fb9d353fbb996366d212b8a445b224b1db67c3dfc0988b44f4823d440a3f00b3`。
+
+下一项为这些外部数据任务的 SDK 截图与人工评审，另外运动样例的真实模型趋势选型、独立机器及设备运行仍待验证。Windows Skill 的界面选择和隐式路由未验收，独立消费项目此前提交的任务仍为 RECEIVED；不得用本次仓库预算任务替代该项目的生成验收。
+
 ## 2026-12-17 Windows 实编接续
 
 本轮基于 `5e7b835` 的独立 `feature/developer-data-interface` 工作树。工具链探测 PASS，使用 DevEco 6.1.0.860、OpenHarmony API 20 / SDK 6.0.0.47、Hvigor 6.23.7、Node 18.20.1、Java 21.0.8 和 Python 3.11.18。
@@ -30,9 +47,9 @@
 
 独立测试仓库 `D:/Doc/OpenCard-Toolchain/developer-consumer-1217/` 使用自己的脱敏预算 JSON。其仓库根和 app 子目录均发现 1 个项目 Skill，正式 CLI submit --data-file 与跨目录 get 均成功，任务 `req_72e9a7f18764458ab1895d5a47502d7f` 为 RECEIVED，maxModelCalls=2、modelCallsReserved=0。此项验证发现和提交链路，界面选择、自动路由及真实模型生成待验收。
 
-### 当前阻塞
+### 当阶段模型环境探测（后续已解除）
 
-require-model-key 探测为 BLOCKED，唯一问题码 MISSING_API_KEY。当前执行进程没有 DEEPSEEK_API_KEY，未搜索凭据文件或执行真实模型 advance。后续在已授权的进程环境配置密钥后，可按 HANDOFF.md 对预算或运动样例执行最多两次的真实模型任务。
+最初 require-model-key 探测为 BLOCKED，唯一问题码 MISSING_API_KEY，原因是执行进程未设置 DEEPSEEK_API_KEY。用户随后明确要求复用既有配置，两轮真实预算任务已通过，见本文开头；该旧探测不再是当前阻塞。
 
 ## 前一阶段记录
 

@@ -1,6 +1,6 @@
 # Natural-language tasks and evidence operations
 
-Use only the section needed for the current request. Paths below are task-local variables, not presets; set them to absolute paths before changing working directory. The full repository is required for templates, locked dependencies and examples. Do not search for or read stored credentials to fill in missing setup.
+Use only the section needed for the current request. Paths below are task-local variables, not presets; set them to absolute paths before changing working directory. The full repository is required for templates, locked dependencies and examples. Do not search for or read stored credentials without the user's authorization. When the user explicitly requests reuse of their saved configuration, load only the relevant credential into the task process environment; never print it or copy it into repository files, command text or logs.
 
 ## External business data
 

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -30,7 +31,7 @@ def targets():
 
 
 class FixedResponses:
-    def __init__(self, case, *, corrupt=None):
+    def __init__(self, case, *, corrupt=None, retain_budget_fields=False):
         self.calls = []
         self.raw = (DATA / f"{case}.json").read_bytes()
         snapshot = normalize_external(read_external(self.raw))
@@ -38,13 +39,15 @@ class FixedResponses:
         info = []
         for field in snapshot.data.fields:
             binding = snapshot.mapping[field.id]
-            if case == "budget" and field.id in {"spent", "budget"}:
+            if case == "budget" and field.id in {"spent", "budget"} and not retain_budget_fields:
                 continue
             if case == "project" and field.id in {"done", "total"}:
                 continue
             sizes = list(binding.required_in) or (
                 SIZES[1:] if binding.paths == ("/tasks/1",) else SIZES
             )
+            if retain_budget_fields and field.id in {"spent", "budget"}:
+                sizes = SIZES[1:] if field.id == "spent" else SIZES[2:]
             info.append(
                 {
                     "id": field.id,
@@ -205,6 +208,34 @@ def test_snapshot_generation_through_task_service(case, tmp_path):
     elif case == "todo":
         assert decision["presentation"]["2x4"] == decision["presentation"]["4x4"] == "entry_list"
     assert asyncio.run(service.advance(final.request_id)).model_calls_reserved == 2
+
+
+def test_budget_progress_preserves_additional_bound_amounts(tmp_path):
+    client = FixedResponses("budget", retain_budget_fields=True)
+    service = service_at(tmp_path / "budget-details", client)
+    submitted = service.submit_external(
+        client.raw, idempotency_key="details", display_targets=targets()
+    )
+    final = asyncio.run(service.advance(submitted.request_id))
+    assert final.state == "BLOCKED_ENVIRONMENT", final
+    flow = service.root / "requests" / final.request_id / "flow"
+    decision = json.loads((flow / "text-capacity.json").read_bytes())
+    assert decision["presentation"]["4x4"] == "native_activity_progress"
+    assert decision["presentation"]["2x4"] == "native_activity_progress"
+    assert decision["presentation"].get("2x2") != "native_activity_progress"
+    source = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text("utf-8")
+    assert "Progress({" in source
+    # ArkTS emits JSON-escaped literals; decode them to inspect retained values.
+    literals = [json.loads(match) for match in re.findall(r'"(?:[^"\\]|\\.)*"', source)]
+    assert any(
+        "月份" in value
+        and "12月" in value
+        and "已支出" in value
+        and "1280 元" in value
+        and "预算" in value
+        and "2000 元" in value
+        for value in literals
+    )
 
 
 @pytest.mark.parametrize(
