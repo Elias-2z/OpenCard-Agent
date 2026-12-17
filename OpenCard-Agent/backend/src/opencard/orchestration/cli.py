@@ -12,6 +12,7 @@ from opencard.contracts.internal import PortError, ToolchainConfig
 from opencard.contracts.io import parse_json
 from opencard.contracts.preview_link import PreviewSelection
 from opencard.contracts.tasks import ModifyCommand, SubmitCommand
+from opencard.external_data import MAX_BYTES
 
 from .bundle import export_bundle
 from .service import LocalTaskService
@@ -123,7 +124,7 @@ def main() -> int:
                 if args.sizes is not None:
                     parser.error("Declare sizes inside --data-file")
                 with args.data_file.open("rb") as stream:
-                    raw = stream.read(64 * 1024 + 1)
+                    raw = stream.read(MAX_BYTES + 1)
                 view = service.submit_external(
                     raw,
                     display_targets=display_targets,

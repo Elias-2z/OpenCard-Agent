@@ -7,10 +7,10 @@
   ],
   "source": "StepTracker",
   "title": "运动记录",
-  "description": "小卡显示今日步数，横卡和大卡显示历史步数走势和目标步数。",
+  "description": "小卡显示今日步数和目标步数，横卡和大卡显示近三日步数走势。",
   "data": {
     "today": 6200,
-    "goal": 8000,
+    "goal": "目标 8000 步",
     "history": [
       {
         "label": "12月15日",
@@ -36,10 +36,8 @@
     },
     "/goal": {
       "label": "目标步数",
-      "unit": "步",
       "requiredIn": [
-        "2x4",
-        "4x4"
+        "2x2"
       ]
     },
     "/history": {

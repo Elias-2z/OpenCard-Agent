@@ -6,11 +6,13 @@
 
 `version` 默认 1，`dataPolicy` 必须为 `synthetic_or_redacted`，确认输入是模拟或脱敏的生成样例。必填 `source`、`description`、`data`，默认尺寸 `2x2`。可选 `title`、`sizes`、`theme`、`constraints`、`fields` 和 `progress`。不指定标题时使用 `source`。
 
-`fields` 以 JSON Pointer 标注原始数据字段，例如 `"/course/name"`。字段可声明 `id`、`type`、`label`、`description`、`unit`、`nullable`、`requiredIn`。顶层合法标识保留，其他标识按原始路径稳定生成，也可显式指定。对象递归映射到叶子。标量以静态文字进入现有 CardSpec，原始类型和值及对应关系保留在 `user_input`。数列 `[{ "label": "12月17日", "value": 6200 }]` 使用统一单位，日程记录使用 `time/event`，待办记录使用 `name/status/due`。其他数组以有界静态文字处理。`progress` 通过 `value` 和 `total` 两个 JSON Pointer 声明同单位数量关系，组合展示字段由程序生成。
+`fields` 以 JSON Pointer 标注原始数据字段，例如 `"/course/name"`。字段可声明 `id`、`type`、`label`、`description`、`unit`、`nullable`、`requiredIn`。顶层合法标识保留，其他标识按原始路径稳定生成，也可显式指定。对象递归映射到叶子。标量以静态文字进入现有 CardSpec，原始类型和值及对应关系保留在 `user_input`。数列 `[{ "label": "12月17日", "value": 6200 }]` 使用统一单位，日程记录使用 `time/event`，待办记录使用 `name/status/due`。其他数组以有界静态文字处理。声明 `nullable: true` 的字段收到 `null` 时以「字段名 未提供」显示，映射仍保留声明类型。`progress` 通过 `value` 和 `total` 两个 JSON Pointer 声明同单位数量关系，组合展示字段由程序生成。
 
 输入最多 64 KiB，映射结果最多 32 个字段。重复键、未知属性、缺少已声明字段、类型冲突、非有限或超安全范围数值、超长文本、过深结构和凭据字段会被拒绝。序列和日程还受既有静态生成限制。容量不足沿用任务等待或失败处理。完整进度支持以 [测试报告](TEST_REPORT.md) 为准。
 
-要求模型引用稳定字段名，禁止它重建样值。CardSpec 的标题和数据由程序注入。布局中的事实值通过字段绑定，文字常量只能使用已提供标题。默认要求每项数据在至少一个所需规格中有明确绑定，`requiredIn` 可指定必须展示的尺寸。显式进度组合可以覆盖分子和分母，避免重复显示。
+要求模型引用稳定字段名并沿用原始字段标签。CardSpec 的标题和数据由程序注入。布局中的事实值通过字段绑定，文字常量只能使用已提供标题。默认要求每项数据在至少一个所需规格中有明确绑定，`requiredIn` 可指定必须展示的尺寸。显式进度组合可以覆盖分子和分母，避免重复显示。满足既有尺寸容量的整型金额和计数可使用原生进度，带小数或容量不足时保留准确的文字值。要保留小数尾零等原始显示格式，请用字符串提供该字段。
+
+可通过 `ExternalRequest.model_json_schema(by_alias=True)` 从 Python 获取 JSON Schema。字段与尺寸的交叉约束由规范化器及现有任务服务校验。
 
 ## Python
 

@@ -120,6 +120,9 @@ class FixedResponses:
             requirements["data"] = {"sample": {"made_up": "123"}}
         elif corrupt == "missing_field":
             requirements["information"] = info[1:]
+            requirements["acceptance"] = requirements["acceptance"][1:]
+        elif corrupt == "invented_label":
+            requirements["information"][0]["label"] = "Invented charge 99"
         elif corrupt == "literal":
             layouts[0]["root"]["children"][0]["value"] = {"literal": "Untrusted forecast 99"}
         self.bodies = {
@@ -191,11 +194,22 @@ def test_snapshot_generation_through_task_service(case, tmp_path):
     } == set(SIZES)
     assert (flow / "source/entry/src/main/resources/base/profile/form_config.json").is_file()
     assert service.read_artifact(final.request_id, "source_archive")
+    decision = json.loads((flow / "text-capacity.json").read_bytes())
+    if case == "budget":
+        assert decision["presentation"]["2x4"] == "native_activity_progress"
+        assert decision["presentation"]["4x4"] == "native_activity_progress"
+    elif case == "project":
+        assert set(decision["presentation"].values()) == {"native_activity_progress"}
+    elif case == "activity":
+        assert decision["nativeTrendSizes"] == ["2x4", "4x4"]
+    elif case == "todo":
+        assert decision["presentation"]["2x4"] == decision["presentation"]["4x4"] == "entry_list"
     assert asyncio.run(service.advance(final.request_id)).model_calls_reserved == 2
 
 
 @pytest.mark.parametrize(
-    ("bad", "calls"), [("invented_data", 1), ("missing_field", 1), ("literal", 2)]
+    ("bad", "calls"),
+    [("invented_data", 1), ("missing_field", 1), ("invented_label", 1), ("literal", 2)],
 )
 def test_model_cannot_replace_or_invent_data(bad, calls, tmp_path):
     client = FixedResponses("budget", corrupt=bad)
@@ -221,6 +235,10 @@ def test_model_cannot_replace_or_invent_data(bad, calls, tmp_path):
         {"data": {"x": True}, "fields": {"/x": {"type": "integer"}}},
         {"data": {"x": None}, "fields": {"/x": {"type": "string"}}},
         {"data": {"x": "hello"}, "fields": {"/missing": {"type": "string"}}},
+        {
+            "data": {"x": 3, "total": 5},
+            "progress": {"value": "/x", "total": "/total", "label": "Progress", "unit": " "},
+        },
     ],
 )
 def test_invalid_snapshot_is_rejected(invalid):
@@ -240,7 +258,18 @@ def test_scalar_nested_mapping_preserves_null_boolean_and_identity():
         "source": "Test",
         "description": "Test",
         "dataPolicy": "synthetic_or_redacted",
-        "data": {"data": {"a/b": 0, "enabled": False}, "optional": None, "items": [1, None, "x"]},
+        "data": {
+            "data": {"a/b": 0, "enabled": False},
+            "optional": None,
+            "items": [1, None, "x"],
+            "series": None,
+            "schedule": None,
+            "checklist": None,
+        },
+        "fields": {
+            f"/{kind}": {"type": kind, "nullable": True}
+            for kind in ("series", "schedule", "checklist")
+        },
     }
     snapshot = normalize_external(read_external(raw))
     mapping = {binding.paths[0]: key for key, binding in snapshot.mapping.items()}
@@ -248,6 +277,9 @@ def test_scalar_nested_mapping_preserves_null_boolean_and_identity():
     assert snapshot.data.sample[mapping["/data/enabled"]] == "false"
     assert snapshot.data.sample["optional"] == "optional 未提供"
     assert snapshot.data.sample["items"] == 'items [1,null,"x"]'
+    for kind in ("series", "schedule", "checklist"):
+        assert snapshot.data.sample[kind] == f"{kind} 未提供"
+        assert snapshot.mapping[kind].type == kind
     assert normalize_external(read_external(raw)).mapping == snapshot.mapping
 
 

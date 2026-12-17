@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenCard Agent"
-  short_description: "Generate and verify OpenHarmony service cards"
-  default_prompt: "使用 $opencard-agent 复现一个三规格静态服务卡片，并分别报告编译、预览和交接结果。"
+  short_description: "Generate OpenHarmony cards from JSON or text"
+  default_prompt: "使用 $opencard-agent 将脱敏的业务 JSON 转为三规格静态服务卡片，报告构建和交付结果。"

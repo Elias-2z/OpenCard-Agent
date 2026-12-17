@@ -12,7 +12,12 @@ from pydantic import JsonValue, ValidationError
 from opencard.contracts.base import Size
 from opencard.contracts.card import CardSpec, DataField, DataSource, DataSpec, ItemField, ScalarType
 from opencard.contracts.diagnostics import ContractDiagnostic
-from opencard.contracts.external import ExternalField, ExternalRequest
+from opencard.contracts.external import (
+    EXTERNAL_PROGRESS_ID,
+    EXTERNAL_SNAPSHOT_LABEL,
+    ExternalField,
+    ExternalRequest,
+)
 from opencard.contracts.internal import PortError
 from opencard.contracts.io import ContractError, parse_json
 from opencard.contracts.layout import Column, Grid, LayoutSpec, LiteralText, Row, Text
@@ -25,10 +30,10 @@ _ID = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 _CREDENTIAL_KEYS = {"apikey", "accesstoken", "refreshtoken", "password", "secret", "authorization"}
 
 
-def _error(rule: str, message: str, location: str = "/data") -> PortError:
-    return PortError(
-        "INVALID_EXTERNAL_DATA", message, diagnostics=(ContractDiagnostic(rule, location),)
-    )
+def _error(
+    rule: str, message: str, location: str = "/data", *, code: str = "INVALID_EXTERNAL_DATA"
+) -> PortError:
+    return PortError(code, message, diagnostics=(ContractDiagnostic(rule, location),))
 
 
 def read_external(raw: bytes | dict[str, JsonValue]) -> ExternalRequest:
@@ -207,6 +212,10 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
             if not parent and _ID.fullmatch(key)
             else "field_" + hashlib.sha256(path.encode()).hexdigest()[:20]
         )
+        if field_id == EXTERNAL_PROGRESS_ID:
+            raise _error(
+                "RESERVED_FIELD_ID", "The progress field ID is assigned by the interface", "/fields"
+            )
         kind = _kind(value)
         if value is None:
             if path in request.fields and not meta.nullable:
@@ -222,7 +231,7 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
             )
         else:
             kind = meta.type or kind
-        if kind == "checklist":
+        if value is not None and kind == "checklist":
             if not isinstance(value, list) or not value or meta.unit:
                 raise _error(
                     "CHECKLIST_SHAPE", "A checklist needs nonempty name/status/due records"
@@ -253,7 +262,7 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
                     meta,
                 )
             return
-        if kind in {"series", "schedule"}:
+        if value is not None and kind in {"series", "schedule"}:
             columns = POINT_FIELDS if kind == "series" else EVENT_FIELDS
             record = DataField(
                 id=field_id,
@@ -277,7 +286,7 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
         if len(text) > 480:
             raise _error("DISPLAY_LIMIT", "Flattened text exceeds 480 characters")
         # Text is the implemented scalar contract. Preserve source type in the mapping.
-        rendered = f"{label} {text}" if kind in {"array", "null"} else text
+        rendered = f"{label} {text}" if kind == "array" or value is None else text
         if meta.unit:
             rendered += f" {meta.unit}"
         add(
@@ -315,13 +324,15 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
             for pointer in (progress.value, progress.total)
             if (unit := request.fields.get(pointer, ExternalField()).unit) is not None
         }
-        if progress.unit:
+        if progress.unit is not None:
+            if not progress.unit.strip():
+                raise _error("PROGRESS_UNIT", "Progress unit cannot be blank", "/progress/unit")
             units.add(progress.unit)
         if len(units) > 1:
             raise _error("PROGRESS_UNIT", "Progress values must have matching units", "/progress")
         unit = next(iter(units), "")
         add(
-            DataField(id="external_progress", label=progress.label, type="string", nullable=False),
+            DataField(id=EXTERNAL_PROGRESS_ID, label=progress.label, type="string", nullable=False),
             f"{_text(numerator)}/{_text(denominator)}{unit}",
             (progress.value, progress.total),
             "progress",
@@ -330,7 +341,9 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
     return ExternalSnapshot(
         request,
         DataSpec(
-            source=DataSource(mode="sample", refresh="none", freshness_label="静态样例"),
+            source=DataSource(
+                mode="sample", refresh="none", freshness_label=EXTERNAL_SNAPSHOT_LABEL
+            ),
             fields=fields,
             sample=sample,
             derived=[],
@@ -342,15 +355,16 @@ def normalize_external(request: ExternalRequest) -> ExternalSnapshot:
 
 def check_external_card(snapshot: ExternalSnapshot, card: CardSpec) -> None:
     covered: dict[str, set[Size]] = {}
+    labels = {field.id: field.label for field in snapshot.data.fields}
     for info in card.information:
-        for field in info.field_ids:
-            if field not in snapshot.mapping:
-                raise _error(
-                    "UNKNOWN_BINDING",
-                    "Information must reference normalized fields",
-                    "/information",
-                )
-            covered.setdefault(field, set()).update(info.required_in)
+        if len(info.field_ids) != 1 or labels.get(info.field_ids[0]) != info.label:
+            raise _error(
+                "INVALID_BINDING_LABEL",
+                "Information must bind exactly one supplied field with its original label",
+                "/information",
+                code="INVALID_AGENT_OUTPUT",
+            )
+        covered.setdefault(info.field_ids[0], set()).update(info.required_in)
     paths_shown = {
         path for key, sizes in covered.items() if sizes for path in snapshot.mapping[key].paths
     }
@@ -363,6 +377,7 @@ def check_external_card(snapshot: ExternalSnapshot, card: CardSpec) -> None:
                 "MISSING_BINDING",
                 "Preserve requested field coverage across card sizes",
                 "/information",
+                code="INVALID_AGENT_OUTPUT",
             )
 
 
@@ -379,4 +394,5 @@ def check_external_layout(snapshot: ExternalSnapshot, layout: LayoutSpec) -> Non
                         "UNBOUND_LITERAL",
                         "Only the supplied card title may be literal",
                         "/variants",
+                        code="INVALID_AGENT_OUTPUT",
                     )

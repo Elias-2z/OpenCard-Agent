@@ -1,6 +1,6 @@
 ---
 name: opencard-agent
-description: Generate, build, review and revise static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for a fixed three-size reproduction, an authorized natural-language card task, continuing an existing work as a new version, attaching review feedback, or inspecting/exporting its registered evidence.
+description: Generate, build, review and revise static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for external business JSON snapshots, an authorized natural-language card task, fixed three-size reproduction, versioned editing, feedback, or registered evidence.
 ---
 
 # OpenCard Agent

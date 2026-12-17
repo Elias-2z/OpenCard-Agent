@@ -68,28 +68,34 @@ def _prompt(role: AgentRole, sizes: tuple[Size, ...], *, external: bool = False)
     example_path = Path(__file__).parent / "examples" / f"{kind}.json"
     example = json.loads(example_path.read_text(encoding="utf-8"))
     if role == "requirements":
-        # Keep references local to the combined prompt schema.
-        data_schema = RequirementsData.model_json_schema(by_alias=True)
-        schema.setdefault("$defs", {}).update(data_schema.pop("$defs"))
-        schema["properties"]["data"] = data_schema
         information_schema = schema["properties"]["information"]["items"]["properties"]
         information_schema["kind"] = {"const": "text"}
         information_schema["requiredIn"]["items"] = {"enum": list(sizes)}
         schema["properties"]["acceptance"]["items"]["properties"]["check"] = {
             "const": "field_present"
         }
-        stored_data = example["data"]
-        example["data"] = {
-            "source": stored_data["source"],
-            "entries": [
-                {
-                    "id": field["id"],
-                    "label": field["label"],
-                    "value": stored_data["sample"][field["id"]],
-                }
-                for field in stored_data["fields"]
-            ],
-        }
+        if external:
+            for key in ("data", "title"):
+                schema["properties"].pop(key)
+                schema["required"].remove(key)
+                example.pop(key, None)
+        else:
+            # Keep references local to the combined prompt schema.
+            data_schema = RequirementsData.model_json_schema(by_alias=True)
+            schema.setdefault("$defs", {}).update(data_schema.pop("$defs"))
+            schema["properties"]["data"] = data_schema
+            stored_data = example["data"]
+            example["data"] = {
+                "source": stored_data["source"],
+                "entries": [
+                    {
+                        "id": field["id"],
+                        "label": field["label"],
+                        "value": stored_data["sample"][field["id"]],
+                    }
+                    for field in stored_data["fields"]
+                ],
+            }
         example["sizes"] = list(sizes)
         for info in example["information"]:
             info["requiredIn"] = list(sizes)
@@ -121,7 +127,7 @@ JSON 中每个对象的键只写一次。使用双引号和合法转义，输出
 不要输出程序拥有的schemaVersion/cardId/revision/引用等元数据；程序会注入。
 不要照搬示例数据，根据用户需求选择字段、内容、信息主次与样式。不凭空声称数据来源可靠。
 """
-    if role == "requirements":
+    if role == "requirements" and not external:
         rules += "你负责理解需求；sizes与requestedSizes集合相等，information.kind=text。\n"
         rules += "用户明确指定卡片标题时，title保留原标题，不追加内容说明。\n"
         rules += (
@@ -201,7 +207,7 @@ JSON 中每个对象的键只写一次。使用双引号和合法转义，输出
         )
         rules += "refresh=none，freshnessLabel明确数据来源；不能完成的必需功能先澄清。\n"
         rules += "acceptance仅使用field_present，targetId引用information.id。\n"
-    else:
+    elif role == "layout":
         rules += (
             "你负责布局；严格保留输入CardSpec的数据/信息/主题。root必须column，叶节点仅text。\n"
         )
@@ -227,15 +233,15 @@ JSON 中每个对象的键只写一次。使用双引号和合法转义，输出
     rules += "实际字号按上下文typography策略计算。\n"
     rules += "只输出候选设计；空间不够时先澄清，不宣称容量、预览、编译或适配已通过。\n"
     if external and role == "requirements":
-        for key in ("data", "title"):
-            schema["properties"].pop(key)
-            schema["required"].remove(key)
-            example.pop(key, None)
         rules += (
-            "\n外部快照规则优先于上面的普通原话数据规则。data 和 title 由程序注入，二者都不要输出。"
+            "\n外部快照的 data 和 title 由程序注入，二者都不要输出。"
             "只用 externalSnapshot.fields 中已有的字段ID和样值；不要重写、猜测或重复数据。"
-            "每条信息使用 kind=text。每个字段至少有一个规格必显，显式 requiredIn 必须满足。"
+            "每条信息使用 kind=text，引用一个字段并沿用该字段的 label。"
+            "每个字段至少有一个规格必显，显式 requiredIn 必须满足。"
             "进度组合字段可同时覆盖来源字段，无需在卡片里重复显示分子分母。"
+            "按展示需求标记 primary/secondary/tertiary。"
+            "acceptance 使用 field_present 并引用 information.id。"
+            "actions 留空，只有无需确认的假设可进入候选。"
             "constraints 是展示需求，指定 theme 时保持一致。\n"
         )
     elif external:
@@ -300,7 +306,10 @@ class AgentRunner:
         if card is not None:
             context["cardSpec"] = json.loads(serialize_contract(card))
         if external_data is not None:
-            context["externalSnapshot"] = external_data.context()
+            snapshot_context = external_data.context()
+            if card is not None:
+                snapshot_context.pop("fields")  # Layout already has the authoritative CardSpec.
+            context["externalSnapshot"] = snapshot_context
         prompt = _prompt(role, requested_sizes, external=external_data is not None)
         if correction:
             prompt += (

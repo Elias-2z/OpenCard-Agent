@@ -6,6 +6,9 @@ from pydantic import Field, JsonValue
 
 from .base import Contract, Size, Theme
 
+EXTERNAL_PROGRESS_ID = "external_progress"
+EXTERNAL_SNAPSHOT_LABEL = "开发者静态样例"
+
 
 class ExternalField(Contract):
     id: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_-]{0,63}$")

@@ -24,6 +24,7 @@ from pydantic import JsonValue
 from opencard.contracts import LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
 from opencard.contracts.base import ArtifactKind, ArtifactRef, Stage
+from opencard.contracts.diagnostics import ContractDiagnostic
 from opencard.contracts.display import DisplayTargets
 from opencard.contracts.feedback import CardFeedback, FeedbackDraft
 from opencard.contracts.internal import (
@@ -305,6 +306,15 @@ class LocalTaskService:
     ) -> TaskView:
         """Register a static external snapshot. Advance the returned request separately."""
         raw = read_external(payload)
+        if (
+            (display_targets is None and raw.sizes != ["2x2"])
+            or (display_targets is not None and set(raw.sizes) != set(display_targets.sizes))
+        ):
+            raise PortError(
+                "INVALID_EXTERNAL_DATA",
+                "Provide display targets matching the JSON sizes (required beyond 2x2)",
+                diagnostics=(ContractDiagnostic("DISPLAY_TARGETS", "/sizes"),),
+            )
         return self.submit(
             SubmitCommand(
                 description=raw.description,

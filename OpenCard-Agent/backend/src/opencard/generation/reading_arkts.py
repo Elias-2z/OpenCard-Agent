@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from opencard.contracts.base import Size
 from opencard.contracts.card import CardSpec
 from opencard.contracts.display import DisplayTargets
+from opencard.contracts.external import EXTERNAL_PROGRESS_ID, EXTERNAL_SNAPSHOT_LABEL
 from opencard.contracts.layout import Column, FieldText, LiteralText, Text, Variant
 
 from .reading_progress import page_counts
@@ -21,6 +22,7 @@ ACTIVITY_COUNT = re.compile(
     r"(?:已(?:训练|完成|学习|打卡|坚持|审核)\s*)?([0-9]{1,9})\s*[/／]\s*"
     r"([0-9]{1,9})\s*(天|页|项|次|组|节|章|公里|份)"
 )
+EXTERNAL_COUNT = re.compile(r"([0-9]{1,9})/([0-9]{1,9})(元|步|天|页|项|次|组|节|章|公里|份)?")
 ACTIVITY_LABELS = frozenset(
     ("训练进度", "打卡进度", "学习进度", "项目进度", "任务进度", "完成进度", "审核进度")
 )
@@ -100,8 +102,11 @@ def activity_progress_face(
 
     information = {item.field_ids[0]: item for item in card.information if len(item.field_ids) == 1}
     candidates = []
+    external = card.data.source.freshness_label == EXTERNAL_SNAPSHOT_LABEL
     for field, label in fields.items():
-        if label.strip() in ACTIVITY_LABELS or (
+        if external and field == EXTERNAL_PROGRESS_ID and field in bound:
+            candidates.append((field, EXTERNAL_COUNT.fullmatch(bound[field])))
+        elif label.strip() in ACTIVITY_LABELS or (
             field in information and information[field].label.strip() in ACTIVITY_LABELS
         ):
             value = card.data.sample[field]
@@ -113,6 +118,7 @@ def activity_progress_face(
     progress_field = candidates[0][0]
     heading = fields[progress_field]
     current, total, unit = match.groups()
+    unit = unit or ""
     redundant_captions = {fields[field].strip() for field in bound} | {
         information[field].label.strip() for field in bound if field in information
     }
@@ -161,7 +167,11 @@ def activity_progress_face(
         elif label in {"本月目标", "待审核", "未审核", "报名材料"}:
             details.append(f"{label} · {quantity[1]} {unit}")
     title = card.title
-    if supplemental:
+    if external and progress_field == EXTERNAL_PROGRESS_ID and len(supplemental) == 1:
+        detail_id = supplemental[0]
+        label, value = fields[detail_id], bound[detail_id]
+        details.append(value if label in value else f"{label} · {value}")
+    elif supplemental:
         if split_counts:
             return None
         if (
