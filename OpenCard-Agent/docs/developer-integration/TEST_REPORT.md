@@ -1,6 +1,25 @@
 # 测试与真实编译记录
 
-## 2026-12-17 独立项目、运动真实模型与 SDK 采集
+## 2026-12-17 用户人工评审通过登记
+
+用户本轮明确声明：“修复后的预算和运动截图人工评审通过，请登记结论，更新交接记录和交接包，并提交 Git Commit。仍然全程后台操作，不开窗口。”据此新增人工声明证据及12条逐图 manual / visualStatus PASS 观察，reviewer 标为项目用户，助手仅代录；记录时间为登记时间，不虚构用户实际看图时间。
+
+| 最终矩阵 | requestId | 人工范围 | 汇总 |
+|---|---|---|---|
+| 预算断行修复回放 | req_5048c27759f3407d8c62838cf01c85cc | 2x2、2x4、4x4各最小/默认视口，6图 | planned6/rendered6/passed6，PASS |
+| 运动R2真实模型 | req_cc0986488e9e49ed9f78d995b581290c | 同上，6图 | planned6/rendered6/passed6，PASS |
+
+每条人工观察绑定原 PNG SHA-256、原输入、受控源码和目标视口；用户声明原文及登记依据以 raw_log 接受凭据分别保存在证据库和任务库，随后通过既有 attach-preview 追加人工附件。人工通过只覆盖这两个最终矩阵，不覆盖旧预算6图；旧预算2图数字拆行的FAIL更正、此前render NOT_RUN与助手PASS均保留，不能改写成全部历史通过。
+
+本次没有调用模型、编译、重新采图或修改代码。登记前后核对任务状态、checks、已预留预算、模型报告哈希、生产manifest字节及HAP哈希均未变化。checks.preview 与 device_runtime 的历史 NOT_RUN 仍保留，人工视觉结果在独立附件中为PASS，二者不能混写。
+
+最终人工记录保存于 `D:/Doc/OpenCard-Toolchain/dev-budget-fixed-preview-1217/` 和 `dev-activity-preview-1217/` 下的 human-review.json、human-selection.json、human-reviewed-task.json 及新增 evidence-human-reviewed.zip；此前 evidence-reviewed.zip 等旧文件保留。两份新包通过独立 verify_bundle 校验。机器索引已更新为所选12图 independentHumanStatus=PASS，旧预算矩阵仍保持此前结论。
+
+两份新人工包均含45个已登记产物、3份预览附件报告，保留初始待审、助手复核和本轮人工通过三阶段。人工报告各 planned6/rendered6/passed6，FAIL/BLOCKED/NOT_RUN均为0；这不改写旧预算另一任务的失败结论。声明原文和人工记录文件随新版增量交接包一并交付。
+
+本次验证重点为已接受凭据、原图/源/输入hash、人工附件汇总、产物导出和新交接包完整性，不重跑上一阶段106项代码回归与SDK实编。设备运行、独立机器、其它数据/字体和宿主隐式路由仍未验证。
+
+## 2026-12-17 独立项目、运动真实模型与 SDK 采集（人工登记前历史记录）
 
 本轮接续 ecdb537，仍限静态 JSON 和 Skill，不含动态刷新、自动宿主集成或 App 改造。独立项目复用已有任务，运动单独提交；每个真实任务最多 2 次调用、360 秒活动时间，实际每次 attempts=1。使用已授权的原有进程凭据，未复制到仓库或日志。
 

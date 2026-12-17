@@ -2,8 +2,8 @@
   "recordedAt": "2026-12-17T07:56:02.785436+00:00",
   "scope": "static external JSON and existing Skill/CLI only",
   "codeIdentity": "Git commit containing this file",
-  "independentHumanStatus": "NOT_RUN",
-  "humanEvidence": "User supplied earlier overview images without an explicit acceptance verdict; no human PASS inferred.",
+  "independentHumanStatus": "PASS",
+  "humanEvidence": "User explicitly approved the corrected budget and activity screenshots in this chat; assistant registers that human statement only.",
   "realModelCallsThisStage": 8,
   "realTokensThisStage": 44748,
   "taskRecords": [
@@ -556,10 +556,10 @@
         "plannedPassRate": 1.0,
         "executionCoverage": 1.0
       },
-      "independentHumanStatus": "NOT_RUN",
+      "independentHumanStatus": "PASS",
       "output": "D:\\Doc\\OpenCard-Toolchain\\dev-activity-preview-1217",
-      "evidenceFile": "evidence-reviewed.zip",
-      "evidenceSha256": "5d6f78fd71bc39a6b362fbd34db9d140889388593ee6410ad14529d131b7fd9a",
+      "evidenceFile": "evidence-human-reviewed.zip",
+      "evidenceSha256": "6a7eed9424568afa5b34a6a708880a36915752f2629532dff3c190a4b023860c",
       "items": [
         {
           "case": {
@@ -711,7 +711,149 @@
           "image": "capture-5/capture.png",
           "imageSha256": "620998384086c1a74db160799ee5c58af268d959abd762e43c6b86b4688ee168"
         }
-      ]
+      ],
+      "assistantEvidenceFile": "evidence-reviewed.zip",
+      "assistantEvidenceSha256": "5d6f78fd71bc39a6b362fbd34db9d140889388593ee6410ad14529d131b7fd9a",
+      "humanReview": {
+        "reviewer": "项目用户（本轮聊天明确确认人工评审通过）",
+        "basis": "explicit_user_chat_statement",
+        "recordedAt": "2026-12-17T08:15:57.700072+00:00",
+        "reviewedAt": "not separately supplied; recordedAt is registration time",
+        "userStatement": "修复后的预算和运动截图人工评审通过，请登记结论，更新交接记录和交接包，并提交 Git Commit。仍然全程后台操作，不开窗口。",
+        "summary": {
+          "status": "PASS",
+          "planned": 6,
+          "rendered": 6,
+          "passed": 6,
+          "failed": 0,
+          "blocked": 0,
+          "notRun": 0,
+          "plannedPassRate": 1.0,
+          "executionCoverage": 1.0
+        },
+        "attachment": {
+          "artifactId": "raw_log",
+          "kind": "raw_log",
+          "revision": 25,
+          "path": "artifacts/raw_log/r0025.data",
+          "sha256": "09401791be850f7e5d820daa9a3352e8b7764a8ad8a25d9e88f0bc72aa15f6f8",
+          "schemaVersion": "0.1.0"
+        },
+        "taskAttestationRef": {
+          "artifactId": "raw_log",
+          "kind": "raw_log",
+          "revision": 18,
+          "path": "artifacts/raw_log/r0018.data",
+          "sha256": "52a0f5f147e0369387073e2eeb6ad48e87da501dda24a0d6af78b03f43aa68f7",
+          "schemaVersion": "0.1.0"
+        },
+        "evidenceAttestationRef": {
+          "artifactId": "raw_log",
+          "kind": "raw_log",
+          "revision": 14,
+          "path": "artifacts/raw_log/r0014.data",
+          "sha256": "52a0f5f147e0369387073e2eeb6ad48e87da501dda24a0d6af78b03f43aa68f7",
+          "schemaVersion": "0.1.0"
+        },
+        "artifacts": 45,
+        "previewReportCount": 3,
+        "integrity": "PASS",
+        "modelCallsAdded": 0,
+        "sourceAndHapUnchanged": true,
+        "checksUnchanged": true,
+        "reviews": [
+          {
+            "caseId": "developer-0",
+            "profile": "oh20-2x2-minimum",
+            "image": "capture-0/capture.png",
+            "imageSha256": "3671461a8d705857990584e28d8ba8ad2efaae548b6fa826331424cce7cbd50c",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 15,
+              "path": "artifacts/raw_log/r0015.data",
+              "sha256": "f93e83feb38d7355798115ea0490ba540a38fe6f464bb8a93647e67eac100d85",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-1",
+            "profile": "oh20-2x2-default",
+            "image": "capture-1/capture.png",
+            "imageSha256": "56c856b932b2f840487e3cbae0b4ddbca403aac0e1f3f7ce7bf85df10e707d30",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 16,
+              "path": "artifacts/raw_log/r0016.data",
+              "sha256": "c52ab222c0a4f96ac10a38709bd2aaf016b41de7d4f23b3185acfd732d8bafb9",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-2",
+            "profile": "oh20-2x4-minimum",
+            "image": "capture-2/capture.png",
+            "imageSha256": "56114811eb68625385c6a4f36d3b647955957fe71f26735fb5d9e650e4a343e9",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 17,
+              "path": "artifacts/raw_log/r0017.data",
+              "sha256": "ae01e5a92bcf0b735557b215dfee245a0fdc112dda1c8b9e5c20f4e3610379bc",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-3",
+            "profile": "oh20-2x4-default",
+            "image": "capture-3/capture.png",
+            "imageSha256": "cb7ac0c66918feef86b0cc733c3d66641709cf87de6e5e5370a159c35d73167c",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 18,
+              "path": "artifacts/raw_log/r0018.data",
+              "sha256": "c04f6cb747cf90ccf2df159ab2997a0e06e5a828fd4b9c09b4e3dfe6047db0d0",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-4",
+            "profile": "oh20-4x4-minimum",
+            "image": "capture-4/capture.png",
+            "imageSha256": "9ce99e3074ef7732da4c01df868cf434ca813613eb6f32bae440d77cd5d8a95d",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 19,
+              "path": "artifacts/raw_log/r0019.data",
+              "sha256": "9ff2aa0b12b413fc94a1969a0580c5dcd67bd7dcf1004d5c34778dda395d656a",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-5",
+            "profile": "oh20-4x4-default",
+            "image": "capture-5/capture.png",
+            "imageSha256": "620998384086c1a74db160799ee5c58af268d959abd762e43c6b86b4688ee168",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 20,
+              "path": "artifacts/raw_log/r0020.data",
+              "sha256": "96c266791c00d992cb1763bc88a6e72318e6d3f0cf7f43f8d74cbd27af7c5564",
+              "schemaVersion": "0.1.0"
+            }
+          }
+        ]
+      }
     },
     {
       "tag": "budget-fixed",
@@ -728,10 +870,10 @@
         "plannedPassRate": 1.0,
         "executionCoverage": 1.0
       },
-      "independentHumanStatus": "NOT_RUN",
+      "independentHumanStatus": "PASS",
       "output": "D:\\Doc\\OpenCard-Toolchain\\dev-budget-fixed-preview-1217",
-      "evidenceFile": "evidence-reviewed.zip",
-      "evidenceSha256": "8fa9cb953d840353fe8a3c57623057e4ca3e697972a7a4f602a35970d86908df",
+      "evidenceFile": "evidence-human-reviewed.zip",
+      "evidenceSha256": "17e14cc40e1cfc817790135ed8d9665f5d0482e2243eff01c425219c130292d6",
       "items": [
         {
           "case": {
@@ -883,7 +1025,149 @@
           "image": "capture-5/capture.png",
           "imageSha256": "3d5aa21506bd33b59fbf93ed72185e11b86d0cc251205400fc93e5b5d6a0acc1"
         }
-      ]
+      ],
+      "assistantEvidenceFile": "evidence-reviewed.zip",
+      "assistantEvidenceSha256": "8fa9cb953d840353fe8a3c57623057e4ca3e697972a7a4f602a35970d86908df",
+      "humanReview": {
+        "reviewer": "项目用户（本轮聊天明确确认人工评审通过）",
+        "basis": "explicit_user_chat_statement",
+        "recordedAt": "2026-12-17T08:15:03.907236+00:00",
+        "reviewedAt": "not separately supplied; recordedAt is registration time",
+        "userStatement": "修复后的预算和运动截图人工评审通过，请登记结论，更新交接记录和交接包，并提交 Git Commit。仍然全程后台操作，不开窗口。",
+        "summary": {
+          "status": "PASS",
+          "planned": 6,
+          "rendered": 6,
+          "passed": 6,
+          "failed": 0,
+          "blocked": 0,
+          "notRun": 0,
+          "plannedPassRate": 1.0,
+          "executionCoverage": 1.0
+        },
+        "attachment": {
+          "artifactId": "raw_log",
+          "kind": "raw_log",
+          "revision": 25,
+          "path": "artifacts/raw_log/r0025.data",
+          "sha256": "71c23ba774933d15f9e2ae47c065b6a7881f99a7761fdc7b6c304ddcf90fabae",
+          "schemaVersion": "0.1.0"
+        },
+        "taskAttestationRef": {
+          "artifactId": "raw_log",
+          "kind": "raw_log",
+          "revision": 18,
+          "path": "artifacts/raw_log/r0018.data",
+          "sha256": "d4dc3fc85807d53afd4ceaf499b022905adad234da098d653deb17b7c991b857",
+          "schemaVersion": "0.1.0"
+        },
+        "evidenceAttestationRef": {
+          "artifactId": "raw_log",
+          "kind": "raw_log",
+          "revision": 14,
+          "path": "artifacts/raw_log/r0014.data",
+          "sha256": "d4dc3fc85807d53afd4ceaf499b022905adad234da098d653deb17b7c991b857",
+          "schemaVersion": "0.1.0"
+        },
+        "artifacts": 45,
+        "previewReportCount": 3,
+        "integrity": "PASS",
+        "modelCallsAdded": 0,
+        "sourceAndHapUnchanged": true,
+        "checksUnchanged": true,
+        "reviews": [
+          {
+            "caseId": "developer-0",
+            "profile": "oh20-2x2-minimum",
+            "image": "capture-0/capture.png",
+            "imageSha256": "1522e796cf9c0a6f482c15bcc8740cb065b9584394978e74ed66b06ec8ebbcc7",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 15,
+              "path": "artifacts/raw_log/r0015.data",
+              "sha256": "9dadefe92f85fc418827651f95c20813d8420d05938f52bef20e6668ef8dd73a",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-1",
+            "profile": "oh20-2x2-default",
+            "image": "capture-1/capture.png",
+            "imageSha256": "853016b76a42d5ee6165f98e1a93b368daa78a26097b8786e224c6d54f9bdf8c",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 16,
+              "path": "artifacts/raw_log/r0016.data",
+              "sha256": "ef281d9b40955e183d2f53cf448c377263dcf9a151f7731476032a6f1d9cf964",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-2",
+            "profile": "oh20-2x4-minimum",
+            "image": "capture-2/capture.png",
+            "imageSha256": "51e417c523dbf095959977ad2e1d998e39e69b61c637d85c20352ce1df712e57",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 17,
+              "path": "artifacts/raw_log/r0017.data",
+              "sha256": "15bea2aa9ddfc967c83268f8edf54fdcc98e14f4e6c3ee6bcd3e839b7881ad0f",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-3",
+            "profile": "oh20-2x4-default",
+            "image": "capture-3/capture.png",
+            "imageSha256": "03ad3f8dccfa2d6a77d122f3e59e43c37280424ecb1fe09c4f6974c9c3a94768",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 18,
+              "path": "artifacts/raw_log/r0018.data",
+              "sha256": "166b2a51a0a27d43d25d4ff4f90da4cdcf1d21d307dd7c044009c0ab27cd2773",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-4",
+            "profile": "oh20-4x4-minimum",
+            "image": "capture-4/capture.png",
+            "imageSha256": "e5483a0f6f5d973770c35b0680fec4e04aef2aaee37284305d712eadcbafc144",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 19,
+              "path": "artifacts/raw_log/r0019.data",
+              "sha256": "920131aa3be48808d914abcb1ca115ef167fe8451b40c6e5de1eaaa7dd8473cd",
+              "schemaVersion": "0.1.0"
+            }
+          },
+          {
+            "caseId": "developer-5",
+            "profile": "oh20-4x4-default",
+            "image": "capture-5/capture.png",
+            "imageSha256": "3d5aa21506bd33b59fbf93ed72185e11b86d0cc251205400fc93e5b5d6a0acc1",
+            "visualStatus": "PASS",
+            "observation": {
+              "artifactId": "raw_log",
+              "kind": "raw_log",
+              "revision": 20,
+              "path": "artifacts/raw_log/r0020.data",
+              "sha256": "45b7562560dd68bef710b492f69049f636882c4635c0b94000981d055a1b3370",
+              "schemaVersion": "0.1.0"
+            }
+          }
+        ]
+      }
     }
   ],
   "currentSelectedCases": 12,
@@ -903,5 +1187,19 @@
     },
     "ruff": "PASS",
     "mypy": "PASS (5 changed source modules and acceptance script, explicit backend/src MYPYPATH)"
+  },
+  "humanApprovalStatement": "修复后的预算和运动截图人工评审通过，请登记结论，更新交接记录和交接包，并提交 Git Commit。仍然全程后台操作，不开窗口。",
+  "humanApprovalRecordedAt": {
+    "budget-fixed": "2026-12-17T08:15:03.907236+00:00",
+    "activity": "2026-12-17T08:15:57.700072+00:00"
+  },
+  "humanApprovalUpdate": {
+    "modelCallsAdded": 0,
+    "buildsAdded": 0,
+    "capturesAdded": 0,
+    "checksUnchanged": true,
+    "sourceAndHapUnchanged": true,
+    "verifiedHumanBundles": 2,
+    "humanPassedCases": 12
   }
 }
