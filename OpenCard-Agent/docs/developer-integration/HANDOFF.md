@@ -1,5 +1,12 @@
 # 接力交接
 
+## 2026-12-17 Mac 独立复现接续完成
+
+接手基线 b9cc46b；使用独立 Git 工作树和全新任务，未推进任何 Windows 旧请求。245项相关离线回归通过，五类固定响应 API20 实编通过；新“资料整理”和“归还清单”分别完成2次真实模型调用、三规格编译与导出，共4次/21783 tokens。七份新 evidence.zip 独立完整性校验通过，四处项目 Skill 发现通过。首次五个固定响应任务因中文构建路径被 Hvigor 拒绝，失败保留；改用纯英文验证路径后以新任务复测通过，没有改动生成能力或门禁。详见 [Mac复现报告](MAC_REPRODUCTION.md) 和 [本轮机器索引](MAC_REPRODUCTION_RESULTS.json)。
+
+本轮全程后台，未采集新图或启动模拟器，未验证新样例视觉/设备/宿主隐式路由；原Windows最终12图人工结论保留，不推广到新样例。新增 Mac 增量交接包不包含另一台机器的历史截图二进制。仅本地 Git Commit，不推送。
+
+
 开发分支为 `feature/developer-data-interface`。在包含该分支的工作区先执行 `git status --short --branch` 和 `git log -3 --oneline`，再读本目录。基线为 `217d304`。在本机仓库、远端分支和常用资料目录中未找到任务书提到的独立专项分析文件，因此以该提交的 `docs/development/mobile-handoff-20261216.md`、统一生成记录和源码核对基线。
 
 关键文件包括 `backend/src/opencard/contracts/external.py`、`external_data.py`、`orchestration/service.py`、`orchestration/cli.py`、`agents/roles.py` 和 `model_flow.py`。五个输入文件在 `backend/examples/developer-integration/`。测试入口是 `backend/tests/orchestration/test_external_data.py`。

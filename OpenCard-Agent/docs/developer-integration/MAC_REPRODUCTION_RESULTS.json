@@ -1,0 +1,442 @@
+{
+  "sourceCommit": "b9cc46b5dd04844b02757166ab65f44c1b8c0f34",
+  "scope": "independent Mac static JSON Skill/CLI reproduction; no windows, simulator, new captures or human review",
+  "fixedResponseBuilds": 5,
+  "liveBuilds": 2,
+  "actualPaidModelCalls": 4,
+  "actualLiveTokens": 21783,
+  "offlineTests": {
+    "passed": 245,
+    "deselectedSDK": 5
+  },
+  "skillDiscovery": "4/4 locations, exactly one enabled repo Skill each; no turn/start",
+  "records": [
+    {
+      "case": "course",
+      "route": "fixed_response",
+      "requestId": "req_56d35ec0d45b485e9d24419a4c422512",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        }
+      ],
+      "presentation": {},
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "fixed-course/test_real_build_with_fixed_sna0/course/evidence.zip",
+      "sha256": "f48bdeda9572a58ca112ea83eac4fa366b79099a274d2c7f4513fac77549bde8",
+      "handoffEvidencePath": "evidence/fixed_response-course.zip"
+    },
+    {
+      "case": "budget",
+      "route": "fixed_response",
+      "requestId": "req_a2237a705a7443fc8c3992050803f45c",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        }
+      ],
+      "presentation": {
+        "2x4": "native_activity_progress",
+        "4x4": "native_activity_progress"
+      },
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "fixed-remaining/test_real_build_with_fixed_sna0/budget/evidence.zip",
+      "sha256": "186cf43035bc6e8d08182400e1ac91323821353dc83efe1c640f168260728017",
+      "handoffEvidencePath": "evidence/fixed_response-budget.zip"
+    },
+    {
+      "case": "project",
+      "route": "fixed_response",
+      "requestId": "req_8821b1bc924949eb833318d7cce358cf",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        }
+      ],
+      "presentation": {
+        "2x2": "native_activity_progress",
+        "2x4": "native_activity_progress",
+        "4x4": "native_activity_progress"
+      },
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "fixed-remaining/test_real_build_with_fixed_sna1/project/evidence.zip",
+      "sha256": "46f07b063f8e6e3100562f133294fa9c11cb3c3a59105c9bc1fbd8eb71b8b5d1",
+      "handoffEvidencePath": "evidence/fixed_response-project.zip"
+    },
+    {
+      "case": "activity",
+      "route": "fixed_response",
+      "requestId": "req_917c73700be04ebba80094c5ca4fa2ea",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        }
+      ],
+      "presentation": {},
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "fixed-remaining/test_real_build_with_fixed_sna2/activity/evidence.zip",
+      "sha256": "0dc93fe9b79cc4d0c77b50a97bcf61eb26cacbb203ea6f24b13834e2ceca5e10",
+      "handoffEvidencePath": "evidence/fixed_response-activity.zip"
+    },
+    {
+      "case": "todo",
+      "route": "fixed_response",
+      "requestId": "req_08a7f514f9054467bbd12e43998e724c",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "external-fixed-response",
+          "execution_kind": "test",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "attempts": 1
+        }
+      ],
+      "presentation": {
+        "2x4": "entry_list",
+        "4x4": "entry_list",
+        "2x2": "text_fallback"
+      },
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "fixed-remaining/test_real_build_with_fixed_sna3/todo/evidence.zip",
+      "sha256": "eca8358a8b990fe8ef125a12cdab507bfb9d1a035f9e14d34a50275583518803",
+      "handoffEvidencePath": "evidence/fixed_response-todo.zip"
+    },
+    {
+      "case": "project",
+      "route": "live",
+      "requestId": "req_60782eda185b4cf9b43d7cdefce18532",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "deepseek-flash",
+          "execution_kind": "tool",
+          "prompt_tokens": 3261,
+          "completion_tokens": 402,
+          "total_tokens": 3663,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "deepseek-flash",
+          "execution_kind": "tool",
+          "prompt_tokens": 6583,
+          "completion_tokens": 847,
+          "total_tokens": 7430,
+          "attempts": 1
+        }
+      ],
+      "presentation": {
+        "2x4": "native_activity_progress",
+        "4x4": "native_activity_progress",
+        "2x2": "text_fallback"
+      },
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "live-project/evidence.zip",
+      "sha256": "5ccf2a4e5402fd6fd12896523b1f67d6fc2c80362685e28d8d4eb15be83e1d70",
+      "handoffEvidencePath": "evidence/live-project.zip"
+    },
+    {
+      "case": "todo",
+      "route": "live",
+      "requestId": "req_ae4b66451da04189bae8f4be5891e6fe",
+      "state": "COMPLETED",
+      "checks": [
+        {
+          "checkId": "build",
+          "status": "PASS",
+          "summary": "Real build passed"
+        },
+        {
+          "checkId": "preview",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        },
+        {
+          "checkId": "device_runtime",
+          "status": "NOT_RUN",
+          "summary": "Not executed"
+        }
+      ],
+      "sizes": [
+        "2x2",
+        "2x4",
+        "4x4"
+      ],
+      "maxModelCalls": 2,
+      "modelCallsReserved": 2,
+      "modelCalls": [
+        {
+          "role": "requirements",
+          "model": "deepseek-flash",
+          "execution_kind": "tool",
+          "prompt_tokens": 3234,
+          "completion_tokens": 295,
+          "total_tokens": 3529,
+          "attempts": 1
+        },
+        {
+          "role": "layout",
+          "model": "deepseek-flash",
+          "execution_kind": "tool",
+          "prompt_tokens": 6424,
+          "completion_tokens": 737,
+          "total_tokens": 7161,
+          "attempts": 1
+        }
+      ],
+      "presentation": {
+        "2x4": "entry_list",
+        "4x4": "entry_list",
+        "2x2": "text_fallback"
+      },
+      "integrity": "PASS",
+      "artifacts": 9,
+      "evidencePath": "live-todo/evidence.zip",
+      "sha256": "12595e84161ae5704ee4e4167114d4d9e6dc5d07d225945000d037a35009433c",
+      "handoffEvidencePath": "evidence/live-todo.zip"
+    }
+  ],
+  "initialPathFailure": {
+    "count": 5,
+    "cause": "Hvigor 00306003 rejects non-ASCII workspace path",
+    "retainedRoot": "/Users/2zelias/Documents/ChatGPT/OpenCard/交接材料/developer-mac-independent-20261217-r1",
+    "paidModelCalls": 0
+  },
+  "notRun": [
+    "new SDK screenshots",
+    "visual review of new samples",
+    "device runtime",
+    "implicit Skill routing",
+    "dynamic refresh",
+    "automatic host integration",
+    "App changes"
+  ],
+  "evidenceRoot": "See MAC_REPRODUCTION.md for local paths and incremental handoff ZIP"
+}

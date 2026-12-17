@@ -1,5 +1,12 @@
 # 测试与真实编译记录
 
+## 2026-12-17 Mac 独立复现、新输入与正式 CLI 验证
+
+从 b9cc46b 独立接手，锁定 Python/SDK 工具链准备及 doctor PASS。相关离线245 passed/5 deselected，固定响应实编1+4 passed；两个新的模拟输入经独立消费项目的 submit --data-file → get → advance → get → export-bundle 完成真实生成，七份新包 integrity PASS。每个真实任务2次 Flash 调用，合计4次/21783 tokens；技能宿主四处 skills/list 均发现一份启用的repo Skill，无 turn/start。Ruff/Mypy通过，无业务代码修改。
+
+首次中文输出路径造成五项固定响应构建FAILED，原日志与任务保留；改用英文路径创建新任务后通过。新输入的预览、视觉、人工评审和设备运行保持NOT_RUN，不借用Windows已人工通过的12图。细节、任务ID、模型记录、路径限制及包位置见 [Mac复现报告](MAC_REPRODUCTION.md) 与 [机器记录](MAC_REPRODUCTION_RESULTS.json)。
+
+
 ## 2026-12-17 用户人工评审通过登记
 
 用户本轮明确声明：“修复后的预算和运动截图人工评审通过，请登记结论，更新交接记录和交接包，并提交 Git Commit。仍然全程后台操作，不开窗口。”据此新增人工声明证据及12条逐图 manual / visualStatus PASS 观察，reviewer 标为项目用户，助手仅代录；记录时间为登记时间，不虚构用户实际看图时间。
