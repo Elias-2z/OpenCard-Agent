@@ -201,6 +201,8 @@ def test_snapshot_generation_through_task_service(case, tmp_path):
     if case == "budget":
         assert decision["presentation"]["2x4"] == "native_activity_progress"
         assert decision["presentation"]["4x4"] == "native_activity_progress"
+        source = (flow / "source/entry/src/main/ets/widget/pages/WidgetCard.ets").read_text("utf-8")
+        assert json.dumps("1280/\n2000元") in source
     elif case == "project":
         assert set(decision["presentation"].values()) == {"native_activity_progress"}
     elif case == "activity":

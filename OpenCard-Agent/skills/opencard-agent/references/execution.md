@@ -19,6 +19,8 @@ task export-bundle "$OPENCARD_REQUEST_ID" --output "$OPENCARD_BUNDLE"
 
 Keep the returned request ID, check the actual build status and inspect registered artifacts. Follow the existing authorization, model budget and artifact delivery rules. The generated source represents a static snapshot for the developer's own integration.
 
+For explicit developer-interface acceptance on the existing pinned Windows SDK, use the project-local `scripts/developer_preview.py` after a completed real build; see [acceptance instructions](../../../docs/developer-integration/ACCEPTANCE.md). It captures the frozen task targets in a hidden SDK renderer, registers source/input/image identities and exports render evidence with visual status NOT_RUN. It makes no model calls and does not integrate a host application. A visual verdict requires a separate, identified review of the actual images; assistant review must not be described as independent human approval.
+
 ## Natural-language generation
 
 Capture the user's description/static data, size subset, real display targets and budget. Reuse verified target profiles from `backend/examples` only when the intended platform and viewports match. Unknown device specifications are unresolved targets, not dimensions to invent. Keep one production data case for the current task-preview association.

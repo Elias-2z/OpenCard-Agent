@@ -59,6 +59,19 @@ def test_preview_never_overwrites_output(tmp_path):
     assert (output / "user.txt").read_text() == "keep"
 
 
+def test_component_preview_only_changes_verified_copy(tmp_path):
+    original = source(tmp_path)
+    ui = "entry/src/main/ets/widget/pages/WidgetCard.ets"
+    raw = (original.path / ui).read_bytes()
+    preview = seed_preview_snapshot(original, "2x4", tmp_path / "component", component_preview=True)
+    verify_snapshot(preview)
+    assert "@Preview\n@Component" in (preview.path / ui).read_text()
+    assert "dimension: number = 3;" in (preview.path / ui).read_text()
+    assert (original.path / ui).read_bytes() == raw
+    with pytest.raises(ValueError, match="without preview annotations"):
+        seed_preview_snapshot(preview, "2x4", tmp_path / "nested-preview", component_preview=True)
+
+
 @pytest.mark.parametrize("size,dimension", [("2x2", 2), ("2x4", 3), ("4x4", 4)])
 def test_locked_preview_exposes_only_the_tab_for_the_seeded_branch(tmp_path, size, dimension):
     original = source(tmp_path)

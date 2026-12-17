@@ -7,6 +7,7 @@ from pydantic import JsonValue
 
 from opencard.contracts.base import Size
 from opencard.contracts.card import CardSpec, DataField
+from opencard.contracts.external import EXTERNAL_PROGRESS_ID, EXTERNAL_SNAPSHOT_LABEL
 from opencard.contracts.layout import Column, FieldText, Text, Variant
 
 from .timeline import is_schedule, schedule_text
@@ -51,6 +52,16 @@ def valid_series(field: DataField, sample: JsonValue) -> bool:
 def format_field(card: CardSpec, field_id: str, size: Size) -> str:
     value = card.data.sample[field_id]
     if isinstance(value, str):
+        if (
+            size == "2x2"
+            and field_id == EXTERNAL_PROGRESS_ID
+            and card.data.source.freshness_label == EXTERNAL_SNAPSHOT_LABEL
+            and value.count("/") == 1
+        ):
+            # Keep each quantity intact when the compact text fallback wraps.
+            # Capacity estimation and ArkTS emission both use this formatter.
+            current, total = value.split("/")
+            return f"{current}/\n{total}"
         return value
     field = next(field for field in card.data.fields if field.id == field_id)
     if is_schedule(field):
