@@ -14,7 +14,7 @@
 <img src="https://img.shields.io/badge/DeepSeek-Multi--Agent-5F63AF?style=flat-square" alt="DeepSeek 多智能体">
 </p>
 
-<a href="#作品展示">作品展示</a> · <a href="#系统架构">系统架构</a> · <a href="#研究结果">研究结果</a> · <a href="#快速开始">快速开始</a>
+<a href="#作品展示">作品展示</a> · <a href="#系统架构">系统架构</a> · <a href="#研究结果">研究结果</a> · <a href="#开发者-json-接入">开发者接入</a> · <a href="#快速开始">快速开始</a>
 
 </div>
 
@@ -30,6 +30,7 @@ OpenCard Agent 是北京工业大学课题组的 2026 年 OpenHarmony 年度课�
 | --- | --- |
 | 自然语言创作 | 从描述中提取数值、单位、时序、数据归属和用户指定的优先级 |
 | 组件与多规格适配 | 进度、关键数值、条目、清单、对照、趋势和时间轴，必要时采用分层文字布局 |
+| 开发者 JSON 接入 | 本地静态业务快照、JSON Pointer 字段映射与单位说明，通过 Python、CLI 或 Skill 生成卡片 |
 | 原生工程交付 | 生成 ArkTS、ArkUI 布局和服务卡片配置，产出源码、HAP 及构建报告 |
 | 可追溯的验证 | 记录任务状态、模型预算及产物引用，将预览证据绑定到任务、规格和视口 |
 | 持续创作 | 账号隔离的作品库、源码下载、从旧作创建新版本、版本对照和关联反馈 |
@@ -67,6 +68,57 @@ OpenCard Agent 是北京工业大学课题组的 2026 年 OpenHarmony 年度课�
 | 单卡三规格构建交付中位耗时 | **69.4 秒** | 第五轮 24 个历史任务，从需求登记到构建交付，包含模型调用及必要纠错 |
 
 最终采用组合由第五轮 21 条非对照案例和第八轮 3 条对照案例组成。它用于固定案例的迭代与回溯。九视口展示另含最大视口，固定案例视觉统计采用上表的 144 个位置。耗时范围截至构建交付，预览、人工审核、安装加卡和后续版本修改分别计量。[固定案例与批次配置](OpenCard-Agent/workflows/card-generation/unseen-acceptance.json)
+
+## 开发者 JSON 接入
+
+将课程、预算、项目、运动或待办的**模拟／脱敏 JSON 快照**交给 OpenCard Agent，复用现有双智能体与 SDK 构建链，生成 2×2、2×4、4×4 原生卡片工程。无需为每个业务重新编写一套生成流程。
+
+- **保留业务事实**：通过 JSON Pointer 声明字段名称、类型、单位和必显规格，程序规范化并固定业务值，保留原始字段路径追溯。
+- **适配不同信息结构**：支持标量、受限趋势／日程／清单记录及显式分子分母进度；根据容量选择组件或文字兜底。
+- **交付可核验产物**：沿用任务预算、字段覆盖、真实编译和 hash 校验，导出源码、HAP 与证据包。
+
+<details>
+<summary>输入示例：项目进度（静态样例）</summary>
+
+```json
+{
+  "version": 1,
+  "dataPolicy": "synthetic_or_redacted",
+  "source": "ProjectManager",
+  "title": "项目进度",
+  "description": "展示已完成与总任务数，小卡突出进度，横卡和大卡补充项目名称。",
+  "sizes": ["2x2", "2x4", "4x4"],
+  "data": { "project": "资料整理", "done": 9, "total": 24 },
+  "fields": {
+    "/project": { "label": "项目名称", "requiredIn": ["2x4", "4x4"] },
+    "/done": { "type": "integer", "label": "已完成" },
+    "/total": { "type": "integer", "label": "任务总数" }
+  },
+  "progress": { "value": "/done", "total": "/total", "label": "任务进度", "unit": "项" }
+}
+```
+
+</details>
+
+按 [Skill 执行说明](OpenCard-Agent/skills/opencard-agent/references/execution.md#external-business-data) 配置本机路径并定义 `task()` 后，在 `OpenCard-Agent/backend` 执行：
+
+```sh
+task submit --data-file examples/developer-integration/project.json \
+  --display-targets examples/display-targets-three-sizes.json \
+  --idempotency-key my-project-v1 --max-calls 2
+# 将提交结果中的 requestId 保存为 OPENCARD_REQUEST_ID
+task advance "$OPENCARD_REQUEST_ID"
+task get "$OPENCARD_REQUEST_ID"
+task export-bundle "$OPENCARD_REQUEST_ID" --output /absolute/path/new-evidence.zip
+```
+
+提交与查询不调用模型；`advance` 需要进程环境中的模型凭据及匹配 SDK。每任务最多两次模型调用，新验证创建新任务，输出文件不得覆盖已有证据。构建输出的完整绝对路径建议使用英文，避免 Hvigor 拒绝中文路径。
+
+**验收范围**：Windows 已完成五类固定响应实编、真实模型样例及预算／运动最终 12 张 SDK 截图的用户人工评审；Mac 独立复现通过 245 项相关离线测试、五类固定响应实编、两份新 JSON 的真实生成与实编，七份新证据包完整性通过。Mac 新样例未做截图和设备运行验收，这些记录不合并进上方结题指标。
+
+本接口生成**静态快照工程**，不包含运行时外部 API 订阅、动态刷新、自动宿主应用集成或任意生成卡片的 App 桌面加载。执行时模型服务可能接收提交的样例，只提交模拟或脱敏数据，凭据不得写入 JSON、日志或仓库。
+
+[接入设计与 Python API](OpenCard-Agent/docs/developer-integration/DESIGN.md) · [五类输入样例](OpenCard-Agent/backend/examples/developer-integration/) · [Windows 验收记录](OpenCard-Agent/docs/developer-integration/TEST_REPORT.md) · [Mac 独立复现](OpenCard-Agent/docs/developer-integration/MAC_REPRODUCTION.md)
 
 ## 快速开始
 
