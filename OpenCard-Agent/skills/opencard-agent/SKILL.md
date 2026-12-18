@@ -1,6 +1,6 @@
 ---
 name: opencard-agent
-description: Generate, build, review and revise static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for a fixed three-size reproduction, an authorized natural-language card task, continuing an existing work as a new version, attaching review feedback, or inspecting/exporting its registered evidence.
+description: Generate, build, review and revise static OpenHarmony ArkTS service cards using the OpenCard Agent repository workflow. Use for external business JSON snapshots, an authorized natural-language card task, fixed three-size reproduction, versioned editing, feedback, or registered evidence.
 ---
 
 # OpenCard Agent
@@ -15,6 +15,7 @@ Read the project's `AGENTS.md` and the latest paragraph of `docs/PROGRESS.md`. T
 
 Choose the route that matches the user's request:
 
+- **Generate from external business data:** read [the external-data procedure](references/execution.md#external-business-data). Prepare a synthetic or redacted snapshot and use the JSON submission route.
 - **Reproduce/test the pipeline:** use the fixed-response route below. Select a bundled example for the demo.
 - **Generate the user's card from natural language:** read [execution.md](references/execution.md). Preserve their description, data, sizes and supported scope. Do not silently substitute the fixed-response example.
 - **Continue an existing work:** read [execution.md](references/execution.md#continue-an-existing-work). `modify` creates a new version; the parent work is never rewritten.

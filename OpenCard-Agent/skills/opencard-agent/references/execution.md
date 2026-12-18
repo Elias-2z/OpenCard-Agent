@@ -1,6 +1,25 @@
 # Natural-language tasks and evidence operations
 
-Use only the section needed for the current request. Paths below are task-local variables, not presets; set them to absolute paths before changing working directory. The full repository is required for templates, locked dependencies and examples. Do not search for or read stored credentials to fill in missing setup.
+Use only the section needed for the current request. Paths below are task-local variables, not presets; set them to absolute paths before changing working directory. The full repository is required for templates, locked dependencies and examples. Do not search for or read stored credentials without the user's authorization. When the user explicitly requests reuse of their saved configuration, load only the relevant credential into the task process environment; never print it or copy it into repository files, command text or logs.
+
+## External business data
+
+From the developer's supplied schema and display request, select only the values the card needs. Write a bounded JSON snapshot using the [external data protocol](../../../docs/developer-integration/DESIGN.md) and the examples in `backend/examples/developer-integration`. Use source field names and JSON Pointers for units, field semantics and required sizes. Set `dataPolicy` to `synthetic_or_redacted` only after checking the input. Remove credentials, personal data and private values before submission. The local CLI stores the submitted sample. Configured external model services receive sample data during advance.
+
+Use the same `task()` wrapper below, with the verified display-target file matching the sizes declared in JSON:
+
+```sh
+task submit --data-file "$OPENCARD_DATA_FILE" \
+  --display-targets "$OPENCARD_DISPLAY_TARGETS" \
+  --idempotency-key "$OPENCARD_IDEMPOTENCY_KEY" --max-calls 2
+task advance "$OPENCARD_REQUEST_ID"
+task get "$OPENCARD_REQUEST_ID"
+task export-bundle "$OPENCARD_REQUEST_ID" --output "$OPENCARD_BUNDLE"
+```
+
+Keep the returned request ID, check the actual build status and inspect registered artifacts. Follow the existing authorization, model budget and artifact delivery rules. The generated source represents a static snapshot for the developer's own integration.
+
+For explicit developer-interface acceptance on the existing pinned Windows SDK, use the project-local `scripts/developer_preview.py` after a completed real build; see [acceptance instructions](../../../docs/developer-integration/ACCEPTANCE.md). It captures the frozen task targets in a hidden SDK renderer, registers source/input/image identities and exports render evidence with visual status NOT_RUN. It makes no model calls and does not integrate a host application. A visual verdict requires a separate, identified review of the actual images; assistant review must not be described as independent human approval.
 
 ## Natural-language generation
 

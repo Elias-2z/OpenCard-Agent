@@ -6,6 +6,10 @@
 
 OpenCard Agent 将自然语言需求生成可实际编译的 OpenHarmony API 20 静态 ArkTS 服务卡片。需求与布局两个 Agent 交换结构化结果，生成器根据内容和视口选择排版，输出 2×2、2×4、4×4 工程及构建证据。
 
+OpenHarmony 开发者可通过本地 JSON 快照、Python API、CLI 或 Skill 接入静态业务样例。[接入指南](docs/developer-integration/DESIGN.md) · [开发交接](docs/developer-integration/HANDOFF.md) · [Mac 独立复现](docs/developer-integration/MAC_REPRODUCTION.md)
+
+静态 JSON 接口已完成选定验收：Windows 五类样例实编及预算/运动最终12图人工评审，Mac 245项相关离线测试、五类固定响应实编和两份新JSON真实生成/实编。仅覆盖静态快照工程交付；动态刷新、自动宿主集成和新Mac样例视觉/设备运行不在已验收范围。
+
 ## 演示和交付
 
 - [离线演示与复现](workflows/card-generation/demos.md)提供阅读和课程作业等案例。固定响应可以复现三种尺寸、执行真实编译并导出交接包，无需模型密钥。
@@ -124,3 +128,14 @@ IDE 打开 `examples/baseline-card/` 即为本工程。另一个 `/tmp/OpenCardB
 已新增三个课程之外的真实API测试：会议日程与阅读计划均生成三规格工程、真实编译PASS且交接包核验PASS；旅行安排在需求协议校验阶段失败，未编译。共5次调用/26732 tokens，无重试；新场景预览均未运行。样例数据、工程位置、成功与失败证据见[多场景测试报告](docs/development/varied-card-live-report.md)。
 
 生成失败定位现已提供[阶段/字段诊断及旅行观测报告](docs/development/agent-output-diagnostics-report.md)。旅行需求的待确认假设已定位、提示已修正，修正后真实复测及4×4视觉改进仍待完成。
+
+
+### Windows 项目 Skill 入口
+
+如 Git 将根目录 `.agents/skills/opencard-agent` 检出为普通链接文本，可从本项目目录运行：
+
+```powershell
+.\scripts\install-project-skill.ps1
+```
+
+脚本创建本仓库的 Windows 目录联接，指向同一份 `skills/opencard-agent`。再次执行会检查现有目标。已具备正常符号链接时直接使用原入口。Windows 接续测试和宿主发现范围见 [开发者接入测试报告](docs/developer-integration/TEST_REPORT.md)。

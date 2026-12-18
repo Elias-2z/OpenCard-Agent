@@ -108,18 +108,23 @@ def verify_snapshot(snapshot: WorkspaceSnapshot) -> None:
     ignored += [
         ("entry", name) for name in ("build", ".hvigor", ".preview", "oh_modules", "node_modules")
     ]
-    entries = [
-        p
-        for p in root.rglob("*")
-        if not any(p.relative_to(root).parts[: len(prefix)] == prefix for prefix in ignored)
-        and p.relative_to(root).as_posix() != "local.properties"
-    ]
-    if any(p.is_symlink() for p in entries):
-        raise PortError("UNSAFE_PATH", "Symlink in source snapshot")
+    # Prune SDK outputs before walking their mutable, deeply nested build caches.
+    directories = [root]
+    actual: set[str] = set()
+    while directories:
+        for path in directories.pop().iterdir():
+            relative = path.relative_to(root)
+            if relative.parts in ignored or relative.parts == ("local.properties",):
+                continue
+            if path.is_symlink() or path.resolve() != path:
+                raise PortError("UNSAFE_PATH", "Linked path in source snapshot")
+            if path.is_dir():
+                directories.append(path)
+            elif path.is_file():
+                actual.add(relative.as_posix())
     expected = {f.path for f in snapshot.manifest.files}
     if len(expected) != len(snapshot.manifest.files):
         raise PortError("DUPLICATE_SOURCE_PATH", "Duplicate source manifest path")
-    actual = {p.relative_to(root).as_posix() for p in entries if p.is_file()}
     if actual != expected:
         raise PortError("SOURCE_SET_MISMATCH", "Snapshot file set changed")
     for file in snapshot.manifest.files:

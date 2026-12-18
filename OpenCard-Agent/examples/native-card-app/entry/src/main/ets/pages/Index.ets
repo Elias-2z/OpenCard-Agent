@@ -238,6 +238,9 @@ struct Index {
           this.description = value;
         })
 
+      Button('创作其他类型卡片').width('100%').enabled(!this.busy)
+        .onClick(() => { router.pushUrl({ url: 'pages/CardCreator' }); })
+
       Row({ space: 8 }) {
         Button(this.generating ? '生成中' : '联网生成')
           .fontSize(15).fontWeight(FontWeight.Medium).fontColor(Color.White)

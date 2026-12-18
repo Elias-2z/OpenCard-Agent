@@ -7,6 +7,7 @@ from pydantic import Field, field_validator, model_validator
 
 from .base import ArtifactRef, Contract, Size, Stage, Status
 from .display import DisplayTargets
+from .external import ExternalRequest
 from .internal import EventPage
 from .messages import Question
 from .preview_link import PreviewSelection, TaskPreviewAttachment
@@ -42,6 +43,7 @@ class SubmitCommand(Contract):
     delivery_level: Literal["source_build"] = "source_build"
     max_model_calls: int = Field(default=2, ge=1, le=12)
     max_active_seconds: int = Field(default=360, ge=1, le=900)
+    external_input: ExternalRequest | None = None
 
     @model_validator(mode="after")
     def matching_targets(self) -> "SubmitCommand":

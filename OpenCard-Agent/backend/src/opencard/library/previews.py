@@ -10,8 +10,10 @@ from opencard.contracts.internal import PortError
 from opencard.mobile_preview import reading_preview
 from opencard.orchestration.manual_preview import validate_png
 from opencard.orchestration.preview_link import attachment_refs, read_attachment
+from opencard.trend_preview import trend_preview
 
 from .evidence import read_ref
+from .presentation import presentation
 from .service import LibraryService
 from .types import METADATA_LIMIT, PNG_LIMIT, LibraryError, Work
 
@@ -98,12 +100,33 @@ def preview(library: LibraryService, work: Work, size: str) -> dict[str, object]
             METADATA_LIMIT,
         )
         card = CardSpec.model_validate_json(raw)
+        try:
+            face = presentation(library, work, card, size)
+        except (ValueError, OSError, KeyError, PortError, LibraryError):
+            # Optional newer metadata cannot suppress a valid legacy data preview.
+            face = None
+            damaged = True
+        if face is not None:
+            return {
+                "kind": "APP_RENDER",
+                "size": size,
+                "face": face,
+                "resourceStatus": "PARTIAL" if damaged else "AVAILABLE",
+            }
         value = reading_preview(card)
         if value is not None:
             return {
                 "kind": "APP_RENDER",
                 "size": size,
                 "card": value,
+                "resourceStatus": "PARTIAL" if damaged else "AVAILABLE",
+            }
+        trend = trend_preview(card)
+        if trend is not None:
+            return {
+                "kind": "APP_RENDER",
+                "size": size,
+                "trend": trend,
                 "resourceStatus": "PARTIAL" if damaged else "AVAILABLE",
             }
     except (ValueError, OSError, KeyError, PortError, LibraryError):

@@ -26,6 +26,7 @@ from opencard.contracts.layout import Row
 from opencard.contracts.messages import Question
 from opencard.contracts.ports import CancellationToken
 from opencard.execution import HvigorBuildRunner
+from opencard.external_data import ExternalSnapshot
 from opencard.generation import generate_project, validate_static_card, verify_snapshot
 from opencard.generation.presentation import (
     DEFAULT_SMALL_TARGET,
@@ -105,6 +106,7 @@ async def run_model_flow(
     retry_invalid_output: bool = False,
     on_stage: Callable[[str], None] | None = None,
     on_artifact: Callable[[ArtifactKind, bytes], ArtifactRef] | None = None,
+    external_data: ExternalSnapshot | None = None,
 ) -> FlowResult:
     if not description.strip() or len(description) > 8000:
         raise PortError("INVALID_DESCRIPTION", "Description must contain 1..8000 characters")
@@ -121,7 +123,14 @@ async def run_model_flow(
     user_input: dict[str, object] = {"description": description, "sizes": list(requested_sizes)}
     if display_targets is not None:
         user_input["displayTargets"] = display_targets.model_dump(mode="json", by_alias=True)
-    (root / "user-input.json").write_text(json.dumps(user_input, ensure_ascii=False) + "\n")
+    if external_data is not None:
+        user_input["externalInput"] = external_data.request.model_dump(
+            mode="json", by_alias=True, exclude_none=True
+        )
+        user_input["normalizedSnapshot"] = external_data.context()
+    (root / "user-input.json").write_text(
+        json.dumps(user_input, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     profile_ref = _ref(
         "capability_profile", profile.profile_id, root / "profile.json", profile.revision
     )
@@ -152,6 +161,7 @@ async def run_model_flow(
                     card_ref=card_ref,
                     cancellation=cancellation,
                     correction=correction,
+                    external_data=external_data,
                 )
             except AgentOutputError as exc:
                 if not retry_available or exc.code != "INVALID_AGENT_OUTPUT":
@@ -165,7 +175,7 @@ async def run_model_flow(
                     "issues": [issue.as_dict() for issue in exc.diagnostics],
                 }
                 (root / "agent-output-retry-diagnostics.json").write_text(
-                    json.dumps(retry_report, ensure_ascii=False, indent=2) + "\n"
+                    json.dumps(retry_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
                 )
 
     def stage(name: str) -> None:
@@ -569,7 +579,9 @@ async def run_model_flow(
         }
         result = FlowResult(status="BLOCKED" if blocked else "FAIL", error_code=exc.code)
     result.model_calls = calls
-    (root / "model-flow-report.json").write_text(result.model_dump_json(indent=2) + "\n")
+    (root / "model-flow-report.json").write_text(
+        result.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
     return result
 
 

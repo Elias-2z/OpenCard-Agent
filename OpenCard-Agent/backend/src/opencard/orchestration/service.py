@@ -19,9 +19,13 @@ from pathlib import Path
 from typing import cast
 from uuid import uuid4
 
+from pydantic import JsonValue
+
 from opencard.contracts import LayoutSpec, parse_contract, serialize_contract
 from opencard.contracts.artifacts import CapabilityProfile, SourceManifest
 from opencard.contracts.base import ArtifactKind, ArtifactRef, Stage
+from opencard.contracts.diagnostics import ContractDiagnostic
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.feedback import CardFeedback, FeedbackDraft
 from opencard.contracts.internal import (
     BuildObservation,
@@ -45,6 +49,7 @@ from opencard.contracts.versioning import (
     VersionNode,
     VersionRelation,
 )
+from opencard.external_data import normalize_external, read_external
 from opencard.generation import archive_source, verify_snapshot
 from opencard.model_flow import FlowResult, run_model_flow
 from opencard.validation.display_targets import require_model_scope, require_static_design_targets
@@ -290,6 +295,38 @@ class LocalTaskService:
         with self._db() as db:
             return self._submit(db, command)
 
+    def submit_external(
+        self,
+        payload: bytes | dict[str, JsonValue],
+        *,
+        idempotency_key: str,
+        display_targets: DisplayTargets | None = None,
+        max_model_calls: int = 2,
+        max_active_seconds: int = 360,
+    ) -> TaskView:
+        """Register a static external snapshot. Advance the returned request separately."""
+        raw = read_external(payload)
+        if (
+            (display_targets is None and raw.sizes != ["2x2"])
+            or (display_targets is not None and set(raw.sizes) != set(display_targets.sizes))
+        ):
+            raise PortError(
+                "INVALID_EXTERNAL_DATA",
+                "Provide display targets matching the JSON sizes (required beyond 2x2)",
+                diagnostics=(ContractDiagnostic("DISPLAY_TARGETS", "/sizes"),),
+            )
+        return self.submit(
+            SubmitCommand(
+                description=raw.description,
+                sizes=raw.sizes,
+                display_targets=display_targets,
+                external_input=raw,
+                idempotency_key=idempotency_key,
+                max_model_calls=max_model_calls,
+                max_active_seconds=max_active_seconds,
+            )
+        )
+
     def submit_with_status(
         self, command: SubmitCommand, *, original_description: str | None = None
     ) -> tuple[TaskView, bool]:
@@ -300,14 +337,20 @@ class LocalTaskService:
             ).fetchone()
             if original_description is not None and (
                 not isinstance(original_description, str)
-                or not original_description.strip() or len(original_description) > 8000
+                or not original_description.strip()
+                or len(original_description) > 8000
             ):
                 raise ValueError("Invalid original description")
             view = self._submit(db, command)
             if exists is None and original_description is not None:
-                db.execute("INSERT INTO request_inputs VALUES (?,?,?,1)", (
-                    view.request_id, original_description, _now(),
-                ))
+                db.execute(
+                    "INSERT INTO request_inputs VALUES (?,?,?,1)",
+                    (
+                        view.request_id,
+                        original_description,
+                        _now(),
+                    ),
+                )
             return view, exists is None
 
     def retry_capacity(
@@ -340,7 +383,10 @@ class LocalTaskService:
             return self._submit(db, command, retry_of=request_id, profile=bytes(row[1]))
 
     def modify(
-        self, parent_request_id: str, command: ModifyCommand, *,
+        self,
+        parent_request_id: str,
+        command: ModifyCommand,
+        *,
         original_description: str | None = None,
     ) -> TaskView:
         """Create the next version as a separate, durable request.
@@ -410,7 +456,11 @@ class LocalTaskService:
                 raise PortError(
                     "UNSUPPORTED_DISPLAY_TARGET", "Display target is not supported"
                 ) from exc
-        # Excluding the optional field preserves legacy idempotency bytes.
+        if command.external_input is not None:
+            if command.external_input.sizes != command.sizes:
+                raise PortError("INVALID_EXTERNAL_DATA", "Snapshot and task sizes must match")
+            normalize_external(command.external_input)
+        # Excluding optional fields preserves legacy idempotency bytes.
         body = command.model_dump_json(by_alias=True, exclude_none=True)
         previous = db.execute(
             "SELECT request_id,body FROM tasks WHERE idem=?", (command.idempotency_key,)
@@ -769,13 +819,12 @@ class LocalTaskService:
         nodes.reverse()
         return VersionChain(request_id=request_id, nodes=nodes)
 
-    def compare_versions(
-        self, left_request_id: str, right_request_id: str
-    ) -> VersionComparison:
+    def compare_versions(self, left_request_id: str, right_request_id: str) -> VersionComparison:
         """Compare accepted payloads of two versions; never re-runs a workflow."""
         left, right = self.get(left_request_id), self.get(right_request_id)
-        left_refs, right_refs = _latest_by_kind(left.latest_artifacts), _latest_by_kind(
-            right.latest_artifacts
+        left_refs, right_refs = (
+            _latest_by_kind(left.latest_artifacts),
+            _latest_by_kind(right.latest_artifacts),
         )
         differences: list[ArtifactDifference] = []
         truncated = False
@@ -783,9 +832,7 @@ class LocalTaskService:
             before, after = left_refs.get(kind), right_refs.get(kind)
             if before is None:
                 assert after is not None
-                differences.append(
-                    ArtifactDifference(kind=kind, status="only_right", right=after)
-                )
+                differences.append(ArtifactDifference(kind=kind, status="only_right", right=after))
                 continue
             if after is None:
                 differences.append(ArtifactDifference(kind=kind, status="only_left", left=before))
@@ -905,6 +952,11 @@ class LocalTaskService:
                         on_stage=lambda phase: self._phase(request_id, phase),
                         on_artifact=lambda kind, data: self._publish(
                             view, run / "flow", kind, data
+                        ),
+                        external_data=(
+                            normalize_external(command.external_input)
+                            if command.external_input is not None
+                            else None
                         ),
                     )
                 if asyncio.get_running_loop().time() >= deadline:

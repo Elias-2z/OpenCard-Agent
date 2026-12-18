@@ -15,6 +15,7 @@ from pydantic import Field
 
 from opencard.auth.storage import transaction
 from opencard.contracts.base import Contract
+from opencard.contracts.display import DisplayTargets
 from opencard.contracts.internal import PortError, RuntimeContext
 from opencard.contracts.io import parse_json
 from opencard.contracts.tasks import SubmitCommand, TaskView
@@ -68,6 +69,16 @@ class LibraryService:
     def context(self, work: Work) -> RuntimeContext:
         view = self.tasks.get(work.request_id)
         return self.tasks.publications.context(view.task_id, view.request_id, view.input_revision)
+
+    def preview_targets(self, work: Work) -> DisplayTargets | None:
+        """Read the original frozen targets; never infer them from grid names."""
+        with self._db() as db:
+            row = db.execute(
+                "SELECT body FROM tasks WHERE request_id=?", (work.request_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return SubmitCommand.model_validate_json(row[0]).display_targets
 
     @staticmethod
     def _decode(raw: str) -> Work:
@@ -271,11 +282,11 @@ class LibraryService:
             "hasNewWorks": maximum > anchor,
         }
 
-    def source(self, work: Work) -> bytes:
+    def source(self, work: Work, kind: str = "source_archive") -> bytes:
+        if kind not in {"source_archive", "hap"}:
+            raise ValueError("Unsupported download kind")
         try:
-            return read_ref(
-                self.tasks.publications, self.context(work), work.refs["source_archive"], ZIP_LIMIT
-            )
+            return read_ref(self.tasks.publications, self.context(work), work.refs[kind], ZIP_LIMIT)
         except PortError as exc:
             raise LibraryError(
                 "RESOURCE_TOO_LARGE"
@@ -298,4 +309,13 @@ class LibraryService:
         except LibraryError as exc:
             bundle = {"status": "UNAVAILABLE", "code": exc.code}
         data["sourceBundle"] = bundle
+        try:
+            hap = self.source(work, "hap")
+            data["hapBundle"] = {
+                "status": "AVAILABLE",
+                "bytes": len(hap),
+                "sha256": work.refs["hap"].sha256,
+            }
+        except LibraryError as exc:
+            data["hapBundle"] = {"status": "UNAVAILABLE", "code": exc.code}
         return data

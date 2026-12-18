@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "dataPolicy": "synthetic_or_redacted",
+  "source": "SyntheticEquipmentChecklist",
+  "title": "归还清单",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "description": "小卡只突出首项待办，横卡和大卡展示全部两项，保留各自状态及截止时间。",
+  "data": {
+    "tasks": [
+      {
+        "name": "归还设备",
+        "status": "待完成",
+        "due": "周五17:00"
+      },
+      {
+        "name": "备份资料",
+        "status": "已完成",
+        "due": "周四18:00"
+      }
+    ]
+  },
+  "fields": {
+    "/tasks": {
+      "type": "checklist",
+      "description": "顺序为展示顺序，每项状态和截止时间不可错配。"
+    }
+  }
+}

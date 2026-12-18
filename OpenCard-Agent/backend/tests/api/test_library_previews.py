@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 from test_library import ROOT, seed
 
+from opencard.auth.types import Credentials
 from opencard.contracts.adaptation import PreviewObservation
 from opencard.contracts.internal import PortError
 from opencard.library import previews
@@ -126,3 +127,41 @@ def test_reading_card_uses_labelled_app_data_for_each_supported_size(system):
         assert data["kind"] == "APP_RENDER"
         assert data["card"] == {"title": "离线书名", "completed": 80, "total": 200}
         assert "items" not in data
+
+
+def test_trend_work_preview_preserves_gaps_units_details_and_ownership(system):
+    payload = json.loads(
+        (ROOT / "backend/tests/fixtures/final_acceptance/trend-c.json").read_bytes()
+    )["fixedResponses"][0]["payload"]
+    client, _, library, _, headers, auth = system
+    credentials = Credentials(username="bobby", password="correct horse battery staple")
+    auth.register(credentials, "other")
+    other_headers = {"Authorization": "Bearer " + auth.login(credentials, "other")["accessToken"]}
+    view, _ = seed(system, card_payload=payload)
+    work = library.index(view.request_id)
+    for size in work.sizes:
+        response = client.get(f"/v1/works/{work.work_id}/previews?size={size}", headers=headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["kind"] == "APP_RENDER" and data["size"] == size
+        assert "card" not in data and "items" not in data
+        trend = data["trend"]
+        assert trend["unit"] == "℃"
+        assert [point["value"] for point in trend["points"]] == [19.5, 20, None, 20.5, 21]
+        assert trend["points"][2]["label"] == "周三"
+        assert any("21" in text for text in trend["details"])
+    response = client.get(f"/v1/works/{work.work_id}/previews", headers=other_headers)
+    assert response.status_code == 404
+    assert client.get(f"/v1/works/{work.work_id}/previews").status_code == 401
+
+
+def test_unsupported_trend_keeps_none_instead_of_fabricating_points(system):
+    payload = json.loads(
+        (ROOT / "backend/tests/fixtures/final_acceptance/trend-c.json").read_bytes()
+    )["fixedResponses"][0]["payload"]
+    payload["data"]["sample"]["temp_series"][3]["value"] = None
+    payload["data"]["sample"]["temp_series"][4]["value"] = None
+    view, _ = seed(system, card_payload=payload)
+    library = system[2]
+    work = library.index(view.request_id)
+    assert previews.preview(library, work, "4x4")["kind"] == "NONE"

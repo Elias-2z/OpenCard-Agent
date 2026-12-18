@@ -1,5 +1,32 @@
 ﻿# 当前进度与续接入口
 
+## 2026-12-17 · 开发者接口人工评审登记完成
+
+用户本轮明确确认修复后的预算和运动截图人工评审通过。已将最终两组各6视口的人工结论追加到原图/源码/输入hash绑定的证据链，保留此前待审、助手复核及旧预算失败更正。只登记和重新导出，不新增模型调用、编译或截图，不改变源码、HAP、预算和任务检查项。选定静态接口矩阵已闭环，范围和最新人工包见 [测试报告](developer-integration/TEST_REPORT.md) 与 [交接](developer-integration/HANDOFF.md)。
+
+## 2026-12-17 · 独立开发者项目、运动与后台 SDK 验收
+
+独立项目完成真实模型→三规格API20编译→证据包，运动R2完成真实折线生成及实编。新增仅验收用后台SDK采集脚本和受控预览副本hash校验，原门禁、预算和生产产物不改。旧预算小卡两图的数字拆行已追加FAIL更正；修复后用原成功模型输出回放实编，不冒充新增API成功。修复后106项回归通过，另有1项既有Windows符号链接权限失败。截图、助手看图结论与独立人工签字分开，最新状态见 [测试报告](developer-integration/TEST_REPORT.md) 与 [交接](developer-integration/HANDOFF.md)。
+
+## 2026-12-17 · 开发者预算真实模型与实编验收
+
+复用用户授权的既有 DeepSeek 配置，预算两轮各两次实际调用均完成三规格 API 20 实编和证据包校验。修复外部进度同时绑定多项金额明细时的选型回退，第二轮横卡、大卡生成原生进度，小卡保留文字；不丢字段，不放宽容量或构建门禁。定向离线 71 项通过，Ruff/Mypy 通过。密钥仅在子进程环境使用。当前待验收为外部数据样例的 SDK 截图、人工视觉及设备运行，详细任务和产物见 [测试报告](developer-integration/TEST_REPORT.md#2026-12-17-真实-deepseek-预算验收)。
+
+## 2026-12-17 · 开发者接口 Windows SDK 与 Skill 验收
+
+五个静态 JSON 固定响应样例均通过 API 20 实编，HAP 与证据 ZIP 已校验。修复快照校验误遍历 SDK 缓存的问题，补齐 Windows 项目 Skill 入口安装脚本，仓库及独立项目的宿主发现和 CLI 提交/查询已验证。当阶段定向离线 70 项通过，真实模型的环境缺钥问题已由上文后续验收解除；当前接续点见 [开发者交接](developer-integration/HANDOFF.md)。
+
+## 2026-12-17 · 开发者外部数据接入
+
+分支 `feature/developer-data-interface` 已接入本地 JSON 快照、Python、CLI 和 Skill。五种模拟输入已通过离线三规格源码生成。真实 SDK 与模型验收按 [开发接力交接](developer-integration/HANDOFF.md) 执行，详细门禁见 [测试报告](developer-integration/TEST_REPORT.md)。
+
+## 2026-12-16 · 手机端统一生成与多类型数据预览
+
+工作分支 `codex/mobile-unified-generation` 接通通用原话生成、稳定作品交付、源码/HAP 下载、同一登录内任务恢复。新增 hash 绑定生成决策的关键数值、条目/清单、通用进度 App 数据预览，保留真实 SDK 截图优先级与旧阅读/趋势兼容。App API 20 实际编译通过；客户端 39 项逻辑回归通过。数据预览不等同于 SDK 截图，界面及设备运行尚未验收，手机端尚未覆盖 Skill 的全部能力。
+
+接手优先阅读[手机端交接](development/mobile-handoff-20261216.md)和[统一创作记录](development/mobile-unified-generation.md)。本节是当前任务入口，后续历史记录不替代本节的开发顺序。
+
+
 ## 2026-12-11 · 原生作品库与账号界面统一
 
 基于 `master` 的 `57a5ce0`，统一作品列表、作品详情、登录、注册与我的空间的视觉层级。

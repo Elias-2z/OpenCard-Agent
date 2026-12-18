@@ -229,6 +229,21 @@ def create_app(auth: AuthService, gateway: UserTaskGateway) -> FastAPI:
             status_code=201 if created else 200,
         )
 
+    @app.post("/v1/card-tasks")
+    async def submit_card(request: Request) -> JSONResponse:
+        user = await current(request)
+        description, key = await submission(request)
+        view, created = await run_in_threadpool(gateway.submit_card, user, description, key)
+        return JSONResponse(
+            {"ownerUserId": user.id, "task": view.model_dump(mode="json", by_alias=True)},
+            status_code=201 if created else 200,
+        )
+
+    @app.get("/v1/tasks/{request_id}/delivery")
+    async def delivery(request: Request, request_id: str) -> dict[str, object]:
+        user = await current(request)
+        return await run_in_threadpool(gateway.delivery, user, request_id)
+
     @app.post("/v1/trend-tasks")
     async def submit_trend(request: Request) -> JSONResponse:
         user = await current(request)

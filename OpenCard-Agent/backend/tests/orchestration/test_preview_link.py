@@ -113,6 +113,16 @@ def setup(tmp_path, count=1, mutation=None):
             candidate = WorkspaceSnapshot(
                 folder, snapshot.manifest.model_copy(update={"files": files})
             )
+        if mutation == "component":
+            from opencard.generation.preview import seed_preview_snapshot
+
+            candidate = seed_preview_snapshot(
+                snapshot,
+                "2x2",
+                tmp_path / f"component-{i}",
+                component_preview=True,
+                seed_size=False,
+            )
         case = AdaptationCase(
             case_id=f"normal-{i}",
             target=target,
@@ -143,6 +153,20 @@ def setup(tmp_path, count=1, mutation=None):
         observations=refs,
     )
     return service, first.request_id, source, ctx, selection
+
+
+def test_component_capture_attaches_without_changing_production(tmp_path):
+    service, request, evidence, _, selection = setup(tmp_path, count=2, mutation="component")
+    before = service.get(request)
+    archive = service.read_artifact(request, "source_archive")
+    service.attach_preview(request, evidence.root, selection)
+    summary = service.preview_reports(request)[0].summary
+    assert summary.planned == summary.rendered == summary.passed == 2
+    assert summary.status == "PASS"
+    after = service.get(request)
+    assert before.checks == after.checks
+    assert before.model_calls_reserved == after.model_calls_reserved == 0
+    assert service.read_artifact(request, "source_archive") == archive
 
 
 def test_partial_attachment_keeps_full_plan_and_survives_external_store_removal(tmp_path):

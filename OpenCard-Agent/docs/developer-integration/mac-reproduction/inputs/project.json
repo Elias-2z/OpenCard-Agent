@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "dataPolicy": "synthetic_or_redacted",
+  "source": "SyntheticArchiveProject",
+  "title": "资料整理",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "description": "展示资料整理已完成与总文件数的进度，小卡突出完成比例，横卡和大卡补充项目名称。",
+  "data": {
+    "project": "文档归档",
+    "done": 9,
+    "total": 24
+  },
+  "fields": {
+    "/project": {
+      "label": "项目名称",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    },
+    "/done": {
+      "type": "integer",
+      "label": "已完成"
+    },
+    "/total": {
+      "type": "integer",
+      "label": "文件总数"
+    }
+  },
+  "progress": {
+    "value": "/done",
+    "total": "/total",
+    "label": "任务进度",
+    "unit": "项"
+  }
+}

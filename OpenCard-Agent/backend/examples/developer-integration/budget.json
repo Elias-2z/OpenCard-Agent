@@ -1,0 +1,40 @@
+{
+  "dataPolicy": "synthetic_or_redacted",
+  "sizes": [
+    "2x2",
+    "2x4",
+    "4x4"
+  ],
+  "source": "BudgetManager",
+  "title": "本月预算",
+  "description": "展示本月消费金额及预算使用进度。小卡保留比例，横卡和大卡补充月份。",
+  "data": {
+    "month": "12月",
+    "spent": 1280,
+    "budget": 2000
+  },
+  "fields": {
+    "/month": {
+      "label": "月份",
+      "requiredIn": [
+        "2x4",
+        "4x4"
+      ]
+    },
+    "/spent": {
+      "label": "已支出",
+      "type": "integer",
+      "unit": "元"
+    },
+    "/budget": {
+      "label": "预算",
+      "type": "integer",
+      "unit": "元"
+    }
+  },
+  "progress": {
+    "value": "/spent",
+    "total": "/budget",
+    "label": "预算进度"
+  }
+}

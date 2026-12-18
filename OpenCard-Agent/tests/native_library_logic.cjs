@@ -151,7 +151,7 @@ test('late decoded preview pixels are released after account invalidation', asyn
   text = text.replace(/^@Component.*$/gm, '').replace(/@Watch\('[^']+'\)\s*/g, '')
     .replace(/@(State|Prop)\s*/g, '').replace('export struct WorkPreview', 'class WorkPreview');
   const controller = execute(text, { ...state,
-    workPreview: async () => ({ kind: 'SDK_CAPTURE', resourceStatus: 'AVAILABLE', items: [{ previewId: 'pv_test', widthVp: 140, heightVp: 140 }] }),
+    workPreview: async () => ({ kind: 'SDK_CAPTURE', size: '2x2', resourceStatus: 'AVAILABLE', items: [{ previewId: 'pv_test', widthVp: 140, heightVp: 140 }] }),
     previewSlot: async () => () => {}, workPath: () => '/work', binaryRequest: async () => ({ data: new ArrayBuffer(1) }),
     image: { createImageSource: () => ({ getImageInfo: async () => ({ size: { width: 140, height: 140 } }),
       createPixelMap: () => new Promise(r => { resolvePixels = r; }), release: async () => { sourceReleased++; } }) }

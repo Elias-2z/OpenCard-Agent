@@ -1,4 +1,5 @@
 /.hvigor/
+/.agents/skills/opencard-agent-windows
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/

@@ -12,7 +12,7 @@ export async function sha256(data: ArrayBuffer): Promise<string> {
   for (let n = 0; n < digest.data.length; n++) { value += digest.data[n].toString(16).padStart(2, '0'); }
   return value;
 }
-export async function binaryRequest(path: string, png: boolean, valid: () => boolean): Promise<BinaryReply> {
+export async function binaryRequest(path: string, png: boolean, valid: () => boolean, hap: boolean = false): Promise<BinaryReply> {
   const epoch = sessionEpoch();
   const account = session();
   if (account === null || !valid()) { throw new Error('请重新打开作品。'); }
@@ -39,7 +39,7 @@ export async function binaryRequest(path: string, png: boolean, valid: () => boo
     Object.keys(headers).forEach((key: string) => { normalized[key.toLowerCase()] = String(headers[key]); });
     const raw = response.result;
     if (!(raw instanceof ArrayBuffer) || raw.byteLength === 0 || raw.byteLength > limit ||
-      normalized['content-type']?.split(';')[0] !== (png ? 'image/png' : 'application/zip') ||
+      normalized['content-type']?.split(';')[0] !== (png ? 'image/png' : hap ? 'application/octet-stream' : 'application/zip') ||
       Number(normalized['content-length']) !== raw.byteLength ||
       !/^[a-f0-9]{64}$/.test(normalized['x-content-sha256'] ?? '')) {
       throw new Error('文件长度或类型校验失败。');

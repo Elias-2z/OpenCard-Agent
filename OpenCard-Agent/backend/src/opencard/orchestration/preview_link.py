@@ -121,6 +121,24 @@ def attach_preview(
             size: hashlib.sha256(serialize_contract(s.manifest)).hexdigest()
             for size, s in snapshots.items()
         }
+        component_snapshots = {
+            size: seed_preview_snapshot(
+                snapshot,
+                size,
+                Path(temp) / ("component-" + size),
+                component_preview=True,
+                seed_size=len(targets.sizes) > 1,
+            )
+            for size in targets.sizes
+            if any(
+                item.case.target.size == size and item.case.source_sha256 != expected[size]
+                for item in observations
+            )
+        }
+        component_hashes = {
+            size: hashlib.sha256(serialize_contract(s.manifest)).hexdigest()
+            for size, s in component_snapshots.items()
+        }
         matched = {}
         for item in observations:
             case = item.case
@@ -128,7 +146,8 @@ def attach_preview(
                 case.data_case_id != targets.data_case_ids[0]
                 or case.input_sha256 != card_ref.sha256
                 or profiles.get(case.target.profile_id) != case.target
-                or expected.get(case.target.size) != case.source_sha256
+                or case.source_sha256
+                not in (expected.get(case.target.size), component_hashes.get(case.target.size))
             ):
                 raise ValueError("Preview source, input or target does not belong to this task")
             if case.target.profile_id in matched:
@@ -157,6 +176,8 @@ def attach_preview(
         criteria = pub.publish(ctx, "raw_log", criteria_bytes)
         pub.publish(ctx, "user_input", card_bytes)
         for s in snapshots.values():
+            pub.publish(ctx, "source_manifest", serialize_contract(s.manifest))
+        for s in component_snapshots.values():
             pub.publish(ctx, "source_manifest", serialize_contract(s.manifest))
         local_refs = []
         for item in observations:

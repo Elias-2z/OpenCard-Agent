@@ -54,6 +54,8 @@ def seed(
     description="  原始需求 %_  ",
     proof="tool",
     reading=False,
+    card_payload=None,
+    layout_payload=None,
     revision=None,
 ):
     _, gateway, library, user, _, _ = system
@@ -65,6 +67,8 @@ def seed(
     ctx = tasks._context(view)
     card = json.loads((ROOT / "schemas/examples/v0.1/card-spec.json").read_bytes())
     card["title"] = title
+    if card_payload is not None:
+        card.update(card_payload)
     if reading:
         card["data"]["fields"] = [
             {"id": "completed", "label": "书名", "type": "string", "nullable": False},
@@ -73,10 +77,13 @@ def seed(
         card["data"]["sample"] = {"completed": "《离线书名》", "target": "80/200页"}
     card_ref = pub.publish(ctx, "card_spec", json.dumps(card).encode())
     layout = json.loads((ROOT / "schemas/examples/v0.1/layout-spec.json").read_bytes())
+    if layout_payload is not None:
+        layout.update(layout_payload)
     layout["cardSpecRef"] = card_ref.model_dump(mode="json", by_alias=True)
     pub.publish(ctx, "layout_spec", json.dumps(layout).encode())
     payload = b"Offline source fixture, not an SDK build"
     manifest = json.loads((ROOT / "schemas/examples/v0.1/source-manifest.json").read_bytes())
+    manifest["cardId"] = card["cardId"]
     manifest["files"] = [
         {
             "path": "entry/source.ets",

@@ -1,3 +1,13 @@
 {
-  "src": ["pages/Login", "pages/Register", "pages/MySpace", "pages/Index", "pages/TrendCreator", "pages/WorksList", "pages/WorkDetail", "pages/WorkActions"]
+  "src": [
+    "pages/Login",
+    "pages/Register",
+    "pages/MySpace",
+    "pages/Index",
+    "pages/TrendCreator",
+    "pages/WorksList",
+    "pages/WorkDetail",
+    "pages/WorkActions",
+    "pages/CardCreator"
+  ]
 }
